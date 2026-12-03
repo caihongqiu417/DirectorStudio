@@ -27,6 +27,8 @@ for rel in ['Assets/Resources/Cast/CAST-SOURCES.md','Assets/Resources/Cast/LICEN
     shutil.copyfile(root/rel,notices/Path(rel).name)
 shutil.copyfile(root/'Tools'/'片场入门.txt',folder/'片场入门.txt')
 shutil.copyfile(root/'Tools'/'Guide'/'玩家上手手册.pdf',folder/'玩家上手手册.pdf')
+practice=root/'Tools'/'Guide'/'练习作品'
+shutil.copytree(practice,folder/'练习作品')
 zipfile=folder.with_suffix('.zip')
 temporary=zipfile.with_suffix('.zip.tmp')
 with ZipFile(temporary,'w',ZIP_DEFLATED,compresslevel=2,allowZip64=True) as archive:
@@ -35,6 +37,10 @@ with ZipFile(temporary,'w',ZIP_DEFLATED,compresslevel=2,allowZip64=True) as arch
 with ZipFile(temporary) as archive:
     failed=archive.testzip()
     if failed:raise OSError('校验出错 '+failed)
+    for project in practice.glob('*.directorpack'):
+        with archive.open('练习作品/'+project.name) as saved, project.open('rb') as source:
+            if hashlib.file_digest(saved,'sha256').digest()!=hashlib.file_digest(source,'sha256').digest():
+                raise ValueError('练习作品打包后发生变化 '+project.name)
     base='DirectorStudio_Data/StreamingAssets/Examples/'
     for sample in sorted((root/'Assets/StreamingAssets/Examples').glob('*.director')):
         archive.getinfo(base+sample.name)

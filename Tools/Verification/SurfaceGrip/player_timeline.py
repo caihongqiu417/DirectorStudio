@@ -1,6 +1,7 @@
 """1280×800 Windows Player regression for dragging two props used by one actor.
 
 python Tools/Verification/SurfaceGrip/player_timeline.py <DirectorStudio.exe> <single-cup.directorpack> <new-output-dir>
+The included practice project is Tools/Guide/练习作品/自选握点·青釉杯.directorpack.
 Optional fourth argument: an existing two-cup .director fixture. Its stable IDs and scene data are retained.
 The original package and fixture are read only. The Player gets a separate temporary company and model cache.
 """
@@ -56,7 +57,8 @@ def verify(exe,package,out,fixture=None):
     def drag(x,end):
         subprocess.run([sys.executable,str(tools_dir/"Wrist/window.py"),str(state["pid"]),"drag",
                         str(x),"786",str(end),"786"],check=True)
-    for case,side,grip in (("同一只手","RightHand",True),("另一只手","LeftHand",True),("同腕普通饰物","RightHand",False)):
+    hand=first["joint"];other_hand="LeftHand" if hand=="RightHand" else "RightHand"
+    for case,side,grip in (("同一只手",hand,True),("另一只手",other_hand,True),("同腕普通饰物",hand,False)):
         before=json.loads(json.dumps(doc));before["props"][1]["wear"][0].update(joint=side,surfaceGrip=grip)
         path=models.parent/(case+".director");write(path,before)
         launch(state,path,case);w=PlayerWindow(state["pid"])

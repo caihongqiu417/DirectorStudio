@@ -5,7 +5,7 @@
 \hypersetup{unicode,pdflang={zh-CN},colorlinks=true,urlcolor=teal,pdftitle={导演片场 · 玩家上手手册}}
 \pagecolor[HTML]{FAFAF7}\color{ink}
 \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\small\color{muted}导演片场\quad Windows 客户端\quad 07}
+\fancyfoot[L]{\small\color{muted}导演片场\quad Windows 客户端\quad 08}
 \fancyfoot[R]{\small\color{muted}玩家上手手册 \quad\thepage}
 \setlength{\footskip}{8mm}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}
 \graphicspath{{figures/}}
@@ -50,6 +50,26 @@
 点左栏「粘贴双人对白本」，选甲、乙。每行写一句，用「甲」和「乙」标出说话者。右边会列出每句起止帧。调语速与停顿，读过一遍，再写入时间线。
 
 开启「试读字幕」，边播边看台词有没有被切镜截断。有配音时，再逐句关联录音、校口型。
+\end{minipage}\newpage
+\titleline{让胸先转，手臂再跟上}{局部姿势、作品帧、表演对照}
+\noindent\guidepanel{joint-curve08.jpg}{第 14 帧。金色是右上臂，灰色是胸椎。手臂比整段晚 4 帧起动，先向反方向预备。}
+在演员的「姿势」里选一个已设好关节角度的姿势，点「各关节起势与收势」。选右上臂，点「晚 1 帧」四次，让胸先转。想改抬手的快慢，再点「单独编辑这条曲线」。
+
+把播放头移到要改的时刻，点「在播放头设点」。拖动方点，或填写「作品帧」和「姿势倍数」，点「应用控制点」。「作品帧」对应底部时间尺。例如这里填 14，就改第 14 帧的手臂。
+\end{minipage}\hfill\guidepanel{joint-three-frames08.jpg}{同一机位，从左至右是第 18、20、22 帧。上排各关节同起同收，下排右臂先落后，再抬过原来的高度。}
+整段峰值权重为 1 时，倍数 0 保留源动作，1 加上设好的关节角度。负值让手先向相反方向摆，大于 1 让手越过目标。越过后再回到 1，就能看见收势。
+
+点「看三帧表演对照」，换着看相隔 1、2 或 4 帧的手和躯干。点帧号可定位，再返回曲线微调。这条曲线只控制已设的关节转角。步子、重心或整段表演需要改变时，回到「表演」换源动作或另排姿势。
+\end{minipage}\newpage
+\titleline{让演员拿住自己导入的杯子}{模型表面、握向、持握穿戴}
+\noindent\guidepanel{pick-cup08.jpg}{从空工程添加一位演员和一个真实尺寸的杯子。握点近景把杯柄放大，方便点到弯曲的表面。}
+左侧点「添加演员」，再点「导入道具模型」选择自己的杯子。选中杯子，在属性首行点「拿在手里」，选演员和左手或右手。在近景里点杯把上希望掌心贴住的一处。看不到内侧时，点「左转 45°」或「右转 45°」。
+
+点「点第二处定向」，沿杯把再点一点，或直接填「绕法线」转角。选握型、调强度和掌面间隙，点「试戴当前数值」。转动握点近景不会改写拍摄机位。
+\end{minipage}\hfill\guidepanel{hold-cup08.jpg}{志乃用左手提着空杯。把手腕从裙边移开后，杯柄和伸进弧内的手指都能在这个角度看清。}
+填写开始帧和结束帧，点「确认持握」。首尾两帧都属于这段。选中道具，在底部「持握穿戴」拖条的中段可整体平移，拖端点可裁切。同一只手要给下一件道具留出时间。回到「拿在手里」可换手、重选握点或删除。
+
+看掌面间隙时，留意界面写的是「蒙皮掌面」还是「骨架参照」。只有腕骨的手能摆放道具，弯指需要对应指骨。指尖与衣袖是否穿过杯子要换角度看，必要时用「在视口摆手腕」把手移到衣服外。用「打包可编辑作品」可把杯子和持握段一起带走。
 \end{minipage}\newpage
 \titleline{让演员绕过去，再扶住桌面}{走位、接点、交互}
 \leftphoto{surface.jpg}{桌面上的标记来自实际三角形。替换布景后，可以为演员原来引用的扶点重新标记表面。}\startcopy
