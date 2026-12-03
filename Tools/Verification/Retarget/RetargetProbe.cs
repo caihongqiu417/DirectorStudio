@@ -141,6 +141,7 @@ public sealed class RetargetProbe:MonoBehaviour
             app.Seek(frame);for(int i=0;i<4;i++)if(app.Stage.TryFingerContact(h.id,i<2,i%2,out var r))
                 result.tipFrames.Add(new TipFrame{frame=frame,digit=ids[i],weight=r.weight,error=r.error,target=r.target,tip=r.tip});
             if(frame==58||frame==63||frame==65||frame==75)Photo(Path.Combine(directory,"作品-第"+frame+"帧.png"));
+            if(frame==82)Photo(Path.Combine(directory,"尾镜-第82帧原画幅.png"),app.Project.canvasWidth,app.Project.canvasHeight);
         }
         app.Seek(85);app.Seek(63);
         for(int i=0;i<4;i++){
@@ -153,7 +154,9 @@ public sealed class RetargetProbe:MonoBehaviour
             var rig=app.GetComponent<SetDesigner>().PropTransform(h.prop);var savedRot=rig.rotation;
             Check("随持有手转动，第82帧收方食指仍贴面点 / m",held.error,.003f);
             h.followHolderRotation=false;app.Seek(82);app.Stage.TryFingerContact(h.id,false,1,out var worldFixed);
-            Check("同帧锁世界朝向的指尖误差记录 / m",worldFixed.error,10f);
+            // 此样例收手时演员翻转罗盘。1 厘米足以让指尖明显脱离原有面点。
+            Check("本例收手后锁世界朝向比随手旋转至少多 1 厘米 / m",worldFixed.error-held.error,.01f,false,
+                "锁世界 "+(worldFixed.error*1000).ToString("F3")+" mm；随手 "+(held.error*1000).ToString("F3")+" mm");
             h.followHolderRotation=true;app.Seek(48);app.Seek(92);app.Seek(82);
             Check("跨交接倒拖后道具朝向 / 度",Quaternion.Angle(savedRot,rig.rotation),.04f);
         }
@@ -163,10 +166,10 @@ public sealed class RetargetProbe:MonoBehaviour
         app.Seek(63);app.Stage.TryFingerContact(h.id,false,1,out var unreachable);
         Check("超出指长的接点留下真实误差 / m",unreachable.error,.50f,false);PropSockets.Set(prop,original);
     }
-    void Photo(string path)
+    void Photo(string path,int width=800,int height=360)
     {
         var cam=app.Stage.FilmCamera;var active=RenderTexture.active;var output=cam.targetTexture;var rect=cam.rect;
-        var rt=RenderTexture.GetTemporary(800,360,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        var rt=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
         var image=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
         try{
             cam.targetTexture=rt;cam.rect=new Rect(0,0,1,1);cam.Render();RenderTexture.active=rt;

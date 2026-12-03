@@ -311,6 +311,7 @@ public sealed partial class DirectorWorkbench
     }
     void PropInspector(DirectorDeskColumn c,StageProp p)
     {
+        PropVisibilityInspector(c,p);
         EnsembleInspector(c,p);
         WearInspector(c,p);
         ClothInspector(c,p);

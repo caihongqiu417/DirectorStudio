@@ -138,11 +138,17 @@ def main():
                                    (project["actors"][1],"Left",(-12.5,-12.5,-62.5),24)]:
         actor["poses"]=[dict(id="align"+side,name="手腕贴向盘面",start=49,fadeIn=14,hold=hold,fadeOut=8,weight=1,
                              joints=[dict(joint=side+"Hand",degrees=v(*angles))])]
+    receiver=project["actors"][1]
+    receiver["poses"].append(dict(id="studyCompass",name="接住后收至腰前",start=64,fadeIn=8,hold=15,fadeOut=0,weight=1,
+        joints=[dict(joint=bone,degrees=v(*angle)) for bone,angle in [
+            ("LeftUpperArm",(-32,8,1)),("LeftForearm",(-24,-5,65)),("LeftHand",(5,-51,44)),("Head",(19,0,-3))]]))
     project["actors"][0]["face"]=[dict(frame=f,lookAt="receiver",eyesOnly=True,eyePitch=p,smile=s,blink=b) for f,p,s,b in
                                 [(0,-3,.04,0),(18,-5,.06,0),(36,-9,.1,0),(48,-10,.11,.05),(65,-16,.1,0),(86,-3,.18,0)]]
     project["actors"][1]["face"]=[dict(frame=f,lookAt="giver",eyesOnly=True,eyePitch=p,smile=s,blink=b) for f,p,s,b in
                                 [(0,2,.04,0),(25,1,.05,0),(38,-4,.05,.02),(40,-6,.05,.85),
-                                 (43,-10,.09,0),(63,-16,.13,0),(86,1,.26,0)]]
+                                 (43,-10,.09,0),(63,-16,.13,0),(73,-24,.15,0),(86,-27,.23,0)]]
+    for key in receiver["face"]:
+        if key["frame"]>=73:key["lookAt"]=""
     project["contacts"][0].update(start=37,hand="Left",socket="nearEdge",fadeIn=6,hold=4,fadeOut=4)
     project["handoffs"][0].update(carryStart=0,frame=63,carryEnd=-1,approach=14,release=14,
                                    fixedPoint=True,worldPoint=v(-.01,1.23,-.18),giverGripPose="Hold",giverGripWeight=.52,
@@ -155,8 +161,8 @@ def main():
         shot("罗盘 · 双手合上",46,(-.28,1.52,-1.48),(-.015,1.26,-.12),57,1.43)]
     tail=project["shots"][-1]["keys"]
     tail.append(dict(tail[0],frame=63,ease=True))
-    tail.append(dict(frame=82,position=v(-.36,1.13,-1.27),aim=v(-.16,.88,.29),focal=53,
-                     focus=1.60,aperture=8,roll=0,ease=True))
+    tail.append(dict(frame=82,position=v(-.42,1.44,-1.86),aim=v(-.27,1.29,-.10),focal=47,
+                     focus=1.83,aperture=8,roll=0,ease=True))
     (EXAMPLES/"BvhExchange.director").write_text(json.dumps(project,ensure_ascii=False,indent=2)+"\n","utf-8")
     print(sha, len(data))
 

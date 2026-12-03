@@ -98,6 +98,10 @@ def run(exe,example,out):
         x=round(292+700*(exchange["frame"]+.5)/packed["duration"])
         click(win,x,656);time.sleep(.6)
         win.capture(out/"收件端交接帧.png")
+        tail=packed["shots"][-1]["keys"][-1]
+        x=round(292+700*(tail["frame"]+.5)/packed["duration"])
+        click(win,x,656);time.sleep(.6)
+        win.capture(out/"收件端尾镜落点.png")
     finally:
         close(state)
 
@@ -116,7 +120,7 @@ def run(exe,example,out):
           "package":str(pack),"sha256":digest(pack),"bytes":pack.stat().st_size,"zipEntries":files,"resources":hashes,
           "timeline":{"fps":packed["fps"],"frames":packed["duration"],"actors":[a["asset"] for a in packed["actors"]],
                       "shots":[[s["start"],s["name"]] for s in packed["shots"]],
-                      "finalCameraKeyFrames":[k["frame"] for k in packed["shots"][-1]["keys"]]},
+                      "finalCameraKeyFrames":[k["frame"] for k in packed["shots"][-1]["keys"]],"lastCameraKey":tail},
           "handoff":exchange,"tableSocket":socket,"fingertipSockets":fingertips,"contact":packed["contacts"][0],"reference":packed["look"]["reference"],
           "sourceMotion":packed["importedMotions"],"openedCopy":str(target),"completeReopenedDocumentEqualsPack":True}
     write(out/"作品包异地复开.json",note)

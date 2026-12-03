@@ -51,7 +51,7 @@ public sealed partial class DirectorApp : MonoBehaviour
             if (args[i].EndsWith(".director",StringComparison.OrdinalIgnoreCase) && File.Exists(args[i]))
             { OpenPath(args[i]); break; }
         }
-        if(TryCommandCloth(args))return;
+        if(TryCommandCloth(args)||TryCommandPropVisibility(args))return;
         for (int i=1;i+2<args.Length;i++)
         {
             if (args[i] != "--render" && args[i]!="--trace-movie" && args[i]!="--trace-still" && args[i]!="--exr-sequence" && args[i]!="--animatic" && args[i]!="--pose-contours") continue;

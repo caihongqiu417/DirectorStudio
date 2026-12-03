@@ -14,6 +14,8 @@ Windows 客户端的「表演 → 导入 BVH 动作」读入单副人形骨架�
 
 ## 验证导演操作
 
-[player_import.py](player_import.py) 操作独立窗口，从新工程导入、设映射并重新打开作品包。[check_cut_window.py](check_cut_window.py) 点击两个真实切点，将切后一帧存为参考，再按工程中的 SHA-256 校验图片。[check_handoff_window.py](check_handoff_window.py) 点选交接位置，测试手臂够得到和超出可达范围时的持有人，再保存、撤销和重做。[compass_package.py](compass_package.py) 复查罗盘、参考图和外部动作的作品包收发。
+[player_import.py](player_import.py) 操作独立窗口，从新工程导入、设映射并重新打开作品包。[check_cut_window.py](check_cut_window.py) 点击两个真实切点，拖动划像分界并比较两侧的实际像素，将切后一帧存为参考，再按工程中的 SHA-256 校验图片。[check_handoff_window.py](check_handoff_window.py) 点选交接位置，测试手臂够得到和超出可达范围时的持有人，再保存、撤销和重做。[compass_package.py](compass_package.py) 复查罗盘、参考图和外部动作的作品包收发。
+
+从收件人另存后的工程导出「三镜连续排演.mp4」。在项目根目录运行 `python -X utf8 Tools/Verification/Mocap/check_film.py <作品包验收目录>`，将视频帧数、帧率、路径追踪日志与原工程逐项核对，并用 FFmpeg 完整解码一次。结果写在同目录的「成片逐帧复核.json」。
 
 窗口验证使用独立用户缓存和工程副本。对着给定数据的骨点、实拍和两份保存结果判断功能；手部网格的观感仍应在具体演员和镜头下检查。

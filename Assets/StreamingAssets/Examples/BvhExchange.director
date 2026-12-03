@@ -180,11 +180,19 @@
           "blink": 0
         },
         {
-          "frame": 86,
-          "lookAt": "giver",
+          "frame": 73,
+          "lookAt": "",
           "eyesOnly": true,
-          "eyePitch": 1,
-          "smile": 0.26,
+          "eyePitch": -24,
+          "smile": 0.15,
+          "blink": 0
+        },
+        {
+          "frame": 86,
+          "lookAt": "",
+          "eyesOnly": true,
+          "eyePitch": -27,
+          "smile": 0.23,
           "blink": 0
         }
       ],
@@ -204,6 +212,49 @@
                 "x": -12.5,
                 "y": -12.5,
                 "z": -62.5
+              }
+            }
+          ]
+        },
+        {
+          "id": "studyCompass",
+          "name": "接住后收至腰前",
+          "start": 64,
+          "fadeIn": 8,
+          "hold": 15,
+          "fadeOut": 0,
+          "weight": 1,
+          "joints": [
+            {
+              "joint": "LeftUpperArm",
+              "degrees": {
+                "x": -32,
+                "y": 8,
+                "z": 1
+              }
+            },
+            {
+              "joint": "LeftForearm",
+              "degrees": {
+                "x": -24,
+                "y": -5,
+                "z": 65
+              }
+            },
+            {
+              "joint": "LeftHand",
+              "degrees": {
+                "x": 5,
+                "y": -51,
+                "z": 44
+              }
+            },
+            {
+              "joint": "Head",
+              "degrees": {
+                "x": 19,
+                "y": 0,
+                "z": -3
               }
             }
           ]
@@ -306,17 +357,17 @@
         {
           "frame": 82,
           "position": {
-            "x": -0.36,
-            "y": 1.13,
-            "z": -1.27
+            "x": -0.42,
+            "y": 1.44,
+            "z": -1.86
           },
           "aim": {
-            "x": -0.16,
-            "y": 0.88,
-            "z": 0.29
+            "x": -0.27,
+            "y": 1.29,
+            "z": -0.1
           },
-          "focal": 53,
-          "focus": 1.6,
+          "focal": 47,
+          "focus": 1.83,
           "aperture": 8,
           "roll": 0,
           "ease": true
