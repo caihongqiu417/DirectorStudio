@@ -18,7 +18,7 @@ internal sealed partial class TraceScene : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     struct VertexColors {public Color a,b,c;}
     [StructLayout(LayoutKind.Sequential)]
-    struct Lamp { public Vector4 pos,color,dir; }
+    struct Lamp { public Vector4 pos,color,dir,halfRight,halfUp; }
     sealed class Part
     {
         public Renderer renderer;
@@ -294,7 +294,17 @@ internal sealed partial class TraceScene : IDisposable
             if(!sun&&l.type!=LightType.Point&&l.type!=LightType.Spot)continue;
             Color tint=l.color.linear;
             var studio=l.GetComponent<StudioLightSize>();
-            lamps.Add(new Lamp{pos=Pack(l.transform.position,sun?0:1),color=new Vector4(tint.r,tint.g,tint.b,(studio!=null?studio.intensity:l.intensity)*(sun?3f:4f)),dir=Pack(-l.transform.forward,sun?.012f:(studio!=null?studio.radius:.09f))});
+            bool rectangular=studio!=null && studio.rectangular;
+            var lamp=new Lamp{
+                pos=Pack(l.transform.position,rectangular?2:sun?0:1),
+                color=new Vector4(tint.r,tint.g,tint.b,(studio!=null?studio.intensity:l.intensity)*(sun?3f:4f)),
+                dir=Pack(-l.transform.forward,sun?.012f:(studio!=null?studio.radius:.09f))
+            };
+            if(rectangular){
+                lamp.halfRight=Pack(l.transform.right*(studio.width*.5f),0);
+                lamp.halfUp=Pack(l.transform.up*(studio.height*.5f),0);
+            }
+            lamps.Add(lamp);
         }
         lampBuffer?.Release();lampBuffer=Buffer(lamps.ToArray());s.SetBuffer(k,"_Lights",lampBuffer);s.SetInt("_LightCount",lamps.Count);
     }

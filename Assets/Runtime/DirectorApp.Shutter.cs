@@ -22,10 +22,13 @@ public sealed partial class DirectorApp
         var start=ShutterCamera.Read(cam,aspect);var end=start;
         float fraction=Mathf.Clamp(doc.shutterAngle,0,360)/360f;
         if(frame+1>=doc.duration || doc.ShotAt(frame)!=doc.ShotAt(frame+1) || doc.StageAt(frame)!=doc.StageAt(frame+1))fraction=0;
+        float seaPhase=WeatherPerformance.SeaPhase(doc,frame);
         pathScene.SampleEndPose(fraction,()=>{
             EvaluateScene(doc,frame+1);
             end=ShutterCamera.Read(cam,aspect);
         },()=>EvaluateScene(doc,frame));
+        tracer.SetVector("_SeaWindCurve",WeatherPerformance.SeaShutterWind(doc,frame,fraction));
+        tracer.SetVector("_SeaExposure",new Vector4(seaPhase,fraction/Mathf.Max(1,doc.fps),0,0));
         tracer.SetVector("_Origin",start.position);tracer.SetVector("_Forward",start.forward);
         tracer.SetVector("_Right",start.right);tracer.SetVector("_Up",start.up);tracer.SetVector("_Lens",start.lens);
         tracer.SetVector("_OriginEnd",Vector3.Lerp(start.position,end.position,fraction));

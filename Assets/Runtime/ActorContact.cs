@@ -60,6 +60,7 @@ public sealed class ContactArm
         return d<=a+b+.0005f && d>=Mathf.Abs(a-b)-.0005f;
     }
     public void Solve(Vector3 target,float weight,Vector3 outside)=>SolveArm(target,weight,outside,false);
+    internal void PlaceWrist(Vector3 target,Vector3 outside,float elbowDegrees)=>SolveArm(target,1,outside,true,elbowDegrees);
     public void TouchSurface(Vector3 target,Vector3 surfaceNormal,float weight,Vector3 outside)
     {
         if(weight<=0)return;
@@ -69,7 +70,7 @@ public sealed class ContactArm
         SolveArm(target-aim*offset,weight,outside,true);
         hand.rotation=aim;
     }
-    void SolveArm(Vector3 target,float weight,Vector3 outside,bool targetWrist)
+    void SolveArm(Vector3 target,float weight,Vector3 outside,bool targetWrist,float elbowDegrees=0)
     {
         if(weight<=0)return;
         Vector3 a=shoulder.position,b=elbow.position,c=targetWrist?hand.position:Palm,delta=target-a;
@@ -80,6 +81,8 @@ public sealed class ContactArm
         var pole=Vector3.ProjectOnPlane(b-a,forward);
         if(pole.sqrMagnitude<.000002f)pole=Vector3.ProjectOnPlane(outside,forward);
         if(pole.sqrMagnitude<.000002f)pole=Vector3.ProjectOnPlane(Vector3.up,forward);
+        if(pole.sqrMagnitude<.000002f)pole=Vector3.ProjectOnPlane(Vector3.right,forward);
+        if(elbowDegrees!=0)pole=Quaternion.AngleAxis(elbowDegrees,forward)*pole;
         float along=(upper*upper-lower*lower+clamped*clamped)/(2*clamped);
         var desiredElbow=a+forward*along+pole.normalized*Mathf.Sqrt(Mathf.Max(0,upper*upper-along*along));
         var desiredPalm=a+forward*clamped;

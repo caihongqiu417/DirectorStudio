@@ -310,6 +310,7 @@ public sealed partial class DirectorWorkbench
     }
     void PropInspector(DirectorDeskColumn c,StageProp p)
     {
+        EnsembleInspector(c,p);
         WearInspector(c,p);
         ClothInspector(c,p);
         Section(c,p.name);if(B(c.Row(29),"用摄影机对准模型"))FrameProp(p);

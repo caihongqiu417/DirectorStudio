@@ -60,6 +60,8 @@ public sealed partial class SetDesigner : MonoBehaviour
             WeatherPerformance.Sample(s,frame-WeatherPerformance.Start(project,frame),out weather.hour,out weather.intensity,out weather.rain,out weather.wind);
         }
         EvaluateWeather(weather,frame/(float)Mathf.Max(1,project.fps),project.LookAt(frame));
+        Shader.SetGlobalFloat("_DirectorSeaPhase",WeatherPerformance.SeaPhase(project,frame));
+        Shader.SetGlobalFloat("_DirectorCoastHalfWidth",CoastHalfWidth);
         UpdateTerrain(s);
         SyncProps(project.props,frame,s);
     }

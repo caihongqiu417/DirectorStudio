@@ -5,7 +5,7 @@
 \definecolor{ink}{HTML}{16292A}\definecolor{teal}{HTML}{22685B}\definecolor{muted}{HTML}{48615F}
 \pagecolor[HTML]{FAFAF7}\color{ink}
 \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\small\color{muted}导演片场\quad Windows 客户端\quad 05}
+\fancyfoot[L]{\small\color{muted}导演片场\quad Windows 客户端\quad 06}
 \fancyfoot[R]{\small\color{muted}玩家上手手册 \quad\thepage}
 \setlength{\footskip}{8mm}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}
 \graphicspath{{figures/}}
@@ -13,6 +13,7 @@
 \newcommand{\leftphoto}[2]{\noindent\begin{minipage}[t]{.624\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=103mm,keepaspectratio]{#1}\par\vspace{2mm}{\raggedright\small\color{muted}#2\par}\end{minipage}}
 \newcommand{\startcopy}{\hfill\begin{minipage}[t]{.349\textwidth}\vspace{0pt}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}\linespread{1.12}\selectfont}
 \newcommand{\hint}[1]{\par\noindent{\color{teal}\bfseries #1}\par}
+\newcommand{\guidepanel}[2]{\begin{minipage}[t]{.48\textwidth}\vspace{0pt}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}\noindent\parbox[c][70mm][c]{\linewidth}{\centering\includegraphics[width=\linewidth,height=69mm,keepaspectratio]{#1}}\par{\noindent\small\color{muted}#2\par}\vspace{1mm}}
 \begin{document}
 \titleline{从空工程排一场双人戏}{选角、布景、机位}
 \leftphoto{from-blank.jpg}{独立客户端实拍。两位演员、海港、三镜和对白均由空工程加入。底部是时间线，右侧是这句对白的口形。}\startcopy
@@ -40,6 +41,16 @@
 在时间线上添加对白，填字幕和说话者，导入 WAV。打开「对白口型轨 → 从 WAV 生成」，边听边校对口形种类、持续时间与强度。只有一个开口通道的演员能表现的口形较少。
 \par{\small\color{muted}Ellie © Blender Foundation / Blender Studio，CC BY 4.0。角色材质、毛发和源姿态经适配。完整署名和改动说明随包提供。\href{https://studio.blender.org/characters/ellie/v1/}{官方角色页}。}
 \end{minipage}\newpage
+\titleline{在拍摄画面上排手势和对白}{手腕定姿、对白本}
+\noindent\guidepanel{wrist.jpg}{实际导入的 Sakurada Fumiriya（pixiv，CC0）。十字标记是腕点目标。}
+在演员「姿势」中点「在视口摆手腕」，选左手或右手。把腕点拖到希望的位置。切到另一个机位前，可以用「近／远 5 厘米」调前后关系，用「肘弯」调整肘尖的朝向。
+
+觉得轮廓合适，点「写入当前帧姿势」。在普通姿势轨里可以继续改进入与退出的时间。红色连线表示手腕与目标仍有距离，先把目标往肩部移。腕点需要模型提供可映射的上臂、前臂和腕骨。
+\end{minipage}\hfill\guidepanel{dialogue.jpg}{写入前的三句台词。右栏同时标出演员和这句的起止帧。}
+点左栏「粘贴双人对白本」，选甲、乙。每行写一句，用「甲」和「乙」标出说话者。右边会列出每句起止帧。调语速与停顿，读过一遍，再写入时间线。
+
+开启「试读字幕」，边播边看台词有没有被切镜截断。有配音时，再逐句关联录音、校口型。
+\end{minipage}\newpage
 \titleline{让演员绕过去，再扶住桌面}{走位、接点、交互}
 \leftphoto{surface.jpg}{桌面上的标记来自实际三角形。替换布景后，可以为演员原来引用的扶点重新标记表面。}\startcopy
 在「走位 → 规划绕障走位」指定终点、到达帧及要绕开的布景。先看预览，再应用。结果是普通走位关键帧，可改，也能交给步态匹配选动作。窄门能否走过取决于演员半径。会移动的障碍物需要另外安排时机。
@@ -59,6 +70,16 @@
 在「物理与互动 → 屈肘 · 关节驱动修形」选择骨点和作者雕好的形态，调开始角、峰值角和强度。锁定同一帧开关驱动，观察肌腹与肘窝的轮廓。
 
 旗布示例里可以调固定边、风速、拉伸和弯曲，再烘焙。发梢可以沿原有骨链做次级运动。反复拖过转身和停住的时刻，判断衣料与头发应该跟得紧一些，还是多摆一拍。
+\end{minipage}\newpage
+\titleline{让道具依次运动，给特写单独布光}{成组排演、矩形柔光箱}
+\noindent\guidepanel{ensemble.jpg}{五盏纸灯的起势相隔 6 帧。左栏可分别选中每一盏。}
+打开「数字艺术 → 海上纸灯 · 错峰排演」。第一盏纸灯已经排好两秒升空。选 5 件、每件延后 6 帧，看视口白点决定相邻间距，再点生成。左栏现在有五件道具，可以只让第三盏早飞几帧。
+
+把相邻转向改成 15° 可以排成弧线。用自己的模型时，先给第一件道具写位置、旋转或缩放键。每件副本都有独立编号和变换轨，模型文件共用。
+\end{minipage}\hfill\guidepanel{softbox.jpg}{固定演员、镜头、灯位和功率，只将矩形灯面旋转 90°。}
+打开「数字艺术 → 人像柔光箱 · 横竖对照」。在「片场灯光 · 摆灯」改矩形尺寸和朝向，用路径追踪校样看眼球反光和鼻影。实时视口可用于摆灯位，灯面形状对反光的影响在校样中判断。
+
+把灯绑定到所选镜头，再拖过切点。反打镜头可以有自己的补光，连续拖动时间线便能看出两张脸的亮度是否接得上。
 \end{minipage}\newpage
 \titleline{统一画风，带走可再编辑的作品}{画风、校样、输出}
 \leftphoto{looks.jpg}{同一组三镜按行对照画风。一起看肤色、阴影和天空，再决定哪一镜需要有意偏离。}\startcopy

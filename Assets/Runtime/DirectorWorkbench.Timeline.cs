@@ -25,6 +25,7 @@ public sealed partial class DirectorWorkbench
         if(B(new Rect(top.x,top.y,42,top.height),"回首"))m_App.Seek(0);
         if(B(new Rect(top.x+47,top.y,62,top.height),m_App.Playing?"暂停":"播放",false,true))m_App.TogglePlay();
         Text(new Rect(top.x+117,top.y,179,top.height),Frame+" / "+Last+" f    "+P.fps+" fps",m_Skin.Label);
+        if(P.dialogue.Count>0&&B(new Rect(top.xMax-249,top.y,80,top.height),"试读字幕",showDialoguePreview))showDialoguePreview=!showDialoguePreview;
         if(B(new Rect(top.xMax-164,top.y,78,top.height),"＋ 镜头"))AddShot();
         if(B(new Rect(top.xMax-82,top.y,82,top.height),"＋ 对白"))AddDialogue();
         int labelWidth=64;float ry=top.yMax+5;

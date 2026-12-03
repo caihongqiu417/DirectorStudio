@@ -4,6 +4,7 @@ using UnityEngine.Rendering;
 
 public sealed partial class SetDesigner
 {
+    internal const float CoastHalfWidth=57f;
     static Vector3 V(float x,float y,float z) => new Vector3(x,y,z);
     static float Range(System.Random r,float a,float b) => a+(b-a)*(float)r.NextDouble();
 
@@ -59,7 +60,7 @@ public sealed partial class SetDesigner
             float z=Mathf.Lerp(-40,32,j/(float)nz);
             for(int i=0;i<=nx;i++)
             {
-                float u=i*2f/nx-1,x=Mathf.Sign(u)*Mathf.Pow(Mathf.Abs(u),1.32f)*57;
+                float u=i*2f/nx-1,x=Mathf.Sign(u)*Mathf.Pow(Mathf.Abs(u),1.32f)*CoastHalfWidth;
                 float edge=ShoreEdge(x,phase);
                 float tide=Mathf.SmoothStep(0,1,Mathf.InverseLerp(edge-4.0f,edge+2.6f,z));
                 float offshore=Mathf.Max(0,z-edge-1.3f);

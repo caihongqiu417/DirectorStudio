@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
-using UnityEditor.SceneManagement;
 using UnityEngine;
 
 public static class DirectorBuild
@@ -10,9 +9,7 @@ public static class DirectorBuild
     public static void Windows()
     {
         PrepareActors.Run();
-        var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        new GameObject("导演工作台").AddComponent<DirectorApp>();
-        EditorSceneManager.SaveScene(scene, "Assets/Director.unity");
+        // 入口场景随源码保存。重复构建直接使用它，保留工作台对象与组件的文件编号。
         PlayerSettings.companyName = "Director Studio";
         PlayerSettings.productName = "导演片场";
         PlayerSettings.fullScreenMode = FullScreenMode.Windowed;

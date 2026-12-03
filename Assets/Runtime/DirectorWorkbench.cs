@@ -12,7 +12,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
 {
     enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps }
     enum Place { None, Move, Actor, Prop, Socket, RouteGoal }
-    enum Modal { None, Cast, New, Clip, Examples, Angles }
+    enum Modal { None, Cast, New, Clip, Examples, Angles, DialogueScript }
     DirectorApp m_App;
     DirectorProject m_ShownProject;
     DirectorWorkbenchSkin m_Skin;
@@ -52,7 +52,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     static void Fill(Rect r,Color color) => DirectorWorkbenchSkin.Fill(r,color);
 
     void Awake(){m_App=GetComponent<DirectorApp>();}
-    void OnDestroy(){CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
+    void OnDestroy(){EndWrist();CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
     void Remember(string message){m_Hint=message;m_HintUntil=Time.unscaledTime+5;}
     void Select(View v,string id="",bool clear=true)
     {
@@ -97,6 +97,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     void OnGUI()
     {
         if(m_App==null||m_App.Project==null)return;
+        if(wristOpen&&(m_View!=View.Cast||m_Tab!="姿势"||wristDraft!=null&&(wristDraft.actor!=Actor||!m_App.CurrentWristPose(wristDraft))))EndWrist();
         if(m_ShownProject!=P){
             m_ShownProject=P;m_Trails=null;m_Drafts.Clear();m_Place=Place.None;m_StageCue=-1;
             if(routeOpen&&routeActor!=Actor){CancelRoute();routeOpen=false;}
@@ -126,6 +127,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
                     if(B(new Rect(m_Width-242,12,108,30),m_ShowTrace?"查看实时":"查看校样",m_ShowTrace))m_ShowTrace=!m_ShowTrace;
                 }
                 if(storyboardView!=0)ShowAnimatic(m_Film);
+                DrawDialoguePreview();
                 if(B(new Rect(m_Width-126,12,112,30),"返回工作台"))m_Bare=false;
                 return;
             }
@@ -185,6 +187,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
             foreach(var p in P.props.ToArray())if(B(c.Row(27,3),p.name,m_View==View.Prop&&p==Prop))Select(View.Prop,p.id);
             Section(c,"对白  "+P.dialogue.Count);
             if(B(c.Row(),"＋ 写对白"))AddDialogue();
+            if(B(c.Row(),"粘贴双人对白本"))OpenDialogueScript();
             foreach(var d in P.dialogue.ToArray())if(B(c.Row(26,3),(d.start+" f　"+DialogueLabel(d)),m_View==View.Dialogue&&d==Cue)){
                 Select(View.Dialogue,d.id);m_App.Seek(d.start);}
         }else{
@@ -223,7 +226,8 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(string.IsNullOrEmpty(msg))msg=P.actors.Count==0?"从左侧添加演员，在下方时间线安排第一镜。":"拖动时间尺回看当前场次。";
         TraceTools(top);
         if(P.boards.Count>0&&B(new Rect(top.xMax-320,top.y+5,103,28),storyboardView==0?"看动态分镜":storyboardView==1?"并看分镜 / 3D":"回到 3D",storyboardView>0))storyboardView=(storyboardView+1)%3;
-        if(storyboardView==0){ModuleOverlay();SilhouetteOverlay();TrailOverlay();}else ShowAnimatic(m_Film);
+        if(storyboardView==0){ModuleOverlay();EnsembleOverlay();SilhouetteOverlay();TrailOverlay();}else ShowAnimatic(m_Film);
+        DrawDialoguePreview();
         if(P.actors.Count==0&&P.props.Count==0&&P.shots.Count==0 && !m_App.ImportingModel && !m_App.Tracing && !m_ShowTrace && m_View==View.Project){
             var row=new Rect(m_Film.center.x-205,m_Film.yMax-56,410,34);
             if(B(Part(row,0,3),"排第一场戏",false,true)){m_CastFamily="全部";m_Modal=Modal.Cast;}
@@ -236,6 +240,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         CameraGuides(foot);
         if(storyboardView==2)boardWipe=GUI.HorizontalSlider(new Rect(foot.center.x-60,foot.y+8,120,18),boardWipe,.04f,.96f);
         if(m_ShowTrace||storyboardView!=0)return;
+        if(WristViewport())return;
         DrawRoutePreview();ViewportTerrain();ViewportCamera();
         if(m_Place==Place.Socket){ViewportSocket();return;}
         ViewportActors();
@@ -260,6 +265,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         Fill(new Rect(0,0,m_Width,m_Height),new Color(0,0,0,.62f));
         if(m_Modal==Modal.Examples){ExampleDialog();return;}
         if(m_Modal==Modal.Angles){AngleDialog();return;}
+        if(m_Modal==Modal.DialogueScript){DialogueScriptDialog();return;}
         var assets=m_App.Stage==null?new string[0]:m_App.Stage.ActorAssets().OrderBy(a=>a=="Knight"||a=="Mage"||a=="Puppet"?1:0).ToArray();
         float h=m_Modal==Modal.New?159:m_Modal==Modal.Clip?Mathf.Min(490,m_Height-45):Mathf.Min(m_Height-60,157+36*assets.Length);
         var r=new Rect((m_Width-390)/2,(m_Height-h)/2,390,h);Surface(r);
@@ -303,6 +309,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     void HandleKeys()
     {
         Event e=Event.current;if(e.type!=EventType.KeyDown)return;
+        if(e.keyCode==KeyCode.Escape&&wristOpen){EndWrist();e.Use();return;}
         if(e.keyCode==KeyCode.Escape){if(m_Modal==Modal.Angles)ClearAngles();if(m_Modal!=Modal.None)m_Modal=Modal.None;else if(m_Bare)m_Bare=false;else m_Place=Place.None;e.Use();return;}
         if(m_Modal!=Modal.None||m_App.Exporting)return;
         if((e.control||e.command)&&e.keyCode==KeyCode.S){if(e.shift)m_App.SaveAs();else m_App.Save();e.Use();return;}

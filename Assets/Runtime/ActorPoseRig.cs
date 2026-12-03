@@ -31,7 +31,7 @@ public class ActorPoseKey
 }
 
 /* 给演员已有的骨架播放叠加局部姿势。仅列出模型真有的骨骼，绑定轴以角色解剖朝向校准。 */
-public sealed class ActorPoseRig
+public sealed partial class ActorPoseRig
 {
     sealed class Joint
     {

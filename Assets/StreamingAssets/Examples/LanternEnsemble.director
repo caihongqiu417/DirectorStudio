@@ -1,0 +1,145 @@
+{
+  "version": 1,
+  "title": "海上纸灯",
+  "duration": 85,
+  "fps": 24,
+  "canvasWidth": 1280,
+  "canvasHeight": 720,
+  "pictureSamples": 96,
+  "movieSamples": 40,
+  "rayBounces": 5,
+  "shutterAngle": 120,
+  "stage": {
+    "set": "Harbor",
+    "seed": 17,
+    "hour": 19,
+    "weather": "Dusk",
+    "intensity": 0.88,
+    "wind": 0.22
+  },
+  "look": {
+    "name": "蓝调时刻",
+    "atmosphere": 0.35,
+    "airDensity": 0.016,
+    "environmentEV": 0.23,
+    "protectSkin": 0,
+    "airTint": {
+      "r": 0.38,
+      "g": 0.49,
+      "b": 0.61,
+      "a": 1
+    },
+    "nodes": [
+      {
+        "kind": "Saturation",
+        "amount": -0.12,
+        "enabled": true
+      }
+    ]
+  },
+  "shots": [
+    {
+      "id": "bay",
+      "name": "隔水望灯",
+      "start": 0,
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 1.5,
+            "y": 1.45,
+            "z": 17.4
+          },
+          "aim": {
+            "x": -2.0,
+            "y": 1.62,
+            "z": 12.1
+          },
+          "focal": 38,
+          "focus": 6.35,
+          "aperture": 7.1,
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "lantern",
+      "name": "星纹纸灯",
+      "asset": "glb:2507a871a5d16af27b7ecce84fd36da83ca842c3b3238510fef631083993c473",
+      "position": {
+        "x": -3.6,
+        "y": 0.1,
+        "z": 12.0
+      },
+      "rotation": {
+        "x": 0,
+        "y": -12,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "motion": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -3.6,
+            "y": 0.1,
+            "z": 12.0
+          },
+          "rotation": {
+            "x": 0,
+            "y": -12,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "curve": "Bezier",
+          "outHandle": {
+            "x": -0.09,
+            "y": 0.18,
+            "z": 0.12
+          }
+        },
+        {
+          "frame": 48,
+          "position": {
+            "x": -3.28,
+            "y": 2.35,
+            "z": 12.42
+          },
+          "rotation": {
+            "x": 5,
+            "y": 57,
+            "z": -4
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "inHandle": {
+            "x": -0.22,
+            "y": -0.54,
+            "z": 0.08
+          },
+          "curve": "Smooth"
+        }
+      ]
+    }
+  ],
+  "actors": [],
+  "dialogue": [],
+  "stageCues": [],
+  "lamps": [],
+  "publication": {
+    "description": "选中第一盏灯，在成组排演中试改间隔和延迟，再逐件改动作。"
+  }
+}

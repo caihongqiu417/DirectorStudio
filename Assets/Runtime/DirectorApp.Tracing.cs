@@ -85,6 +85,12 @@ public sealed partial class DirectorApp
     {
         BindShutter(doc,frame,Stage.FilmCamera);
         pathScene.Bind(tracer,traceKernel);
+        Texture seaSlopes=scenery.WaveSlopes;
+        if(!seaSlopes)seaSlopes=Texture2D.grayTexture;
+        tracer.SetTexture(traceKernel,"_SeaSlopes",seaSlopes);
+        tracer.SetFloat("_SeaSlopesWidth",seaSlopes.width);
+        tracer.SetFloat("_SeaCoastPhase",Shader.GetGlobalFloat("_DirectorCoastPhase"));
+        tracer.SetFloat("_SeaCoastHalfWidth",SetDesigner.CoastHalfWidth);
         tracer.SetInt("_Width",pathAccum.width);tracer.SetInt("_Height",pathAccum.height);
         tracer.SetInt("_Bounces",Mathf.Clamp(PathBounces,1,12));tracer.SetInt("_Frame",frame);tracer.SetInt("_Salt",doc.StageAt(frame).seed);
         Texture env=scenery.EnvironmentMap;

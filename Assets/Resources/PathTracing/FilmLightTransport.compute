@@ -5,7 +5,7 @@
 struct Tri { float4 a, b, c, na, nb, nc, meta; };
 struct Node { float3 lo; int left; float3 hi; int count; };
 struct Mat { float4 baseColor, emission, surface, maps, uv, extra, wrap, skin; };
-struct LightData { float4 posType, colorPower, dirRange; };
+struct LightData { float4 posType, colorPower, dirRange, halfRight, halfUp; };
 
 StructuredBuffer<Tri> _Triangles;
 struct VertexMotion {float3 a,b,c,na,nb,nc;};
@@ -29,6 +29,9 @@ StructuredBuffer<int> _Order;
 StructuredBuffer<Mat> _Materials;
 StructuredBuffer<LightData> _Lights;
 Texture2D<float4> _Environment;
+Texture2D<float4> _SeaSlopes;
+float _SeaSlopesWidth, _SeaCoastPhase, _SeaCoastHalfWidth;
+float4 _SeaExposure, _SeaWindCurve; // 开帧累计波相、快门秒数；风力多项式的四个系数
 SamplerState sampler_linear_repeat;
 RWTexture2D<float4> _Accum, _Display;
 
@@ -264,8 +267,9 @@ bool Visible(float3 p,float3 geometric,float3 dir,float limit,uint alphaSeed)
 
 //---------- 饰面、纹理与 GGX 镀层 ----------
 #include "../Cast/EyeOptics.cginc"
+#include "../Sets/SeaWaves.cginc"
 
-struct Surface {float3 color, emission, geometric, normal, f0; float rough,metal; bool water,front;};
+struct Surface {float3 color, emission, geometric, normal, f0; float rough,metal,foam; bool water,front;};
 
 Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
 {
@@ -280,6 +284,7 @@ Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
     s.geometric=s.front ? geom : -geom;
     s.normal=s.front ? interpolated : -interpolated;
     s.water=((int)mat.surface.w & 1)!=0;
+    s.foam=0;
     float2 uv=TexCoord(tri,w,mat);
     bool eye=((int)mat.surface.w & 16)!=0;
     if(eye){
@@ -332,11 +337,20 @@ Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
     }
     if (s.water)
     {
-        // 固定到世界坐标与剧情帧的细浪。相同帧重算得到同一片水面。
-        float phase=_Frame*.026;
-        float2 slope=float2(.050*cos(dot(p.xz,float2(3.7,1.8))+phase)+.022*cos(9.1*p.x-phase),
-                            .036*cos(dot(p.xz,float2(-2.1,4.3))-phase)+.020*cos(7.3*p.z+phase));
-        s.normal=SafeUnit(s.normal+float3(slope.x,0,slope.y),s.normal);
+        float u=_ShutterTime;float4 c=_SeaWindCurve;
+        float wind=c.x+u*(c.y+u*(c.z+u*c.w));
+        float t=_SeaExposure.x+_SeaExposure.y*u*(.3+c.x+u*(.5*c.y+u*(c.z/3+u*c.w*.25)));
+        float dist=distance(p,lerp(_Origin.xyz,_OriginEnd.xyz,u));
+        float fine=1-smoothstep(14,62,dist);
+        float2 uv1,uv2;SeaWaveUV(p.xz,t,uv1,uv2);
+        // 计算着色器没有屏幕导数。用像素在水面上的投影宽度选波纹 mip，避免远景细波跳动。
+        float pixels=2*lerp(_Lens.x,_LensEnd.x,u)*dist*_SeaSlopesWidth/(max(1,_Width)*max(.05,abs(dot(s.geometric,rd))));
+        float2 s1=_SeaSlopes.SampleLevel(sampler_linear_repeat,uv1,log2(max(1,pixels/13))).rg*2-1;
+        float2 s2=_SeaSlopes.SampleLevel(sampler_linear_repeat,uv2,log2(max(1,pixels/3.7))).rg*2-1;
+        float crest;
+        float3 wave=SeaWaveNormal(p.xz,t,wind,fine,s1,s2,crest);
+        s.normal=s.geometric.y>=0 ? wave : -wave;
+        s.foam=SeaFoam(p.xz,t,_SeaCoastPhase,_SeaCoastHalfWidth,fine,s1,s2);
     }
     if (dot(s.normal,-rd)<.0005 || dot(s.normal,s.geometric)<.001) s.normal=s.geometric;
     return s;
@@ -415,6 +429,20 @@ float PowerWeight(float p,float other)
 bool LampAt(LightData lamp,float3 p,float2 xi,out float3 l,out float limit,out float weight)
 {
         l=0;limit=FAR_T;weight=1;
+        if (lamp.posType.w>1.5)
+        {
+            // 宽高定义真实矩形。保持远处正轴强度恒定，辐亮度与面积成反比；
+            // 均匀面积抽样抵消面积，余下发光面余弦与距离平方衰减。
+            float2 uv=2*xi-1;
+            float3 delta=lamp.posType.xyz+uv.x*lamp.halfRight.xyz+uv.y*lamp.halfUp.xyz-p;
+            float d2=dot(delta,delta);
+            if(d2<1e-10)return false;
+            float distance=sqrt(d2);
+            l=delta/distance;
+            limit=distance-OffsetDistance(p);
+            weight=dot(lamp.dirRange.xyz,l)/d2;
+            return weight>0 && limit>0;
+        }
         if (lamp.posType.w<.5)
         {
             l=Cone(xi,normalize(lamp.dirRange.xyz),cos(clamp(lamp.dirRange.w,0.0,1.57)));
@@ -496,6 +524,12 @@ float3 Integrate(float3 ro,float3 rd,inout uint rng)
         if(bounce==0)firstDistance=t+rainDistance;
         float3 p=ro+rd*t,v=-rd;
         Surface s=ReadSurface(id,w,p,rd);
+        // 浪沫覆盖的射线在表层漫反射，其余射线仍能反射演员或折射到海底。
+        if(s.foam>.0001){
+            if(Next(rng)<s.foam){
+                s.water=false;s.color=float3(.76,.80,.78);s.rough=.82;s.metal=0;s.f0=.025;
+            }
+        }
         if(((int)_Materials[(int)_Triangles[id].meta.x].surface.w & 64)!=0){radiance+=throughput*s.color;break;}
         radiance+=throughput*(s.emission+DirectLights(p,s,v,(int)_Triangles[id].meta.x,rng));
 

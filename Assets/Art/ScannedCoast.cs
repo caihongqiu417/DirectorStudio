@@ -6,6 +6,7 @@ public sealed partial class SetDesigner
     public Texture2D EnvironmentMap {get; private set;}
     public float EnvironmentYawDegrees {get; private set;}
     public float EnvironmentExposure {get; private set;}
+    internal Texture WaveSlopes => ocean.GetTexture("_WaveSlopes");
     Texture2D sandHeight;
     bool baseSurfaceMapsReady;
     Material cliffSkin,reefSkin,rockSkin;

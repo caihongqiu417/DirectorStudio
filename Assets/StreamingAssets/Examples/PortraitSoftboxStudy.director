@@ -1,0 +1,236 @@
+{
+  "version": 1,
+  "title": "领航员特写 · 横竖柔光箱",
+  "duration": 48,
+  "fps": 24,
+  "rayBounces": 4,
+  "pictureSamples": 256,
+  "canvasWidth": 640,
+  "canvasHeight": 448,
+  "textureDetail": 1024,
+  "importedCast": [],
+  "actors": [
+    {
+      "id": "导航员",
+      "name": "导航员",
+      "asset": "HarborPilot",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "yaw": 0,
+      "path": [],
+      "actions": [
+        {
+          "clip": "Idle",
+          "start": 0,
+          "length": 48,
+          "blend": 0,
+          "speed": 0,
+          "sourceSeconds": 0
+        }
+      ],
+      "poses": [],
+      "face": [],
+      "secondary": [],
+      "portrait": {
+        "eyeSurface": true,
+        "irisDepthMm": 1.3,
+        "corneaRoughness": 0.12,
+        "skinRelief": 1,
+        "skinDiffusion": false,
+        "diffusionWeight": 0.85,
+        "diffusionMm": {
+          "x": 3.0,
+          "y": 1.25,
+          "z": 0.55
+        },
+        "skinSlots": []
+      }
+    }
+  ],
+  "dialogue": [],
+  "props": [],
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "hour": 14,
+    "intensity": 0,
+    "rain": 0,
+    "seed": 0
+  },
+  "look": {
+    "name": "原色",
+    "airDensity": 0,
+    "environmentEV": -5,
+    "nodes": []
+  },
+  "lamps": [
+    {
+      "id": "fill",
+      "name": "常亮填充灯",
+      "position": {
+        "x": 0.48,
+        "y": 1.63,
+        "z": 0.5
+      },
+      "color": {
+        "r": 0.78,
+        "g": 0.87,
+        "b": 1,
+        "a": 1
+      },
+      "intensity": 0.055,
+      "radius": 0.24,
+      "previewPowerScale": 0.5,
+      "range": 6,
+      "enabled": true
+    },
+    {
+      "id": "box-horizontal",
+      "name": "横向柔光箱",
+      "shot": "horizontal",
+      "rectangular": true,
+      "width": 0.62,
+      "height": 0.13,
+      "position": {
+        "x": -0.26,
+        "y": 1.83,
+        "z": 0.46
+      },
+      "rotation": {
+        "x": 18.544126410023377,
+        "y": 149.13319054886293,
+        "z": 0
+      },
+      "color": {
+        "r": 1,
+        "g": 0.96,
+        "b": 0.9,
+        "a": 1
+      },
+      "intensity": 0.3,
+      "previewPowerScale": 0.45,
+      "range": 8,
+      "enabled": true
+    },
+    {
+      "id": "box-vertical",
+      "name": "竖向柔光箱",
+      "shot": "vertical",
+      "rectangular": true,
+      "width": 0.62,
+      "height": 0.13,
+      "position": {
+        "x": -0.26,
+        "y": 1.83,
+        "z": 0.46
+      },
+      "rotation": {
+        "x": 18.544126410023377,
+        "y": 149.13319054886293,
+        "z": 90
+      },
+      "color": {
+        "r": 1,
+        "g": 0.96,
+        "b": 0.9,
+        "a": 1
+      },
+      "intensity": 0.3,
+      "previewPowerScale": 0.45,
+      "range": 8,
+      "enabled": true
+    }
+  ],
+  "shots": [
+    {
+      "id": "vertical",
+      "name": "竖向柔光箱",
+      "start": 0,
+      "target": "导航员",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.068,
+            "y": 1.685,
+            "z": 0.68
+          },
+          "aim": {
+            "x": 0,
+            "y": 1.66,
+            "z": 0
+          },
+          "focal": 59,
+          "focus": 0.64,
+          "aperture": 18,
+          "targetOffset": {
+            "x": 0.002,
+            "y": -0.017,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "horizontal",
+      "name": "横向柔光箱",
+      "start": 16,
+      "target": "导航员",
+      "keys": [
+        {
+          "frame": 16,
+          "position": {
+            "x": 0.068,
+            "y": 1.685,
+            "z": 0.68
+          },
+          "aim": {
+            "x": 0,
+            "y": 1.66,
+            "z": 0
+          },
+          "focal": 59,
+          "focus": 0.64,
+          "aperture": 18,
+          "targetOffset": {
+            "x": 0.002,
+            "y": -0.017,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "fill",
+      "name": "仅填充灯",
+      "start": 32,
+      "target": "导航员",
+      "keys": [
+        {
+          "frame": 32,
+          "position": {
+            "x": 0.068,
+            "y": 1.685,
+            "z": 0.68
+          },
+          "aim": {
+            "x": 0,
+            "y": 1.66,
+            "z": 0
+          },
+          "focal": 59,
+          "focus": 0.64,
+          "aperture": 18,
+          "targetOffset": {
+            "x": 0.002,
+            "y": -0.017,
+            "z": 0
+          }
+        }
+      ]
+    }
+  ]
+}
