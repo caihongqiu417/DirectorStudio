@@ -69,6 +69,15 @@ internal static class ProjectPackageCredits
             if(credit!="")text.AppendLine(credit);
             if(bundled.TryGetValue(hash,out var license))licenses.Add(license);
         }
+        if(doc.importedMotions?.Count>0)
+        {
+            text.AppendLine().AppendLine("外部动作");
+            foreach(var motion in doc.importedMotions)
+            {
+                text.AppendLine(motion.name+"　"+MotionBvhMedia.Relative(motion.asset));
+                if(!string.IsNullOrWhiteSpace(motion.credit))text.AppendLine(motion.credit);
+            }
+        }
         var sounds=doc.dialogue.Where(c=>!string.IsNullOrEmpty(c.audio)).ToArray();
         if(sounds.Length>0)text.AppendLine().AppendLine("录音");
         foreach(var group in sounds.GroupBy(c=>c.audio))

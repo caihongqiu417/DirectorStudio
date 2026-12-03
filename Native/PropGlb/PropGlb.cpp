@@ -14,7 +14,10 @@ static const char* Check(Model& model,bool actor){
  auto d=model.data;
  if(d->file_type!=cgltf_file_type_glb || d->buffers_count!=1 || d->buffers[0].uri || !d->bin)return "须使用仅含一个内嵌二进制缓冲区的 GLB 2.0。";
  if(!actor && (d->animations_count||d->skins_count))return "目前导入静态道具；请导出不含动画与蒙皮的 GLB。";
- for(size_t i=0;i<d->extensions_required_count;i++)if(strcmp(d->extensions_required[i],"KHR_materials_unlit"))return "此 GLB 含不支持的必需扩展。";
+ for(size_t i=0;i<d->extensions_required_count;i++){
+  const char* name=d->extensions_required[i];
+  if(strcmp(name,"KHR_materials_unlit") && strcmp(name,"KHR_materials_anisotropy"))return "此 GLB 含不支持的必需扩展。";
+ }
  cgltf_options options={};
  if(cgltf_load_buffers(&options,d,nullptr)!=cgltf_result_success || cgltf_validate(d)!=cgltf_result_success)return "GLB 的网格缓冲或索引无效。";
  for(size_t i=0;i<d->images_count;i++){
@@ -23,7 +26,7 @@ static const char* Check(Model& model,bool actor){
  for(size_t i=0;i<d->materials_count;i++){
   auto& m=d->materials[i];
   if(m.has_pbr_specular_glossiness)return "道具须使用 metallic-roughness 材质。";
-  const cgltf_texture_view* views[]={&m.pbr_metallic_roughness.base_color_texture,&m.pbr_metallic_roughness.metallic_roughness_texture,&m.normal_texture,&m.occlusion_texture,&m.emissive_texture};
+  const cgltf_texture_view* views[]={&m.pbr_metallic_roughness.base_color_texture,&m.pbr_metallic_roughness.metallic_roughness_texture,&m.normal_texture,&m.occlusion_texture,&m.emissive_texture,&m.anisotropy.anisotropy_texture};
   for(auto v:views)if(v->texture && (v->texcoord!=0 || v->has_transform || !v->texture->image))return "贴图须使用第一套 UV，可将 UV 变换烘焙后再导入。";
  }
  const auto scene=d->scene?d->scene:(d->scenes_count?&d->scenes[0]:nullptr);
@@ -84,6 +87,14 @@ API void GlbMaterial(Model* m,int i,MaterialData* out){
 }
 API const unsigned char* GlbTexture(Model* m,int id,int* length,int* wrapS,int* wrapT){
  auto& t=m->data->textures[id];auto v=t.image->buffer_view;*length=(int)v->size;*wrapS=t.sampler?(int)t.sampler->wrap_s:10497;*wrapT=t.sampler?(int)t.sampler->wrap_t:10497;return cgltf_buffer_view_data(v);
+}
+
+API void GlbAnisotropy(Model* m,int material,float* strength,float* radians,int* map){
+ const auto& s=m->data->materials[material];
+ *strength=s.has_anisotropy?s.anisotropy.anisotropy_strength:0;
+ *radians=s.has_anisotropy?s.anisotropy.anisotropy_rotation:0;
+ auto texture=s.anisotropy.anisotropy_texture.texture;
+ *map=texture?static_cast<int>(texture-m->data->textures):-1;
 }
 
 #include "CastGlb.inc"

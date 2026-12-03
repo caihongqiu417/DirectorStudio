@@ -47,6 +47,18 @@ public sealed partial class DirectorWorkbench
             next.roughness=F("matRough",rough,0,1);next.metallic=F("matMetal",metal,0,1);
             if(current==null){if(prop.finishes==null)prop.finishes=new System.Collections.Generic.List<PropFinish>();prop.finishes.Add(next);}
         });
+        if(source.HasProperty("_AnisoStrength")){
+            bool overridden=current!=null && current.fiberOverride;
+            float strength=overridden?current.fiberStrength:source.GetFloat("_AnisoStrength");
+            float degrees=overridden?current.fiberDegrees:source.GetFloat("_AnisoRotation")*Mathf.Rad2Deg;
+            row=c.Row(45);Num(Part(row,0,2),"propFiber","各向异性 0–1",strength);Num(Part(row,1,2),"propAxis","切线方向 °",degrees);
+            Apply(c,"应用方向高光",()=>{
+                var next=current??new PropFinish{slot=m_SurfaceSlot,tint=col,roughness=rough,metallic=metal};
+                next.fiberOverride=true;next.fiberStrength=F("propFiber",strength,0,1);next.fiberDegrees=F("propAxis",degrees,-360,360);
+                if(current==null){if(prop.finishes==null)prop.finishes=new System.Collections.Generic.List<PropFinish>();prop.finishes.Add(next);}
+            });
+            if(overridden && B(c.Row(25),"恢复素材高光"))Commit("恢复高光",()=>current.fiberOverride=false);
+        }
         if(current!=null)
         {
             if(B(c.Row(27),current.keepPattern?"沿用原金属粗糙纹理":"统一金属与粗糙度",current.keepPattern))

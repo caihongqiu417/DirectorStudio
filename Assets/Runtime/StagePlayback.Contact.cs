@@ -8,6 +8,7 @@ public sealed partial class StagePlayback
     {
         public Vector3 point,receiverPoint;
         public Quaternion orientation;
+        public Quaternion giverWrist,receiverWrist;
         public float gap;
         public bool valid;
         public string failure;
@@ -35,7 +36,7 @@ public sealed partial class StagePlayback
     // 该重载供工作台、实时渲染和导出共同调用。布景先恢复该帧的作者/物理位置。
     public void Evaluate(DirectorProject project,int frame,Func<string,Transform> propRoot,ContactAnchorResolver anchor)
     {
-        contactsNow.Clear();exchanges.Clear();activeTransfers.Clear();propOwners.Clear();approaching.Clear();orderedTransfers.Clear();
+        contactsNow.Clear();fingerContacts.Clear();exchanges.Clear();activeTransfers.Clear();propOwners.Clear();approaching.Clear();orderedTransfers.Clear();
         if(project.handoffs!=null)orderedTransfers.AddRange(project.handoffs);
         orderedTransfers.Sort((a,b)=>{int diff=a.frame.CompareTo(b.frame);return diff!=0?diff:String.CompareOrdinal(a.id,b.id);});
         foreach(var item in orderedTransfers){
@@ -69,7 +70,7 @@ public sealed partial class StagePlayback
             else arm.Solve(p,weight,Outside(cue.actor,cue.hand));
             contactsNow[cue.id]=Measure(arm,p,weight,"手部接触","");
         }
-        foreach(var item in activeTransfers.Values)Carry(frame,item,exchanges[item],propRoot(item.prop));
+        foreach(var item in activeTransfers.Values)Carry(frame,item,exchanges[item],propRoot(item.prop),project.props.Find(p=>p.id==item.prop));
         // 接触与递交可能改变了持物手的姿势。递交中的那件道具由 Carry 独占。
         PlaceWearables(project,frame,propRoot);
         // 同一只手有后设约束时，面板仍报告最终掌心与先前目标间的真实误差。
@@ -107,8 +108,8 @@ public sealed partial class StagePlayback
         if(authored!=null && PropPhysics.TryPose(authored,cue.carryStart,out var baked))orientation=baked.rotation;
         Vector3 separation=Vector3.zero;
         if(cue.separateGrips && authored!=null)separation=orientation*Vector3.Scale(cue.receiverGripLocal-cue.gripLocal,authored.scale);
-        var point=(giver.Palm+receiver.Palm-separation)*.5f;
-        for(int i=0;i<8;i++){
+        var point=cue.fixedPoint?cue.worldPoint:(giver.Palm+receiver.Palm-separation)*.5f;
+        for(int i=0;!cue.fixedPoint && i<8;i++){
             point=giver.shoulder.position+Vector3.ClampMagnitude(point-giver.shoulder.position,giver.Reach*.998f);
             point=receiver.shoulder.position-separation+Vector3.ClampMagnitude(point+separation-receiver.shoulder.position,receiver.Reach*.998f);
         }
@@ -116,10 +117,11 @@ public sealed partial class StagePlayback
         bool range=giver.CanReach(point) && receiver.CanReach(receiverPoint);
         giver.Solve(point,1,Outside(a.id,cue.giverHand));receiver.Solve(receiverPoint,1,Outside(b.id,cue.receiverHand));
         float gap=Vector3.Distance(giver.Palm+separation,receiver.Palm);
-        return new Exchange{point=point,receiverPoint=receiverPoint,orientation=orientation,gap=gap,valid=range && gap<=Mathf.Max(.001f,cue.tolerance),
+        if(cue.fixedPoint)gap=Mathf.Max(gap,Mathf.Max(Vector3.Distance(giver.Palm,point),Vector3.Distance(receiver.Palm,receiverPoint)));
+        return new Exchange{point=point,receiverPoint=receiverPoint,orientation=orientation,giverWrist=giver.hand.rotation,receiverWrist=receiver.hand.rotation,gap=gap,valid=range && gap<=Mathf.Max(.001f,cue.tolerance),
             failure=range?"交接误差超过容差":"超过手臂可达范围"};
     }
-    void Carry(int frame,PropHandoff cue,Exchange exchange,Transform prop)
+    void Carry(int frame,PropHandoff cue,Exchange exchange,Transform prop,StageProp authored)
     {
         if(prop==null){contactsNow[cue.id]=Missing("交接道具缺失");return;}
         if(!Arm(cue.giver,cue.giverHand,out var giver)){
@@ -137,9 +139,12 @@ public sealed partial class StagePlayback
             receiver.Solve(exchange.receiverPoint,blend,Outside(cue.receiver,cue.receiverHand));
         }
         bool passed=t>=0 && exchange.valid;var holder=passed?receiver:giver;
+        ApplyTransferGrips(cue,frame,blend,exchange.valid);
         // 开始持有时保留当时的作者或烘焙旋转。区间结束后布景重新控制位置和旋转。
-        prop.rotation=exchange.orientation;
+        // 交换帧以导演设置的道具朝向为基准。当前持有手相对那一帧转了多少，道具和表面接点就跟着转多少。
+        prop.rotation=cue.followHolderRotation?holder.hand.rotation*Quaternion.Inverse(passed?exchange.receiverWrist:exchange.giverWrist)*exchange.orientation:exchange.orientation;
         prop.position=holder.Palm-prop.TransformVector(cue.separateGrips && passed?cue.receiverGripLocal:cue.gripLocal);
+        FitTransferFingers(cue,frame,blend,exchange.valid,authored,prop);
         var state=Measure(holder,exchange.point,blend,t<0?"交接前":passed?"已交接":exchange.failure,passed?cue.receiver:cue.giver);
         state.reachable=exchange.valid;state.error=exchange.gap;contactsNow[cue.id]=state;
     }

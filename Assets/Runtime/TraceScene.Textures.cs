@@ -19,7 +19,7 @@ internal sealed partial class TraceScene
         for(int i=0;i<values.Count;i++)
         {
             var m=values[i];m.maps.x=Encoded(m.maps.x,color);m.maps.y=Encoded(m.maps.y,normal);
-            m.maps.z=Encoded(m.maps.z,rough);m.extra.x=Encoded(m.extra.x,color);values[i]=m;
+            m.fiber.z=Encoded(m.fiber.z,rough);m.maps.z=Encoded(m.maps.z,rough);m.extra.x=Encoded(m.extra.x,color);values[i]=m;
         }
         Debug.Log("PT_TEXTURE_PAGES max="+textureLimit+" estimatedMipMiB="+(textureBytes/1048576)+" textures="+TextureCount);
     }

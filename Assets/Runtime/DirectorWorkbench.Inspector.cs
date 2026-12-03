@@ -182,6 +182,7 @@ public sealed partial class DirectorWorkbench
     }
     void ActionInspector(DirectorDeskColumn c,CastActor a)
     {
+        MotionButtons(c,a);
         var clips=m_App.Stage==null?new string[0]:m_App.Stage.ClipsFor(a.asset);
         if(B(c.Row(),"＋ 在当前帧加动作")){
             int f=Frame;string clip=clips.FirstOrDefault(v=>string.Equals(v,"Idle",StringComparison.OrdinalIgnoreCase))??clips.FirstOrDefault();
@@ -192,7 +193,7 @@ public sealed partial class DirectorWorkbench
         Small(c,"当前动作　"+ClipName(q1.clip));var quick=c.Row(28);
         var usual=new[]{"Walking_A","Interact","Cheer"}.Where(id=>Array.IndexOf(clips,id)>=0).Concat(clips).Distinct().Take(3).ToArray();
         for(int i=0;i<usual.Length;i++){string id=usual[i];if(B(Part(quick,i,usual.Length),ClipName(id),q1.clip==id))Commit("已换成"+ClipName(id),()=>q1.clip=id);}
-        if(B(c.Row(28),"浏览此演员的全部动作")){m_Modal=Modal.Clip;m_ClipScroll=Vector2.zero;}
+        if(B(c.Row(28),"浏览此演员自带动作")){m_Modal=Modal.Clip;m_ClipScroll=Vector2.zero;}
         var r=c.Row(45);Int(Part(r,0,2),"as","起点（帧）",q1.start);Int(Part(r,1,2),"al","时长（帧）",q1.length);
         r=c.Row(45);Num(Part(r,0,2),"speed","速度（倍）",q1.speed);Int(Part(r,1,2),"blend","混合（帧）",q1.blend);
         Num(c.Row(45),"src","源片段偏移（秒）",q1.sourceSeconds);

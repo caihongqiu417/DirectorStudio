@@ -1,0 +1,40 @@
+拉丝铜饰 · 重建与验收
+
+在仓库根目录运行以下命令。Windows 这次重建使用 Python 3.14.2、NumPy 2.4.4、Pillow 12.2.0。源模型的铜芯、切线、双道包边、吊环和内嵌 PNG 均由 build_brooch.py 原创生成。工程保存两个可独立修改的实例、两个机位及两盏灯。
+
+1. 新建一份独立可开的工程，并与包内版本比较
+
+python Tools/Verification/Anisotropy/build_brooch.py Evidence/Anisotropy/Rebuilt --compare Assets/StreamingAssets/Examples
+
+输出 BrushedCopper.director 和 Models/<sha256>.glb。此命令的输入只有脚本。要写到待打包的资产目录，可把第一个参数换为 Assets/StreamingAssets/Examples。相同版本生成的 GLB 为 340,820 字节，SHA-256 为 042ec718a6bedd6bddecfe615e3047389c7b13ed1f166c19296d92826cb083e9。
+
+2. 用正式导入器核对材质与贴图通道
+
+python Tools/Verification/Anisotropy/check_import.py --examples Evidence/Anisotropy/Rebuilt
+
+脚本调用 Assets/Plugins/x86_64/DirectorGlb.dll 的静态和演员入口，检查铜芯原始强度 0.88、角度、方向贴图编号和包边材质的默认值，另验证源模型角度单位为弧度。可以用 --dll 指向另一份正式 x64 原生插件。
+
+KHR_materials_anisotropy 用线性 RGB 存储方向和强度。RG 是切平面方向，B 乘以材质强度。本项目当前读取 UV0，使用 UV1 或独立纹理变换时导入器会提示先烘焙。来源为 Khronos 的扩展规范：
+https://github.com/KhronosGroup/glTF/tree/main/extensions/2.0/Khronos/KHR_materials_anisotropy
+
+可选的第三方交叉测试由 Ed Mackey 为 Analytical Graphics, Inc. 制作，© 2023，CC BY 4.0。作者的六个材质包括切线、30° 角度、RG 纹理、20° 加纹理组合及无扩展对照。取作者原版 GLB 放到本机测试目录，将 --khronos 相对路径/AnisotropyRotationTest.glb 追加到上一命令。官方模型和派生二进制仅存在本机 Evidence，不随构建脚本或发行示例分发。
+https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AnisotropyRotationTest
+https://creativecommons.org/licenses/by/4.0/
+
+3. 实拍与菜单缩略图
+
+若已有第一帧的正式 PNG，可直接验证：
+
+python Tools/Verification/Anisotropy/check_frame.py Evidence/Anisotropy/BrushedCopper-00-pt.png
+
+从零重拍时，提供已编译的 Windows Player：
+
+python Tools/Verification/Anisotropy/check_frame.py Evidence/Anisotropy/Rebuilt/frame0.png --player Build/Windows/DirectorStudio.exe --examples Evidence/Anisotropy/Rebuilt
+
+摄影机第 0 帧使用 900×500、128 采样／像素、4 次反弹及客户端降噪。脚本避开包边，读取两枚铜芯内侧的高光主轴。上次实际 PNG 量到左 1.75°、右 91.13°；两条高光的长短轴比分别为 13.21 和 9.61。
+
+python Tools/Verification/Anisotropy/build_brooch.py Evidence/Anisotropy/Rebuilt --preview-from Evidence/Anisotropy/Rebuilt/frame0.png
+
+使用该帧生成 Previews/BrushedCopper.jpg（360×200）。历史原始 PNG 可重建一模一样的 JPEG；不同 GPU、驱动或降噪器产生的 PNG 按高光主轴判读。对同一次渲染的预览重新编码时，可追加 --compare Assets/StreamingAssets/Examples 做逐字节比较。
+
+正式菜单按 BrushedCopper 这一稳定 ID 查找工程和缩略图。工程文件和 Models、Previews 的相对位置适用于可移植发行包。

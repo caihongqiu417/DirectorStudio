@@ -82,6 +82,8 @@ public sealed partial class DirectorWorkbench
         Choose(c,"给出手",transfer.giverHand,HandSides,HandTitle,x=>Commit("修改给出手",()=>transfer.giverHand=x));
         Choose(c,"接收演员",transfer.receiver,others.Select(x=>x.id).ToArray(),ContactActorName,x=>Commit("修改接收演员",()=>transfer.receiver=x));
         Choose(c,"接收手",transfer.receiverHand,HandSides,HandTitle,x=>Commit("修改接收手",()=>transfer.receiverHand=x));
+        TransferPointInspector(c,transfer);
+        TransferGripInspector(c,transfer);
         var r=c.Row(44);Int(Part(r,0,3),"xStart","开始持有帧",transfer.carryStart);Int(Part(r,1,3),"xFrame","交接帧",transfer.frame);Int(Part(r,2,3),"xEnd","结束帧（-1 到片尾）",transfer.carryEnd);
         r=c.Row(44);Int(Part(r,0,3),"xIn","提前伸手帧",transfer.approach);Int(Part(r,1,3),"xOut","收回帧",transfer.release);Num(Part(r,2,3),"xGap","容差 cm",transfer.tolerance*100);
         Vector(c,"xGrip","道具局部握点（米）",transfer.gripLocal);
@@ -92,9 +94,54 @@ public sealed partial class DirectorWorkbench
             transfer.approach=I("xIn",transfer.approach,0,Last);transfer.release=I("xOut",transfer.release,0,Last);
             transfer.gripLocal=ReadVector("xGrip",transfer.gripLocal);
             if(transfer.separateGrips)transfer.receiverGripLocal=ReadVector("xReceiveGrip",transfer.receiverGripLocal);
-            transfer.tolerance=F("xGap",transfer.tolerance*100,.1f,10f)*.01f;});
+            transfer.tolerance=F("xGap",transfer.tolerance*100,.1f,10f)*.01f;ReadTransferGripWeights(transfer);});
         ContactStatus(c,transfer.id,true);
         if(B(c.Row(25),"删除此次交接"))Commit("已删除道具交接",()=>P.handoffs.Remove(transfer));
+    }
+    void TransferPointInspector(DirectorDeskColumn c,PropHandoff cue)
+    {
+        if(B(c.Row(28),"在画面点交接位置",m_Place==Place.Handoff)){
+            m_App.Seek(cue.frame);
+            if(m_App.Stage.TryGetContact(cue.id,out var state) && state.hasPoint){
+                m_Place=Place.Handoff;m_ShowTrace=false;storyboardView=0;
+            }else Remember("请检查两位演员的手骨和交接道具。");
+        }
+        if(!cue.fixedPoint)return;
+        var step=c.Row(26);
+        if(B(Part(step,0,2),"近 5 厘米"))Commit("交接点向镜头靠近",()=>cue.worldPoint-=Cam.transform.forward*.05f);
+        if(B(Part(step,1,2),"远 5 厘米"))Commit("交接点远离镜头",()=>cue.worldPoint+=Cam.transform.forward*.05f);
+        if(B(c.Row(25),"恢复双手之间的自动位置"))Commit("恢复自动交接点",()=>cue.fixedPoint=false);
+    }
+    bool ViewportHandoff()
+    {
+        bool placing=m_Place==Place.Handoff;
+        if(m_View!=View.Cast || m_Tab!="接触" || m_ContactMode!="道具交接"){
+            if(placing)m_Place=Place.None;
+            return false;
+        }
+        var cue=P.handoffs?.Find(q=>q.id==m_TransferId && q.giver==Actor?.id);
+        if(cue==null || Frame!=cue.frame || !m_App.Stage.TryGetContact(cue.id,out var state) || !state.hasPoint){
+            if(placing)m_Place=Place.None;
+            return false;
+        }
+        Vector3 p=cue.fixedPoint?cue.worldPoint:state.target;
+        Vector3 uv=Cam.WorldToViewportPoint(p);
+        if(uv.z>0 && uv.x>=0 && uv.x<=1 && uv.y>=0 && uv.y<=1){
+            var at=new Vector2(m_Film.x+uv.x*m_Film.width,m_Film.yMax-uv.y*m_Film.height);
+            var color=state.reachable?DirectorWorkbenchSkin.Gold:new Color(1,.32f,.21f);
+            Fill(new Rect(at.x-8,at.y-1,17,2),color);Fill(new Rect(at.x-1,at.y-8,2,17),color);
+        }
+        var e=Event.current;
+        if(placing && GUI.enabled && e.type==EventType.MouseDown && e.button==0 && m_Film.Contains(e.mousePosition)){
+            var plane=new Plane(Cam.transform.forward,p);var ray=ViewRay(e.mousePosition);
+            if(plane.Raycast(ray,out float distance)){
+                var point=ray.GetPoint(distance);
+                Commit("在画面定交接位置",()=>{cue.fixedPoint=true;cue.worldPoint=point;});
+                m_Place=Place.None;
+            }
+            e.Use();
+        }
+        return placing;
     }
     void DrawContactLane(Rect lane,CastActor actor)
     {

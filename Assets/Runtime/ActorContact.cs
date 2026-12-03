@@ -23,6 +23,13 @@ public class PropHandoff
     public Vector3 gripLocal;
     public bool separateGrips;
     public Vector3 receiverGripLocal;
+    // 导演指定的给出手握点（世界米）。接收手再叠加道具两个局部握点的间隔。
+    public bool fixedPoint;
+    public Vector3 worldPoint;
+    public string giverGripPose="Keep",receiverGripPose="Keep";
+    public float giverGripWeight=1,receiverGripWeight=1;
+    public string giverThumbSocket="",giverIndexSocket="",receiverThumbSocket="",receiverIndexSocket="";
+    public bool followHolderRotation;
 }
 
 public struct ContactReport

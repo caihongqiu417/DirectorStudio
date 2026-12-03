@@ -11,8 +11,8 @@ using UnityEngine;
 public sealed partial class DirectorWorkbench : MonoBehaviour
 {
     enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps }
-    enum Place { None, Move, Actor, Prop, Socket, RouteGoal }
-    enum Modal { None, Cast, New, Clip, Examples, Angles, DialogueScript }
+    enum Place { None, Move, Actor, Prop, Socket, RouteGoal, Handoff }
+    enum Modal { None, Cast, New, Clip, Examples, Angles, DialogueScript, Motion }
     DirectorApp m_App;
     DirectorProject m_ShownProject;
     DirectorWorkbenchSkin m_Skin;
@@ -112,7 +112,10 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
             if(m_BoardOpen){BoardWindow();return;}
             if(m_LookOpen)
             {
-                if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape){m_LookOpen=false;Event.current.Use();}
+                if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape){
+                    if(cutMonitorOpen)cutMonitorOpen=false;else m_LookOpen=false;
+                    Event.current.Use();
+                }
                 else LookWindow();
                 return;
             }
@@ -158,7 +161,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         x-=8;
         if(HeaderButton(ref x,52,"重做"))RestoreAction(m_App.Redo);
         if(HeaderButton(ref x,52,"撤销"))RestoreAction(m_App.Undo);
-        if(HeaderButton(ref x,62,"画风")){m_LookOpen=true;m_SheetStart=0;RebuildSheet();}
+        if(HeaderButton(ref x,62,"画风")){m_LookOpen=true;m_SheetStart=0;cutPair=false;RebuildSheet();}
         if(HeaderButton(ref x,60,"静帧"))Select(View.Picture);
     }
     bool HeaderButton(ref float x,float w,string label,bool primary=false)
@@ -223,6 +226,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         Fill(new Rect(m_Film.xMax,m_Film.y,m_Center.xMax-m_Film.xMax,m_Film.height),Color.black);
         string msg=m_Place==Place.None?(Time.unscaledTime<m_HintUntil?m_Hint:m_App.Status):"在画面中的地面点击放置　·　Esc 取消";
         if(m_Place==Place.Socket)msg=(m_MissedProp?"未点中，请重新点选表面 · ":"请点选当前道具的表面 · ")+m_PlacingSocket.id+"　·　Esc 取消";
+        if(m_Place==Place.Handoff)msg="点画面定交接位置 · 保持标记到摄影机的深度 · Esc 取消";
         if(string.IsNullOrEmpty(msg))msg=P.actors.Count==0?"从左侧添加演员，在下方时间线安排第一镜。":"拖动时间尺回看当前场次。";
         TraceTools(top);
         if(P.boards.Count>0&&B(new Rect(top.xMax-320,top.y+5,103,28),storyboardView==0?"看动态分镜":storyboardView==1?"并看分镜 / 3D":"回到 3D",storyboardView>0))storyboardView=(storyboardView+1)%3;
@@ -241,6 +245,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(storyboardView==2)boardWipe=GUI.HorizontalSlider(new Rect(foot.center.x-60,foot.y+8,120,18),boardWipe,.04f,.96f);
         if(m_ShowTrace||storyboardView!=0)return;
         if(WristViewport())return;
+        if(ViewportHandoff())return;
         DrawRoutePreview();ViewportTerrain();ViewportCamera();
         if(m_Place==Place.Socket){ViewportSocket();return;}
         ViewportActors();
@@ -266,6 +271,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(m_Modal==Modal.Examples){ExampleDialog();return;}
         if(m_Modal==Modal.Angles){AngleDialog();return;}
         if(m_Modal==Modal.DialogueScript){DialogueScriptDialog();return;}
+        if(m_Modal==Modal.Motion){MotionDialog();return;}
         var assets=m_App.Stage==null?new string[0]:m_App.Stage.ActorAssets().OrderBy(a=>a=="Knight"||a=="Mage"||a=="Puppet"?1:0).ToArray();
         float h=m_Modal==Modal.New?159:m_Modal==Modal.Clip?Mathf.Min(490,m_Height-45):Mathf.Min(m_Height-60,157+36*assets.Length);
         var r=new Rect((m_Width-390)/2,(m_Height-h)/2,390,h);Surface(r);

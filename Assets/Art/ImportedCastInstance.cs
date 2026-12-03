@@ -12,6 +12,8 @@ public sealed class ImportedCastInstance : MonoBehaviour
 
     internal ImportedGlb resources;
     internal VrmMouthPresets lipPresets;
+    internal Dictionary<string,Transform> humanDigits;
+    internal VrmEyeLook eyeLook;
     internal Transform[] nodes;
     internal List<SkinnedMeshRenderer>[] partsByNode;
     internal sealed class Take {internal string name;internal float duration;internal Track[] tracks;}

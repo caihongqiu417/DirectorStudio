@@ -36,7 +36,7 @@ public sealed partial class DirectorWorkbench
         Small(c,"源文件　"+(string.IsNullOrEmpty(cfg.sourceName)?cfg.name:cfg.sourceName));Small(c,$"原骨骼 {bones.Length}　动作 {clips.Length}　形态键 {shapes.Length}");
         string hands=string.Join(" / ",stage.ContactHands(a.id));
         Small(c,"已映射姿势 "+stage.PoseJointsForActor(a.id).Length+"　可解算手 "+(hands==""?"无":hands));
-        foreach(var missing in a.actions.Select(x=>x.clip).Distinct().Where(x=>!clips.Contains(x)))Small(c,"轨道引用的动作缺失　"+missing);
+        foreach(var missing in a.actions.Select(x=>x.clip).Distinct().Where(x=>!clips.Contains(x)&&!MotionBvhMedia.IsReference(x)))Small(c,"轨道引用的动作缺失　"+missing);
         Tabs(c,new[]{"骨骼","形态键","模型与步态"},m_CastBindingGroup,v=>{m_CastBindingGroup=v;m_CastFind="";});
         if(m_CastBindingGroup=="模型与步态"){
             void Clip(string title,string current,Action<string> change){

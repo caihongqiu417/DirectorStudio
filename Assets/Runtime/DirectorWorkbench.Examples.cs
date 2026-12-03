@@ -9,15 +9,15 @@ public sealed partial class DirectorWorkbench
     readonly string[] categories={"剧情与表演","数字艺术","布景","物理与互动"};
     readonly string[][] exampleIds={
         new[]{"HarborLetter","PairedCast","MotionTiming","BoardStudy","ElliePerformance","MandarinLipStudy"},
-        new[]{"AntiqueCamera","PainterPortrait","SoftboxTurntable","LanternEnsemble","PortraitSoftboxStudy"},
+        new[]{"AntiqueCamera","PainterPortrait","SoftboxTurntable","LanternEnsemble","PortraitSoftboxStudy","BrushedCopper"},
         new[]{"Tidewatch","RainShelter","RidgeWalk","WallStudy","RouteStudy"},
-        new[]{"PropPhysics","TwoHands","ClothStudy","JointShapeStudy","WearStudy"}
+        new[]{"PropPhysics","TwoHands","ClothStudy","JointShapeStudy","WearStudy","BvhExchange"}
     };
     readonly string[][] exampleTitles={
         new[]{"海港来信 · 三镜对话","同系角色 · 双人对戏","蓄力与释放 · 动作曲线","两幅分镜 · 从脚点走位","开放电影演员 · Ellie 的表演研究","普通话对白 · 口型校对"},
-        new[]{"旧相机 · 黄铜与皮腔","灯下的绘师 · 竖幅","柔光箱转台 · 物件动效","海上纸灯 · 错峰排演","人像柔光箱 · 横竖对照"},
+        new[]{"旧相机 · 黄铜与皮腔","灯下的绘师 · 竖幅","柔光箱转台 · 物件动效","海上纸灯 · 错峰排演","人像柔光箱 · 横竖对照","拉丝铜饰 · 高光方向"},
         new[]{"岸边候潮 · 海港外景","雨中木屋 · 室内","山脊步道 · 可塑地形","窗边的桌子 · 模块布景","路线排练 · 绕过桌墙"},
-        new[]{"桌边落物与推箱","伸手与交接","风中的旗面 · 网格布","屈肘 · 关节驱动修形","领航罗盘 · 穿戴与递交"}
+        new[]{"桌边落物与推箱","伸手与交接","风中的旗面 · 网格布","屈肘 · 关节驱动修形","领航罗盘 · 穿戴与递交","渡口的罗盘 · 给演员换动作"}
     };
 
     Texture2D ExamplePicture(string id)
@@ -70,6 +70,8 @@ public sealed partial class DirectorWorkbench
             var shape=d.lips.segments.Find(k=>k.shape!="X" && k.shape!="A");if(shape!=null)SelectLip(d,shape);
         }else if(id=="LanternEnsemble" && P.props.Count>0){
             var prop=P.props[0];Select(View.Prop,prop.id);ensembleSource=prop.id;m_App.Seek(26);
+        }else if(id=="BvhExchange" && P.actors.Count>0){
+            Select(View.Cast,P.actors[0].id);m_Tab="表演";m_App.Seek(24);
         }else if(id=="RouteStudy"){OpenRouteExample();
         }else if(id=="JointShapeStudy" && P.actors.Count>0){
             Select(View.Cast,P.actors[0].id);m_Tab="姿势";m_JointShapesOpen=true;m_App.Seek(24);

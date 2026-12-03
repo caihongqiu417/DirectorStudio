@@ -9,6 +9,8 @@ public class PropFinish
     public Color tint=Color.white;
     public float roughness=1,metallic=1;
     public bool keepPattern=true;
+    public bool fiberOverride;
+    public float fiberStrength,fiberDegrees;
 }
 
 /* 材质修改归属于场内模型实例。原 GLB 材质仍可被同一资产的其他实例复用。 */
@@ -33,7 +35,7 @@ public sealed class PropFinishes : MonoBehaviour
         }
     }
     static bool Same(PropFinish a,PropFinish b)
-    {return a.slot==b.slot&&a.tint==b.tint&&a.roughness==b.roughness&&a.metallic==b.metallic&&a.keepPattern==b.keepPattern;}
+    {return a.slot==b.slot&&a.tint==b.tint&&a.roughness==b.roughness&&a.metallic==b.metallic&&a.keepPattern==b.keepPattern&&a.fiberOverride==b.fiberOverride&&a.fiberStrength==b.fiberStrength&&a.fiberDegrees==b.fiberDegrees;}
     public void Apply(List<PropFinish> choices)
     {
         Init();
@@ -51,6 +53,10 @@ public sealed class PropFinishes : MonoBehaviour
             result.SetColor("_Color",look.tint);
             result.SetFloat("_Roughness",look.roughness);result.SetFloat("_Metal",look.metallic);
             result.SetTexture("_GltfORM",look.keepPattern?source.GetTexture("_GltfORM"):Texture2D.whiteTexture);
+            if(source.HasProperty("_AnisoStrength")){
+                result.SetFloat("_AnisoStrength",look.fiberOverride?Mathf.Clamp01(look.fiberStrength):source.GetFloat("_AnisoStrength"));
+                result.SetFloat("_AnisoRotation",look.fiberOverride?look.fiberDegrees*Mathf.Deg2Rad:source.GetFloat("_AnisoRotation"));
+            }
             active[source]=result;
         }
         foreach(var part in parts)
@@ -60,7 +66,7 @@ public sealed class PropFinishes : MonoBehaviour
             part.renderer.sharedMaterials=next;
         }
         previous.Clear();
-        if(choices!=null)foreach(var c in choices)previous.Add(new PropFinish{slot=c.slot,tint=c.tint,roughness=c.roughness,metallic=c.metallic,keepPattern=c.keepPattern});
+        if(choices!=null)foreach(var c in choices)previous.Add(new PropFinish{slot=c.slot,tint=c.tint,roughness=c.roughness,metallic=c.metallic,keepPattern=c.keepPattern,fiberOverride=c.fiberOverride,fiberStrength=c.fiberStrength,fiberDegrees=c.fiberDegrees});
     }
     void OnDestroy(){foreach(var m in edits.Values)if(m!=null)Destroy(m);}
 }

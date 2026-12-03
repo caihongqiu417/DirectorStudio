@@ -30,6 +30,7 @@ internal sealed class ImportedGlb : IDisposable
     [DllImport(Dll)] static extern int GlbFloats(IntPtr model,int part,int field,[Out] float[] output,int length);
     [DllImport(Dll)] static extern int GlbIndices(IntPtr model,int part,[Out] int[] output,int count);
     [DllImport(Dll)] static extern void GlbMaterial(IntPtr model,int index,out MaterialData data);
+    [DllImport(Dll)] static extern void GlbAnisotropy(IntPtr model,int index,out float strength,out float radians,out int map);
     [DllImport(Dll)] static extern IntPtr GlbTexture(IntPtr model,int index,out int length,out int wrapU,out int wrapV);
 
     struct Piece {public Mesh mesh;public Material material;}
@@ -106,7 +107,13 @@ internal sealed class ImportedGlb : IDisposable
         }else if(d.cutoff>=0)m.renderQueue=2450;
         void Map(string property,int id,bool linear){if(id>=0)m.SetTexture(property,TextureFor(data,id,linear));}
         Map("_MainTex",d.baseMap,false);Map("_NormalMap",d.normalMap,true);Map("_GltfORM",d.mrMap,true);
-        Map("_GltfAO",d.aoMap,true);Map("_GltfEmission",d.emissionMap,false);return m;
+        Map("_GltfAO",d.aoMap,true);Map("_GltfEmission",d.emissionMap,false);
+        if(m.HasProperty("_AnisoStrength")){
+            GlbAnisotropy(data,sourceIndex,out float strength,out float radians,out int map);
+            m.SetFloat("_AnisoStrength",strength);m.SetFloat("_AnisoRotation",radians);
+            m.SetFloat("_AnisoHasMap",map>=0?1:0);Map("_AnisoMap",map,true);
+        }
+        return m;
     }
     static TextureWrapMode Wrap(int gl) => gl==33071?TextureWrapMode.Clamp:gl==33648?TextureWrapMode.Mirror:TextureWrapMode.Repeat;
     Texture2D TextureFor(IntPtr data,int id,bool linear)

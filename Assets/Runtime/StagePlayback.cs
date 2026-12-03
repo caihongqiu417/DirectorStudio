@@ -153,6 +153,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         }
         foreach (string id in new List<string>(actors.Keys))
             if (!retained.Contains(id)) { actors[id].Dispose(); actors.Remove(id); }
+        foreach(var view in actors.Values)view.retarget.Prepare(project);
     }
     public void Evaluate(DirectorProject project, int frame)
     {
@@ -223,7 +224,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         Vector3? target=null;
         if(!string.IsNullOrEmpty(left.lookAt) && left.lookAt!=actor.id && gazeTargets.TryGetValue(left.lookAt,out var aim))
             target=aim;
-        view.Gaze(target,left.eyesOnly && view.HasEyes,Mathf.Lerp(left.eyeYaw,right.eyeYaw,t),Mathf.Lerp(left.eyePitch,right.eyePitch,t));
+        view.Gaze(target,left.eyesOnly,Mathf.Lerp(left.eyeYaw,right.eyeYaw,t),Mathf.Lerp(left.eyePitch,right.eyePitch,t));
     }
     readonly CameraKey currentCamera = new CameraKey();
     void EvaluateCamera(DirectorProject project,int frame)
@@ -315,7 +316,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         public MotionMatchState motionState;
         readonly SkinnedMeshRenderer face;
         readonly Transform leftEye,rightEye;
-        public bool HasEyes=>leftEye!=null||rightEye!=null;
+        public bool HasEyes=>(eyeLook==null||!eyeLook.expressions) && (leftEye!=null||rightEye!=null);
         public Transform SourceJoint(string role)=>role=="LeftEye"?leftEye:role=="RightEye"?rightEye:poseRig.Bone(role);
         readonly List<FaceChannel> channels=new List<FaceChannel>();
         readonly Dictionary<string,List<FaceChannel>> rawShapes=new Dictionary<string,List<FaceChannel>>();
@@ -324,6 +325,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         Vector3 headAimLocal;
         Quaternion rawHead,rawLeftEye,rawRightEye;
         readonly Quaternion headAxis,leftEyeAxis,rightEyeAxis;
+        readonly VrmEyeLook eyeLook;
         bool evaluated;
         public ActorView(CastActorAsset entry,Transform parent,string name,ImportedActorSettings imported=null)
         {
@@ -337,6 +339,7 @@ public sealed partial class StagePlayback : MonoBehaviour
                 ImportedCastInstance instance;
                 try{instance=ImportedCastGlb.Instantiate(imported.asset,alignment.transform);}
                 catch{UnityEngine.Object.Destroy(root);throw;}
+                eyeLook=instance.eyeLook;
                 model=instance.Root;bones=instance.Bones;entry.clips=instance.Clips;
                 parts=ActorMeshPart.From(instance);
                 mappingSignature=JsonUtility.ToJson(imported);externalRig=new ImportedActorRig(instance,imported);
@@ -344,6 +347,7 @@ public sealed partial class StagePlayback : MonoBehaviour
                 head=poseRig.Bone("Head");leftEye=externalRig.Resolve("LeftEye");rightEye=externalRig.Resolve("RightEye");
                 externalAnimation=new ImportedActorAnimation(instance,poseRig.Bone("Spine")??poseRig.Bone("Chest"));
             }else{
+                if(entry.eyeLookProfile!=null)eyeLook=VrmEyeLook.FromSource(JsonUtility.FromJson<VrmEyeLook.Legacy>(entry.eyeLookProfile.text),null);
                 model=UnityEngine.Object.Instantiate(entry.model,root.transform);
                 model.transform.localRotation=Quaternion.Euler(0,entry.modelYaw,0)*model.transform.localRotation;
                 bones=model.GetComponentsInChildren<Transform>(true);
@@ -354,6 +358,8 @@ public sealed partial class StagePlayback : MonoBehaviour
                 if(t.name==entry.leftEyeBone)leftEye=t;
                 if(t.name==entry.rightEyeBone)rightEye=t;
             }
+            retarget=new ActorMotionRetarget(poseRig,root.transform);
+            BindFingerBones(model);
             if(head!=null){
                 headAimLocal=head.InverseTransformPoint(head.position+Vector3.up*.12f);
                 headAxis=Quaternion.Inverse(head.rotation)*root.transform.rotation;
@@ -430,14 +436,21 @@ public sealed partial class StagePlayback : MonoBehaviour
             portrait.Apply(actor.portrait);
             portrait.Skin(actor.portrait);
             measured=false;
+            foreach(var hand in grips.Values)hand.Restore();
             secondary?.Restore();
             poseRig.Restore();
             if(evaluated && head!=null) head.localRotation=rawHead;
             if(evaluated && leftEye!=null)leftEye.localRotation=rawLeftEye;
             if(evaluated && rightEye!=null)rightEye.localRotation=rawRightEye;
+            retarget.Restore();
+            SampleTimeline(actor,frame,fps,metresPerSecond);
+            RememberPose(actor,frame);
+        }
+        void SampleNative(CastActor actor,int frame,int fps,float metresPerSecond,bool includeCues)
+        {
             if(externalRig!=null){
-                externalAnimation.Evaluate(externalRig,actor,frame,fps,metresPerSecond);
-                RememberPose(actor,frame);return;
+                externalAnimation.Evaluate(externalRig,actor,frame,fps,metresPerSecond,includeCues);
+                return;
             }
             body.Begin();upper.Begin();
             motionState=default(MotionMatchState);
@@ -450,7 +463,7 @@ public sealed partial class StagePlayback : MonoBehaviour
                 var baseClip=asset.FindClip(fallback)??asset.FindClip("Idle");
                 if(baseClip!=null)body.Add(baseClip,(double)frame/fps,1);
             }
-            cues.Clear();cues.AddRange(actor.actions);
+            cues.Clear();if(includeCues)cues.AddRange(actor.actions);
             cues.Sort((a,b)=>a.start.CompareTo(b.start));
             foreach(var cue in cues)
             {
@@ -470,7 +483,6 @@ public sealed partial class StagePlayback : MonoBehaviour
             body.End(false);float upperWeight=upper.End(true);
             layers.SetInputWeight(1,upperWeight);
             graph.Evaluate(0);
-            RememberPose(actor,frame);
         }
         void RememberPose(CastActor actor,int frame)
         {
@@ -487,12 +499,12 @@ public sealed partial class StagePlayback : MonoBehaviour
                 float share=leftEye!=null && rightEye!=null?.62f:1f;
                 Turn(head,headAxis,aim,0,0,share,55,25);
             }
-            if(aim.HasValue || yaw!=0 || pitch!=0){
-                if(leftEye!=null)Turn(leftEye,leftEyeAxis,aim,yaw,pitch,1,32,21);
-                if(rightEye!=null)Turn(rightEye,rightEyeAxis,aim,yaw,pitch,1,32,21);
+            if(HasEyes && (aim.HasValue || yaw!=0 || pitch!=0)){
+                if(leftEye!=null)Turn(leftEye,leftEyeAxis,aim,yaw,pitch,1,32,21,eyeLook,true);
+                if(rightEye!=null)Turn(rightEye,rightEyeAxis,aim,yaw,pitch,1,32,21,eyeLook,false);
             }
         }
-        static void Turn(Transform joint,Quaternion toGaze,Vector3? target,float yaw,float pitch,float share,float maxYaw,float maxPitch)
+        static void Turn(Transform joint,Quaternion toGaze,Vector3? target,float yaw,float pitch,float share,float maxYaw,float maxPitch,VrmEyeLook profile=null,bool left=false)
         {
             // 模型骨骼轴各异。先转换到绑定姿势的脸朝向，以每只眼的位置计算收敛角。
             var basis=joint.rotation*toGaze;
@@ -503,7 +515,8 @@ public sealed partial class StagePlayback : MonoBehaviour
                     pitch+=share*Mathf.Atan2(delta.y,new Vector2(delta.x,delta.z).magnitude)*Mathf.Rad2Deg;
                 }
             }
-            var turn=Quaternion.Euler(-Mathf.Clamp(pitch,-maxPitch,maxPitch),Mathf.Clamp(yaw,-maxYaw,maxYaw),0);
+            var angles=profile!=null?profile.Map(left,yaw,pitch):new Vector2(Mathf.Clamp(yaw,-maxYaw,maxYaw),Mathf.Clamp(pitch,-maxPitch,maxPitch));
+            var turn=Quaternion.Euler(-angles.y,angles.x,0);
             joint.rotation=basis*turn*Quaternion.Inverse(toGaze);
         }
         public void Face(float smile,float brow,float blink,float mouth)

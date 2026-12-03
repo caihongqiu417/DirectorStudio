@@ -2,9 +2,9 @@
 #pragma kernel Resolve
 
 // CPU 上传求值后的世界空间三角形。顶点和法线的 w 分量合起来是一组 UV。
-struct Tri { float4 a, b, c, na, nb, nc, meta; };
+struct Tri { float4 a, b, c, na, nb, nc, meta; float3 tangentAngles; };
 struct Node { float3 lo; int left; float3 hi; int count; };
-struct Mat { float4 baseColor, emission, surface, maps, uv, extra, wrap, skin; };
+struct Mat { float4 baseColor, emission, surface, maps, uv, extra, wrap, skin, fiber; };
 struct LightData { float4 posType, colorPower, dirRange, halfRight, halfUp; };
 
 StructuredBuffer<Tri> _Triangles;
@@ -269,7 +269,16 @@ bool Visible(float3 p,float3 geometric,float3 dir,float limit,uint alphaSeed)
 #include "../Cast/EyeOptics.cginc"
 #include "../Sets/SeaWaves.cginc"
 
-struct Surface {float3 color, emission, geometric, normal, f0; float rough,metal,foam; bool water,front;};
+#include "../Sets/FiberGGX.cginc"
+struct Surface {float3 fiberT;float fiberStrength;float3 color, emission, geometric, normal, f0; float rough,metal,foam; bool water,front;};
+
+float3 CornerTangent(float3 edge,float3 n,float code)
+{
+    n=SafeUnit(n,float3(0,1,0));
+    float3 x=SafeUnit(edge-n*dot(n,edge),float3(0,0,0));
+    float sn,cs;sincos(abs(code)-1-PI,sn,cs);
+    return (code==0?0:1)*(x*cs+cross(n,x)*sn);
+}
 
 Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
 {
@@ -284,7 +293,7 @@ Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
     s.geometric=s.front ? geom : -geom;
     s.normal=s.front ? interpolated : -interpolated;
     s.water=((int)mat.surface.w & 1)!=0;
-    s.foam=0;
+    s.foam=0;s.fiberT=0;s.fiberStrength=0;
     float2 uv=TexCoord(tri,w,mat);
     bool eye=((int)mat.surface.w & 16)!=0;
     if(eye){
@@ -353,6 +362,29 @@ Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
         s.foam=SeaFoam(p.xz,t,_SeaCoastPhase,_SeaCoastHalfWidth,fine,s1,s2);
     }
     if (dot(s.normal,-rd)<.0005 || dot(s.normal,s.geometric)<.001) s.normal=s.geometric;
+    if(mat.fiber.x>0){
+        float3 t,b;
+        if(any(tri.tangentAngles)){
+            t=CornerTangent(e1,tri.na.xyz,tri.tangentAngles.x)*w.x
+             +CornerTangent(e1,tri.nb.xyz,tri.tangentAngles.y)*w.y
+             +CornerTangent(e1,tri.nc.xyz,tri.tangentAngles.z)*w.z;
+            t=SafeUnit(t-interpolated*dot(interpolated,t),float3(0,0,0));
+            b=cross(interpolated,t)*sign(dot(sign(tri.tangentAngles),w));
+        }else{
+            float det=d1.x*d2.y-d1.y*d2.x;
+            t=b=0;
+            if(abs(det)>1e-12){
+                t=(e1*d2.y-e2*d1.y)/det;
+                t=SafeUnit(t-interpolated*dot(interpolated,t),float3(0,0,0));
+                b=cross(interpolated,t)*sign(dot(cross(interpolated,t),(e2*d1.x-e1*d2.x)/det));
+            }
+        }
+        float3 tex=mat.fiber.z>=0?ReadRoughPage(mat.fiber.z,uv,mat.fiber.w,footprint).rgb:float3(1,.5,1);
+        float2 dir=FiberDirection(tex.rg,mat.fiber.y,glb?-1:1);
+        t=t*dir.x+b*dir.y;
+        s.fiberT=SafeUnit(t-s.normal*dot(t,s.normal),float3(0,0,0));
+        if(dot(s.fiberT,s.fiberT)>.5)s.fiberStrength=saturate(mat.fiber.x*tex.b);
+    }
     return s;
 }
 
@@ -392,6 +424,13 @@ float3 Evaluate(Surface s,float3 v,float3 l,out float pdf)
     float nh=saturate(dot(s.normal,h)), vh=saturate(dot(v,h));
     float a=s.rough*s.rough, a2=a*a;
     float d=Dggx(nh,a2), gv=SmithG1(nv,a2), gl=SmithG1(nl,a2);
+    if(s.fiberStrength>0){
+        float3 t=s.fiberT,b=cross(s.normal,t);
+        float2 widths=FiberWidths(s.rough,s.fiberStrength);
+        d=FiberD(float3(dot(t,h),dot(b,h),nh),widths);
+        gv=FiberG1(float3(dot(t,v),dot(b,v),nv),widths);
+        gl=FiberG1(float3(dot(t,l),dot(b,l),nl),widths);
+    }
     float3 f=Fresnel(s.f0,vh);
     float3 spec=f*d*gv*gl/max(1e-8,4*nv*nl);
     float chance=SpecChance(s,nv);
@@ -400,19 +439,21 @@ float3 Evaluate(Surface s,float3 v,float3 l,out float pdf)
     return (spec+(s.water ? 0 : diffuse))*nl;
 }
 
-float3 VisibleGGX(float3 v,float3 n,float alpha,float2 u)
+float3 VisibleGGX(float3 v,Surface s,float2 u)
 {
     // Heitz 的各向同性可见法线采样：拉伸视线，在切平面圆盘采样后再还原。
     float3 t,b;
-    Basis(n,t,b);
-    float3 vh=normalize(float3(alpha*dot(v,t),alpha*dot(v,b),max(.00001,dot(v,n))));
+    float3 n=s.normal;float2 widths=s.rough*s.rough;
+    if(s.fiberStrength>0){t=s.fiberT;b=cross(n,t);widths=FiberWidths(s.rough,s.fiberStrength);}
+    else Basis(n,t,b);
+    float3 vh=normalize(float3(widths.x*dot(v,t),widths.y*dot(v,b),max(.00001,dot(v,n))));
     float len=dot(vh.xy,vh.xy);
     float3 t1=len>1e-8 ? float3(-vh.y,vh.x,0)*rsqrt(len) : float3(1,0,0);
     float3 t2=cross(vh,t1);
     float2 disk=Disk(u);
     disk.y=lerp(sqrt(saturate(1-disk.x*disk.x)),disk.y,.5*(1+vh.z));
     float3 nh=disk.x*t1+disk.y*t2+sqrt(saturate(1-dot(disk,disk)))*vh;
-    float3 h=normalize(float3(alpha*nh.xy,max(0.0,nh.z)));
+    float3 h=normalize(float3(widths*nh.xy,max(0.0,nh.z)));
     return normalize(t*h.x+b*h.y+n*h.z);
 }
 
@@ -555,7 +596,7 @@ float3 Integrate(float3 ro,float3 rd,inout uint rng)
 
             float pick=Next(rng); float2 u=Next2(rng);
             if (pick<SpecChance(s,saturate(dot(s.normal,v))))
-                nextDir=reflect(rd,VisibleGGX(v,s.normal,s.rough*s.rough,u));
+                nextDir=reflect(rd,VisibleGGX(v,s,u));
             else
                 nextDir=CosineHemisphere(u,s.normal);
             float pdf;

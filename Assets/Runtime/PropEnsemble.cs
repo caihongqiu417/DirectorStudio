@@ -38,7 +38,7 @@ internal static class PropEnsemble
             if (source.finishes != null)
                 foreach (var f in source.finishes)
                     copy.finishes.Add(new PropFinish { slot = f.slot, tint = f.tint, roughness = f.roughness,
-                        metallic = f.metallic, keepPattern = f.keepPattern });
+                        metallic = f.metallic, keepPattern = f.keepPattern, fiberOverride = f.fiberOverride, fiberStrength = f.fiberStrength, fiberDegrees = f.fiberDegrees });
 
             // 首个显式键可能在第 0 帧之后。把隐含起势补在错峰后的起点，等待时模型才会真正静止。
             if (shift > 0 && keys.Count > 0 && !keyedAtZero)

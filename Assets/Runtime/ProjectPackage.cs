@@ -21,6 +21,7 @@ internal static class ProjectPackage
     {
         if(doc?.props==null||doc.actors==null||doc.shots==null||doc.dialogue==null||doc.stage==null)throw new InvalidDataException("作品包的工程字段不完整。");
         foreach(var key in PropGlb.References(doc))yield return "Models/"+PropGlb.Name(key);
+        foreach(var key in MotionBvhMedia.References(doc))yield return MotionBvhMedia.Relative(key);
         foreach(var cue in doc.dialogue)if(!string.IsNullOrEmpty(cue.audio))yield return cue.audio;
         if(doc.boards!=null)foreach(var b in doc.boards)yield return b.image;
         foreach(var look in LookReferences.AllLooks(doc))
@@ -48,6 +49,7 @@ internal static class ProjectPackage
         switch(parts[0])
         {
             case "Models": allowed=ext==".glb"&&HashName(stem);break;
+            case "Motions": allowed=ext==".bvh"&&HashName(stem);break;
             case "Media": allowed=ext==".wav";break;
             case "LookMedia": allowed=ext==".img"||ext==".png"||ext==".jpg"||ext==".jpeg"||ext==".cube"&&HashName(stem);break;
             case "Environments": allowed=ext==".hdr"&&HashName(stem);break;
@@ -140,7 +142,7 @@ internal static class ProjectPackage
                         throw new InvalidDataException("作品包不支持链接文件。");
                     if(name.EndsWith("/",StringComparison.Ordinal))
                     {
-                        if(entry.Length!=0||!(new[]{"Models/","Media/","LookMedia/","Environments/","Credits/"}).Contains(name))
+                        if(entry.Length!=0||!(new[]{"Models/","Motions/","Media/","LookMedia/","Environments/","Credits/"}).Contains(name))
                             throw new InvalidDataException("作品包目录无效："+name);
                         continue;
                     }

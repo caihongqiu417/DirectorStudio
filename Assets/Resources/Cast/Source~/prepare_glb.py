@@ -38,6 +38,10 @@ for i,m in enumerate(data['materials']):
     row['metallic']=pbr.get('metallicFactor',0);row['roughness']=pbr.get('roughnessFactor',1)
     manifest.append(row)
 v=data['extensions']['VRM']
+# 保留原作者按四个方向给眼骨使用的角度曲线。
+if 'firstPerson' in v:
+    gaze={k:p for k,p in v['firstPerson'].items() if k.startswith('lookAt')}
+    (out/'EyeLook.json').write_text(json.dumps(gaze,indent=2),encoding='utf8')
 slots={e['bone']:data['nodes'][e['node']]['name'] for e in v['humanoid']['humanBones']}
 (out/'surfaces.json').write_text(json.dumps({'materials':manifest,'head':slots['head'],
     'leftEye':slots.get('leftEye',''),'rightEye':slots.get('rightEye','')}),encoding='utf-8')

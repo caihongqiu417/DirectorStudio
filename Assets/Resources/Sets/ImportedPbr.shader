@@ -1,6 +1,11 @@
 Shader "DirectorStudio/Imported GLB PBR"
 {
  Properties {
+  _AnisoStrength("Anisotropy",Range(0,1))=0
+  _AnisoRotation("Direction (radians)",Float)=0
+  _AnisoMap("Direction RG, strength B",2D)="white"{}
+  [HideInInspector] _AnisoHasMap("Has direction map",Float)=0
+
   _Color("Base color",Color)=(1,1,1,1)
   _MainTex("Base color",2D)="white"{}
   _NormalMap("Tangent-space normal",2D)="bump"{}
@@ -21,7 +26,7 @@ Shader "DirectorStudio/Imported GLB PBR"
  SubShader { Tags {"RenderType"="Opaque"} Cull [_Cull]
   CGPROGRAM
   #pragma target 3.0
-  #pragma surface surf Standard fullforwardshadows addshadow
+  #pragma surface surf Fiber fullforwardshadows addshadow
   #include "ImportedSurface.cginc"
   ENDCG
  }

@@ -15,6 +15,7 @@ public class DirectorProject
     public float Aspect => (float)Math.Max(1,canvasWidth)/Math.Max(1,canvasHeight);
     public List<CastActor> actors = new List<CastActor>();
     public List<ImportedActorSettings> importedCast=new List<ImportedActorSettings>();
+    public List<ProjectMotion> importedMotions=new List<ProjectMotion>();
     public List<FilmShot> shots = new List<FilmShot>();
     public List<DialogueCue> dialogue = new List<DialogueCue>();
     public List<ConceptBoard> boards = new List<ConceptBoard>();
@@ -108,6 +109,8 @@ public class ActionCue
     public int start, length = 48, blend = 6;
     public string clip = "Idle";
     public float speed = 1, sourceSeconds;
+    public bool trimSourceEnd;
+    public float sourceEndSeconds;
     public bool upperBody;
     public List<ActionTimingPoint> timing=new List<ActionTimingPoint>();
 }

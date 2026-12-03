@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed partial class StagePlayback
 {
     public string[] PortraitSlots(string id)=>actors.TryGetValue(id,out var v)?v.portrait.sourceSlots:Array.Empty<string>();
+    public string[] FiberSlots(string id)=>actors.TryGetValue(id,out var v)?v.portrait.fiberSlots:Array.Empty<string>();
+    public Vector2 SourceFiber(string id,string slot)=>actors.TryGetValue(id,out var v)?v.portrait.SourceFiber(slot):Vector2.zero;
     public bool HasEyeOptics(string id)=>actors.TryGetValue(id,out var v)&&v.portrait.HasOptics;
     public string[] SourceBones(string id)=>actors.TryGetValue(id,out var v)&&v.externalRig!=null?v.externalRig.bonePaths:Array.Empty<string>();
     public string[] SourceShapes(string id)=>actors.TryGetValue(id,out var v)&&v.externalRig!=null?v.externalRig.shapeNames:Array.Empty<string>();

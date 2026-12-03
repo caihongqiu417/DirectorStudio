@@ -8,8 +8,9 @@ public sealed partial class DirectorWorkbench
     Vector2 m_ClipScroll;
     bool m_ShowTrace;
     Texture m_LastTrace;
-    static string ClipName(string id)
+    string ClipName(string id)
     {
+        if(MotionBvhMedia.IsReference(id))return MotionBvhMedia.Settings(P,id)?.name??"外部 BVH 动作";
         switch(id){
             case "Idle":return "待机";case "Walking_A":return "行走 A";case "Walking_B":return "行走 B";
             case "Walking_C":return "行走 C";case "Walking_Backwards":return "后退";

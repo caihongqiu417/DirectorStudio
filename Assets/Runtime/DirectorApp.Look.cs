@@ -131,8 +131,33 @@ public sealed partial class DirectorApp
     {
         var frames=Project.shots.OrderBy(s=>s.start).Skip(first).Take(max).Select(s=>s.start).ToList();
         if(frames.Count==0)frames.Add(Frame);
-        return CaptureMonitors(frames.Count,288,220,i=>EvaluateScene(Project,frames[i]));
+        return CaptureLookFrames(frames);
     }
+
+    internal List<Texture2D> CaptureLookFrames(List<int> frames,bool enlarged=false)
+    {
+        if(enlarged)return CaptureMonitors(frames.Count,960,960,i=>EvaluateScene(Project,frames[i]));
+        return CaptureMonitors(frames.Count,frames.Count==2?480:288,frames.Count==2?322:220,i=>EvaluateScene(Project,frames[i]));
+    }
+
+    internal void PinFrameReference(FilmLook look)
+    {
+        if(look==null || Exporting || Tracing)return;
+        Run(()=>{
+            var stills=CaptureMonitors(1,960,720,i=>EvaluateScene(Project,Frame));
+            try
+            {
+                string key=LookReferences.Add(stills[0].EncodeToPNG());
+                string note=(Project.ShotAt(Frame)?.name??"片场")+" · 第 "+Frame+" 帧实时校样";
+                if(pendingLook==look)CancelLookJob();
+                Edit("定当前帧为画风参考",()=>{look.reference=key;look.referenceNote=note;});
+                ReadLookImage(look);
+                LookMessage=note;
+            }
+            finally{foreach(var picture in stills)Destroy(picture);}
+        });
+    }
+    internal bool HasCandidateFor(FilmLook look)=>pendingLook==look && Candidate!=null;
 
     List<Texture2D> CaptureMonitors(int count,int longWidth,int portraitHeight,Action<int> at)
     {

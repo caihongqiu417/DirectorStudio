@@ -13,6 +13,7 @@ public sealed class CastActorAsset : ScriptableObject
     public bool puppetFace;
     public string headBone="head", leftEyeBone="", rightEyeBone="";
     public float modelYaw;
+    public TextAsset eyeLookProfile;
     public string[] facialSuffixes;
     public Mesh faceMesh;
     public Material[] faceMaterials;

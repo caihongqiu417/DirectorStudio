@@ -5,6 +5,7 @@ import argparse
 import os
 import shutil
 import hashlib
+import json
 
 root=Path(__file__).resolve().parents[1]
 build=root/'Build'/'Windows'
@@ -38,6 +39,11 @@ with ZipFile(temporary) as archive:
     for sample in sorted((root/'Assets/StreamingAssets/Examples').glob('*.director')):
         archive.getinfo(base+sample.name)
         archive.getinfo(base+'Previews/'+sample.stem+'.jpg')
+        doc=json.loads(archive.read(base+sample.name).decode('utf-8-sig'))
+        for motion in doc.get('importedMotions',[]):
+            key=motion['asset'].removeprefix('bvh:')
+            with archive.open(base+'Motions/'+key+'.bvh') as raw:
+                if hashlib.file_digest(raw,'sha256').hexdigest()!=key:raise ValueError('动作原件与工程不符 '+sample.name)
     for path in ['DirectorStudio.exe','玩家上手手册.pdf','UnityPlayer.dll','DirectorStudio_Data/Managed/Assembly-CSharp.dll',
                  'DirectorStudio_Data/StreamingAssets/DirectorFiles.exe',
                  'DirectorStudio_Data/StreamingAssets/Denoise/OpenImageDenoise.dll',

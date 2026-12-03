@@ -3199,6 +3199,7 @@ MonoBehaviour:
   leftEyeBone: 
   rightEyeBone: 
   modelYaw: 0
+  eyeLookProfile: {fileID: 0}
   facialSuffixes: []
   faceMesh: {fileID: 4300000, guid: d0c866ab525854848b8a3cddd41d0a22, type: 2}
   faceMaterials:

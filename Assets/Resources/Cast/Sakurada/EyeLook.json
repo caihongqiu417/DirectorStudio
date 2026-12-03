@@ -1,0 +1,59 @@
+{
+  "lookAtTypeName": "Bone",
+  "lookAtHorizontalInner": {
+    "curve": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "xRange": 90,
+    "yRange": 8
+  },
+  "lookAtHorizontalOuter": {
+    "curve": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "xRange": 90,
+    "yRange": 12
+  },
+  "lookAtVerticalDown": {
+    "curve": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "xRange": 90,
+    "yRange": 10
+  },
+  "lookAtVerticalUp": {
+    "curve": [
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "xRange": 90,
+    "yRange": 10
+  }
+}

@@ -10,11 +10,11 @@ using UnityEngine.Rendering;
 internal sealed partial class TraceScene : IDisposable
 {
     [StructLayout(LayoutKind.Sequential)]
-    struct Triangle { public Vector4 a,b,c,na,nb,nc,meta; }
+    struct Triangle { public Vector4 a,b,c,na,nb,nc,meta; public Vector3 tangentAngles; }
     [StructLayout(LayoutKind.Sequential)]
     struct Node { public Vector3 lo; public int left; public Vector3 hi; public int count; }
     [StructLayout(LayoutKind.Sequential)]
-    struct Surface { public Vector4 color,emission,surface,maps,uv,extra,wrap,skin; }
+    struct Surface { public Vector4 color,emission,surface,maps,uv,extra,wrap,skin,fiber; }
     [StructLayout(LayoutKind.Sequential)]
     struct VertexColors {public Color a,b,c;}
     [StructLayout(LayoutKind.Sequential)]
@@ -25,6 +25,7 @@ internal sealed partial class TraceScene : IDisposable
         public Mesh mesh, baked;
         public StageRain rain;
         public ClothMeshView cloth;
+        public bool hasFiber;
         public int clothRevision;
         public int rainRevision;
         public Matrix4x4 transform;
@@ -34,6 +35,7 @@ internal sealed partial class TraceScene : IDisposable
         public readonly List<Vector3> verts=new List<Vector3>(), normals=new List<Vector3>();
     }
 
+    readonly List<Vector4> sourceTangents=new List<Vector4>();
     readonly List<Part> parts=new List<Part>();
     readonly Dictionary<Material,int> surfaces=new Dictionary<Material,int>();
     readonly List<VertexColors> meshColors=new List<VertexColors>();
@@ -112,7 +114,8 @@ internal sealed partial class TraceScene : IDisposable
         string map=m.HasProperty("_BaseMap")?"_BaseMap":"_MainTex";
         if(m.HasProperty(map)){scale=m.GetTextureScale(map);offset=m.GetTextureOffset(map);}
         float strength=F(m,"_MapStrength",1);
-        var s=new Surface {color=tint.linear,emission=glow.linear,skin=profile,
+        var direction=F(m,"_AnisoHasMap",0)>.5f?T(m,"_AnisoMap"):null;
+        var s=new Surface {fiber=new Vector4(F(m,"_AnisoStrength",0),F(m,"_AnisoRotation",0),Index(roughness,direction),WrapCode(direction)),color=tint.linear,emission=glow.linear,skin=profile,
             surface=new Vector4(water?.1f:F(m,"_Roughness",1-F(m,"_Glossiness",.45f)),F(m,"_Metal",F(m,"_Metallic",0)),(flags&2)!=0?Mathf.Clamp01(cutoff):0,flags),
             maps=new Vector4(Index(colors,primary),Index(normals,strength>0?normal:null),Index(roughness,strength>0?rough:null),F(m,"_NormalStrength",F(m,"_BumpScale",1))),
             uv=new Vector4(scale.x,scale.y,offset.x,offset.y),
@@ -129,7 +132,7 @@ internal sealed partial class TraceScene : IDisposable
 
     void Capture()
     {
-        values.Add(new Surface{color=Color.gray.linear,surface=new Vector4(.7f,0,0,0),maps=new Vector4(-1,-1,-1,0),extra=new Vector4(-1,0,0,0),uv=new Vector4(1,1,0,0)});
+        values.Add(new Surface{fiber=new Vector4(0,0,-1,0),color=Color.gray.linear,surface=new Vector4(.7f,0,0,0),maps=new Vector4(-1,-1,-1,0),extra=new Vector4(-1,0,0,0),uv=new Vector4(1,1,0,0)});
         int total=0;
         foreach(var renderer in ObjectsForFrame<Renderer>())
         {
@@ -152,6 +155,7 @@ internal sealed partial class TraceScene : IDisposable
             }
             if(ids.Count==0)continue;
             var p=new Part{renderer=renderer,mesh=m,start=total,corners=corners.ToArray(),material=ids.ToArray(),uv=m.uv};
+            p.hasFiber=m.HasVertexAttribute(VertexAttribute.Tangent) && ids.Exists(id=>values[id].fiber.x>0);
             if(m.HasVertexAttribute(VertexAttribute.Color)&&mats.Any(mat=>mat!=null&&mat.HasProperty("_GltfBlend"))){
                 var rgba=m.colors;p.colorStart=meshColors.Count;
                 for(int j=0;j<corners.Count;j+=3)meshColors.Add(new VertexColors{a=rgba[corners[j]],b=rgba[corners[j+1]],c=rgba[corners[j+2]]});
@@ -181,6 +185,14 @@ internal sealed partial class TraceScene : IDisposable
         decodeNormal=new Material(Resources.Load<Shader>("PathTracing/UnpackNormals"));
         PrepareTexturePages();materialBuffer=Buffer(values.ToArray());
     }
+    // 三个顶点各留一个切线角。角度相对于三角形边随骨骼转动；符号保留镜像 UV 的手性。
+    static float TangentAngle(Vector3 edge,Vector3 normal,Vector4 tangent,float hand)
+    {
+        Vector3 axis=Vector3.ProjectOnPlane(edge,normal).normalized;
+        if(axis.sqrMagnitude<.5f || ((Vector3)tangent).sqrMagnitude<1e-8f)return 0;
+        float angle=Mathf.Atan2(Vector3.Dot(tangent,Vector3.Cross(normal,axis)),Vector3.Dot(tangent,axis));
+        return Mathf.Sign(tangent.w*hand)*(1+Mathf.PI+angle);
+    }
     void RefreshPart(Part p)
     {
         Mesh m=p.mesh;
@@ -192,6 +204,13 @@ internal sealed partial class TraceScene : IDisposable
         if(p.cloth!=null)p.clothRevision=p.cloth.Revision;
         for(int i=0;i<p.verts.Count;i++)p.verts[i]=transform.MultiplyPoint3x4(p.verts[i]);
         for(int i=0;i<p.normals.Count;i++)p.normals[i]=normalMatrix.MultiplyVector(p.normals[i]).normalized;
+        if(p.hasFiber){
+            m.GetTangents(sourceTangents);
+            for(int i=0;i<sourceTangents.Count;i++){
+                Vector4 t=sourceTangents[i];sourceTangents[i]=Pack(transform.MultiplyVector(t).normalized,t.w);
+            }
+        }
+        float hand=transform.determinant<0?-1:1;
         bool hasNormals=p.normals.Count==p.verts.Count, hasUv=p.uv.Length==p.verts.Count;
         for(int i=0;i<p.material.Length;i++)
         {
@@ -201,7 +220,13 @@ internal sealed partial class TraceScene : IDisposable
             Vector2 ua=hasUv?p.uv[a]:Vector2.zero,ub=hasUv?p.uv[b]:Vector2.zero,uc=hasUv?p.uv[c]:Vector2.zero;
             Vector4 info=new Vector4(p.material[i],p.colorStart<0?0:p.colorStart+i+1,0,0);
             if(p.rain!=null){info.y=p.rain.Alpha(a);info.z=StageRain.HalfWidth;}
-            triangles[p.start+i]=new Triangle{a=Pack(va,ua.x),b=Pack(vb,ub.x),c=Pack(vc,uc.x),
+            Vector3 angles=Vector3.zero;
+            if(p.hasFiber && hasNormals && sourceTangents.Count==p.verts.Count && values[p.material[i]].fiber.x>0){
+                Vector3 edge=vb-va;
+                angles=new Vector3(TangentAngle(edge,p.normals[a],sourceTangents[a],hand),
+                    TangentAngle(edge,p.normals[b],sourceTangents[b],hand),TangentAngle(edge,p.normals[c],sourceTangents[c],hand));
+            }
+            triangles[p.start+i]=new Triangle{tangentAngles=angles,a=Pack(va,ua.x),b=Pack(vb,ub.x),c=Pack(vc,uc.x),
                 na=Pack(hasNormals?p.normals[a]:flat,ua.y),nb=Pack(hasNormals?p.normals[b]:flat,ub.y),nc=Pack(hasNormals?p.normals[c]:flat,uc.y),meta=info};
         }
     }

@@ -136,6 +136,7 @@ public static class PrepareActors
         importer.SaveAndReimport();
         var entry=LoadOrCreate<CastActorAsset>(dir+"/"+name+".asset");
         entry.actorKey=name;entry.model=AssetDatabase.LoadAssetAtPath<GameObject>(path);entry.palette=null;
+        entry.eyeLookProfile=AssetDatabase.LoadAssetAtPath<TextAsset>(dir+"/EyeLook.json");
         entry.headBone=surfaces.head;entry.leftEyeBone=surfaces.leftEye;entry.rightEyeBone=surfaces.rightEye;
         entry.facialSuffixes=new[]{"Fcl_MTH_Joy","Fcl_BRW_Surprised","Fcl_EYE_Close","Fcl_MTH_A"};
         var bones=entry.model.GetComponentsInChildren<Transform>(true);

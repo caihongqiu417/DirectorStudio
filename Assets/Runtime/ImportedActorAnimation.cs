@@ -25,7 +25,8 @@ internal sealed class ImportedActorAnimation
             for(int i=0;i<skin.sharedMesh.blendShapeCount;i++)found.Add(new Shape{skin=skin,index=i});
         shapes=found.ToArray();weights=new float[shapes.Length];
     }
-    internal void Evaluate(ImportedActorRig rig,CastActor actor,int frame,int fps,float speed)
+    internal bool SampleClip(string name,float seconds)=>source.Sample(name,seconds);
+    internal void Evaluate(ImportedActorRig rig,CastActor actor,int frame,int fps,float speed,bool includeCues)
     {
         source.ResetPose();
         string fallback=rig.Fallback(speed);
@@ -34,7 +35,7 @@ internal sealed class ImportedActorAnimation
             if(duration>0)source.Sample(fallback,Mathf.Repeat((float)frame/fps,duration));
         }
         Read();
-        cues.Clear();cues.AddRange(actor.actions);cues.Sort((a,b)=>a.start.CompareTo(b.start));
+        cues.Clear();if(includeCues)cues.AddRange(actor.actions);cues.Sort((a,b)=>a.start.CompareTo(b.start));
         // 上身轨在全身动作之后混合。每条源曲线都用导演选定的绝对秒数采样。
         for(int layer=0;layer<2;layer++)foreach(var cue in cues){
             if(cue.upperBody!=(layer==1) || (cue.upperBody && !UpperBody))continue;

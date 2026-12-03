@@ -10,9 +10,9 @@ internal sealed class VrmMouthPresets
     [Serializable] sealed class Document {public Extensions extensions;public Node[] nodes;}
     [Serializable] sealed class Extensions {public Old VRM;public Modern VRMC_vrm;}
     [Serializable] sealed class Node {public int mesh;}
-    [Serializable] sealed class Old {public Master blendShapeMaster;}
+    [Serializable] sealed class Old {public VrmEyeLook.Legacy firstPerson;public Master blendShapeMaster;public VrmFingerBones.Old humanoid;}
     [Serializable] sealed class Master {public Expr[] blendShapeGroups;}
-    [Serializable] sealed class Modern {public Groups expressions;}
+    [Serializable] sealed class Modern {public VrmEyeLook.Modern lookAt;public Groups expressions;public VrmFingerBones.Modern humanoid;}
     [Serializable] sealed class Groups {public Preset preset;}
     [Serializable] sealed class Preset {public Expr aa,ih,ou,ee,oh;}
     [Serializable] sealed class Expr {public string presetName;public bool isBinary;public Bind[] binds,morphTargetBinds;}
@@ -28,6 +28,8 @@ internal sealed class VrmMouthPresets
         for(int i=20;i+4<20+length;i++)if(bytes[i]=='"'&&bytes[i+1]=='V'&&bytes[i+2]=='R'&&bytes[i+3]=='M'){vrm=true;break;}
         if(!vrm)return null;
         var doc=JsonUtility.FromJson<Document>(Encoding.UTF8.GetString(bytes,20,length));var result=new VrmMouthPresets();
+        cast.eyeLook=VrmEyeLook.FromSource(doc?.extensions?.VRM?.firstPerson,doc?.extensions?.VRMC_vrm?.lookAt);
+        cast.humanDigits=VrmFingerBones.Read(doc?.extensions?.VRM?.humanoid,doc?.extensions?.VRMC_vrm?.humanoid,cast.nodes);
         void Add(string vowel,Expr expr,bool modern){
             if(expr==null)return;var dest=new Expression{binary=expr.isBinary};var binds=modern?expr.morphTargetBinds:expr.binds;
             if(binds==null)return;

@@ -3,6 +3,26 @@ using System.Linq;
 using System.Collections.Generic;
 public sealed partial class DirectorWorkbench
 {
+    string m_FiberSlot="";
+    void ActorFiberInspector(DirectorDeskColumn c,CastActor actor,ActorPortraitSettings settings)
+    {
+        var slots=m_App.Stage.FiberSlots(actor.id);
+        if(slots.Length==0)return;
+        Section(c,"各向异性高光");
+        if(!slots.Contains(m_FiberSlot))m_FiberSlot=slots[0];
+        Choose(c,"服装／发片材质",m_FiberSlot,slots,x=>x,x=>{m_FiberSlot=x;m_Drafts.Clear();});
+        var edit=settings.fibers?.Find(item=>item.slot==m_FiberSlot);
+        var source=m_App.Stage.SourceFiber(actor.id,m_FiberSlot);
+        float strength=edit==null?source.x:edit.strength,degrees=edit==null?source.y*Mathf.Rad2Deg:edit.degrees;
+        var row=c.Row(45);Num(Part(row,0,2),"actAniso","强度 0–1",strength);Num(Part(row,1,2),"actAxis","方向 °",degrees);
+        Apply(c,"应用到这个演员的材质",()=>{
+            var next=edit??new ActorFiber{slot=m_FiberSlot};
+            next.strength=F("actAniso",strength,0,1);next.degrees=F("actAxis",degrees,-360,360);
+            if(edit==null){if(settings.fibers==null)settings.fibers=new List<ActorFiber>();settings.fibers.Add(next);}
+            actor.portrait=settings;
+        });
+        if(edit!=null && B(c.Row(25),"恢复素材高光"))Commit("恢复高光",()=>settings.fibers.Remove(edit));
+    }
     bool m_ShowPortrait;
     string m_SkinSlot="";
     void PortraitInspector(DirectorDeskColumn c,CastActor actor)
@@ -10,6 +30,7 @@ public sealed partial class DirectorWorkbench
         if(B(c.Row(26),"特写材质",m_ShowPortrait))m_ShowPortrait=!m_ShowPortrait;
         if(!m_ShowPortrait)return;
         var s=actor.portrait??new ActorPortraitSettings();
+        ActorFiberInspector(c,actor,s);
         if(m_App.Stage.HasEyeOptics(actor.id)){
         if(B(c.Row(26),"眼表反光与虹膜深度",s.eyeSurface))Commit("切换眼部光学层",()=>{s.eyeSurface=!s.eyeSurface;actor.portrait=s;});
         var r=c.Row(44);Num(Part(r,0,2),"irisDepth","虹膜深度 mm",s.irisDepthMm);

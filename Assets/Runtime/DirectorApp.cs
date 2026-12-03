@@ -246,12 +246,14 @@ public sealed partial class DirectorApp : MonoBehaviour
         CancelCloth();
         CancelModelImport();
         Project=JsonUtility.FromJson<DirectorProject>(snapshot);
+        MotionBvhMedia.Retain(Project);
         UseProjectCanvas();
         Stage.Prepare(Project); Evaluate();
     }
 
     private void SetProject(DirectorProject project,string path)
     {
+        CancelBvh();MotionBvhMedia.Retain(project);
         CancelCloth();
         StopPlayback();
         InvalidateTrace(); CancelLookJob(); CancelModelImport(); referenceKey=null;
@@ -317,7 +319,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     {
         PollPackage();
         if (picker.Open) Run(picker.Poll);
-        PollLook(); PollModel();PollCloth();
+        PollLook(); PollModel();PollCloth();PollBvh();
         if (Tracing) { Run(AdvanceTrace); return; }
         if (master!=null) { Run(AdvanceMaster); return; }
         if (Exporting) { Run(WriteOutputFrame); return; }
@@ -404,6 +406,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void OnApplicationQuit()
     {
         StopPackage();
+        CancelBvh();
         CancelCloth();
         animaticOutput?.Dispose();animaticOutput=null;
         picker.Dispose(); CancelLipAnalysis(); CancelModelImport(); CancelTrace(); CancelLookJob(); DirectorDenoiser.Release();

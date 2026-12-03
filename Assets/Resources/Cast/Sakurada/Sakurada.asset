@@ -1316,6 +1316,7 @@ MonoBehaviour:
   leftEyeBone: J_Adj_L_FaceEye
   rightEyeBone: J_Adj_R_FaceEye
   modelYaw: 180
+  eyeLookProfile: {fileID: 4900000, guid: 39580ebba47c40459a42abd5c32a99d3, type: 3}
   facialSuffixes:
   - Fcl_MTH_Joy
   - Fcl_BRW_Surprised

@@ -12,22 +12,79 @@ public sealed partial class DirectorWorkbench
     readonly List<string> m_SheetNames=new List<string>();
     string m_NewKind="Exposure";
     int m_SheetStart;
+    bool cutPair;
+    bool cutMonitorOpen,cutWipe;
+    float cutDivider=.5f;
+    int cutFrame;
+    readonly List<int> sheetFrames=new List<int>();
     int scopeView;
     readonly List<Texture2D> scopePictures=new List<Texture2D>();
     readonly string[] scopeNames={"成片","明度","亮度波形","色度图"};
     void ClearScopes(){foreach(var t in scopePictures)if(t!=null)Destroy(t);scopePictures.Clear();}
     void UpdateScopes(){ClearScopes();if(scopeView>0)foreach(var pic in m_Sheet)scopePictures.Add(FilmScopes.Make(pic,scopeView));}
-    void ClearSheet(){ClearScopes();foreach(var pic in m_Sheet)if(pic!=null)Destroy(pic);m_Sheet.Clear();m_SheetNames.Clear();}
+    void ClearSheet(){ClearScopes();foreach(var pic in m_Sheet)if(pic!=null)Destroy(pic);m_Sheet.Clear();m_SheetNames.Clear();sheetFrames.Clear();}
+    List<int> Cuts()=>P.shots.Select(s=>s.start).Where(f=>f>0 && f<P.duration).Distinct().OrderBy(f=>f).ToList();
     void RebuildSheet()
     {
         ClearSheet();
-        var shots=P.shots.OrderBy(s=>s.start).Skip(m_SheetStart).Take(4);
-        m_SheetNames.AddRange(shots.Select(s=>s.name+"  ·  "+s.start+" f"));
-        if(m_SheetNames.Count==0)m_SheetNames.Add("当前机位");
-        m_Sheet.AddRange(m_App.CaptureShotSheet(m_SheetStart,4));UpdateScopes();
+        if(cutPair && Cuts().Contains(cutFrame)){
+            sheetFrames.Add(cutFrame-1);sheetFrames.Add(cutFrame);
+            for(int i=0;i<2;i++){
+                string name=P.ShotAt(sheetFrames[i])?.name??"片场";
+                m_SheetNames.Add((i==0?"切前  ":"切后  ")+name+"  ·  "+sheetFrames[i]+" f");
+            }
+        }else{
+            cutPair=false;
+            foreach(var shot in P.shots.OrderBy(s=>s.start).Skip(m_SheetStart).Take(4)){
+                sheetFrames.Add(shot.start);m_SheetNames.Add(shot.name+"  ·  "+shot.start+" f");
+            }
+            if(sheetFrames.Count==0){sheetFrames.Add(Frame);m_SheetNames.Add("当前机位");}
+        }
+        m_Sheet.AddRange(m_App.CaptureLookFrames(sheetFrames,cutMonitorOpen));UpdateScopes();
+    }
+    void NextCut()
+    {
+        var cuts=Cuts();
+        if(cuts.Count==0)return;
+        cutFrame=cuts[(cuts.IndexOf(cutFrame)+1)%cuts.Count];
+        RebuildSheet();
+    }
+    void CutMonitor()
+    {
+        Fill(new Rect(0,0,m_Width,m_Height),DirectorWorkbenchSkin.Background);
+        Text(new Rect(18,10,150,32),"剪切点监看",m_Skin.Heading);
+        if(B(new Rect(165,10,76,32),"并排",!cutWipe))cutWipe=false;
+        if(B(new Rect(247,10,76,32),"划像",cutWipe))cutWipe=true;
+        if(B(new Rect(335,10,134,32),"监看 · "+scopeNames[scopeView])){
+            scopeView=(scopeView+1)%scopeNames.Length;UpdateScopes();
+        }
+        if(B(new Rect(478,10,96,32),"下一切点"))NextCut();
+        if(B(new Rect(m_Width-130,10,112,32),"返回画风")){cutMonitorOpen=false;return;}
+        if(m_Sheet.Count!=2)return;
+        var images=scopeView==0?m_Sheet:scopePictures;
+        float span=(m_Width-46)*.5f;
+        for(int i=0;i<2;i++){
+            float x=18+i*(span+10);
+            if(B(new Rect(x,54,span,28),m_SheetNames[i],Frame==sheetFrames[i]))m_App.Seek(sheetFrames[i]);
+            if(!cutWipe)GUI.DrawTexture(new Rect(x,94,span,m_Height-111),images[i],ScaleMode.ScaleToFit,false);
+        }
+        if(!cutWipe)return;
+        float aspect=(float)images[0].width/images[0].height;
+        float w=Mathf.Min(m_Width-36,(m_Height-149)*aspect);
+        var film=new Rect((m_Width-w)*.5f,94+(m_Height-149-w/aspect)*.5f,w,w/aspect);
+        GUI.DrawTexture(film,images[1],ScaleMode.StretchToFill,false);
+        // 两帧始终按同一尺寸绘制。左侧剪裁只改变露出的区域。
+        float edge=film.width*cutDivider;
+        GUI.BeginGroup(new Rect(film.x,film.y,edge,film.height));
+        GUI.DrawTexture(new Rect(0,0,film.width,film.height),images[0],ScaleMode.StretchToFill,false);
+        GUI.EndGroup();
+        Fill(new Rect(film.x+edge-1,film.y,2,film.height),Color.white);
+        Text(new Rect(18,m_Height-42,110,28),"划像分界",m_Skin.Detail);
+        cutDivider=GUI.HorizontalSlider(new Rect(124,m_Height-33,m_Width-155,22),cutDivider,0,1);
     }
     void LookWindow()
     {
+        if(cutMonitorOpen){CutMonitor();return;}
         Fill(new Rect(0,0,m_Width,m_Height),new Color(0,0,0,.8f));
         float w=Mathf.Min(1020,m_Width-24),h=Mathf.Min(712,m_Height-18);
         var box=new Rect((m_Width-w)/2,(m_Height-h)/2,w,h);Surface(box);
@@ -39,6 +96,17 @@ public sealed partial class DirectorWorkbench
         if(B(new Rect(x+183,y,98,30),"整部作品",m_LookScope==LookScope.Project))m_LookScope=LookScope.Project;
         if(scene!=null&&B(new Rect(x+286,y,116,30),"当前场次",m_LookScope==LookScope.Scene))m_LookScope=LookScope.Scene;
         if(shot!=null&&B(new Rect(x+407,y,190,30),"当前镜 · "+shot.name,m_LookScope==LookScope.Shot))m_LookScope=LookScope.Shot;
+        if(P.shots.Count>1&&B(new Rect(x+603,y,136,30),"切点前后",cutPair)){
+            var cuts=Cuts();
+            if(cuts.Count>0){
+                cutPair=!cutPair;
+                if(cutPair)cutFrame=cuts.Where(f=>f<=Frame).DefaultIfEmpty(cuts[0]).Last();
+                RebuildSheet();
+            }
+        }
+        if(cutPair && B(new Rect(x+746,y,99,30),"放大对照")){
+            cutMonitorOpen=true;RebuildSheet();return;
+        }
         if(shot==null)m_LookScope=LookScope.Project;
         y+=38;
         bool editable=true;
@@ -75,7 +143,9 @@ public sealed partial class DirectorWorkbench
         }
         GUI.enabled=saved;
         if(B(new Rect(x+426,y,131,28),"拍摄跨镜对照"))RebuildSheet();
-        if(P.shots.Count>4 && B(new Rect(x+564,y,83,28),"下一组")){m_SheetStart=(m_SheetStart+4)%P.shots.Count;RebuildSheet();}
+        if(cutPair){
+            if(B(new Rect(x+564,y,83,28),"下一切点"))NextCut();
+        }else if(P.shots.Count>4 && B(new Rect(x+564,y,83,28),"下一组")){m_SheetStart=(m_SheetStart+4)%P.shots.Count;RebuildSheet();}
         if(B(new Rect(x+652,y,128,28),"监看 · "+scopeNames[scopeView])){scopeView=(scopeView+1)%scopeNames.Length;UpdateScopes();}
         if(B(new Rect(box.xMax-205,y,92,28),"保存风格包"))m_App.WriteLook(look);
         bool beforeImport=GUI.enabled;GUI.enabled=beforeImport&&editable;
@@ -84,11 +154,12 @@ public sealed partial class DirectorWorkbench
         y+=37;
         if(m_Sheet.Count>0)
         {
-            float sw=(interior-18)/4,sh=sw*9/16;
+            float small=(interior-18)/4,sw=cutPair?(interior-6)/2:small,sh=small*9/16;
             for(int i=0;i<m_Sheet.Count;i++)
             {
                 var at=new Rect(x+i*(sw+6),y,sw,sh);
                 GUI.DrawTexture(at,scopeView==0?m_Sheet[i]:scopePictures[i],ScaleMode.ScaleToFit,false);
+                if(GUI.Button(at,new GUIContent("","定位到这一帧"),GUIStyle.none))m_App.Seek(sheetFrames[i]);
                 Text(new Rect(at.x,at.yMax,sw,19),m_SheetNames[i],m_Skin.Small);
             }
             y+=sh+26;
@@ -99,15 +170,18 @@ public sealed partial class DirectorWorkbench
         var refbox=new Rect(x,y,left,Mathf.Min(130,(box.yMax-y)*.30f));
         m_App.ReadLookImage(look);
         Fill(refbox,DirectorWorkbenchSkin.Well);
-        var image=m_App.Candidate!=null?m_App.Candidate:m_App.LookReference;
+        bool hasCandidate=m_App.HasCandidateFor(look);
+        var image=hasCandidate?m_App.Candidate:m_App.LookReference;
         if(image!=null) GUI.DrawTexture(refbox,image,ScaleMode.ScaleToFit,false);
         else Text(refbox,"选择一张获准使用的风格参考图",m_Skin.Center);
         float ly=refbox.yMax+4;
         GUI.enabled=saved&&editable;
-        if(B(new Rect(x,ly,left*.48f,27),"导入参考图"))m_App.PickLookImage(look);
-        if(B(new Rect(x+left*.50f,ly,left*.50f,27),m_App.Candidate!=null?"采用候选图":"提取阴影 / 高光色"))
+        var references=new Rect(x,ly,left,27);
+        if(B(Part(references,0,3),"导入参考图"))m_App.PickLookImage(look);
+        if(B(Part(references,1,3),"定当前帧",false,false,"把当前播放头的实时画面保存为本层画风参考。"))m_App.PinFrameReference(look);
+        if(B(Part(references,2,3),hasCandidate?"采用候选图":"提取明暗色"))
         {
-            if(m_App.Candidate!=null)m_App.AdoptLook(look);else m_App.ApplyReference(look);
+            if(hasCandidate)m_App.AdoptLook(look);else m_App.ApplyReference(look);
             RebuildSheet();
         }
         ly+=33;

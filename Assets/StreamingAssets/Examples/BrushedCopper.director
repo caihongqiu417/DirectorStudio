@@ -1,0 +1,191 @@
+{
+  "version": 1,
+  "title": "拉丝铜饰 · 高光方向",
+  "duration": 48,
+  "fps": 24,
+  "rayBounces": 4,
+  "pictureSamples": 128,
+  "canvasWidth": 1080,
+  "canvasHeight": 600,
+  "textureDetail": 1024,
+  "importedCast": [],
+  "actors": [],
+  "dialogue": [],
+  "props": [
+    {
+      "id": "horizontal",
+      "name": "横纹铜饰",
+      "asset": "glb:042ec718a6bedd6bddecfe615e3047389c7b13ed1f166c19296d92826cb083e9",
+      "position": {
+        "x": 0.58,
+        "y": 1.31,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "finishes": []
+    },
+    {
+      "id": "vertical",
+      "name": "竖纹铜饰",
+      "asset": "glb:042ec718a6bedd6bddecfe615e3047389c7b13ed1f166c19296d92826cb083e9",
+      "position": {
+        "x": -0.58,
+        "y": 1.31,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "finishes": [
+        {
+          "slot": "0 · BrushedCopper",
+          "tint": {
+            "r": 0.8266570641175989,
+            "g": 0.5370987304831942,
+            "b": 0.3491902126282938,
+            "a": 1
+          },
+          "roughness": 0.28,
+          "metallic": 0.93,
+          "keepPattern": true,
+          "fiberOverride": true,
+          "fiberStrength": 0.88,
+          "fiberDegrees": 90
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "hour": 14,
+    "intensity": 0,
+    "rain": 0,
+    "seed": 0
+  },
+  "look": {
+    "name": "原色",
+    "airDensity": 0,
+    "environmentEV": -1.3,
+    "nodes": []
+  },
+  "lamps": [
+    {
+      "id": "key",
+      "name": "铜饰主光",
+      "position": {
+        "x": 0.01,
+        "y": 1.66,
+        "z": 1.7
+      },
+      "color": {
+        "r": 1,
+        "g": 0.95,
+        "b": 0.87,
+        "a": 1
+      },
+      "intensity": 1.05,
+      "radius": 0.065,
+      "previewPowerScale": 2,
+      "range": 10,
+      "enabled": true
+    },
+    {
+      "id": "rim",
+      "name": "镶边侧光",
+      "position": {
+        "x": 1.7,
+        "y": 1.72,
+        "z": 0.85
+      },
+      "color": {
+        "r": 0.8,
+        "g": 0.85,
+        "b": 1,
+        "a": 1
+      },
+      "intensity": 0.2,
+      "radius": 0.24,
+      "previewPowerScale": 0.5,
+      "range": 8,
+      "enabled": true
+    }
+  ],
+  "shots": [
+    {
+      "id": "pair",
+      "name": "两枚铜饰 · 同灯正面",
+      "start": 0,
+      "target": "",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0,
+            "y": 1.34,
+            "z": 3.25
+          },
+          "aim": {
+            "x": 0,
+            "y": 1.31,
+            "z": 0
+          },
+          "focal": 50,
+          "focus": 3.05,
+          "aperture": 22,
+          "targetOffset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "detail",
+      "name": "竖纹铜饰 · 靠近",
+      "start": 24,
+      "target": "",
+      "keys": [
+        {
+          "frame": 24,
+          "position": {
+            "x": -0.61,
+            "y": 1.38,
+            "z": 2.12
+          },
+          "aim": {
+            "x": -0.58,
+            "y": 1.31,
+            "z": 0
+          },
+          "focal": 53,
+          "focus": 1.9,
+          "aperture": 22,
+          "targetOffset": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    }
+  ],
+  "movieSamples": 48
+}
