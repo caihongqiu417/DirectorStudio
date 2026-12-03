@@ -91,6 +91,7 @@ public sealed partial class DirectorWorkbench
             if(m_App.Playing)m_App.TogglePlay();
             Select(View.Cast,picked.id);m_LeftTab="片场";m_Tab="走位";
             if(!m_App.Stage.GetActorPosition(picked.id,out m_GrabStart))return;
+            if(picked.terrainFollow&&StageTerrainGrid.IsLand(P.StageAt(Frame))){StagePlayback.Route(picked,Frame,out var local,out _);m_GrabStart.y=local.y;}
             m_GrabActor=picked;m_GrabMouse=e.mousePosition;m_GrabFrame=Frame;m_GrabActive=false;m_GrabKey=null;
             m_GrabRight=Vector3.ProjectOnPlane(Cam.transform.right,Vector3.up).normalized;
             m_GrabForward=Vector3.ProjectOnPlane(Cam.transform.forward,Vector3.up).normalized;

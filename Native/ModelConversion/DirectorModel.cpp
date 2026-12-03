@@ -9,6 +9,7 @@
 #include "../PropGlb/cgltf.h"
 #include <iomanip>
 #include <memory>
+#include <set>
 
 template<class F> F api(HMODULE dll,const char* name){auto fn=GetProcAddress(dll,name);need(fn!=nullptr,name);return reinterpret_cast<F>(fn);}
 struct AssimpDecoder {
@@ -72,13 +73,36 @@ void validateObjMtl(const fs::path& src){
         need(found,"Empty OBJ material library");
     }
 }
+int normalizeExportedWeights(Packed& model){
+    std::set<size_t> accessors;
+    for(auto& mesh:model.doc.at("meshes"))for(auto& p:mesh.at("primitives")){
+        auto& attributes=p.at("attributes");
+        if(attributes.contains("WEIGHTS_0"))accessors.insert(attributes["WEIGHTS_0"].get<size_t>());
+    }
+    int adjusted=0;
+    for(size_t id:accessors){
+        auto& a=model.doc.at("accessors").at(id);auto& view=model.doc.at("bufferViews").at(a.at("bufferView").get<size_t>());
+        need(a.at("componentType")==5126&&a.at("type")=="VEC4","Unexpected FBX exporter skin weight encoding");
+        size_t start=view.value("byteOffset",size_t(0))+a.value("byteOffset",size_t(0)),stride=view.value("byteStride",size_t(16));
+        for(size_t i=0;i<a.at("count").get<size_t>();i++){
+            size_t offset=start+i*stride;need(offset+16<=model.bin.size(),"Invalid exported skin weights");
+            float w[4];std::memcpy(w,model.bin.data()+offset,16);float total=w[0]+w[1]+w[2]+w[3];
+            need(std::isfinite(total)&&total>0,"FBX skin contains a vertex without usable joint weights");
+            if(std::abs(total-1)>.000001f){for(float& weight:w)weight/=total;std::memcpy(model.bin.data()+offset,w,16);adjusted++;}
+        }
+        a.erase("min");a.erase("max");
+    }return adjusted;
+}
 Packed convertLegacy(const fs::path& src,const fs::path& intermediate,const fs::path& decoder,Json& report){
     AssimpDecoder lib(decoder);
     std::string ext=report.at("sourceFormat");bool fbx=(ext=="fbx");if(!fbx)validateObjMtl(src);
     auto* settings=lib.props();
     // 保留原 FBX 基准，随后用单个父节点对整个层级、蒙皮与动作共同做单位/轴向转换。
     lib.integer(settings,AI_CONFIG_IMPORT_FBX_IGNORE_UP_DIRECTION,1);
-    auto* raw=lib.import(src.u8string().c_str(),aiProcess_Triangulate|aiProcess_EmbedTextures,nullptr,settings);lib.freeProps(settings);
+    lib.integer(settings,AI_CONFIG_PP_LBW_MAX_WEIGHTS,4);
+    unsigned flags=aiProcess_Triangulate|aiProcess_EmbedTextures;
+    if(fbx)flags|=aiProcess_LimitBoneWeights;
+    auto* raw=lib.import(src.u8string().c_str(),flags,nullptr,settings);lib.freeProps(settings);
     if(!raw)throw std::runtime_error(std::string("Assimp import: ")+lib.error());
     std::unique_ptr<const aiScene,decltype(lib.release)> scene(raw,lib.release);
     for(unsigned i=0;i<raw->mNumMaterials;i++)for(int k=1;k<=int(aiTextureType_UNKNOWN);k++){
@@ -95,6 +119,7 @@ Packed convertLegacy(const fs::path& src,const fs::path& intermediate,const fs::
     report["sourceUnit"]=fbx?"FBX GlobalSettings":"OBJ 未声明单位，按 1 单位 = 1 米";
     report["sourceUp"]=fbx?"":"OBJ 未声明上轴，按 +Y";report["metersPerSourceUnit"]=1.0;
     if(fbx){
+        report["adjustedWeightVertices"]=normalizeExportedWeights(packed);
         auto* meta=raw->mMetaData;need(meta!=nullptr,"Missing FBX GlobalSettings");
         int axes[3]={0,1,2},signs[3]={1,1,1};double cm=1;
         meta->Get("CoordAxis",axes[0]);meta->Get("UpAxis",axes[1]);meta->Get("FrontAxis",axes[2]);
@@ -104,6 +129,7 @@ Packed convertLegacy(const fs::path& src,const fs::path& intermediate,const fs::
         std::vector<double> mat(16);mat[15]=1;
         for(int i=0;i<3;i++){need(axes[i]>=0&&axes[i]<3&&std::abs(signs[i])==1,"Invalid FBX coordinate axis");mat[4*axes[i]+i]=signs[i]*cm*.01;}
         report["sourceUp"]=std::string(signs[1]<0?"-":"+")+"XYZ"[axes[1]];report["metersPerSourceUnit"]=cm*.01;
+        report["sourceUnit"]=cm==1?"厘米":cm==100?"米":"FBX 自定义单位（参见每单位米数）";
         for(auto& s:packed.doc.at("scenes")){
             auto roots=s.at("nodes");size_t n=packed.doc.at("nodes").size();
             packed.doc["nodes"].push_back({{"name","Source axes to glTF metres"},{"matrix",mat},{"children",roots}});s["nodes"]=Json::array({n});
@@ -111,7 +137,7 @@ Packed convertLegacy(const fs::path& src,const fs::path& intermediate,const fs::
         if(raw->mNumAnimations&&before.value("animations",0)==0)throw std::runtime_error("FBX animation tracks were lost in conversion");
         bool bones=false;for(unsigned i=0;i<raw->mNumMeshes;i++)bones|=raw->mMeshes[i]->HasBones();
         need(!bones||before.value("skins",0)>0,"FBX skin was lost in conversion");
-        report["diagnostics"]="FBX 使用作者单位和上轴转入右手 Y 向上、米制 glTF。请检查材质外观、约束、枢轴与曲线。";
+        report["diagnostics"]="FBX 按作者单位和上轴转入右手 +Y、米制 glTF。每顶点最多保留 4 个骨骼权重并归一。请检查材质、约束、枢轴与曲线。";
     }else report["diagnostics"]="OBJ 导入几何、UV 与可解析的 MTL 材质。源格式未规定单位和上轴，按米、+Y 放置。";
     return packed;
 }

@@ -374,7 +374,7 @@ public sealed partial class DirectorApp : MonoBehaviour
             if(master!=null)EndMaster("母版已暂停");
             else if (Tracing) CancelTrace();
             if (Exporting) FinishOutput();
-            Status=e.Message; Debug.LogWarning("导演片场　"+e.Message);
+            Status=e.Message; Debug.LogWarning("导演片场　"+e);
             if(commandRender) Application.Quit(3);
         }
     }

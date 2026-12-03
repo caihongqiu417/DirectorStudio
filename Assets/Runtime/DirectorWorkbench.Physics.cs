@@ -33,7 +33,8 @@ public sealed partial class DirectorWorkbench
             s.actorRadius=F("physRadius",s.actorRadius,.01f,10);s.actorHeight=F("physHeight",s.actorHeight,2*s.actorRadius,30);
             s.velocity=ReadVector("physV",s.velocity);m_CheckPhysicsAt=0;
         });
-        Small(c,"演员按走位推动  ·  其他道具固定在摆放位置");
+        Small(c,"演员沿走位、其他道具沿变换轨运动。");
+        Small(c,"自由刚体使用烘焙起始帧的尺寸。");
         Small(c,"静态网格保留空隙；不可读网格用包围盒");
         var b=p.bake;bool baked=b!=null&&b.poses!=null&&b.poses.Length>0;
         if(baked){
@@ -97,7 +98,7 @@ public sealed partial class DirectorWorkbench
                 for(int i=0;i<8;i++)for(int bit=1;bit<=4;bit*=2)if((i&bit)==0)Line(Corner(i),Corner(i|bit),tint);
             }
             foreach(var a in P.actors){
-                StagePlayback.Route(a,Frame,out var foot,out _);float r=cfg.actorRadius;
+                StagePlayback.Route(a,Frame,out var foot,out _);StageTerrainGrid.Ground(P.StageAt(Frame),a.terrainFollow,ref foot);float r=cfg.actorRadius;
                 var bottom=foot+Vector3.up*r;var top=foot+Vector3.up*(cfg.actorHeight-r);var skin=DirectorWorkbenchSkin.Accent;
                 Arc(bottom,Vector3.right,Vector3.forward,r,0,2*Mathf.PI,skin);Arc(top,Vector3.right,Vector3.forward,r,0,2*Mathf.PI,skin);
                 foreach(var axis in new[]{Vector3.right,Vector3.forward}){

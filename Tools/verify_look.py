@@ -13,7 +13,7 @@ import numpy as np
 root = pathlib.Path(__file__).resolve().parents[1]
 evidence = root / 'Evidence' / 'Looks'
 evidence.mkdir(exist_ok=True)
-exe = root / 'Build' / 'Windows' / 'DirectorStudio.exe'
+exe = pathlib.Path(os.environ.get('DIRECTOR_TEST_PLAYER',root/'Build/Windows/DirectorStudio.exe'))
 
 def color(r, g, b):
     return dict(r=r,g=g,b=b,a=1)

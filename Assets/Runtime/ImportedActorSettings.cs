@@ -29,6 +29,8 @@ public sealed class ImportedActorSettings
         "LeftShoulder","LeftUpperArm","LeftForearm","LeftHand","RightShoulder","RightUpperArm","RightForearm","RightHand",
         "LeftThigh","LeftShin","LeftFoot","RightThigh","RightShin","RightFoot"};
     public static readonly string[] Faces={"smile","brow","blink","mouth"};
+    public static float ScaleToHeight(float current,float observedMetres,float targetMetres)
+        =>(current>0?current:1)*targetMetres/observedMetres;
 
     public static string Get(List<ActorChannelBinding> list,string semantic)
         =>list?.Find(x=>x.semantic==semantic)?.source??"";
@@ -57,17 +59,19 @@ internal sealed class ImportedActorRig
             if(!guesses.ContainsKey(name))guesses.Add(name,path);else guesses[name]=null;
         }
         bonePaths=paths.Keys.OrderBy(x=>x,StringComparer.Ordinal).ToArray();
+        // 先保留手选的源通道，再为未指定的语义匹配名称，自动识别不会抢走人工绑定。
         for(int c=0;c<ImportedActorSettings.Faces.Length;c++){
-            string id=ImportedActorSettings.Faces[c],requested=ImportedActorSettings.Get(config.faces,id);
-            foreach(var shape in shapeNames){
-                if(shapeRoles.ContainsKey(shape))continue;
-                string s=Normalize(shape);
-                bool match=string.IsNullOrEmpty(requested)?AutoFace(c,s):shape==requested;
-                if(match){shapeRoles[shape]=c;if(!faceControls.Contains(id))faceControls.Add(id);}
-            }
+            string selected=ImportedActorSettings.Get(config.faces,ImportedActorSettings.Faces[c]);
+            if(Array.IndexOf(shapeNames,selected)>=0)shapeRoles[selected]=c;
+        }
+        for(int c=0;c<ImportedActorSettings.Faces.Length;c++){
+            string id=ImportedActorSettings.Faces[c];
+            if(ImportedActorSettings.Get(config.faces,id)=="")
+                foreach(var shape in shapeNames)if(!shapeRoles.ContainsKey(shape)&&AutoFace(c,Normalize(shape)))shapeRoles.Add(shape,c);
+            if(shapeRoles.ContainsValue(c))faceControls.Add(id);
         }
     }
-    static string PathOf(Transform root,Transform node){
+    internal static string PathOf(Transform root,Transform node){
         var path=new List<string>();
         while(node!=null && node!=root){
             string part=node.name;

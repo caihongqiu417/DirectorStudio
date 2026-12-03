@@ -9,13 +9,13 @@ public sealed partial class DirectorWorkbench
     readonly string[] categories={"剧情与表演","数字艺术","布景与交互"};
     readonly string[][] exampleIds={
         new[]{"HarborLetter","PairedCast","MotionTiming","BoardStudy"},
-        new[]{"AntiqueCamera","PainterPortrait"},
-        new[]{"Tidewatch","RainShelter","WallStudy","PropPhysics","TwoHands"}
+        new[]{"AntiqueCamera","PainterPortrait","SoftboxTurntable"},
+        new[]{"Tidewatch","RainShelter","RidgeWalk","WallStudy","PropPhysics","TwoHands"}
     };
     readonly string[][] exampleTitles={
         new[]{"海港来信 · 三镜对话","同系角色 · 双人对戏","蓄力与释放 · 动作曲线","两幅分镜 · 从脚点走位"},
-        new[]{"旧相机 · 黄铜与皮腔","灯下的绘师 · 竖幅"},
-        new[]{"岸边候潮 · 海港外景","雨中木屋 · 室内","窗边的桌子 · 模块布景","桌边落物与推箱","伸手与交接"}
+        new[]{"旧相机 · 黄铜与皮腔","灯下的绘师 · 竖幅","柔光箱转台 · 物件动效"},
+        new[]{"岸边候潮 · 海港外景","雨中木屋 · 室内","山脊步道 · 可塑地形","窗边的桌子 · 模块布景","桌边落物与推箱","伸手与交接"}
     };
 
     Texture2D ExamplePicture(string id)

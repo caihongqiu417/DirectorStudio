@@ -16,6 +16,8 @@ internal sealed partial class TraceScene : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     struct Surface { public Vector4 color,emission,surface,maps,uv,extra,wrap; }
     [StructLayout(LayoutKind.Sequential)]
+    struct VertexColors {public Color a,b,c;}
+    [StructLayout(LayoutKind.Sequential)]
     struct Lamp { public Vector4 pos,color,dir; }
     sealed class Part
     {
@@ -24,7 +26,7 @@ internal sealed partial class TraceScene : IDisposable
         public StageRain rain;
         public int rainRevision;
         public Matrix4x4 transform;
-        public int start;
+        public int start,colorStart=-1;
         public int[] corners, material;
         public Vector2[] uv;
         public readonly List<Vector3> verts=new List<Vector3>(), normals=new List<Vector3>();
@@ -32,11 +34,12 @@ internal sealed partial class TraceScene : IDisposable
 
     readonly List<Part> parts=new List<Part>();
     readonly Dictionary<Material,int> surfaces=new Dictionary<Material,int>();
+    readonly List<VertexColors> meshColors=new List<VertexColors>();
     readonly List<Surface> values=new List<Surface>();
     readonly List<Texture> colors=new List<Texture>(), normals=new List<Texture>(), roughness=new List<Texture>();
     readonly HashSet<Texture> packedNormals=new HashSet<Texture>();
     Material decodeNormal;
-    ComputeBuffer geometry,tree,orderBuffer,materialBuffer,lampBuffer;
+    ComputeBuffer geometry,tree,orderBuffer,materialBuffer,lampBuffer,colorBuffer;
     Triangle[] triangles;
     int[] order;
     Node[] nodes;
@@ -97,8 +100,10 @@ internal sealed partial class TraceScene : IDisposable
         if(glb)flags|=8;
         bool eye=F(m,"_SurfaceRole",0)==2 && F(m,"_EyeLayer",0)>.5f;
         if(eye)flags|=16;
+        bool alphaBlend=glb&&F(m,"_GltfBlend",0)>.5f;if(alphaBlend)flags|=32;
+        if(glb&&F(m,"_GltfUnlit",0)>.5f)flags|=64;
         float cutoff=F(m,"_Cutoff",0);
-        if((m.renderQueue>=2450 || m.IsKeywordEnabled("_ALPHATEST_ON") || (cutoff>0 && (m.shader.name.Contains("Grass") || m.shader.name.Contains("Cast")))) && !water) flags|=2;
+        if((m.renderQueue>=2450 || m.IsKeywordEnabled("_ALPHATEST_ON") || (cutoff>0 && (m.shader.name.Contains("Grass") || m.shader.name.Contains("Cast")))) && !water && !alphaBlend) flags|=2;
         if(F(m,"_Cull",2)==0)flags|=4;
         var scale=Vector2.one; var offset=Vector2.zero;
         string map=m.HasProperty("_BaseMap")?"_BaseMap":"_MainTex";
@@ -121,7 +126,7 @@ internal sealed partial class TraceScene : IDisposable
 
     void Capture()
     {
-        values.Add(new Surface{color=Color.gray.linear,surface=new Vector4(.7f,0,0,0),maps=new Vector4(-1,-1,-1,0),uv=new Vector4(1,1,0,0)});
+        values.Add(new Surface{color=Color.gray.linear,surface=new Vector4(.7f,0,0,0),maps=new Vector4(-1,-1,-1,0),extra=new Vector4(-1,0,0,0),uv=new Vector4(1,1,0,0)});
         int total=0;
         foreach(var renderer in ObjectsForFrame<Renderer>())
         {
@@ -144,6 +149,10 @@ internal sealed partial class TraceScene : IDisposable
             }
             if(ids.Count==0)continue;
             var p=new Part{renderer=renderer,mesh=m,start=total,corners=corners.ToArray(),material=ids.ToArray(),uv=m.uv};
+            if(m.HasVertexAttribute(VertexAttribute.Color)&&mats.Any(mat=>mat!=null&&mat.HasProperty("_GltfBlend"))){
+                var rgba=m.colors;p.colorStart=meshColors.Count;
+                for(int j=0;j<corners.Count;j+=3)meshColors.Add(new VertexColors{a=rgba[corners[j]],b=rgba[corners[j+1]],c=rgba[corners[j+2]]});
+            }
             p.rain=renderer.GetComponent<StageRain>();
             if(p.rain!=null)capturedRain=p.rain;
             if(skin!=null)p.baked=new Mesh();
@@ -162,6 +171,7 @@ internal sealed partial class TraceScene : IDisposable
             }
         }
         if(total>0)BuildNode(0,0,total);
+        colorBuffer=Buffer(meshColors.ToArray());
         motionBuffer=Buffer(Array.Empty<VertexMotion>());
         geometry=Buffer(triangles);tree=Buffer(nodes,used);orderBuffer=Buffer(order);
         decodeNormal=new Material(Resources.Load<Shader>("PathTracing/UnpackNormals"));
@@ -184,7 +194,7 @@ internal sealed partial class TraceScene : IDisposable
             Vector3 va=p.verts[a],vb=p.verts[b],vc=p.verts[c];
             Vector3 flat=hasNormals?Vector3.up:Vector3.Cross(vb-va,vc-va).normalized;
             Vector2 ua=hasUv?p.uv[a]:Vector2.zero,ub=hasUv?p.uv[b]:Vector2.zero,uc=hasUv?p.uv[c]:Vector2.zero;
-            Vector4 info=new Vector4(p.material[i],0,0,0);
+            Vector4 info=new Vector4(p.material[i],p.colorStart<0?0:p.colorStart+i+1,0,0);
             if(p.rain!=null){info.y=p.rain.Alpha(a);info.z=StageRain.HalfWidth;}
             triangles[p.start+i]=new Triangle{a=Pack(va,ua.x),b=Pack(vb,ub.x),c=Pack(vc,uc.x),
                 na=Pack(hasNormals?p.normals[a]:flat,ua.y),nb=Pack(hasNormals?p.normals[b]:flat,ub.y),nc=Pack(hasNormals?p.normals[c]:flat,uc.y),meta=info};
@@ -265,7 +275,7 @@ internal sealed partial class TraceScene : IDisposable
     }
     internal void Bind(ComputeShader s,int k)
     {
-        s.SetBuffer(k,"_VertexMotion",motionBuffer);
+        s.SetBuffer(k,"_VertexColors",colorBuffer);s.SetBuffer(k,"_VertexMotion",motionBuffer);
         s.SetBuffer(k,"_Triangles",geometry);s.SetBuffer(k,"_Nodes",tree);s.SetBuffer(k,"_Order",orderBuffer);
         s.SetBuffer(k,"_Materials",materialBuffer);s.SetInt("_NodeCount",used);
         s.SetVector("_DirectorRainLight",Shader.GetGlobalVector("_DirectorRainLight"));
@@ -285,7 +295,7 @@ internal sealed partial class TraceScene : IDisposable
     public void Dispose()
     {
         if(decodeNormal!=null)UnityEngine.Object.Destroy(decodeNormal);
-        motionBuffer?.Release();
+        colorBuffer?.Release();motionBuffer?.Release();
         geometry?.Release();tree?.Release();orderBuffer?.Release();materialBuffer?.Release();lampBuffer?.Release();
         foreach(var p in parts)if(p.baked!=null)UnityEngine.Object.Destroy(p.baked);
         ReleaseTexturePages();

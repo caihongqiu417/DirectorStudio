@@ -102,14 +102,16 @@ float3 SafeUnit(float3 v, float3 fallback)
     return vv > 1e-16 ? v * rsqrt(vv) : fallback;
 }
 
+#include "FilmEnvironmentSampling.hlsl"
+
 float3 Environment(float3 dir)
 {
     float3 color=lerp(_SkyHorizon.rgb, _SkyTop.rgb, pow(saturate(dir.y),.55));
     if (_HasEnvironment != 0)
     {
-        float angle = atan2(dir.x,dir.z) + radians(_EnvYaw);
-        float2 uv = float2(.5 + angle/(2*PI), .5 + asin(clamp(dir.y,-1.0,1.0))/PI);
-        uv.y = clamp(uv.y, .0001, .9999);
+        float2 uv=SkyUV(dir);
+        uint w,h;_Environment.GetDimensions(w,h);
+        uv.y=clamp(uv.y,.5/h,1-.5/h);
         color=max(0.0, _Environment.SampleLevel(sampler_linear_repeat,uv,0).rgb);
     }
     return color * _EnvExposure;
@@ -150,7 +152,15 @@ float2 ImportedUv(float2 uv,float code,float halfTexel)
 
 #include "FilmTexturePages.hlsl"
 
-bool IntersectTri(int id, float3 ro, float3 rd, float limit, bool rainVisible, out float t, out float3 w)
+struct VertexColors {float4 a,b,c;};
+StructuredBuffer<VertexColors> _VertexColors;
+float4 MeshColor(Tri tri,float3 weights)
+{
+    if(tri.meta.z>0 || tri.meta.y<=0)return 1;
+    VertexColors c=_VertexColors[(int)tri.meta.y-1];return c.a*weights.x+c.b*weights.y+c.c*weights.z;
+}
+
+bool IntersectTri(int id, float3 ro, float3 rd, float limit, bool rainVisible, uint alphaSeed, out float t, out float3 w)
 {
     Tri tri = AtExposureTime(id);
     t=0; w=0;
@@ -182,16 +192,20 @@ bool IntersectTri(int id, float3 ro, float3 rd, float limit, bool rainVisible, o
     int flags=(int)mat.surface.w;
     float3 authored=tri.na.xyz*w.x+tri.nb.xyz*w.y+tri.nc.xyz*w.z;
     if ((flags & 5)==0 && dot(rd,authored)>0) return false;
-    if ((flags & 2)!=0)
+    if ((flags & 34)!=0)
     {
-        float alpha=mat.baseColor.a;
+        float alpha=mat.baseColor.a*MeshColor(tri,w).a;
         if (mat.maps.x>=0) alpha*=ReadBasePage(mat.maps.x,TexCoord(tri,w,mat),mat.wrap.x,0).a;
-        if (alpha<mat.surface.z) return false;
+        if((flags&32)!=0){
+            // 每条射线按覆盖率选择穿过或命中这一层。三角编号使结果与 BVH 访问顺序无关。
+            float sampleAlpha=(Hash(alphaSeed^Hash((uint)id+0x9e3779b9u))>>8)*(1.0/16777216.0);
+            if(sampleAlpha>=saturate(alpha))return false;
+        }else if(alpha<mat.surface.z)return false;
     }
     return true;
 }
 
-bool Cast(float3 ro,float3 rd,float limit,bool anyHit,bool rainVisible,out int hit,out float t,out float3 w)
+bool Cast(float3 ro,float3 rd,float limit,bool anyHit,bool rainVisible,uint alphaSeed,out int hit,out float t,out float3 w)
 {
     hit=-1; t=limit; w=0;
     if (_NodeCount==0) return false;
@@ -208,7 +222,7 @@ bool Cast(float3 ro,float3 rd,float limit,bool anyHit,bool rainVisible,out int h
             {
                 int id=_Order[node.left+i];
                 float candidate; float3 bary;
-                if (IntersectTri(id,ro,rd,t,rainVisible,candidate,bary))
+                if (IntersectTri(id,ro,rd,t,rainVisible,alphaSeed,candidate,bary))
                 {
                     hit=id; t=candidate; w=bary;
                     if (anyHit) return true;
@@ -242,10 +256,10 @@ float3 RayStart(float3 p,float3 geometric,float3 dir)
     return p + (dot(geometric,dir)>=0 ? geometric : -geometric) * OffsetDistance(p);
 }
 
-bool Visible(float3 p,float3 geometric,float3 dir,float limit)
+bool Visible(float3 p,float3 geometric,float3 dir,float limit,uint alphaSeed)
 {
     float t; float3 w; int id;
-    return !Cast(RayStart(p,geometric,dir),dir,limit,true,false,id,t,w);
+    return !Cast(RayStart(p,geometric,dir),dir,limit,true,false,alphaSeed,id,t,w);
 }
 
 //---------- 饰面、纹理与 GGX 镀层 ----------
@@ -278,7 +292,7 @@ Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
     // 摄影机一像素的世界宽度，换成这块三角形的 UV 尺寸，远处的纹理可采样对应 mip。
     float areaUV=abs(d1.x*d2.y-d1.y*d2.x),areaWorld=length(cross(e1,e2));
     float footprint=2*_Lens.x*distance(p,_Origin.xyz)/max(1,_Width)*sqrt(areaUV/max(1e-9,areaWorld))/max(.2,abs(dot(s.geometric,rd)));
-    float4 base=mat.baseColor;
+    float4 base=mat.baseColor*MeshColor(tri,w);
     if (mat.maps.x>=0) base*=ReadBasePage(mat.maps.x,uv,mat.wrap.x,footprint);
     s.color=max(0.0,base.rgb);
     s.emission=max(0.0,mat.emission.rgb);
@@ -390,7 +404,10 @@ float3 VisibleGGX(float3 v,float3 n,float alpha,float2 u)
 
 float PowerWeight(float p,float other)
 {
-    return p*p/max(1e-15,p*p+other*other);
+    float scale=max(p,other);
+    if(scale<=0)return 0;
+    p/=scale;other/=scale;
+    return p*p/(p*p+other*other);
 }
 
 //---------- 灯、天空和多次反弹 ----------
@@ -422,7 +439,7 @@ float3 DirectLights(float3 p,Surface s,float3 v,inout uint rng)
         }
         float ignored;
         float3 response=Evaluate(s,v,l,ignored);
-        if (any(response>0) && Visible(p,s.geometric,l,limit))
+        if (any(response>0) && Visible(p,s.geometric,l,limit,rng))
             total+=response*lamp.colorPower.rgb*(lamp.colorPower.w*weight);
     }
     return total;
@@ -436,7 +453,7 @@ float3 Integrate(float3 ro,float3 rd,inout uint rng)
     [loop] for (int bounce=0;bounce<bounceCount;bounce++)
     {
         int id; float t; float3 w;
-        bool hit=Cast(ro,rd,FAR_T,false,bounce==0,id,t,w);
+        bool hit=Cast(ro,rd,FAR_T,false,bounce==0,rng,id,t,w);
         float rainDistance=0;
         // 按深度合成可见雨丝。第一面窗框或演员会结束循环，挡住它后面的雨。
         [loop] while(hit)
@@ -448,7 +465,7 @@ float3 Integrate(float3 ro,float3 rd,inout uint rng)
             throughput*=1-alpha;
             float step=t+.00015;
             ro+=rd*step; rainDistance+=step;
-            hit=Cast(ro,rd,FAR_T,false,true,id,t,w);
+            hit=Cast(ro,rd,FAR_T,false,true,rng,id,t,w);
         }
         if (!hit)
         {
@@ -458,6 +475,7 @@ float3 Integrate(float3 ro,float3 rd,inout uint rng)
         if(bounce==0)firstDistance=t+rainDistance;
         float3 p=ro+rd*t,v=-rd;
         Surface s=ReadSurface(id,w,p,rd);
+        if(((int)_Materials[(int)_Triangles[id].meta.x].surface.w & 64)!=0){radiance+=throughput*s.color;break;}
         radiance+=throughput*(s.emission+DirectLights(p,s,v,rng));
 
         float3 nextDir;
@@ -473,11 +491,11 @@ float3 Integrate(float3 ro,float3 rd,inout uint rng)
         }
         else
         {
-            // 每次命中也向天空取一个余弦样本；与 BSDF 逃逸射线用幂启发式合并。
-            float3 skyDir=CosineHemisphere(Next2(rng),s.normal);
-            float skyPdf=max(.000001,dot(s.normal,skyDir)/PI), bsdfPdf;
+            // 按环境亮度与格子的立体角抽取光线，再与材质逃逸方向的提议做 MIS。
+            float3 skyDir=SkySample(s.normal,rng);
+            float skyPdf=SkyPdf(s.normal,skyDir), bsdfPdf;
             float3 skyResponse=Evaluate(s,v,skyDir,bsdfPdf);
-            if (any(skyResponse>0) && Visible(p,s.geometric,skyDir,FAR_T))
+            if (skyPdf>0 && any(skyResponse>0) && Visible(p,s.geometric,skyDir,FAR_T,rng))
                 radiance+=throughput*skyResponse*Environment(skyDir)*PowerWeight(skyPdf,bsdfPdf)/skyPdf;
 
             float pick=Next(rng); float2 u=Next2(rng);
@@ -489,12 +507,12 @@ float3 Integrate(float3 ro,float3 rd,inout uint rng)
             float3 response=Evaluate(s,v,nextDir,pdf);
             if (pdf<1e-9 || !any(response>0)) break;
             throughput*=response/pdf;
-            skyWeight=PowerWeight(pdf,max(0.0,dot(s.normal,nextDir))/PI);
+            skyWeight=PowerWeight(pdf,SkyPdf(s.normal,nextDir));
         }
         ro=RayStart(p,s.geometric,nextDir); rd=nextDir;
         if (bounce+1==bounceCount)
         {
-            if (Visible(p,s.geometric,rd,FAR_T)) radiance+=throughput*Environment(rd)*skyWeight;
+            if (Visible(p,s.geometric,rd,FAR_T,rng)) radiance+=throughput*Environment(rd)*skyWeight;
             break;
         }
         if (bounce>=2)

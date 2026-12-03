@@ -41,7 +41,9 @@ public sealed partial class DirectorWorkbench
         if(B(c.Row(27),"初始布景",m_StageCue<0)){m_StageCue=-1;m_Drafts.Clear();m_App.Seek(0);}
         if(B(c.Row(29),"＋ 从当前帧切换布景")){
             var key=P.stageCues.Find(v=>v.frame==Frame);
-            if(key==null){int f=Frame;var settings=JsonUtility.FromJson<StageSettings>(JsonUtility.ToJson(P.StageAt(f)));
+            if(key==null){int f=Frame;var src=P.StageAt(f);var settings=JsonUtility.FromJson<StageSettings>(JsonUtility.ToJson(src));
+                WeatherPerformance.Sample(src,f-WeatherPerformance.Start(P,f),out settings.hour,out settings.intensity,out settings.rain,out settings.wind);
+                settings.weatherKeys=new System.Collections.Generic.List<WeatherKey>();
                 Commit("已从第 "+f+" 帧复制可见布景",()=>{
                     var k=new StageCue{frame=f,settings=settings};P.stageCues.Add(k);P.stageCues.Sort((a,b)=>a.frame.CompareTo(b.frame));m_StageCue=P.stageCues.IndexOf(k);});}
             else{m_StageCue=P.stageCues.IndexOf(key);m_Drafts.Clear();}
@@ -53,7 +55,7 @@ public sealed partial class DirectorWorkbench
         if(m_StageCue>=0&&m_StageCue<P.stageCues.Count&&B(c.Row(25),"移除此切换点")){
             var key=P.stageCues[m_StageCue];Commit("已移除布景切换点",()=>{P.stageCues.Remove(key);m_StageCue=-1;});}
     }
-    static string SetName(string key)=>key=="Harbor"?"港口":key=="Cabin"?"小屋":"摄影棚";
+    static string SetName(string key)=>key=="Harbor"?"港口":key=="Cabin"?"小屋":key=="Terrain"?"可塑外景":"摄影棚";
     static string WeatherName(string key)=>key=="Dusk"?"黄昏":key=="Rain"?"雨天":"晴天";
     void TraceTools(Rect top)
     {

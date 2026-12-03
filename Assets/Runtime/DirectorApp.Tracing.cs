@@ -15,6 +15,7 @@ public sealed partial class DirectorApp
     public int StillWidth = 960, StillHeight = 540;
 
     private TraceScene pathScene;
+    private TraceEnvironment pathEnvironment;
     private ComputeShader tracer;
     private RenderTexture pathAccum, pathDisplay, pathResolved;
     private int pathSamples, desiredSamples, traceKernel, resolveKernel;
@@ -26,6 +27,7 @@ public sealed partial class DirectorApp
     private Texture2D hdrUpload;
     private string previousSet;
     private int previousSeed;
+    private StageTerrain previousTerrain;
 
     public void TraceStill()
     {
@@ -75,7 +77,7 @@ public sealed partial class DirectorApp
         pathDisplay=TraceTexture(width,height,RenderTextureFormat.ARGBHalf);
         pathResolved=TraceTexture(width,height,RenderTextureFormat.ARGBHalf);
         pathSamples=0;desiredSamples=Mathf.Clamp(samples,1,4096);TraceFrame=frame;
-        var stage=doc.StageAt(frame);previousSet=stage.set;previousSeed=stage.seed;
+        var stage=doc.StageAt(frame);previousSet=stage.set;previousSeed=stage.seed;previousTerrain=stage.terrain;
         SetupTraceFrame(doc,frame);
     }
 
@@ -86,8 +88,8 @@ public sealed partial class DirectorApp
         tracer.SetInt("_Width",pathAccum.width);tracer.SetInt("_Height",pathAccum.height);
         tracer.SetInt("_Bounces",Mathf.Clamp(PathBounces,1,12));tracer.SetInt("_Frame",frame);tracer.SetInt("_Salt",doc.StageAt(frame).seed);
         Texture env=scenery.EnvironmentMap;
-        tracer.SetInt("_HasEnvironment",env!=null?1:0);
-        tracer.SetTexture(traceKernel,"_Environment",env!=null?env:Texture2D.blackTexture);
+        if(pathEnvironment==null)pathEnvironment=new TraceEnvironment();
+        pathEnvironment.Bind(tracer,traceKernel,env);
         tracer.SetFloat("_EnvYaw",scenery.EnvironmentYawDegrees);tracer.SetFloat("_EnvExposure",scenery.EnvironmentExposure);
         tracer.SetVector("_SkyTop",RenderSettings.ambientSkyColor.linear);tracer.SetVector("_SkyHorizon",RenderSettings.fogColor.linear);
         tracer.SetTexture(traceKernel,"_Accum",pathAccum);tracer.SetTexture(resolveKernel,"_Accum",pathAccum);tracer.SetTexture(resolveKernel,"_Display",pathResolved);
@@ -182,7 +184,7 @@ public sealed partial class DirectorApp
         if(master!=null){WriteMasterFrame();return;}
         if(!tracedMovie)
         {
-            pathScene.Dispose();pathScene=null;Tracing=false;
+            pathScene.Dispose();pathScene=null;pathEnvironment?.Dispose();pathEnvironment=null;Tracing=false;
             TraceStatus="校样完成　"+desiredSamples+" 采样／像素 · "+PathBounces+" 次反弹";Status=TraceStatus;
             if(!string.IsNullOrEmpty(stillFile))
             {
@@ -209,9 +211,9 @@ public sealed partial class DirectorApp
         }
         PrepareMovieFrame();
         var setting=outputSnapshot.StageAt(output.NextFrame);
-        if(setting.set!=previousSet || setting.seed!=previousSeed || !pathScene.Refit())
+        if(setting.set!=previousSet || setting.seed!=previousSeed || (setting.set=="Terrain" && setting.terrain!=previousTerrain) || !pathScene.Refit())
         {
-            pathScene.Dispose();pathScene=new TraceScene(false,outputSnapshot.textureDetail);previousSet=setting.set;previousSeed=setting.seed;
+            pathScene.Dispose();pathScene=new TraceScene(false,outputSnapshot.textureDetail);previousSet=setting.set;previousSeed=setting.seed;previousTerrain=setting.terrain;
         }
         TraceFrame=output.NextFrame;pathSamples=0;SetupTraceFrame(outputSnapshot,TraceFrame);
     }
@@ -242,7 +244,7 @@ public sealed partial class DirectorApp
         if(RenderTexture.active==pathAccum || RenderTexture.active==pathResolved || RenderTexture.active==pathDisplay)RenderTexture.active=null;
         if(hdrUpload!=null){Destroy(hdrUpload);hdrUpload=null;}
         if(hdrDisplay!=null){Destroy(hdrDisplay);hdrDisplay=null;}
-        pathScene?.Dispose();pathScene=null;Tracing=false;TraceFrame=-1;
+        pathScene?.Dispose();pathScene=null;pathEnvironment?.Dispose();pathEnvironment=null;Tracing=false;TraceFrame=-1;
         if(pathAccum!=null){pathAccum.Release();Destroy(pathAccum);pathAccum=null;}
         if(pathResolved!=null){pathResolved.Release();Destroy(pathResolved);pathResolved=null;}
         if(pathDisplay!=null){pathDisplay.Release();Destroy(pathDisplay);pathDisplay=null;}

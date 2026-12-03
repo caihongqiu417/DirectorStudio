@@ -14,7 +14,8 @@ parser.add_argument('--stamp',required=True)
 args=parser.parse_args()
 if not args.stamp.replace('-','').isalnum():raise ValueError('版本号需要字母、数字或连字符。')
 folder=releases/('导演片场-'+args.stamp)
-folder.mkdir(parents=True,exist_ok=True)
+if folder.exists() or folder.with_suffix('.zip').exists():raise FileExistsError('该版本已存在，请使用新的版本号。')
+folder.mkdir(parents=True,exist_ok=False)
 for item in build.iterdir():
     if 'DoNotShip' in item.name or 'DontShip' in item.name:continue
     if item.is_dir():shutil.copytree(item,folder/item.name,dirs_exist_ok=True)
@@ -36,7 +37,11 @@ with ZipFile(temporary) as archive:
                  'DirectorStudio_Data/StreamingAssets/DirectorFiles.exe',
                  'DirectorStudio_Data/StreamingAssets/Denoise/OpenImageDenoise.dll',
                  'DirectorStudio_Data/StreamingAssets/Examples/HarborLetter.director',
-                 'DirectorStudio_Data/StreamingAssets/Workflows/reference-softlight.json']:
+                 'DirectorStudio_Data/StreamingAssets/Workflows/reference-softlight.json',
+                 'DirectorStudio_Data/StreamingAssets/ModelConversion/DirectorModel.exe',
+                 'DirectorStudio_Data/StreamingAssets/Studio/Softboxes.hdr',
+                 'DirectorStudio_Data/StreamingAssets/Examples/SoftboxTurntable.director',
+                 'DirectorStudio_Data/StreamingAssets/Examples/Previews/RidgeWalk.jpg']:
         archive.getinfo(path)
 os.replace(temporary,zipfile)
 print(zipfile,zipfile.stat().st_size,'sha256',hashlib.file_digest(zipfile.open('rb'),'sha256').hexdigest(),flush=True)

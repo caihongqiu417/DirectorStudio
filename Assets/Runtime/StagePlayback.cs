@@ -82,6 +82,26 @@ public sealed partial class StagePlayback : MonoBehaviour
         if(!actors.TryGetValue(id??"",out var view))return false;
         position=view.root.transform.position;return true;
     }
+    public bool MeasureActorBounds(string id,out Bounds bounds)
+    {
+        bounds=default;if(!actors.TryGetValue(id??"",out var v))return false;
+        if(v.measured){bounds=v.measuredBounds;return true;}
+        var vertices=new List<Vector3>();Mesh baked=null;bool found=false;
+        foreach(var renderer in v.visible){
+            if(!renderer.enabled || !renderer.gameObject.activeInHierarchy)continue;
+            Mesh mesh;
+            if(renderer is SkinnedMeshRenderer skin){if(baked==null)baked=new Mesh();skin.BakeMesh(baked,false);mesh=baked;}
+            else{var filter=renderer.GetComponent<MeshFilter>();mesh=filter==null?null:filter.sharedMesh;}
+            if(mesh==null)continue;
+            if(!mesh.isReadable){if(found)bounds.Encapsulate(renderer.bounds);else{bounds=renderer.bounds;found=true;}continue;}
+            mesh.GetVertices(vertices);var world=renderer.localToWorldMatrix;
+            foreach(var vertex in vertices){
+                var p=world.MultiplyPoint3x4(vertex);
+                if(found)bounds.Encapsulate(p);else{bounds=new Bounds(p,Vector3.zero);found=true;}
+            }
+        }
+        if(baked!=null)Destroy(baked);v.measured=found;v.measuredBounds=bounds;return found;
+    }
     public bool TryGetMotionMatch(string actorId,out MotionMatchState state)
     {
         state=default(MotionMatchState);
@@ -105,6 +125,8 @@ public sealed partial class StagePlayback : MonoBehaviour
     {
         EnsureReady();
         var retained = new HashSet<string>();
+        // 所有作者事务与载入都经过 Prepare。动作、路点或项目变化后重建受影响演员的模拟历史。
+        foreach(var view in actors.Values)view.secondary?.Invalidate();
         externalCatalog.Clear();
         if(project.importedCast!=null)foreach(var cfg in project.importedCast)externalCatalog[cfg.asset]=cfg;
         foreach (CastActor actor in project.actors)
@@ -137,6 +159,8 @@ public sealed partial class StagePlayback : MonoBehaviour
         foreach (CastActor actor in project.actors)
         {
             if (!actors.TryGetValue(actor.id, out var view)) continue;
+            if(actor.secondary!=null && actor.secondary.Count>0)
+                view.Secondary.Ensure(project,actor,frame,f=>SampleBody(project,actor,view,f));
             SampleBody(project,actor,view,frame);
             gazeTargets[actor.id]=view.AimPoint;
         }
@@ -144,13 +168,17 @@ public sealed partial class StagePlayback : MonoBehaviour
         EvaluateCamera(project, frame);
         gazeTargets[CameraGazeTarget]=FilmCamera.transform.position;
         foreach (CastActor actor in project.actors)
-            if (actors.TryGetValue(actor.id, out var view)) ApplyFace(actor, view, frame);
+            if (actors.TryGetValue(actor.id, out var view)){
+                ApplyFace(actor, view, frame);view.secondary?.Apply(frame);
+            }
     }
     static void SampleBody(DirectorProject project,CastActor actor,ActorView view,int frame)
     {
         Route(actor,frame,out var pos,out float yaw);
+        var land=project.StageAt(frame);StageTerrainGrid.Ground(land,actor.terrainFollow,ref pos);
         view.root.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));
         Route(actor,frame+1,out var next,out _);
+        StageTerrainGrid.Ground(land,actor.terrainFollow,ref next);
         view.Sample(actor,frame,project.fps,Vector3.Distance(pos,next)*project.fps);
     }
     internal static void Route(CastActor actor, int frame, out Vector3 pos, out float yaw)
@@ -180,13 +208,13 @@ public sealed partial class StagePlayback : MonoBehaviour
         if(left==null) { if(view.externalRig==null)view.Face(0,0,0,0); return; }
         float t=right==null?0:(float)(frame-left.frame)/(right.frame-left.frame);
         right=right??left;
-        view.Face(Mathf.Lerp(left.smile,right.smile,t),Mathf.Lerp(left.brow,right.brow,t),
+        if(view.externalRig==null)view.Face(Mathf.Lerp(left.smile,right.smile,t),Mathf.Lerp(left.brow,right.brow,t),
             Mathf.Lerp(left.blink,right.blink,t),Mathf.Lerp(left.mouth,right.mouth,t));
-        if(view.externalRig!=null)view.SourceFace(left,right,t);
+        else view.SourceFace(actor.face,frame);
         Vector3? target=null;
         if(!string.IsNullOrEmpty(left.lookAt) && left.lookAt!=actor.id && gazeTargets.TryGetValue(left.lookAt,out var aim))
             target=aim;
-        view.Gaze(target,left.eyesOnly,Mathf.Lerp(left.eyeYaw,right.eyeYaw,t),Mathf.Lerp(left.eyePitch,right.eyePitch,t));
+        view.Gaze(target,left.eyesOnly && view.HasEyes,Mathf.Lerp(left.eyeYaw,right.eyeYaw,t),Mathf.Lerp(left.eyePitch,right.eyePitch,t));
     }
     readonly CameraKey currentCamera = new CameraKey();
     void EvaluateCamera(DirectorProject project,int frame)
@@ -260,6 +288,11 @@ public sealed partial class StagePlayback : MonoBehaviour
         readonly DirectorLocomotion locomotion=new DirectorLocomotion();
         public readonly ActorPoseRig poseRig;
         public readonly ActorPortrait portrait;
+        public bool measured;
+        public Bounds measuredBounds;
+        GameObject sourceModel;
+        public ActorSecondaryMotion secondary;
+        public ActorSecondaryMotion Secondary=>secondary??(secondary=new ActorSecondaryMotion(sourceModel,poseRig));
         public readonly ImportedActorRig externalRig;
         public readonly ImportedActorAnimation externalAnimation;
         public readonly string mappingSignature;
@@ -360,7 +393,8 @@ public sealed partial class StagePlayback : MonoBehaviour
                 face.localBounds=entry.faceMesh.bounds;
             }
             visible=model.GetComponentsInChildren<Renderer>(true);
-            portrait=new ActorPortrait(visible);
+            sourceModel=model;
+            portrait=new ActorPortrait(visible,imported!=null);
             if(externalRig!=null)return;
             var animator=model.GetComponentInChildren<Animator>();
             if(animator==null)animator=model.AddComponent<Animator>();
@@ -377,6 +411,9 @@ public sealed partial class StagePlayback : MonoBehaviour
         public void Sample(CastActor actor,int frame,int fps,float metresPerSecond)
         {
             portrait.Apply(actor.portrait);
+            portrait.Skin(actor.portrait);
+            measured=false;
+            secondary?.Restore();
             poseRig.Restore();
             if(evaluated && head!=null) head.localRotation=rawHead;
             if(evaluated && leftEye!=null)leftEye.localRotation=rawLeftEye;
@@ -465,16 +502,31 @@ public sealed partial class StagePlayback : MonoBehaviour
                 c.renderer.SetBlendShapeWeight(c.shape,100*Mathf.Clamp01(value));
             }
         }
-        public void SourceFace(FaceKey left,FaceKey right,float t)
+        public void SourceFace(List<FaceKey> keys,int frame)
         {
+            FaceKey a=null,b=null;
+            foreach(var key in keys){
+                if(!key.driveMappedFaces && key.smile==0 && key.brow==0 && key.blink==0 && key.mouth==0)continue;
+                if(key.frame<=frame && (a==null || key.frame>=a.frame))a=key;
+                if(key.frame>frame && (b==null || key.frame<b.frame))b=key;
+            }
+            if(a!=null){
+                float t=b==null?0:(float)(frame-a.frame)/(b.frame-a.frame);b=b??a;
+                Face(Mathf.Lerp(a.smile,b.smile,t),Mathf.Lerp(a.brow,b.brow,t),Mathf.Lerp(a.blink,b.blink,t),Mathf.Lerp(a.mouth,b.mouth,t));
+            }
+            // 源形态各自持有关键帧。在中途记录眼神或别的形态，不会截断这个通道。
             foreach(var shape in rawShapes){
-                var a=left.sourceShapes?.Find(s=>s.name==shape.Key);var b=right.sourceShapes?.Find(s=>s.name==shape.Key);
-                if(a==null && b==null)continue;
-                foreach(var dest in shape.Value){
-                    float source=dest.renderer.GetBlendShapeWeight(dest.shape)/100f;
-                    float amount=Mathf.Lerp(a!=null?a.weight:source,b!=null?b.weight:(a!=null?a.weight:source),t);
-                    dest.renderer.SetBlendShapeWeight(dest.shape,100*Mathf.Clamp01(amount));
+                int previous=int.MinValue,next=int.MaxValue;float from=0,to=0;
+                foreach(var key in keys){
+                    if(key.sourceShapes==null)continue;
+                    foreach(var point in key.sourceShapes)if(point.name==shape.Key){
+                        if(key.frame<=frame && key.frame>=previous){previous=key.frame;from=point.weight;}
+                        if(key.frame>frame && key.frame<next){next=key.frame;to=point.weight;}
+                    }
                 }
+                if(previous==int.MinValue)continue;
+                float value=next==int.MaxValue?from:Mathf.Lerp(from,to,(float)(frame-previous)/(next-previous));
+                foreach(var dest in shape.Value)dest.renderer.SetBlendShapeWeight(dest.shape,100*Mathf.Clamp01(value));
             }
         }
         public void Dispose(){portrait.Dispose();if(graph.IsValid())graph.Destroy();if(externalRig!=null)UnityEngine.Object.Destroy(asset);if(root!=null){root.SetActive(false);UnityEngine.Object.Destroy(root);}}

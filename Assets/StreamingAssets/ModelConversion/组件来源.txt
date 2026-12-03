@@ -1,0 +1,9 @@
+导演片场离线模型转换器（Windows x64）
+
+DirectorModel.exe 是本项目的本地工作进程。FBX 和 OBJ 读写由 Assimp 6.0.6 完成。单文件 glTF、分离 glTF、GLB 和 VRM 的依赖打包使用 nlohmann/json 3.12.0，最终几何、蒙皮与动画访问器使用 cgltf 1.15 核验。运行不需要 Unity 编辑器、Blender、Python 或在线转换服务。
+
+Assimp 的官方 Windows 二进制来自 https://github.com/assimp/assimp/releases/tag/v6.0.6 。下载文件 windows-x64-v6.0.6.zip 的 SHA-256 为 e610390f681f1afd3a8de88dd32162aa8e9be5a468176517db73ab0c42f75bcc。随包提供原版 assimp-vc145-mt.dll、ASSIMP-LICENSE.txt，以及源码发行版 contrib 中的第三方许可。发行包未包含上游测试模型或调试符号。
+
+nlohmann/json 来自 https://github.com/nlohmann/json/releases/tag/v3.12.0 ，许可见 json-MIT.txt。cgltf 来自 https://github.com/jkuhlmann/cgltf/tree/v1.15 ，许可见 cgltf.LICENSE。
+
+msvcp140.dll、vcruntime140.dll、vcruntime140_1.dll 来自与本产品去噪器相同的 Microsoft Visual Studio 2022 VC143 x64 运行库（14.44.35112）。这些 DLL 适用 Microsoft Visual Studio 再发行条款。https://learn.microsoft.com/visualstudio/releases/2022/redistribution

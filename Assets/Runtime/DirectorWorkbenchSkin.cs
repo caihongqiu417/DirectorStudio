@@ -6,7 +6,7 @@ internal sealed class DirectorWorkbenchSkin
 {
     internal static readonly Color Background = Hex(0x13191b), Panel = Hex(0x20292b),
         Well = Hex(0x192224), Line = Hex(0x364447), Text = Hex(0xeaf0eb),
-        Muted = Hex(0xa6b4af), Active = Hex(0x355648), Accent = Hex(0xb4ddc0),
+        Muted = Hex(0xc4cfcb), Active = Hex(0x355648), Accent = Hex(0xb4ddc0),
         Gold = Hex(0xe5bb7e), DarkInk = Hex(0x173327);
     internal readonly GUIStyle Heading, Label, Detail, Button, Field, Center, Small, ProjectTitle;
     private readonly Font m_Font;
@@ -18,11 +18,11 @@ internal sealed class DirectorWorkbenchSkin
             "Noto Sans CJK SC", "PingFang SC", "Arial" }, 18);
         Heading = Type(18, Text, FontStyle.Bold);
         ProjectTitle = Type(20, Text, FontStyle.Bold);
-        Label = Type(15, Text);
-        Detail = Type(13, Muted);
-        Small = Type(12, Muted);
+        Label = Type(16, Text);
+        Detail = Type(14, Muted);
+        Small = Type(13, Muted);
         Center = Type(13, Muted); Center.alignment = TextAnchor.MiddleCenter;
-        Button = Type(14, Text); Button.alignment = TextAnchor.MiddleCenter;
+        Button = Type(15, Text); Button.alignment = TextAnchor.MiddleCenter;
         Button.padding = new RectOffset(3,3,1,1);
         Field = new GUIStyle(GUI.skin.textField) {font = m_Font, fontSize = 15,
             alignment = TextAnchor.MiddleLeft, padding = new RectOffset(7,4,2,2)};

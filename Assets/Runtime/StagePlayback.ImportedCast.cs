@@ -1,11 +1,11 @@
 using System;
-using System.Collections.Generic;
-using System.IO;
 using System.Linq;
 using UnityEngine;
 
 public sealed partial class StagePlayback
 {
+    public string[] PortraitSlots(string id)=>actors.TryGetValue(id,out var v)?v.portrait.sourceSlots:Array.Empty<string>();
+    public bool HasEyeOptics(string id)=>actors.TryGetValue(id,out var v)&&v.portrait.HasOptics;
     public string[] SourceBones(string id)=>actors.TryGetValue(id,out var v)&&v.externalRig!=null?v.externalRig.bonePaths:Array.Empty<string>();
     public string[] SourceShapes(string id)=>actors.TryGetValue(id,out var v)&&v.externalRig!=null?v.externalRig.shapeNames:Array.Empty<string>();
     public bool HasMotionDatabase(string id)=>actors.TryGetValue(id,out var v)&&v.asset.locomotion!=null&&v.asset.locomotion.Length>0;

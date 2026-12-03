@@ -56,7 +56,16 @@ public static class PropGlb
         if(Known(file,key))return;
         if(File.Exists(file) && Matches(File.ReadAllBytes(file),key)){Remember(file,key);return;}
         Directory.CreateDirectory(Path.GetDirectoryName(file));string tmp=file+"."+Guid.NewGuid().ToString("N")+".tmp";
-        try{File.WriteAllBytes(tmp,content);if(File.Exists(file))File.Replace(tmp,file,null);else File.Move(tmp,file);Remember(file,key);}
+        try
+        {
+            File.WriteAllBytes(tmp,content);
+            try {if(File.Exists(file))File.Replace(tmp,file,null);else File.Move(tmp,file);}
+            catch(IOException) when(File.Exists(file) && Matches(File.ReadAllBytes(file),key))
+            {
+                // 另一个独立播放器刚刚写完同一 SHA 文件。只有校验字节一致时才能复用它。
+            }
+            Remember(file,key);
+        }
         finally{if(File.Exists(tmp))File.Delete(tmp);}
     }
     public static string Import(string source) => Import(source,false);

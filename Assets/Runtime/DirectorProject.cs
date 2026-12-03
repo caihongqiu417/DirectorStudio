@@ -75,11 +75,13 @@ public class CastActor
     public string id = "", name = "演员", asset = "Knight";
     public Vector3 position;
     public float yaw;
+    public bool terrainFollow;
     public bool motionMatching;
     public List<MoveKey> path = new List<MoveKey>();
     public List<ActionCue> actions = new List<ActionCue>();
     public List<FaceKey> face = new List<FaceKey>();
     public List<ActorPoseKey> poses = new List<ActorPoseKey>();
+    public List<SecondaryChain> secondary=new List<SecondaryChain>();
     public ActorPortraitSettings portrait;
 }
 
@@ -100,6 +102,7 @@ public class ActionCue
 public class FaceKey
 {
     public List<SourceShapeWeight> sourceShapes=new List<SourceShapeWeight>();
+    public bool driveMappedFaces;
     public int frame;
     public float smile, brow, blink, mouth;
     public string lookAt = "";
@@ -143,6 +146,10 @@ public class DialogueCue
 public class StageSettings
 {
     public string set = "Studio", weather = "Clear";
+    public StageTerrain terrain;
+    public string environment="",environmentName="";
+    public float environmentYaw,environmentEV;
+    public List<WeatherKey> weatherKeys=new List<WeatherKey>();
     public int seed = 17;
     public float hour = 17, intensity = 1, rain, wind = .3f;
 }
@@ -152,7 +159,9 @@ public class StageProp
 {
     public string id = "", asset = "Crate", name = "道具";
     public Vector3 position, rotation, scale = Vector3.one;
+    public bool terrainFollow;
     public List<PropFinish> finishes=new List<PropFinish>();
+    public List<PropTransformKey> motion=new List<PropTransformKey>();
     public PropPhysicsSettings physics;
     public PropPhysicsBake bake;
 }

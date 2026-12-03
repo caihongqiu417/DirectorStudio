@@ -35,7 +35,8 @@ with tempfile.TemporaryDirectory(prefix='DirectorPackage-') as session:
         if film:return target
         return np.asarray(Image.open(target).convert('RGB')).astype('float32')
     shutil.copytree(examples/'LookMedia',proof/'LookMedia',dirs_exist_ok=True)
-    warm=json.loads((root/'Evidence/Looks/全片变暖.director').read_text('utf8'))['look']
+    from verify_look import look
+    warm=look(True)
     base=ps['look']
     ps['shots'][1].update(beginsScene=True,overrideSceneLook=True,sceneLook=warm)
     after=photo(ps,'场次继承',95)

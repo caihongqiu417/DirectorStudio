@@ -8,9 +8,12 @@ public sealed partial class DirectorApp
 {
     public void PickCast(Action<CastActor> inserted,CastActor replace=null)
     {
+        string replaceId=replace?.id;
         ChooseActorModel(result=>{
+            var target=replaceId==null?null:Project.actors.Find(x=>x.id==replaceId);
+            if(replaceId!=null && target==null)throw new InvalidOperationException("所选演员已经移除，未应用替换。");
             string asset=ImportedCastGlb.Import(result.glbPath),name=Path.GetFileNameWithoutExtension(result.sourceName);
-            var actor=replace??new CastActor{id=DirectorProject.Id(),asset=asset,name=name,position=new Vector3(Project.actors.Count*1.25f,0,0)};
+            var actor=target??new CastActor{id=DirectorProject.Id(),asset=asset,name=name,position=new Vector3(Project.actors.Count*1.25f,0,0)};
             Edit((replace==null?"导入演员 ":"替换演员模型 ")+name,()=>{
                 if(Project.importedCast==null)Project.importedCast=new List<ImportedActorSettings>();
                 if(!Project.importedCast.Any(x=>x.asset==asset))Project.importedCast.Add(new ImportedActorSettings{asset=asset,name=name,sourceName=Path.GetFileName(result.sourceName)});
@@ -44,6 +47,16 @@ public sealed partial class DirectorWorkbench
             Num(c.Row(45),"srcYaw","模型正面校准（度）",cfg.yaw);
             Num(c.Row(45),"srcScale","场中尺寸（源模型的倍数）",cfg.scale>0?cfg.scale:1);
             Apply(c,"应用模型校准",()=>{cfg.yaw=F("srcYaw",cfg.yaw,-180,180);cfg.scale=F("srcScale",cfg.scale>0?cfg.scale:1,.0001f,10000);});
+            if(m_App.Playing)Small(c,"暂停可量取当前姿势的实际高度。");
+            else if(stage.MeasureActorBounds(a.id,out var box) && box.size.y>.00001f){
+                Small(c,"当前姿势的蒙皮与可见模型高度　"+box.size.y.ToString("0.###")+" 米");
+                Num(c.Row(45),"castHeight","目标高度（米）",box.size.y);
+                if(B(c.Row(28),"按目标高度校准")) {
+                    if(m_Invalid.Count>0)Remember("请输入有效的目标高度。");
+                    else{float target=F("castHeight",box.size.y,.0001f,10000);
+                        Commit("按实测高度校准演员",()=>cfg.scale=ImportedActorSettings.ScaleToHeight(cfg.scale,box.size.y,target));}
+                }
+            }
             return;
         }
         bool bone=m_CastBindingGroup=="骨骼";string role=bone?m_CastRigRole:m_CastFaceRole;
@@ -56,6 +69,7 @@ public sealed partial class DirectorWorkbench
         void Write(string path){Commit("更新 "+role+" 的源映射",()=>{
             if(bone && cfg.joints==null)cfg.joints=new List<ActorChannelBinding>();
             if(!bone && cfg.faces==null)cfg.faces=new List<ActorChannelBinding>();
+            if(!bone && path!="" && path!=ImportedActorSettings.Disabled)cfg.faces.RemoveAll(x=>x.source==path);
             ImportedActorSettings.Set(bone?cfg.joints:cfg.faces,role,path);
         });}
         var buttons=c.Row(28);if(B(Part(buttons,0,2),"自动识别",current==""))Write("");

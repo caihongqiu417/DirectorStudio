@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using UnityEngine;
 
 public sealed partial class SetDesigner
@@ -47,6 +47,14 @@ public sealed partial class SetDesigner
         lampSkin=ScannedSurface("HarborLamp","木灯与铜铰链");lampModel=Resources.Load<GameObject>("Sets/Scans/HarborLamp");
     }
 
+    void PrepareGrass()
+    {
+        if(grassModel)return;
+        grassModel=Resources.Load<GameObject>("Sets/Scans/Grass");
+        grassScan=Own(Resources.Load<Shader>("Sets/Foliage"),"扫描岸草");
+        grassScan.SetTexture("_MainTex",Resources.Load<Texture2D>("Sets/Scans/GrassColor"));
+    }
+
     void PrepareScans()
     {
         PrepareStones();PrepareLantern();
@@ -54,9 +62,7 @@ public sealed partial class SetDesigner
         cliffModel=Resources.Load<GameObject>("Sets/Scans/Cliff");reefModel=Resources.Load<GameObject>("Sets/Scans/Reef");
         tableModel=Resources.Load<GameObject>("Sets/Scans/TeaTable");stoolModel=Resources.Load<GameObject>("Sets/Scans/Stool");
         tableSkin=ScannedSurface("TeaTable","旧木茶几");stoolSkin=ScannedSurface("Stool","木凳");
-        grassModel=Resources.Load<GameObject>("Sets/Scans/Grass");
-        grassScan=Own(Resources.Load<Shader>("Sets/Foliage"),"扫描岸草");
-        grassScan.SetTexture("_MainTex",Resources.Load<Texture2D>("Sets/Scans/GrassColor"));
+        PrepareGrass();
         ocean.SetTexture("_WaveSlopes",Resources.Load<Texture2D>("Sets/WaveSlopes"));
         sandHeight=Resources.Load<Texture2D>("Sets/Scans/TideSandHeight");
         ground.SetTexture("_MainTex",Resources.Load<Texture2D>("Sets/Scans/TideSandColor"));
@@ -72,11 +78,13 @@ public sealed partial class SetDesigner
     {
         bool isStudio=s.set=="Studio";
         string map=s.weather=="Rain"?"RainCloud":s.weather=="Dusk"?"DuskCloud":"CoastalClouds";
-        if(isStudio)EnvironmentMap=null;
+        bool custom=!string.IsNullOrEmpty(s.environment);
+        if(custom)EnvironmentMap=LoadEnvironment(s.environment);
+        else if(isStudio)EnvironmentMap=null;
         else if(!EnvironmentMap || EnvironmentMap.name!=map) EnvironmentMap=Resources.Load<Texture2D>("Sets/Scans/"+map);
-        EnvironmentYawDegrees=s.weather=="Dusk"?-17:s.weather=="Rain"?0:7;
+        EnvironmentYawDegrees=custom?s.environmentYaw:s.weather=="Dusk"?-17:s.weather=="Rain"?0:7;
         float sourceGain=s.weather=="Dusk"?.52f:s.weather=="Rain"?.63f:.53f;
-        EnvironmentExposure=sourceGain*Mathf.Max(0,s.intensity)*Mathf.Lerp(1,.055f,night);
+        EnvironmentExposure=custom?Mathf.Pow(2,s.environmentEV):sourceGain*Mathf.Max(0,s.intensity)*Mathf.Lerp(1,.055f,night);
         sky.SetFloat("_Photo",EnvironmentMap?1:0);sky.SetFloat("_SkyYaw",EnvironmentYawDegrees);
         sky.SetFloat("_SkyExposure",EnvironmentExposure);sky.SetTexture("_Panorama",EnvironmentMap);
     }

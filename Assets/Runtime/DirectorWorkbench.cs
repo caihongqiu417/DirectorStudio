@@ -215,23 +215,31 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         string msg=m_Place==Place.None?(Time.unscaledTime<m_HintUntil?m_Hint:m_App.Status):"在画面中的地面点击放置　·　Esc 取消";
         if(string.IsNullOrEmpty(msg))msg=P.actors.Count==0?"从左侧添加演员，在下方时间线安排第一镜。":"拖动时间尺回看当前场次。";
         TraceTools(top);ModuleOverlay();TrailOverlay();
+        if(P.actors.Count==0&&P.props.Count==0&&P.shots.Count==0 && !m_App.ImportingModel && !m_App.Tracing && !m_ShowTrace && m_View==View.Project){
+            var row=new Rect(m_Film.center.x-205,m_Film.yMax-56,410,34);
+            if(B(Part(row,0,3),"排第一场戏",false,true)){m_CastFamily="全部";m_Modal=Modal.Cast;}
+            if(B(Part(row,1,3),"拍自己的模型"))m_App.PickProp(p=>{Select(View.Prop,p.id);FrameProp(p,true);});
+            if(B(Part(row,2,3),"从示例开始"))m_Modal=Modal.Examples;
+        }
         if(m_App.Tracing)msg=m_App.TraceStatus;
         else if(m_ShowTrace)msg="当前帧路径追踪校样　·　"+m_App.TraceStatus;
         Text(new Rect(foot.x+8,foot.y,foot.width-108,foot.height),msg,m_Skin.Detail);
         CameraGuides(foot);
         if(m_ShowTrace)return;
-        ViewportCamera();ViewportActors();
+        ViewportTerrain();ViewportCamera();ViewportActors();
         if(!GUI.enabled||m_Place==Place.None||Event.current.type!=EventType.MouseDown||
            Event.current.button!=0||!m_Film.Contains(Event.current.mousePosition)||Cam==null)return;
         var mouse=Event.current.mousePosition;
         var ray=Cam.ViewportPointToRay(new Vector3((mouse.x-m_Film.x)/m_Film.width,1-(mouse.y-m_Film.y)/m_Film.height,0));
         var ground=new Plane(Vector3.up,Vector3.zero);
         Event.current.Use();
-        if(!ground.Raycast(ray,out float distance)||distance>220){Remember("请选择画面中较近的地面。");return;}
-        var pos=ray.GetPoint(distance);pos.y=0;
-        if(m_Place==Place.Move&&Actor!=null)WriteMove(Actor,pos);
-        if(m_Place==Place.Actor&&Actor!=null){var a=Actor;Commit("已移动演员起点",()=>{a.position=pos;var first=a.path.Find(k=>k.frame==0);if(first!=null)first.position=pos;});}
-        if(m_Place==Place.Prop&&Prop!=null){var p=Prop;Commit("已摆放道具",()=>p.position=pos);}
+        bool land=StageTerrainGrid.IsLand(P.StageAt(Frame));Vector3 pos;
+        if(land){if(!m_App.TerrainHit(ray,out pos)){Remember("请点选可塑外景边界内的地面。");return;}}
+        else {if(!ground.Raycast(ray,out float distance)||distance>220){Remember("请选择画面中较近的地面。");return;}pos=ray.GetPoint(distance);}
+        pos.y=0;
+        if(m_Place==Place.Move&&Actor!=null)WriteMove(Actor,pos,land);
+        if(m_Place==Place.Actor&&Actor!=null){var a=Actor;Commit("已移动演员起点",()=>{if(land)a.terrainFollow=true;a.position=pos;var first=a.path.Find(k=>k.frame==0);if(first!=null)first.position=pos;});}
+        if(m_Place==Place.Prop&&Prop!=null){var p=Prop;Commit("已摆放道具",()=>{if(land)p.terrainFollow=true;p.position=pos;});}
         m_Place=Place.None;
     }
     void Dialog()
@@ -253,7 +261,9 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
                 if(B(Part(new Rect(r.x+16,y,r.width-32,28),j,families.Length),families[j],families[j]==m_CastFamily))m_CastFamily=families[j];
             y+=36;
             if(B(new Rect(r.x+16,y,r.width-32,30),"导入演员模型",false,true)){
-                m_Modal=Modal.None;m_App.PickCast(a=>{Select(View.Cast,a.id);m_Tab="映射";m_Drafts.Clear();});
+                bool empty=P.actors.Count==0 && P.shots.Count==0;
+                m_Modal=Modal.None;m_App.PickCast(a=>{Select(View.Cast,a.id);m_Tab="映射";m_Drafts.Clear();
+                    if(empty && P.actors.Count==1 && P.shots.Count==0)FrameActor(a);});
             }
             y+=36;
             var list=assets.Where(s=>m_CastFamily=="全部"||FamilyOf(s)==m_CastFamily).ToArray();

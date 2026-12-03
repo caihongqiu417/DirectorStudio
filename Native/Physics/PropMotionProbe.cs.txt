@@ -1,0 +1,91 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+/* 在发行端使用与导演按钮相同的 BakeProp / SavePath / Seek 路径，对照运动障碍、
+   地形负高程与切换、演员沿地形的推碰以及已烘焙物的尺寸。 */
+public sealed class PropMotionProbe : MonoBehaviour
+{
+    [Serializable] class Report
+    {
+        public string result,error,device;
+        public int fps=24,substeps,movingPropHit=-1,groundActorHit=-1;
+        public float initialPositionError,initialRotationError,initialScaleError,frozenScaleError,baselineX,pushedX,
+            groundStartY,valleyBottom,valleyAfterCut,outsideBottom,terrainActorDx,maxReverseError,maxReverseAngle;
+        public bool obstacleEditStale,targetLaterEditKept,invalidKeptOld,sculptStale,roundtrip;
+    }
+    Report r=new Report();
+    DirectorApp app;SetDesigner set;string dir;
+    void Check(bool ok,string message){if(!ok)throw new InvalidOperationException(message+" / "+app.Status);}
+    static StageSettings Land(float meters)=>new StageSettings{set="Terrain",terrain=new StageTerrain{
+        centerX=0,centerZ=0,width=14,depth=14,baseY=meters,relief=0,ridge=0}};
+    static PropTransformKey Key(int f,Vector3 p,Vector3 e,Vector3 s)=>new PropTransformKey{frame=f,position=p,rotation=e,scale=s,curve="Linear"};
+    static StageProp Box(string id,Vector3 p,int start=0)=>new StageProp{id=id,name=id,asset="Crate",position=p,scale=Vector3.one*.56f,
+        physics=new PropPhysicsSettings{enabled=true,start=start,end=85,mass=1.2f}};
+    IEnumerator Start()
+    {
+        app=gameObject.AddComponent<DirectorApp>();set=GetComponent<SetDesigner>();dir=Environment.GetEnvironmentVariable("DIRECTOR_MOTIONPHYS_QA");
+        r.device=Application.unityVersion+" / "+SystemInfo.graphicsDeviceName;var run=Verify();
+        while(true){bool next=false;try{next=run.MoveNext();}catch(Exception e){r.error=e.ToString();Debug.LogException(e);}if(!next)break;yield return run.Current;}
+        r.result=string.IsNullOrEmpty(r.error)?"PASS":"FAIL";File.WriteAllText(Path.Combine(dir,"prop-motion-terrain.json"),JsonUtility.ToJson(r,true));
+        Application.Quit(r.result=="PASS"?0:1);
+    }
+    IEnumerator Verify()
+    {
+        var target=Box("animated-start",new Vector3(8,5,2),6);
+        var start=new Vector3(0,.28f,0);var angles=new Vector3(0,16,0);var size=new Vector3(.52f,.66f,.61f);
+        target.motion.Add(Key(6,start,angles,size));target.motion.Add(Key(35,new Vector3(9,3,1),Vector3.up*115,Vector3.one*2.3f));
+        var pusher=new StageProp{id="pusher",name="推动箱",position=new Vector3(-2.8f,0,0),scale=Vector3.one*.83f};
+        app.Edit("布置运动障碍对照",()=>{app.Project.props.Add(target);app.Project.props.Add(pusher);});
+        app.BakeProp(target);while(app.BakingProp)yield return null;Check(target.bake?.poses!=null,"基线无法烘焙");
+        var b=target.bake;r.substeps=b.substeps;
+        r.initialPositionError=Vector3.Distance(b.poses[0].position,start);r.initialRotationError=Quaternion.Angle(b.poses[0].rotation,Quaternion.Euler(angles));
+        r.initialScaleError=Vector3.Distance(b.startScale,size);r.baselineX=b.poses.Last().position.x;
+        app.Seek(55);r.frozenScaleError=Vector3.Distance(set.PropTransform(target.id).localScale,size);
+        Check(r.initialPositionError<.00001f&&r.initialRotationError<.04f&&r.initialScaleError<.00001f&&r.frozenScaleError<.00001f,"未从导演起点采样或刚体缩放变化");
+        var original=PropPhysics.Input(app.Project,target);target.motion[1].position.z+=1;
+        r.targetLaterEditKept=original==PropPhysics.Input(app.Project,target);
+        app.Edit("给另一只箱子写进场轨迹",()=>{
+            pusher.motion.Add(Key(0,pusher.position,Vector3.zero,pusher.scale));
+            pusher.motion.Add(Key(44,new Vector3(1.8f,0,.055f),Vector3.up*14,new Vector3(1.07f,.91f,.88f)));
+        });
+        r.obstacleEditStale=original!=PropPhysics.Input(app.Project,target);
+        app.BakeProp(target);while(app.BakingProp)yield return null;b=target.bake;
+        var hit=b.hits.FindIndex(h=>h.other=="prop:pusher");if(hit>=0)r.movingPropHit=b.hits[hit].frame;
+        r.pushedX=b.poses.Last().position.x;
+        Check(r.movingPropHit>6&&r.pushedX>r.baselineX+.5f&&r.obstacleEditStale&&r.targetLaterEditKept,"运动学道具推碰或输入指纹错误");
+        var valid=pusher.motion[1].scale;pusher.motion[1].scale=Vector3.zero;app.BakeProp(target);while(app.BakingProp)yield return null;
+        r.invalidKeptOld=object.ReferenceEquals(b,target.bake)&&app.Status.Contains("缩放");pusher.motion[1].scale=valid;Check(r.invalidKeptOld,"奇异运动障碍未保留旧解");
+        var file=Path.Combine(dir,"运动道具与起始缩放.director");app.SavePath(file);var serial=JsonUtility.ToJson(target.bake);app.NewProject();app.OpenPath(file);
+        target=app.Project.props.Find(p=>p.id=="animated-start");r.roundtrip=serial==JsonUtility.ToJson(target.bake);Check(r.roundtrip,"保存重开不同");
+        foreach(int f in new[]{65,6,15,39,70,8,90}){
+            app.Seek(f);var rendered=set.PropTransform(target.id);var pose=target.bake.poses[Math.Min(f-6,target.bake.poses.Length-1)];
+            r.maxReverseError=Mathf.Max(r.maxReverseError,Vector3.Distance(rendered.position,pose.position));
+            r.maxReverseAngle=Mathf.Max(r.maxReverseAngle,Quaternion.Angle(rendered.rotation,pose.rotation));
+            r.frozenScaleError=Mathf.Max(r.frozenScaleError,Vector3.Distance(rendered.localScale,size));
+        }
+        Check(r.maxReverseError<.00001f&&r.maxReverseAngle<.06f&&r.frozenScaleError<.00001f,"随机倒拖重播误差");
+        app.NewProject();var valley=Box("valley",new Vector3(0,1.4f,0));valley.terrainFollow=true;valley.physics.groundY=.6f;
+        var outside=Box("outside",new Vector3(9,2.4f,0));outside.terrainFollow=true;outside.physics.groundY=.6f;
+        app.Edit("低地平面与场次切换",()=>{app.Project.stage=Land(-1.25f);app.Project.stageCues.Add(new StageCue{frame=48,settings=Land(-2f)});
+            app.Project.props.Add(valley);app.Project.props.Add(outside);});
+        app.BakeProp(valley);while(app.BakingProp)yield return null;Check(valley.bake?.poses!=null,"地形未烘焙");
+        r.groundStartY=valley.bake.poses[0].position.y;app.Seek(46);r.valleyBottom=set.PropTransform(valley.id).GetComponent<BoxCollider>().bounds.min.y;
+        app.Seek(85);r.valleyAfterCut=set.PropTransform(valley.id).GetComponent<BoxCollider>().bounds.min.y;
+        app.BakeProp(outside);while(app.BakingProp)yield return null;Check(outside.bake?.poses!=null,"格网外地平面未烘焙");
+        app.Seek(81);r.outsideBottom=set.PropTransform(outside.id).GetComponent<BoxCollider>().bounds.min.y;
+        Check(Mathf.Abs(r.groundStartY-.15f)<.00001f&&Mathf.Abs(r.valleyBottom+1.25f)<.015f&&Mathf.Abs(r.valleyAfterCut+2)<.015f&&Mathf.Abs(r.outsideBottom-.6f)<.015f,"地形低谷、切点或格网外支撑错误");
+        var fingerprint=PropPhysics.Input(app.Project,valley);var terrain=app.Project.stage.terrain;
+        terrain.strokes.Add(new TerrainStamp{x=4,z=2,strength=.2f,radius=1.5f});terrain.revision++;
+        r.sculptStale=fingerprint!=PropPhysics.Input(app.Project,valley);Check(r.sculptStale,"雕刻变化没有提示重烘");
+        var actor=new CastActor{id="walker",asset="Knight",name="地形演员",terrainFollow=true,position=new Vector3(-2.5f,0,0),
+            path={new MoveKey{frame=20,position=new Vector3(-2.5f,0,0)},new MoveKey{frame=62,position=new Vector3(2.1f,0,.08f)}}};
+        app.Edit("演员沿低地走位",()=>{app.Project.stageCues.Clear();app.Project.actors.Add(actor);});
+        app.BakeProp(valley);while(app.BakingProp)yield return null;
+        hit=valley.bake.hits.FindIndex(h=>h.other=="actor:walker");if(hit>=0)r.groundActorHit=valley.bake.hits[hit].frame;
+        r.terrainActorDx=valley.bake.poses.Last().position.x-valley.bake.poses[0].position.x;
+        Check(r.groundActorHit>=20&&r.terrainActorDx>.5f,"贴地演员没有与谷底的动态道具相撞");
+    }
+}

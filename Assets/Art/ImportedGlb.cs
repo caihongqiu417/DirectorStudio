@@ -13,8 +13,12 @@ internal sealed class ImportedGlb : IDisposable
     [StructLayout(LayoutKind.Sequential)] struct MaterialData
     {
         public Color color;public Vector3 emission;public float metal,rough,normalScale,occlusion,cutoff;
-        public int twoSided,baseMap,normalMap,mrMap,aoMap,emissionMap;
+        public int twoSided,baseMap,normalMap,mrMap,aoMap,emissionMap,alphaBlend,unlit;
     }
+    [Serializable] sealed class VrmMaterial {public string shader;public int renderQueue;}
+    [Serializable] sealed class VrmData {public VrmMaterial[] materialProperties;}
+    [DllImport(Dll)] static extern IntPtr GlbVrm(IntPtr model);
+    [DllImport(Dll)] static extern int GlbColors(IntPtr model,int part,[Out] float[] color,int length);
     [DllImport(Dll)] static extern IntPtr GlbOpen(IntPtr bytes,int length,out IntPtr model);
     [DllImport(Dll)] static extern void GlbClose(IntPtr model);
     [DllImport(Dll)] static extern int GlbPartCount(IntPtr model);
@@ -61,11 +65,16 @@ internal sealed class ImportedGlb : IDisposable
 
     void Prepare(IntPtr data,bool localGeometry)
     {
-            var shader=Resources.Load<Shader>("Sets/ImportedPbr");if(shader==null)throw new IOException("找不到 GLB 材质着色器。");
-            int count=GlbMaterialCount(data);var materials=new Material[count+1];
-            for(int i=0;i<count;i++) {GlbMaterial(data,i,out var m);materials[i]=MaterialFor(data,shader,m,i);}
-            var fallback=new Material(shader){name="-1 · 默认材质"};owned.Add(fallback);materials[count]=fallback;
-            for(int i=0;i<GlbPartCount(data);i++)AddPiece(data,i,materials,localGeometry);
+        var shader=Resources.Load<Shader>("Sets/ImportedPbr");if(shader==null)throw new IOException("找不到 GLB 材质着色器。");
+        IntPtr vrmData=GlbVrm(data);
+        var vrm=vrmData==IntPtr.Zero?null:JsonUtility.FromJson<VrmData>(Marshal.PtrToStringUTF8(vrmData));
+        int count=GlbMaterialCount(data);var materials=new Material[count+1];
+        for(int i=0;i<count;i++) {
+            GlbMaterial(data,i,out var m);var special=vrm?.materialProperties!=null&&i<vrm.materialProperties.Length?vrm.materialProperties[i]:null;
+            materials[i]=MaterialFor(data,shader,m,i,special);
+        }
+        var fallback=new Material(shader){name="-1 · 默认材质"};owned.Add(fallback);materials[count]=fallback;
+        for(int i=0;i<GlbPartCount(data);i++)AddPiece(data,i,materials,localGeometry);
     }
     void ReadSockets(IntPtr data)
     {
@@ -79,14 +88,22 @@ internal sealed class ImportedGlb : IDisposable
             sockets[i]=new PropSocket(id,id,point,forward,id.StartsWith("Join_",StringComparison.Ordinal));
         }
     }
-    Material MaterialFor(IntPtr data,Shader shader,MaterialData d,int sourceIndex)
+    Material MaterialFor(IntPtr data,Shader shader,MaterialData d,int sourceIndex,VrmMaterial vrm)
     {
         IntPtr name=GlbMaterialName(data,sourceIndex);string original=name==IntPtr.Zero?null:Marshal.PtrToStringUTF8(name);
+        if(d.unlit!=0)shader=Resources.Load<Shader>("Sets/ImportedFlat");
+        else if(d.alphaBlend!=0)shader=Resources.Load<Shader>("Sets/ImportedBlend");
+        if(!shader)throw new IOException("缺少 GLB 材质着色器。");
         var m=new Material(shader){name=sourceIndex+" · "+(string.IsNullOrWhiteSpace(original)?"未命名材质":original)};owned.Add(m);
         m.SetColor("_Color",d.color.gamma);m.SetColor("_Glow",new Color(d.emission.x,d.emission.y,d.emission.z).gamma);
         m.SetFloat("_Roughness",d.rough);m.SetFloat("_Metal",d.metal);m.SetFloat("_NormalStrength",d.normalMap<0?0:d.normalScale);
         m.SetFloat("_OcclusionStrength",d.occlusion);m.SetFloat("_Cull",d.twoSided!=0?0:2);m.SetFloat("_Cutoff",d.cutoff);
-        if(d.cutoff>=0)m.renderQueue=2450;
+        m.SetFloat("_GltfBlend",d.alphaBlend);m.SetFloat("_GltfUnlit",d.unlit);
+        bool mtoon=vrm!=null&&vrm.shader=="VRM/MToon";m.SetFloat("_IgnoreMeshColor",mtoon?1:0);
+        if(d.alphaBlend!=0){
+            m.renderQueue=mtoon&&vrm.renderQueue>=2501?vrm.renderQueue:3000;
+            if(d.unlit!=0){m.SetInt("_SrcBlend",5);m.SetInt("_DstBlend",10);m.SetInt("_DepthWrite",0);}
+        }else if(d.cutoff>=0)m.renderQueue=2450;
         void Map(string property,int id,bool linear){if(id>=0)m.SetTexture(property,TextureFor(data,id,linear));}
         Map("_MainTex",d.baseMap,false);Map("_NormalMap",d.normalMap,true);Map("_GltfORM",d.mrMap,true);
         Map("_GltfAO",d.aoMap,true);Map("_GltfEmission",d.emissionMap,false);return m;
@@ -126,7 +143,14 @@ internal sealed class ImportedGlb : IDisposable
         }
         int[] indices=new int[ic];if(GlbIndices(data,index,indices,ic)==0)throw new InvalidDataException("GLB 三角形索引无法读取。");
         if(sign<0)for(int i=0;i<ic;i+=3){int next=indices[i+1];indices[i+1]=indices[i+2];indices[i+2]=next;}
-        mesh.vertices=verts;if(uv!=null)mesh.uv=uv;mesh.triangles=indices;
+        mesh.vertices=verts;
+        var drawMaterial=materials[material<0?materials.Length-1:material];
+        if(!drawMaterial.HasProperty("_IgnoreMeshColor")||drawMaterial.GetFloat("_IgnoreMeshColor")==0){
+            var raw=new float[checked(n*4)];int size=GlbColors(data,index,raw,raw.Length);
+            if(size<0)throw new InvalidDataException("glTF 顶点颜色的数量或类型无效。");
+            if(size>0){var vertexColors=new Color[n];for(int i=0;i<n;i++){int c=i*size;vertexColors[i]=new Color(raw[c],raw[c+1],raw[c+2],size==4?raw[c+3]:1);}mesh.colors=vertexColors;}
+        }
+        if(uv!=null)mesh.uv=uv;mesh.triangles=indices;
         if(normals!=null)mesh.normals=normals;else mesh.RecalculateNormals();
         if(tangents!=null)mesh.tangents=tangents;else if(uv!=null)mesh.RecalculateTangents();mesh.RecalculateBounds();
         pieces.Add(new Piece{mesh=mesh,material=materials[material<0?materials.Length-1:material]});

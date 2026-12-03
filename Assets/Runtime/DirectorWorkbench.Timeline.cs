@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
-    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Contact }
+    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Contact, Prop }
     sealed class Grip
     {
         internal Track type;
@@ -30,6 +30,8 @@ public sealed partial class DirectorWorkbench
         int labelWidth=64;float ry=top.yMax+5;
         m_TrackArea=new Rect(m_Time.x+labelWidth,ry,m_Time.width-labelWidth-9,m_Time.yMax-ry-5);
         int rowCount=m_Tab=="接触" || (P.contacts?.Count??0)>0 || (P.handoffs?.Count??0)>0?8:7;
+        int propRow=-1;
+        if(m_View==View.Prop&&Prop!=null){propRow=rowCount;rowCount++;}
         float line=Mathf.Min(28,(m_TrackArea.height-21)/rowCount);
         m_TrackControl=GUIUtility.GetControlID(158814,FocusType.Passive);
         Text(new Rect(m_Time.x+7,ry,labelWidth-6,19),"场次帧",m_Skin.Small);
@@ -44,7 +46,8 @@ public sealed partial class DirectorWorkbench
         for(int i=0;i<rowCount;i++){
             var lane=new Rect(m_TrackArea.x,ry+21+i*line,m_TrackArea.width,line-2);
             Fill(lane,i%2==0?DirectorWorkbenchSkin.Well:DirectorWorkbenchSkin.Background);
-            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),names[i],m_Skin.Small);
+            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==propRow?"物件动效":names[i],m_Skin.Small);
+            if(i==propRow){PropMotionLane(lane,Prop);if(GUI.enabled&&Down(lane)){m_Grip=new Grip{type=Track.Ruler};m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}continue;}
             if(i==6)DrawPoseLane(lane,a);
             if(i==7)DrawContactLane(lane,a);
             if(i==0){for(int j=0;j<shots.Length;j++){var s=shots[j];int end=j+1<shots.Length?shots[j+1].start:P.duration;

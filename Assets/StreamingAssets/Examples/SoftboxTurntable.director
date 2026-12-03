@@ -1,0 +1,231 @@
+{
+  "version": 1,
+  "title": "柔光箱转台 · 物件动效",
+  "duration": 97,
+  "fps": 24,
+  "canvasWidth": 1080,
+  "canvasHeight": 1080,
+  "pictureSamples": 128,
+  "movieSamples": 48,
+  "rayBounces": 6,
+  "actors": [],
+  "stageCues": [],
+  "dialogue": [],
+  "stage": {
+    "set": "Studio",
+    "seed": 6,
+    "hour": 20,
+    "weather": "Clear",
+    "intensity": 0.18,
+    "rain": 0,
+    "wind": 0,
+    "environment": "Environments/5cecd535e741887e5a597cdfc7dff60d7ea758da2080384ccae103fa21dcf001.hdr",
+    "environmentName": "条型柔光箱",
+    "environmentYaw": 20,
+    "environmentEV": -0.7
+  },
+  "shots": [
+    {
+      "id": "camera",
+      "name": "黄铜与皮腔",
+      "start": 0,
+      "target": "",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 1.1749999999999998,
+            "y": 1.49,
+            "z": 2.035159698893431
+          },
+          "aim": {
+            "x": 0,
+            "y": 1.45,
+            "z": 0
+          },
+          "focal": 62,
+          "focus": 2.35,
+          "aperture": 8,
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "antique",
+      "asset": "glb:ae89695479ad997f09ebea8060a5ad01312ad8fe7ffb92f73b4e895109feecd2",
+      "name": "木制大画幅相机",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 0.24,
+        "y": 0.24,
+        "z": 0.24
+      },
+      "motion": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "scale": {
+            "x": 0.24,
+            "y": 0.24,
+            "z": 0.24
+          },
+          "curve": "Smooth"
+        },
+        {
+          "frame": 48,
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 160,
+            "z": 0
+          },
+          "scale": {
+            "x": 0.24,
+            "y": 0.24,
+            "z": 0.24
+          },
+          "curve": "Smooth"
+        },
+        {
+          "frame": 96,
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "rotation": {
+            "x": 0,
+            "y": 360,
+            "z": 0
+          },
+          "scale": {
+            "x": 0.24,
+            "y": 0.24,
+            "z": 0.24
+          },
+          "curve": "Smooth"
+        }
+      ]
+    }
+  ],
+  "lamps": [
+    {
+      "id": "琥珀主光",
+      "name": "琥珀主光",
+      "position": {
+        "x": -1.1,
+        "y": 2.5,
+        "z": 1.65
+      },
+      "color": {
+        "r": 1,
+        "g": 0.8,
+        "b": 0.62,
+        "a": 1
+      },
+      "intensity": 4,
+      "radius": 0.75,
+      "range": 12,
+      "enabled": true
+    },
+    {
+      "id": "冷色轮廓",
+      "name": "冷色轮廓",
+      "position": {
+        "x": 1.2,
+        "y": 1.86,
+        "z": -0.75
+      },
+      "color": {
+        "r": 0.54,
+        "g": 0.8,
+        "b": 1,
+        "a": 1
+      },
+      "intensity": 4.5,
+      "radius": 0.3,
+      "range": 12,
+      "enabled": true
+    },
+    {
+      "id": "暗面柔光",
+      "name": "暗面柔光",
+      "position": {
+        "x": 1.1,
+        "y": 1.6,
+        "z": 1.75
+      },
+      "color": {
+        "r": 0.8,
+        "g": 0.88,
+        "b": 1,
+        "a": 1
+      },
+      "intensity": 1.0,
+      "radius": 0.65,
+      "range": 12,
+      "enabled": true
+    }
+  ],
+  "look": {
+    "name": "器物暖铜",
+    "protectSkin": 0,
+    "atmosphere": 0,
+    "shadow": {
+      "r": 0.36,
+      "g": 0.48,
+      "b": 0.53,
+      "a": 1
+    },
+    "highlight": {
+      "r": 0.95,
+      "g": 0.8,
+      "b": 0.65,
+      "a": 1
+    },
+    "airTint": {
+      "r": 0.5,
+      "g": 0.5,
+      "b": 0.5,
+      "a": 1
+    },
+    "nodes": [
+      {
+        "kind": "Split",
+        "amount": 0.16,
+        "enabled": true
+      },
+      {
+        "kind": "Saturation",
+        "amount": -0.12,
+        "enabled": true
+      }
+    ]
+  },
+  "textureDetail": 2048,
+  "shutterAngle": 90
+}

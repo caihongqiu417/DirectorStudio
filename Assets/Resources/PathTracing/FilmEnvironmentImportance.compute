@@ -1,0 +1,49 @@
+#pragma kernel Weigh
+#pragma kernel Reduce
+
+Texture2D<float4> _Panorama;
+RWStructuredBuffer<float> _Weights;
+int _Width,_Height,_SourceWidth,_SourceHeight,_Parents;
+static const float PI=3.14159265359;
+
+// 对经纬图的每个格子积分亮度。双线性滤波会让窄灯带跨过格边，两侧相邻像素各贡献 1/8 像素宽。
+float Coverage(int index,int begin,int end)
+{
+    float mass=(index>=begin&&index<end)?1:0;
+    if(index==begin-1 || index==end)mass+=.125;
+    if(index==begin)mass-=.125;
+    if(index==end-1)mass-=.125;
+    return mass;
+}
+
+[numthreads(8,8,1)]
+void Weigh(uint3 tid:SV_DispatchThreadID)
+{
+    if(tid.x>=(uint)_Width||tid.y>=(uint)_Height)return;
+    int2 cell=int2(tid.xy),dims=int2(_Width,_Height),source=int2(_SourceWidth,_SourceHeight);
+    int2 lo=(int2)((uint2)cell*(uint2)source/(uint2)dims);
+    int2 hi=(int2)((uint2)(cell+1)*(uint2)source/(uint2)dims);
+    float weighted=0;
+    for(int y=lo.y-1;y<=hi.y;y++)
+    {
+        float row=0;
+        for(int x=lo.x-1;x<=hi.x;x++)
+        {
+            int sx=x<0?source.x-1:(x==source.x?0:x),sy=clamp(y,0,source.y-1);
+            float3 rgb=max(0,_Panorama.Load(int3(sx,sy,0)).rgb);
+            row+=dot(rgb,float3(.2126,.7152,.0722))*Coverage(x,lo.x,hi.x);
+        }
+        weighted+=row*Coverage(y,lo.y,hi.y);
+    }
+    // 纬度的上下边界给出精确立体角，用积化和差的等价形式保留靠近两极的精度。
+    float omega=(4*PI/_Width)*sin(PI*(cell.y+.5)/_Height)*sin(.5*PI/_Height);
+    _Weights[_Width*_Height+cell.y*_Width+cell.x]=weighted/((hi.x-lo.x)*(hi.y-lo.y))*omega;
+}
+
+[numthreads(64,1,1)]
+void Reduce(uint3 tid:SV_DispatchThreadID)
+{
+    if(tid.x>=(uint)_Parents)return;
+    uint node=(uint)_Parents+tid.x;
+    _Weights[node]=_Weights[2*node]+_Weights[2*node+1];
+}

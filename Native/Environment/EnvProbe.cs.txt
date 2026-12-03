@@ -1,0 +1,66 @@
+using System;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Rendering;
+
+/* 在独立 D3D11 Player 调度发行端 Trace 内核。每对比较复用几何、曝光、环境图和种子；
+   独立高采样参考采用另一随机种子并直接读取线性积累图。 */
+public sealed class EnvProbe : MonoBehaviour
+{
+    string folder;const int W=104,H=64;
+    ComputeShader pt;int kernel;
+    TraceEnvironment proposal;
+    TraceScene scene;
+    RenderTexture acc;
+    Texture2D env;
+    [Serializable] class Run {public string device,status,error;public int mapBuildsBeforeSwap,triangles,width=W,height=H;public float blackMax,emptyMax;}
+    void Ball(float x,string label,float metal,float rough)
+    {
+        var g=GameObject.CreatePrimitive(PrimitiveType.Sphere);g.name=label;g.transform.position=Vector3.right*x;g.transform.localScale=Vector3.one*1.35f;
+        var m=new Material(Resources.Load<Shader>("Sets/SetSurface"));m.SetColor("_Color",new Color(.81f,.81f,.81f));
+        m.SetFloat("_MapStrength",0);m.SetFloat("_Metal",metal);m.SetFloat("_Roughness",rough);g.GetComponent<MeshRenderer>().sharedMaterial=m;
+    }
+    void Start()
+    {
+        folder=Environment.GetEnvironmentVariable("DIRECTOR_ENV_QA");var r=new Run{device=Application.unityVersion+" / "+SystemInfo.graphicsDeviceName};
+        try
+        {
+            Ball(-.78f,"漫反射漆球",0,.82f);Ball(.78f,"粗糙金属球",1,.49f);
+            pt=Resources.Load<ComputeShader>("PathTracing/FilmLightTransport");kernel=pt.FindKernel("Trace");
+            acc=new RenderTexture(W,H,0,RenderTextureFormat.ARGBFloat,RenderTextureReadWrite.Linear){enableRandomWrite=true};acc.Create();
+            scene=new TraceScene(true,256);r.triangles=scene.TriangleCount;scene.Bind(pt,kernel);proposal=new TraceEnvironment();
+            pt.SetInt("_Width",W);pt.SetInt("_Height",H);pt.SetInt("_Frame",0);pt.SetInt("_Bounces",2);pt.SetFloat("_ShutterTime",0);
+            void Camera(string prop,Vector4 v){pt.SetVector(prop,v);pt.SetVector(prop+"End",v);}
+            Camera("_Origin",new Vector4(0,0,-4,1));Camera("_Forward",new Vector4(0,0,1,0));Camera("_Up",new Vector4(0,1,0,0));Camera("_Right",new Vector4(1,0,0,0));Camera("_Lens",new Vector4(.39f,.24f,4,0));
+            pt.SetFloat("_AirDensity",0);pt.SetFloat("_EnvExposure",1);pt.SetVector("_SkyTop",Vector4.zero);pt.SetVector("_SkyHorizon",Vector4.zero);
+            pt.SetTexture(kernel,"_Accum",acc);env=RadianceMap.Load(Path.Combine(folder,"窄灯带.hdr"));
+            Render("cosine-16",env,false,16,331,37);Render("map-16",env,true,16,331,37);
+            Render("cosine-2048",env,false,2048,7591,37);Render("reference-2048",env,true,2048,1817,37);
+            Render("yaw-before",env,true,192,881,37);r.mapBuildsBeforeSwap=proposal.Builds;
+            var shifted=RadianceMap.Load(Path.Combine(folder,"窄灯带平移.hdr"));Render("yaw-after",shifted,true,192,881,82);
+            var black=RadianceMap.Load(Path.Combine(folder,"全黑.hdr"));r.blackMax=Render("black",black,true,16,101,0);r.emptyMax=Render("gradient",null,true,16,101,0);
+            if(r.blackMax!=0||r.emptyMax!=0||r.mapBuildsBeforeSwap!=1)throw new Exception("环境图退化或缓存检查失败");
+            var softbox=RadianceMap.Load(Path.Combine(Application.streamingAssetsPath,"Studio","Softboxes.hdr"));
+            Render("studio-old-16",softbox,false,16,331,37);Render("studio-map-16",softbox,true,16,331,37);
+            Render("studio-ref-2048",softbox,true,2048,1817,37);
+            r.status="PASS";Destroy(shifted);Destroy(black);Destroy(softbox);
+        }catch(Exception e){r.status="FAIL";r.error=e.ToString();Debug.LogException(e);}
+        finally{proposal?.Dispose();scene?.Dispose();if(env)Destroy(env);if(acc){acc.Release();Destroy(acc);}}
+        File.WriteAllText(Path.Combine(folder,"player.json"),JsonUtility.ToJson(r,true));Application.Quit(r.status=="PASS"?0:1);
+    }
+    float Render(string name,Texture2D t,bool importance,int count,int seed,float yaw)
+    {
+        proposal.Bind(pt,kernel,t,importance);pt.SetInt("_Salt",seed);pt.SetFloat("_EnvYaw",yaw);
+        for(int i=0;i<count;i++){pt.SetInt("_Sample",i);pt.Dispatch(kernel,(W+7)/8,(H+7)/8,1);}
+        var read=AsyncGPUReadback.Request(acc,0,TextureFormat.RGBAFloat);read.WaitForCompletion();
+        if(read.hasError)throw new IOException("线性 RGB 读回失败");
+        var colors=read.GetData<Color>();float peak=0;byte[] bytes=new byte[W*H*3*sizeof(float)];var radiance=new float[W*H*3];
+        for(int i=0;i<colors.Length;i++){
+            for(int k=0;k<3;k++){
+                float v=colors[i][k]/count;
+                if(!float.IsFinite(v))throw new Exception(name+" 含非有限辐亮度");peak=Mathf.Max(peak,v);radiance[i*3+k]=v;
+            }
+        }
+        Buffer.BlockCopy(radiance,0,bytes,0,bytes.Length);File.WriteAllBytes(Path.Combine(folder,name+".rgb32f"),bytes);Debug.Log(name+" max="+peak);return peak;
+    }
+}

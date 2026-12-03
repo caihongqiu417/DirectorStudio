@@ -86,6 +86,7 @@ public sealed partial class DirectorWorkbench
             P.fps=I("fps",P.fps,1,120);int last=0;
             foreach(var a in P.actors){foreach(var k in a.path)last=Mathf.Max(last,k.frame);foreach(var k in a.face)last=Mathf.Max(last,k.frame);foreach(var v in a.actions)last=Mathf.Max(last,v.start+v.length-1);}
             foreach(var a in P.actors)if(a.poses!=null)foreach(var pose in a.poses)last=Mathf.Max(last,pose.start+pose.Length-1);
+            foreach(var p in P.props)if(p.motion!=null)foreach(var key in p.motion)last=Mathf.Max(last,key.frame);
             foreach(var s in P.shots){last=Mathf.Max(last,s.start);foreach(var k in s.keys)last=Mathf.Max(last,k.frame);}
             foreach(var d in P.dialogue)last=Mathf.Max(last,d.start+d.length-1);
             foreach(var k in P.stageCues)last=Mathf.Max(last,k.frame);
@@ -115,6 +116,7 @@ public sealed partial class DirectorWorkbench
     void CastInspector(DirectorDeskColumn c,CastActor a)
     {
         Section(c,a.name);Small(c,"角色资源　"+AssetDisplayName(a.asset)+" / "+FamilyOf(a.asset));FramingButtons(c,a);MotionDisplay(c,a);
+        if(B(c.Row(27),"给演员取景"))FrameActor(a);
         if(ImportedCastGlb.Has(a.asset) && B(c.Row(28),"素材通道与映射",m_Tab=="映射")){m_Tab="映射";m_Drafts.Clear();}
         if(B(c.Row(26),"替换演员模型"))m_App.PickCast(current=>{Select(View.Cast,current.id);m_Tab="映射";m_Drafts.Clear();},a);
         Tabs(c,new[]{"走位","表演","姿势","表情","接触"},m_Tab,v=>{m_Tab=v;m_Drafts.Clear();});
@@ -127,6 +129,7 @@ public sealed partial class DirectorWorkbench
                 if(start!=null&&position!=a.position)start.position=position;
                 if(start!=null&&yaw!=a.yaw)start.yaw=yaw;
                 a.position=position;a.yaw=yaw;});
+            if(StageTerrainGrid.IsLand(P.StageAt(Frame)))GroundOption(c,a.terrainFollow,v=>a.terrainFollow=v);
             var controls=c.Row(30);if(B(Part(controls,0,2),"点选起点",m_Place==Place.Actor))m_Place=Place.Actor;
             if(B(Part(controls,1,2),"＋ 点选路点",m_Place==Place.Move))m_Place=Place.Move;
             if(m_App.Stage.HasMotionDatabase(a.id) && B(c.Row(28),"沿路径匹配步态",a.motionMatching))Commit("切换路径动作匹配",()=>a.motionMatching=!a.motionMatching);
@@ -146,7 +149,7 @@ public sealed partial class DirectorWorkbench
                 if(B(c.Row(26),"位置缓入缓出　"+(k.ease?"已开":"已关"),k.ease))Commit("已切换插值",()=>k.ease=!k.ease);
                 if(B(c.Row(26),"移除所选路点"))Commit("已移除路点",()=>{a.path.Remove(k);m_Move=-1;});
             }
-        }else if(m_Tab=="表演")ActionInspector(c,a);else if(m_Tab=="姿势")PoseInspector(c,a);else if(m_Tab=="接触")ContactsInspector(c,a);else FaceInspector(c,a);
+        }else if(m_Tab=="表演")ActionInspector(c,a);else if(m_Tab=="姿势"){SecondaryInspector(c,a);PoseInspector(c,a);}else if(m_Tab=="接触")ContactsInspector(c,a);else FaceInspector(c,a);
         if(B(c.Row(26),"移除演员")){Commit("已移除演员",()=>{P.actors.Remove(a);foreach(var s in P.shots)if(s.target==a.id)s.target="";
             foreach(var d in P.dialogue)if(d.actor==a.id)d.actor="";foreach(var other in P.actors)foreach(var f in other.face)if(f.lookAt==a.id)f.lookAt="";});Select(View.Project);}
     }
@@ -154,9 +157,10 @@ public sealed partial class DirectorWorkbench
     {
         var taken=new HashSet<int>(used);for(int d=0;d<=high-low;d++){if(desired+d<=high&&!taken.Contains(desired+d))return desired+d;if(desired-d>=low&&!taken.Contains(desired-d))return desired-d;}return desired;
     }
-    void WriteMove(CastActor a,Vector3 pos)
+    void WriteMove(CastActor a,Vector3 pos,bool onTerrain=false)
     {
         int f=Frame;Commit("已记录走位至第 "+f+" 帧",()=>{
+            if(onTerrain)a.terrainFollow=true;
             if(a.path.Count==0&&f>0)a.path.Add(new MoveKey{frame=0,position=a.position,yaw=a.yaw});
             var k=a.path.Find(w=>w.frame==f);if(k==null){k=new MoveKey{frame=f,yaw=a.yaw};a.path.Add(k);}
             k.position=pos;if(f==0)a.position=pos;a.path.Sort((x,y)=>x.frame.CompareTo(y.frame));m_Move=a.path.IndexOf(k);});
@@ -196,7 +200,7 @@ public sealed partial class DirectorWorkbench
         if(available.Contains("blink")||available.Contains("mouth")){r=c.Row(45);
             if(available.Contains("blink"))Num(Part(r,0,2),"blink","闭眼 0–1",f.blink);
             if(available.Contains("mouth"))Num(Part(r,1,2),"mouth","张口 0–1",f.mouth);}
-        if(available.Length>0)Apply(c,"应用所选表情",()=>{f.smile=F("smile",f.smile,0,1);f.brow=F("brow",f.brow,0,1);f.blink=F("blink",f.blink,0,1);f.mouth=F("mouth",f.mouth,0,1);});
+        if(available.Length>0)Apply(c,"应用所选表情",()=>{f.driveMappedFaces=true;f.smile=F("smile",f.smile,0,1);f.brow=F("brow",f.brow,0,1);f.blink=F("blink",f.blink,0,1);f.mouth=F("mouth",f.mouth,0,1);});
         if(ImportedCastGlb.Has(a.asset))SourceShapeInspector(c,a,f);
         if(m_App.Stage.HasGaze(a.id,out bool eyeBones)){
         Choose(c,"视线目标",f.lookAt,new[]{"",StagePlayback.CameraGazeTarget}.Concat(P.actors.Where(t=>t!=a).Select(t=>t.id)).ToArray(),
@@ -261,14 +265,27 @@ public sealed partial class DirectorWorkbench
     }
     void StageInspector(DirectorDeskColumn c)
     {
+        if(B(c.Row(30),"地形 · 边界与雕刻",m_TerrainPanel)){m_TerrainPanel=!m_TerrainPanel;m_Brush=null;}
         StagePhases(c);bool phase=m_StageCue>=0&&m_StageCue<P.stageCues.Count;
         Section(c,phase?"第 "+P.stageCues[m_StageCue].frame+" 帧起的布景":"初始片场设置");var s=phase?P.stageCues[m_StageCue].settings:P.stage;
-        Choose(c,"布景",s.set,new[]{"Studio","Harbor","Cabin"},v=>v=="Harbor"?"港口":v=="Cabin"?"小屋":"摄影棚",v=>Commit("已更换布景",()=>s.set=v));
+        if(m_TerrainPanel){TerrainInspector(c,s);return;}
+        Choose(c,"布景",s.set,new[]{"Studio","Harbor","Cabin","Terrain"},SetName,v=>Commit("已更换布景",()=>{s.set=v;if(v=="Terrain"&&s.terrain==null)s.terrain=new StageTerrain();}));
         Choose(c,"天气",s.weather,new[]{"Clear","Dusk","Rain"},v=>v=="Dusk"?"黄昏":v=="Rain"?"雨天":"晴天",v=>Commit("已更换天气",()=>{s.weather=v;s.rain=v=="Rain"?.7f:0f;}));
         var r=c.Row(45);Num(Part(r,0,2),"hour","时刻（小时）",s.hour);Num(Part(r,1,2),"power","光强（倍率）",s.intensity);
         r=c.Row(45);Num(Part(r,0,2),"rain","雨量 0–1",s.rain);Num(Part(r,1,2),"wind","风力 0–1",s.wind);
         Int(c.Row(45),"seed","场景随机种子",s.seed);Apply(c,"应用片场设置",()=>{s.hour=F("hour",s.hour,0,24);s.intensity=F("power",s.intensity,0,8);
             s.rain=F("rain",s.rain,0,1);s.wind=F("wind",s.wind,0,1);s.seed=I("seed",s.seed,0,999999);});
+        WeatherInspector(c,s,phase?P.stageCues[m_StageCue].frame:0);
+        var envButtons=c.Row(28);
+        if(B(Part(envButtons,0,2),"柔光箱全景"))m_App.UseStudioEnvironment(s);
+        if(B(Part(envButtons,1,2),"导入 HDR"))m_App.ChooseEnvironment(s);
+        if(!string.IsNullOrEmpty(s.environment)){
+            Small(c,s.environmentName);
+            var env=c.Row(45);Num(Part(env,0,2),"envYaw","全景旋转 / 度",s.environmentYaw);
+            Num(Part(env,1,2),"envEV","环境光 / EV",s.environmentEV);
+            Apply(c,"应用环境光",()=>{s.environmentYaw=F("envYaw",s.environmentYaw,-360,360);s.environmentEV=F("envEV",s.environmentEV,-12,12);});
+            if(B(c.Row(25),"恢复片场环境光"))Commit("恢复片场环境光",()=>{s.environment="";s.environmentName="";});
+        }
     }
     void PropInspector(DirectorDeskColumn c,StageProp p)
     {
@@ -276,6 +293,8 @@ public sealed partial class DirectorWorkbench
         if(B(c.Row(29),"按模型尺寸取景、布光"))FrameProp(p,true);
         Str(c,"propname","道具名",p.name);Vector(c,"pp","位置（米）",p.position);Vector(c,"pr","旋转（度）",p.rotation);Vector(c,"ps","缩放（倍率）",p.scale);
         Apply(c,"更新道具",()=>{p.name=S("propname",p.name);p.position=ReadVector("pp",p.position);p.rotation=ReadVector("pr",p.rotation);p.scale=ReadVector("ps",p.scale);});
+        PropMotionInspector(c,p);
+        if(StageTerrainGrid.IsLand(P.StageAt(Frame)))GroundOption(c,p.terrainFollow,v=>p.terrainFollow=v);
         GLBMaterials(c,p);
         if(B(c.Row(),"在画面点位置",m_Place==Place.Prop))m_Place=Place.Prop;
         ModuleInspector(c,p);

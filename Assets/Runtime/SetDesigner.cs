@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -40,7 +40,7 @@ public sealed partial class SetDesigner : MonoBehaviour
         if(s.set!="Studio" || (project.props!=null && project.props.Count>0))
         {
             if(!baseSurfaceMapsReady) PrepareSurfaceMaps();
-            if(s.set!="Studio" && !cliffModel) PrepareScans();
+            if(s.set!="Studio" && s.set!="Terrain" && !cliffModel) PrepareScans();
         }
         if(currentSet!=s.set || currentSeed!=s.seed || !stageRoot)
         {
@@ -52,8 +52,15 @@ public sealed partial class SetDesigner : MonoBehaviour
             sun.type=LightType.Directional; sun.shadows=LightShadows.Soft;
             sun.shadowStrength=.72f; sun.shadowBias=.035f; sun.shadowNormalBias=.12f;
         }
-        EvaluateWeather(s,frame/(float)Mathf.Max(1,project.fps),project.LookAt(frame));
-        SyncProps(project.props);
+        var weather=s;
+        if(s.weatherKeys!=null&&s.weatherKeys.Count>0){
+            weather=sampledWeather;weather.set=s.set;weather.seed=s.seed;weather.weather=s.weather;
+            weather.environment=s.environment;weather.environmentYaw=s.environmentYaw;weather.environmentEV=s.environmentEV;
+            WeatherPerformance.Sample(s,frame-WeatherPerformance.Start(project,frame),out weather.hour,out weather.intensity,out weather.rain,out weather.wind);
+        }
+        EvaluateWeather(weather,frame/(float)Mathf.Max(1,project.fps),project.LookAt(frame));
+        UpdateTerrain(s);
+        SyncProps(project.props,frame,s);
     }
 
     void PrepareMaterials()
@@ -82,6 +89,7 @@ public sealed partial class SetDesigner : MonoBehaviour
         var m=new Material(shader){ name=name }; materials.Add(m);return m;
     }
 
+    readonly StageSettings sampledWeather=new StageSettings();
     void EvaluateWeather(StageSettings s,float seconds,FilmLook look)
     {
         bool neutral=s.set=="Studio";
@@ -145,7 +153,7 @@ public sealed partial class SetDesigner : MonoBehaviour
         }
     }
 
-    void SyncProps(List<StageProp> descriptors)
+    void SyncProps(List<StageProp> descriptors,int frame,StageSettings stage)
     {
         alive.Clear();
         if(descriptors!=null) foreach(StageProp prop in descriptors)
@@ -158,6 +166,7 @@ public sealed partial class SetDesigner : MonoBehaviour
                 item=new PropInstance {asset=prop.asset,root=Child(transform,prop.id)};props[prop.id]=item;
                 if(PropGlb.IsReference(prop.asset))PropGlb.Place(prop.asset,item.root);
                 else if(prop.asset=="Lantern"){PrepareLantern();LanternAssembly(item.root,Vector3.zero,.78f,0);}
+                else if(prop.asset=="Grass"){PrepareGrass();ScanInstance(item.root,grassModel,grassScan,0,Vector3.zero,.8f,1,0);}
                 else if(prop.asset=="Rock"){PrepareStones();ScanInstance(item.root,stoneModel,rockSkin,1,Vector3.zero,1.20f,1,0);}
                 else { var g=new SetGeometry();AddProp(g,prop.asset);g.Build(item.root,item.meshes); }
                 if(prop.asset=="Lantern") Lamp(item.root,new Vector3(0,.46f,0),2.8f,1.6f);
@@ -177,7 +186,9 @@ public sealed partial class SetDesigner : MonoBehaviour
                     if(!first){var col=item.root.gameObject.AddComponent<BoxCollider>();col.center=bounds.center;col.size=bounds.size;}
                 }
             }
-            item.root.localPosition=prop.position;item.root.localRotation=Quaternion.Euler(prop.rotation);item.root.localScale=prop.scale;
+            PropAnimation.Sample(prop,frame,out var pos,out var rot,out var scale);
+            StageTerrainGrid.Ground(stage,prop.terrainFollow,ref pos);
+            item.root.SetLocalPositionAndRotation(pos,rot);item.root.localScale=scale;
         }
         retired.Clear();foreach(string id in props.Keys) if(!alive.Contains(id)) retired.Add(id);
         foreach(string id in retired){Release(props[id].root,props[id].meshes);props.Remove(id);}
@@ -205,10 +216,11 @@ public sealed partial class SetDesigner : MonoBehaviour
         if(root){root.gameObject.SetActive(false);Free(root.gameObject);}
         foreach(var mesh in meshes) if(mesh) Free(mesh);meshes.Clear();
     }
-    void ClearStage(){Release(stageRoot,stageMeshes);stageRoot=null;}
+    void ClearStage(){ReleaseTerrain();Release(stageRoot,stageMeshes);stageRoot=null;}
     void OnDestroy()
     {
         if(RenderSettings.skybox==sky) RenderSettings.skybox=null;
+        if(customEnvironment!=null)Free(customEnvironment);
         ClearStage();foreach(var p in props.Values)Release(p.root,p.meshes);
         foreach(var m in materials)if(m)Free(m);
     }

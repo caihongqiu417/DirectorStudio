@@ -12,14 +12,19 @@ public sealed partial class DirectorWorkbench
     readonly List<string> m_SheetNames=new List<string>();
     string m_NewKind="Exposure";
     int m_SheetStart;
-    void ClearSheet(){foreach(var pic in m_Sheet)if(pic!=null)Destroy(pic);m_Sheet.Clear();m_SheetNames.Clear();}
+    int scopeView;
+    readonly List<Texture2D> scopePictures=new List<Texture2D>();
+    readonly string[] scopeNames={"成片","明度","亮度波形","色度图"};
+    void ClearScopes(){foreach(var t in scopePictures)if(t!=null)Destroy(t);scopePictures.Clear();}
+    void UpdateScopes(){ClearScopes();if(scopeView>0)foreach(var pic in m_Sheet)scopePictures.Add(FilmScopes.Make(pic,scopeView));}
+    void ClearSheet(){ClearScopes();foreach(var pic in m_Sheet)if(pic!=null)Destroy(pic);m_Sheet.Clear();m_SheetNames.Clear();}
     void RebuildSheet()
     {
         ClearSheet();
         var shots=P.shots.OrderBy(s=>s.start).Skip(m_SheetStart).Take(4);
         m_SheetNames.AddRange(shots.Select(s=>s.name+"  ·  "+s.start+" f"));
         if(m_SheetNames.Count==0)m_SheetNames.Add("当前机位");
-        m_Sheet.AddRange(m_App.CaptureShotSheet(m_SheetStart,4));
+        m_Sheet.AddRange(m_App.CaptureShotSheet(m_SheetStart,4));UpdateScopes();
     }
     void LookWindow()
     {
@@ -71,6 +76,7 @@ public sealed partial class DirectorWorkbench
         GUI.enabled=saved;
         if(B(new Rect(x+426,y,131,28),"拍摄跨镜对照"))RebuildSheet();
         if(P.shots.Count>4 && B(new Rect(x+564,y,83,28),"下一组")){m_SheetStart=(m_SheetStart+4)%P.shots.Count;RebuildSheet();}
+        if(B(new Rect(x+652,y,128,28),"监看 · "+scopeNames[scopeView])){scopeView=(scopeView+1)%scopeNames.Length;UpdateScopes();}
         if(B(new Rect(box.xMax-205,y,92,28),"保存风格包"))m_App.WriteLook(look);
         bool beforeImport=GUI.enabled;GUI.enabled=beforeImport&&editable;
         if(B(new Rect(box.xMax-109,y,92,28),"读取风格包"))m_App.ReadLook(m_LookScope);
@@ -82,7 +88,7 @@ public sealed partial class DirectorWorkbench
             for(int i=0;i<m_Sheet.Count;i++)
             {
                 var at=new Rect(x+i*(sw+6),y,sw,sh);
-                GUI.DrawTexture(at,m_Sheet[i],ScaleMode.ScaleToFit,false);
+                GUI.DrawTexture(at,scopeView==0?m_Sheet[i]:scopePictures[i],ScaleMode.ScaleToFit,false);
                 Text(new Rect(at.x,at.yMax,sw,19),m_SheetNames[i],m_Skin.Small);
             }
             y+=sh+26;

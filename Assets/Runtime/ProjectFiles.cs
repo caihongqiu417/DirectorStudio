@@ -56,6 +56,7 @@ internal static class ProjectFiles
         LookReferences.CopyForProject(project,dest,previous);
         BoardMedia.Copy(project,dest,previous);
         PropGlb.CopyForProject(project,dest,previous);
+        EnvironmentMedia.Save(project,dest);
         string temp = dest + "." + Guid.NewGuid().ToString("N") + ".tmp";
         File.WriteAllText(temp, JsonUtility.ToJson(project, true), new UTF8Encoding(false));
         try
@@ -94,6 +95,7 @@ internal static class ProjectFiles
         foreach (var cue in doc.dialogue)
             if (!string.IsNullOrEmpty(cue.audio)) ResolveMedia(cue.audio, path);
         LookReferences.CheckCubes(doc,path);
+        EnvironmentMedia.Reopen(doc,path);
         PropGlb.CacheProject(doc,path);
         BoardMedia.Reopen(doc,path);
         return doc;
