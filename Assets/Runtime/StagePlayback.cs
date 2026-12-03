@@ -156,11 +156,17 @@ public sealed partial class StagePlayback : MonoBehaviour
     }
     public void Evaluate(DirectorProject project, int frame)
     {
+        EvaluateBodyAndFace(project,frame);
+        ApplyJointShapes(project);
+    }
+    void EvaluateBodyAndFace(DirectorProject project,int frame)
+    {
         EnsureReady();
         gazeTargets.Clear();
         foreach (CastActor actor in project.actors)
         {
             if (!actors.TryGetValue(actor.id, out var view)) continue;
+            view.correctiveRig?.Restore();
             view.RestoreMouth();
             if(actor.secondary!=null && actor.secondary.Count>0)
                 view.Secondary.Ensure(project,actor,frame,f=>SampleBody(project,actor,view,f));

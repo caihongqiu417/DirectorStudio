@@ -1,0 +1,462 @@
+{
+  "version": 1,
+  "title": "路线排练 · 绕过桌墙",
+  "fps": 24,
+  "duration": 145,
+  "shutterAngle": 0.0,
+  "textureDetail": 1024,
+  "canvasWidth": 1280,
+  "canvasHeight": 720,
+  "pictureSamples": 64,
+  "movieSamples": 64,
+  "rayBounces": 5,
+  "actors": [
+    {
+      "id": "walk",
+      "name": "行走演员",
+      "asset": "Sakurada",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": -3.0
+      },
+      "yaw": 0.0,
+      "terrainFollow": false,
+      "motionMatching": true,
+      "routePlanning": {
+        "configured": true,
+        "originFrame": 12,
+        "targetFrame": 120,
+        "destination": {
+          "x": 0,
+          "y": 3
+        },
+        "radius": 0.30000001192092896,
+        "height": 1.7999999523162842,
+        "step": 0.1599999964237213,
+        "slope": 35.0,
+        "margin": 4.0,
+        "blockers": [
+          "desk",
+          "wall"
+        ]
+      },
+      "path": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.0
+          },
+          "yaw": 23.0,
+          "ease": false
+        },
+        {
+          "frame": 12,
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": -3.0
+          },
+          "yaw": 33.47231674194336,
+          "ease": false
+        },
+        {
+          "frame": 58,
+          "position": {
+            "x": 1.6100001335144043,
+            "y": 0.0,
+            "z": -0.5649995803833008
+          },
+          "yaw": -24.304553985595703,
+          "ease": false
+        },
+        {
+          "frame": 120,
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 3.0
+          },
+          "yaw": -24.304553985595703,
+          "ease": false
+        }
+      ],
+      "actions": [],
+      "lipMap": [],
+      "face": [],
+      "poses": [],
+      "shapeDrivers": [],
+      "secondary": [],
+      "portrait": {
+        "eyeSurface": true,
+        "irisDepthMm": 1.2999999523162842,
+        "corneaRoughness": 0.1599999964237213,
+        "skinRelief": 1.0,
+        "skinDiffusion": false,
+        "diffusionWeight": 0.550000011920929,
+        "diffusionMm": {
+          "x": 1.7999999523162842,
+          "y": 0.75,
+          "z": 0.4000000059604645
+        },
+        "skinSlots": []
+      },
+      "partSource": "",
+      "hiddenParts": []
+    },
+    {
+      "id": "other",
+      "name": "等候演员",
+      "asset": "Shino",
+      "position": {
+        "x": -0.76,
+        "y": 0,
+        "z": 3.16
+      },
+      "yaw": 156,
+      "terrainFollow": false,
+      "motionMatching": false,
+      "routePlanning": {
+        "configured": false,
+        "originFrame": 0,
+        "targetFrame": 0,
+        "destination": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "radius": 0.3199999928474426,
+        "height": 1.7200000286102295,
+        "step": 0.18000000715255737,
+        "slope": 35.0,
+        "margin": 6.0,
+        "blockers": []
+      },
+      "path": [],
+      "actions": [],
+      "lipMap": [],
+      "face": [],
+      "poses": [],
+      "shapeDrivers": [],
+      "secondary": [],
+      "portrait": {
+        "eyeSurface": true,
+        "irisDepthMm": 1.2999999523162842,
+        "corneaRoughness": 0.1599999964237213,
+        "skinRelief": 1.0,
+        "skinDiffusion": false,
+        "diffusionWeight": 0.550000011920929,
+        "diffusionMm": {
+          "x": 1.7999999523162842,
+          "y": 0.75,
+          "z": 0.4000000059604645
+        },
+        "skinSlots": []
+      },
+      "partSource": "",
+      "hiddenParts": []
+    }
+  ],
+  "importedCast": [],
+  "shots": [
+    {
+      "id": "route-overview",
+      "name": "排练全景",
+      "start": 0,
+      "target": "",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 3.5,
+            "y": 6.4,
+            "z": 6.7
+          },
+          "aim": {
+            "x": 0,
+            "y": 0.48,
+            "z": 0
+          },
+          "focal": 34,
+          "focus": 9.5,
+          "aperture": 8,
+          "roll": 0,
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "boards": [],
+  "look": {
+    "name": "原色",
+    "reference": "",
+    "workflowJson": "",
+    "workflowName": "",
+    "referenceNote": "",
+    "shadow": {
+      "r": 0.23999999463558197,
+      "g": 0.4000000059604645,
+      "b": 0.5299999713897705,
+      "a": 1.0
+    },
+    "highlight": {
+      "r": 0.8799999952316284,
+      "g": 0.6100000143051147,
+      "b": 0.36000001430511475,
+      "a": 1.0
+    },
+    "protectSkin": 0.699999988079071,
+    "atmosphere": 0.0,
+    "airDensity": 0.00800000037997961,
+    "environmentEV": 0.0,
+    "airTint": {
+      "r": 0.550000011920929,
+      "g": 0.6399999856948853,
+      "b": 0.6899999976158142,
+      "a": 1.0
+    },
+    "nodes": []
+  },
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "terrain": {
+      "centerX": 0.0,
+      "centerZ": 10.0,
+      "width": 44.0,
+      "depth": 48.0,
+      "baseY": -0.11999999731779099,
+      "relief": 1.25,
+      "ridge": 3.799999952316284,
+      "seed": 17,
+      "strokes": [],
+      "revision": 0
+    },
+    "environment": "",
+    "environmentName": "",
+    "environmentYaw": 0.0,
+    "environmentEV": 0.0,
+    "weatherKeys": [],
+    "seed": 17,
+    "hour": 12.5,
+    "intensity": 1.15,
+    "rain": 0.0,
+    "wind": 0.30000001192092896
+  },
+  "stageCues": [],
+  "lamps": [
+    {
+      "id": "route-fill",
+      "name": "桌边柔光",
+      "position": {
+        "x": 2.4,
+        "y": 3.5,
+        "z": 1.3
+      },
+      "color": {
+        "r": 0.95,
+        "g": 0.87,
+        "b": 0.77,
+        "a": 1
+      },
+      "intensity": 1.4,
+      "radius": 0.8,
+      "range": 10,
+      "enabled": true
+    }
+  ],
+  "props": [
+    {
+      "id": "desk",
+      "asset": "Table",
+      "name": "斜桌",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 42.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.7000000476837158,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "terrainFollow": false,
+      "finishes": [],
+      "sockets": [],
+      "motion": [],
+      "physics": {
+        "enabled": false,
+        "sphere": false,
+        "start": 0,
+        "end": 0,
+        "mass": 1.0,
+        "groundY": 0.0,
+        "actorRadius": 0.30000001192092896,
+        "actorHeight": 1.7000000476837158,
+        "velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "bake": {
+        "start": 0,
+        "substeps": 0,
+        "input": "",
+        "fixedScale": false,
+        "startScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "poses": [],
+        "hits": []
+      },
+      "cloth": {
+        "enabled": true,
+        "ground": true,
+        "mesh": "",
+        "edge": "+Y",
+        "actor": "",
+        "obstacle": "",
+        "start": 0,
+        "end": 72,
+        "density": 0.30000001192092896,
+        "stretch": 3800.0,
+        "bend": 8.0,
+        "damping": 1.399999976158142,
+        "groundY": 0.0,
+        "thickness": 0.012000000104308128,
+        "actorRadius": 0.27000001072883606,
+        "actorHeight": 1.649999976158142,
+        "wind": {
+          "x": 0.800000011920929,
+          "y": 0.20000000298023224,
+          "z": 3.799999952316284
+        }
+      },
+      "clothBake": {
+        "input": "",
+        "packed": "",
+        "start": 0,
+        "frames": 0,
+        "particles": 0,
+        "contacts": 0,
+        "minimum": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "range": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "wear": []
+    },
+    {
+      "id": "wall",
+      "asset": "Wall",
+      "name": "斜墙",
+      "position": {
+        "x": -1.2000000476837158,
+        "y": 0.0,
+        "z": 0.7200000286102295
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": -28.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      },
+      "terrainFollow": false,
+      "finishes": [],
+      "sockets": [],
+      "motion": [],
+      "physics": {
+        "enabled": false,
+        "sphere": false,
+        "start": 0,
+        "end": 0,
+        "mass": 1.0,
+        "groundY": 0.0,
+        "actorRadius": 0.30000001192092896,
+        "actorHeight": 1.7000000476837158,
+        "velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "bake": {
+        "start": 0,
+        "substeps": 0,
+        "input": "",
+        "fixedScale": false,
+        "startScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "poses": [],
+        "hits": []
+      },
+      "cloth": {
+        "enabled": true,
+        "ground": true,
+        "mesh": "",
+        "edge": "+Y",
+        "actor": "",
+        "obstacle": "",
+        "start": 0,
+        "end": 72,
+        "density": 0.30000001192092896,
+        "stretch": 3800.0,
+        "bend": 8.0,
+        "damping": 1.399999976158142,
+        "groundY": 0.0,
+        "thickness": 0.012000000104308128,
+        "actorRadius": 0.27000001072883606,
+        "actorHeight": 1.649999976158142,
+        "wind": {
+          "x": 0.800000011920929,
+          "y": 0.20000000298023224,
+          "z": 3.799999952316284
+        }
+      },
+      "clothBake": {
+        "input": "",
+        "packed": "",
+        "start": 0,
+        "frames": 0,
+        "particles": 0,
+        "contacts": 0,
+        "minimum": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        },
+        "range": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "wear": []
+    }
+  ],
+  "contacts": [],
+  "handoffs": []
+}

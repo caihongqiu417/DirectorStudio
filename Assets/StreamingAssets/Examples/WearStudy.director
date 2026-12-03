@@ -1,0 +1,479 @@
+{
+  "version": 1,
+  "title": "领航罗盘 · 穿戴与递交",
+  "fps": 24,
+  "duration": 89,
+  "actors": [
+    {
+      "id": "giver",
+      "name": "领航员",
+      "asset": "HarborPilot",
+      "position": {
+        "x": -0.23000000417232513,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "yaw": 56.0,
+      "motionMatching": false,
+      "path": [],
+      "actions": [
+        {
+          "start": 0,
+          "length": 89,
+          "blend": 0,
+          "clip": "Idle",
+          "speed": 0.0,
+          "sourceSeconds": 0.2800000011920929,
+          "upperBody": false
+        }
+      ],
+      "face": [],
+      "poses": []
+    },
+    {
+      "id": "receiver",
+      "name": "勘测员",
+      "asset": "HarborScholar",
+      "position": {
+        "x": 0.25999999046325684,
+        "y": 0.0,
+        "z": 0.014999999664723873
+      },
+      "yaw": -57.0,
+      "motionMatching": false,
+      "path": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.25999999046325684,
+            "y": 0.0,
+            "z": 0.014999999664723873
+          },
+          "yaw": -57.0,
+          "ease": true
+        },
+        {
+          "frame": 49,
+          "position": {
+            "x": 0.25999999046325684,
+            "y": 0.0,
+            "z": 0.014999999664723873
+          },
+          "yaw": -57.0,
+          "ease": true
+        },
+        {
+          "frame": 72,
+          "position": {
+            "x": 0.48,
+            "y": 0,
+            "z": 0.22
+          },
+          "yaw": -16,
+          "ease": true
+        },
+        {
+          "frame": 88,
+          "position": {
+            "x": 0.48,
+            "y": 0,
+            "z": 0.22
+          },
+          "yaw": -6,
+          "ease": true
+        }
+      ],
+      "actions": [
+        {
+          "start": 0,
+          "length": 89,
+          "blend": 0,
+          "clip": "Idle",
+          "speed": 0.0,
+          "sourceSeconds": 0.2800000011920929,
+          "upperBody": false
+        }
+      ],
+      "face": [],
+      "poses": [
+        {
+          "id": "wave",
+          "name": "拿起罗盘看一眼",
+          "start": 50,
+          "fadeIn": 9,
+          "hold": 9,
+          "fadeOut": 8,
+          "weight": 1,
+          "joints": [
+            {
+              "joint": "LeftForearm",
+              "degrees": {
+                "x": -54,
+                "y": 6,
+                "z": 8
+              }
+            },
+            {
+              "joint": "LeftUpperArm",
+              "degrees": {
+                "x": -20,
+                "y": -5,
+                "z": -12
+              }
+            },
+            {
+              "joint": "Head",
+              "degrees": {
+                "x": 8,
+                "y": -8,
+                "z": 0
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "coverage",
+      "name": "镜头",
+      "target": "",
+      "start": 0,
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.11999999731779099,
+            "y": 1.1799999475479126,
+            "z": 2.8499999046325684
+          },
+          "aim": {
+            "x": 0.0,
+            "y": 1.0499999523162842,
+            "z": 0.0
+          },
+          "focal": 49.0,
+          "focus": 2.8499999046325684,
+          "aperture": 11.0,
+          "roll": 0.0,
+          "bezierMove": false,
+          "outHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "inHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "seed": 17,
+    "hour": 17.0,
+    "intensity": 1.0,
+    "rain": 0.0,
+    "wind": 0.30000001192092896
+  },
+  "stageCues": [],
+  "props": [
+    {
+      "id": "table",
+      "asset": "Table",
+      "name": "桌",
+      "physics": {
+        "enabled": false,
+        "sphere": false,
+        "start": 0,
+        "end": 0,
+        "mass": 1.0,
+        "groundY": 0.0,
+        "actorRadius": 0.30000001192092896,
+        "actorHeight": 1.7000000476837158,
+        "velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "bake": {
+        "start": 0,
+        "substeps": 0,
+        "input": "",
+        "poses": [],
+        "hits": []
+      },
+      "position": {
+        "x": 0.13969330489635468,
+        "y": 0.2819814682006836,
+        "z": 0.3346841335296631
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
+    },
+    {
+      "id": "compass",
+      "asset": "glb:e456cdbcf2509983894141c31a279a5213b77bd63bbb81c286dbc2c4ec67424a",
+      "name": "黄铜罗盘",
+      "physics": {
+        "enabled": false,
+        "sphere": false,
+        "start": 0,
+        "end": 0,
+        "mass": 1.0,
+        "groundY": 0.0,
+        "actorRadius": 0.30000001192092896,
+        "actorHeight": 1.7000000476837158,
+        "velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "bake": {
+        "start": 0,
+        "substeps": 0,
+        "input": "",
+        "poses": [],
+        "hits": []
+      },
+      "position": {
+        "x": 0.14,
+        "y": 1.08,
+        "z": 0.32
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "motion": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.14,
+            "y": 1.08,
+            "z": 0.32
+          },
+          "rotation": {
+            "x": 0,
+            "y": 4,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "curve": "Linear"
+        },
+        {
+          "frame": 88,
+          "position": {
+            "x": 0.08,
+            "y": 1.1,
+            "z": 0.32
+          },
+          "rotation": {
+            "x": 0,
+            "y": -10,
+            "z": 0
+          },
+          "scale": {
+            "x": 1,
+            "y": 1,
+            "z": 1
+          },
+          "curve": "Linear"
+        }
+      ],
+      "wear": [
+        {
+          "id": "giver-Chest-4",
+          "actor": "giver",
+          "joint": "Chest",
+          "start": 4,
+          "end": 34,
+          "offset": {
+            "x": 0,
+            "y": 0.12,
+            "z": 0.23
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        },
+        {
+          "id": "receiver-LeftHand-35",
+          "actor": "receiver",
+          "joint": "LeftHand",
+          "start": 35,
+          "end": 70,
+          "offset": {
+            "x": 0,
+            "y": 0,
+            "z": 0.025
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    },
+    {
+      "id": "badge",
+      "asset": "glb:3f4686b64ee55a1e9dea3676b0feab55b611c1946a70029532798ff02bf90d9c",
+      "name": "额侧的珐琅发徽",
+      "physics": {
+        "enabled": false,
+        "sphere": false,
+        "start": 0,
+        "end": 0,
+        "mass": 1.0,
+        "groundY": 0.0,
+        "actorRadius": 0.30000001192092896,
+        "actorHeight": 1.7000000476837158,
+        "velocity": {
+          "x": 0.0,
+          "y": 0.0,
+          "z": 0.0
+        }
+      },
+      "bake": {
+        "start": 0,
+        "substeps": 0,
+        "input": "",
+        "poses": [],
+        "hits": []
+      },
+      "position": {
+        "x": -1.2,
+        "y": 0.11,
+        "z": 0.15
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      },
+      "motion": [],
+      "wear": [
+        {
+          "id": "receiver-Head-48",
+          "actor": "receiver",
+          "joint": "Head",
+          "start": 48,
+          "end": 83,
+          "offset": {
+            "x": -0.055,
+            "y": 0.072,
+            "z": 0.072
+          },
+          "rotation": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          }
+        }
+      ]
+    }
+  ],
+  "contacts": [
+    {
+      "id": "touch",
+      "actor": "giver",
+      "hand": "Right",
+      "target": "table",
+      "socket": "Tabletop",
+      "targetHand": "Left",
+      "actorTarget": false,
+      "orientToSurface": true,
+      "start": 0,
+      "fadeIn": 6,
+      "hold": 5,
+      "fadeOut": 4,
+      "weight": 1.0
+    }
+  ],
+  "handoffs": [
+    {
+      "id": "pass",
+      "prop": "compass",
+      "giver": "giver",
+      "giverHand": "Right",
+      "receiver": "receiver",
+      "receiverHand": "Left",
+      "carryStart": 15,
+      "frame": 27,
+      "carryEnd": 49,
+      "approach": 7,
+      "release": 8,
+      "tolerance": 0.014999999664723873,
+      "gripLocal": {
+        "x": -0.045,
+        "y": 0,
+        "z": 0
+      },
+      "separateGrips": true,
+      "receiverGripLocal": {
+        "x": 0.045,
+        "y": 0,
+        "z": 0
+      }
+    }
+  ],
+  "canvasWidth": 800,
+  "canvasHeight": 520,
+  "lamps": [
+    {
+      "id": "softbox",
+      "name": "正面柔光",
+      "position": {
+        "x": 0.45,
+        "y": 2.55,
+        "z": 1.95
+      },
+      "color": {
+        "r": 1,
+        "g": 0.95,
+        "b": 0.85,
+        "a": 1
+      },
+      "intensity": 3.2,
+      "previewPowerScale": 0.28,
+      "radius": 0.28,
+      "range": 8,
+      "enabled": true
+    }
+  ]
+}

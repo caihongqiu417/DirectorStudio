@@ -25,6 +25,7 @@ notices.mkdir(exist_ok=True)
 for rel in ['Assets/Resources/Cast/CAST-SOURCES.md','Assets/Resources/Cast/LICENSE-KayKit.txt','Assets/Resources/Cast/Source~/MakeHuman-LICENSE.md','Assets/Art/Stage-Credits.txt','Assets/Art/CoastalScanSources.json']:
     shutil.copyfile(root/rel,notices/Path(rel).name)
 shutil.copyfile(root/'Tools'/'片场入门.txt',folder/'片场入门.txt')
+shutil.copyfile(root/'Tools'/'Guide'/'玩家上手手册.pdf',folder/'玩家上手手册.pdf')
 zipfile=folder.with_suffix('.zip')
 temporary=zipfile.with_suffix('.zip.tmp')
 with ZipFile(temporary,'w',ZIP_DEFLATED,compresslevel=2,allowZip64=True) as archive:
@@ -33,7 +34,11 @@ with ZipFile(temporary,'w',ZIP_DEFLATED,compresslevel=2,allowZip64=True) as arch
 with ZipFile(temporary) as archive:
     failed=archive.testzip()
     if failed:raise OSError('校验出错 '+failed)
-    for path in ['DirectorStudio.exe','UnityPlayer.dll','DirectorStudio_Data/Managed/Assembly-CSharp.dll',
+    base='DirectorStudio_Data/StreamingAssets/Examples/'
+    for sample in sorted((root/'Assets/StreamingAssets/Examples').glob('*.director')):
+        archive.getinfo(base+sample.name)
+        archive.getinfo(base+'Previews/'+sample.stem+'.jpg')
+    for path in ['DirectorStudio.exe','玩家上手手册.pdf','UnityPlayer.dll','DirectorStudio_Data/Managed/Assembly-CSharp.dll',
                  'DirectorStudio_Data/StreamingAssets/DirectorFiles.exe',
                  'DirectorStudio_Data/StreamingAssets/Denoise/OpenImageDenoise.dll',
                  'DirectorStudio_Data/StreamingAssets/Examples/HarborLetter.director',

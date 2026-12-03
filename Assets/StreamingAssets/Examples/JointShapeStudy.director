@@ -1,0 +1,159 @@
+{
+  "version": 1,
+  "title": "屈肘 · 姿势驱动的修形",
+  "fps": 24,
+  "duration": 49,
+  "canvasWidth": 1280,
+  "canvasHeight": 720,
+  "pictureSamples": 48,
+  "movieSamples": 32,
+  "rayBounces": 4,
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "hour": 14.4,
+    "intensity": 0.65,
+    "seed": 17,
+    "wind": 0,
+    "rain": 0
+  },
+  "stageCues": [],
+  "props": [],
+  "dialogue": [],
+  "shots": [
+    {
+      "id": "study",
+      "name": "屈伸侧面",
+      "target": "",
+      "start": 0,
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -0.42,
+            "y": 1.48,
+            "z": -1.76
+          },
+          "aim": {
+            "x": -0.42,
+            "y": 1.37,
+            "z": 0
+          },
+          "focal": 49,
+          "focus": 1.763,
+          "aperture": 11
+        }
+      ]
+    }
+  ],
+  "importedCast": [
+    {
+      "asset": "castglb:03ed6d883e41ecb7e0118f4a389fdd659ece52392ec33bee7e769d27f9254f77",
+      "name": "陶塑手臂",
+      "sourceName": "Clay Arm.glb",
+      "scale": 1,
+      "yaw": 0,
+      "idle": "Elbow bend",
+      "walk": "",
+      "run": "",
+      "joints": [],
+      "faces": []
+    }
+  ],
+  "actors": [
+    {
+      "id": "arm",
+      "asset": "castglb:03ed6d883e41ecb7e0118f4a389fdd659ece52392ec33bee7e769d27f9254f77",
+      "name": "陶塑手臂",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "yaw": 0,
+      "path": [],
+      "poses": [],
+      "shapeDrivers": [
+        {
+          "id": "biceps",
+          "enabled": true,
+          "parent": "Rig/UpperArm",
+          "joint": "Rig/UpperArm/Elbow",
+          "child": "Rig/UpperArm/Elbow/Wrist",
+          "shape": "BicepsFlex",
+          "startAngle": 15,
+          "peakAngle": 105,
+          "strength": 0.82
+        }
+      ],
+      "face": [
+        {
+          "frame": 0,
+          "sourceShapes": [
+            {
+              "name": "BicepsFlex",
+              "weight": 0.1
+            },
+            {
+              "name": "WristCuff",
+              "weight": 0.42
+            }
+          ]
+        }
+      ],
+      "actions": [
+        {
+          "start": 0,
+          "length": 49,
+          "blend": 0,
+          "speed": 1,
+          "clip": "Elbow bend",
+          "sourceSeconds": 0,
+          "upperBody": false
+        }
+      ]
+    }
+  ],
+  "lamps": [
+    {
+      "id": "key",
+      "name": "左侧软光",
+      "position": {
+        "x": -1.1,
+        "y": 2.24,
+        "z": -1.02
+      },
+      "color": {
+        "r": 1,
+        "g": 0.84,
+        "b": 0.7,
+        "a": 1
+      },
+      "intensity": 3.2,
+      "previewPowerScale": 0.7,
+      "radius": 0.44,
+      "range": 6,
+      "enabled": true
+    },
+    {
+      "id": "rim",
+      "name": "轮廓光",
+      "position": {
+        "x": 0.38,
+        "y": 1.94,
+        "z": 0.46
+      },
+      "color": {
+        "r": 0.64,
+        "g": 0.78,
+        "b": 1,
+        "a": 1
+      },
+      "intensity": 2.1,
+      "previewPowerScale": 0.6,
+      "radius": 0.32,
+      "range": 4,
+      "enabled": true
+    }
+  ]
+}

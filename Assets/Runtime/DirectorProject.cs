@@ -7,6 +7,7 @@ public class DirectorProject
 {
     public int version = 1;
     public string title = "未命名作品";
+    public ProjectPublication publication;
     public int fps = 24, duration = 240;
     public float shutterAngle;
     public int textureDetail=1024;
@@ -34,6 +35,14 @@ public class DirectorProject
     public List<StageProp> props = new List<StageProp>();
     public List<HandContactKey> contacts = new List<HandContactKey>();
     public List<PropHandoff> handoffs = new List<PropHandoff>();
+
+    internal DirectorProject PreviewWithCamera(FilmShot source,FilmShot trial)
+    {
+        var copy=(DirectorProject)MemberwiseClone();
+        copy.shots=new List<FilmShot>(shots);
+        if(source==null)copy.shots.Add(trial);else copy.shots[copy.shots.IndexOf(source)]=trial;
+        return copy;
+    }
 
     public FilmShot ShotAt(int frame)
     {
@@ -77,11 +86,13 @@ public class CastActor
     public float yaw;
     public bool terrainFollow;
     public bool motionMatching;
+    public ActorRouteSettings routePlanning;
     public List<MoveKey> path = new List<MoveKey>();
     public List<ActionCue> actions = new List<ActionCue>();
     public List<ActorChannelBinding> lipMap=new List<ActorChannelBinding>();
     public List<FaceKey> face = new List<FaceKey>();
     public List<ActorPoseKey> poses = new List<ActorPoseKey>();
+    public List<JointShapeDriver> shapeDrivers=new List<JointShapeDriver>();
     public List<SecondaryChain> secondary=new List<SecondaryChain>();
     public ActorPortraitSettings portrait;
     public string partSource;
@@ -172,6 +183,7 @@ public class StageProp
     public PropPhysicsBake bake;
     public ClothSettings cloth;
     public ClothBake clothBake;
+    public List<PropWear> wear = new List<PropWear>();
 }
 
 [Serializable]

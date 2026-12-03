@@ -1,0 +1,71 @@
+\documentclass[UTF8,scheme=plain,fontset=fandol,11pt]{ctexart}
+\usepackage[paperwidth=278mm,paperheight=185mm,left=12mm,right=12mm,top=12mm,bottom=14mm]{geometry}
+\usepackage{graphicx,xcolor,fancyhdr,hyperref,indentfirst}
+\hypersetup{unicode,pdftitle={导演片场 · 玩家上手手册}}
+\definecolor{ink}{HTML}{16292A}\definecolor{teal}{HTML}{22685B}\definecolor{muted}{HTML}{48615F}
+\pagecolor[HTML]{FAFAF7}\color{ink}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{muted}导演片场\quad Windows 客户端\quad 05}
+\fancyfoot[R]{\small\color{muted}玩家上手手册 \quad\thepage}
+\setlength{\footskip}{8mm}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}
+\graphicspath{{figures/}}
+\newcommand{\titleline}[2]{\noindent{\sffamily\bfseries\fontsize{24}{29}\selectfont #1}\hfill{\small\color{teal}#2}\par\vspace{3mm}}
+\newcommand{\leftphoto}[2]{\noindent\begin{minipage}[t]{.624\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=103mm,keepaspectratio]{#1}\par\vspace{2mm}{\raggedright\small\color{muted}#2\par}\end{minipage}}
+\newcommand{\startcopy}{\hfill\begin{minipage}[t]{.349\textwidth}\vspace{0pt}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}\linespread{1.12}\selectfont}
+\newcommand{\hint}[1]{\par\noindent{\color{teal}\bfseries #1}\par}
+\begin{document}
+\titleline{从空工程排一场双人戏}{选角、布景、机位}
+\leftphoto{from-blank.jpg}{独立客户端实拍。两位演员、海港、三镜和对白均由空工程加入。底部是时间线，右侧是这句对白的口形。}\startcopy
+完整解压便携包，打开 \texttt{DirectorStudio.exe}。点中央「排第一场戏」，选第一位演员。左侧「添加演员」可添加第二位。同一美术系列的演员比较容易放进同一场戏。
+
+点「布景 · 灯光 · 天气」，把初始布景从摄影棚切到海港。在演员的「走位」里点地面定起点。把两人摆开，给摄影机留出能看到彼此的位置。
+
+打开「分镜 → 双人正反打」，选两位演员。在第 0 帧可让他们相向，再生成双人、正打和反打。已有镜头的作品会在片尾追加这三镜。点击时间线的镜头条即可切过去。
+\hint{用自己的角色}从演员库导入带骨骼的模型，在「演员素材」检查动作、骨骼映射和形态键。独立物件从左侧「导入道具模型」进入。
+\end{minipage}\newpage
+\titleline{看着背景挑机位}{同一帧的五个真实角度}
+\leftphoto{auditions.jpg}{第 168 帧的实拍比选。原机位的灯笼贴着头顶；向右绕拍后，灯笼出现在人物右侧。}\startcopy
+点选镜头，打开右侧「实拍比选机位」。五张图展示原机位、左右绕拍和高低机位。先看眼神方向，再沿头顶、肩、手扫一圈，留意背后的灯杆、树枝和亮边。
+
+点喜欢的画面，客户端会把它写成当前帧的机位。点「取消」保留原镜头。原角度差异太小时，点 30° 再看一组。
+
+连续播放两张反打，检查人物在画面中的左右关系。需要改变景别时，可调焦距（毫米）、焦平面距离（米）和光圈。右键环绕、中键平移、滚轮推拉，也能写入可撤销的机位修改。
+\end{minipage}\newpage
+\titleline{决定什么时候张嘴、什么时候抬手}{表演、表情、对白}
+\leftphoto{face.jpg}{开放电影《Sprite Fright》的 Ellie，第 21 帧路径追踪校样。底部「表情」行可直接拖动关键帧。}\startcopy
+在「表演」选演员自带的动作，调整开始帧、时长、速度和混合。展开「动作动感」拉长蓄力或压短释放。在「拍摄与监看」叠前后帧剪影，分别看头、骨盆、双手和双脚的运动。
+
+在「表情」调眨眼、张口或作者提供的形态键。把第 21 帧的标记拖到第 23 帧，张口就会晚两帧。
+
+在时间线上添加对白，填字幕和说话者，导入 WAV。打开「对白口型轨 → 从 WAV 生成」，边听边校对口形种类、持续时间与强度。只有一个开口通道的演员能表现的口形较少。
+\par{\small\color{muted}Ellie © Blender Foundation / Blender Studio，CC BY 4.0。角色材质、毛发和源姿态经适配。完整署名和改动说明随包提供。\href{https://studio.blender.org/characters/ellie/v1/}{官方角色页}。}
+\end{minipage}\newpage
+\titleline{让演员绕过去，再扶住桌面}{走位、接点、交互}
+\leftphoto{surface.jpg}{桌面上的标记来自实际三角形。替换布景后，可以为演员原来引用的扶点重新标记表面。}\startcopy
+在「走位 → 规划绕障走位」指定终点、到达帧及要绕开的布景。先看预览，再应用。结果是普通走位关键帧，可改，也能交给步态匹配选动作。窄门能否走过取决于演员半径。会移动的障碍物需要另外安排时机。
+
+在「模块布景」用拼口搭起墙、窗和桌。点道具的「接点与拼装」，在表面标一个扶点。到演员的「接触」选择哪只手、目标和作用帧，查看掌心到目标的距离。
+
+到「物理与互动」试道具交接。两人够不到时，可以调整站位或交接时机。另一种做法是把配件挂在头、胸或手上，设置起止帧，让演员先穿戴、再递交。
+\end{minipage}\newpage
+\titleline{用模型部件和局部修形调近景}{装扮、弯曲、次级运动}
+\noindent\begin{minipage}[t]{.624\textwidth}\vspace{0pt}\centering
+\includegraphics[width=\linewidth,height=55mm,keepaspectratio]{muscle.jpg}\par\vspace{2mm}
+\includegraphics[width=.72\linewidth,height=48mm,keepaspectratio]{wear.jpg}\par\vspace{1mm}
+{\raggedright\small\color{muted}上图锁定同一肘角，比较有无形态修正。下图是同镜中的手持罗盘与发徽。\par}
+\end{minipage}\startcopy
+展开「演员素材 → 模型部件」，可以卸下耳环，或搜索一组外套部件。装扮保存在各自演员上。一个模型能分出哪些部件，由它的源网格决定。
+
+在「物理与互动 → 屈肘 · 关节驱动修形」选择骨点和作者雕好的形态，调开始角、峰值角和强度。锁定同一帧开关驱动，观察肌腹与肘窝的轮廓。
+
+旗布示例里可以调固定边、风速、拉伸和弯曲，再烘焙。发梢可以沿原有骨链做次级运动。反复拖过转身和停住的时刻，判断衣料与头发应该跟得紧一些，还是多摆一拍。
+\end{minipage}\newpage
+\titleline{统一画风，带走可再编辑的作品}{画风、校样、输出}
+\leftphoto{looks.jpg}{同一组三镜按行对照画风。一起看肤色、阴影和天空，再决定哪一镜需要有意偏离。}\startcopy
+在「画风」设全片参考、色调和 LUT，再按场次和单镜覆盖。并排看相邻镜头，配合亮度波形和色度图核对。接入 ComfyUI 时可以提交候选，再由导演选择采用。
+
+在「静帧」设画幅、贴图细节、采样和光线反弹次数。先对皮肤、玻璃或运动中的细线出校样，再决定最终分辨率。可导出 PNG、线性 EXR 或带 WAV 的 EXR 母版序列。成片可选快速预览或逐帧路径追踪。
+
+点顶部作品名，在「作品文件」里填写「作品说明与署名」，再点「打包可编辑作品」。生成的 \texttt{.directorpack} 包含作品引用的外部模型、录音、分镜和画风等附件。合作者用同版客户端点「打开作品包」，即可在独立目录继续改。发送其他作者的素材前，请填好来源并确认可再分发。
+\end{minipage}
+\end{document}

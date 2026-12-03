@@ -129,27 +129,33 @@ public sealed partial class DirectorApp
 
     public List<Texture2D> CaptureShotSheet(int first,int max)
     {
+        var frames=Project.shots.OrderBy(s=>s.start).Skip(first).Take(max).Select(s=>s.start).ToList();
+        if(frames.Count==0)frames.Add(Frame);
+        return CaptureMonitors(frames.Count,288,220,i=>EvaluateScene(Project,frames[i]));
+    }
+
+    List<Texture2D> CaptureMonitors(int count,int longWidth,int portraitHeight,Action<int> at)
+    {
         var images=new List<Texture2D>();
         if(Exporting||Tracing)return images;
         StopPlayback();
         var cam=Stage.FilmCamera;
         var old=cam.targetTexture;var oldRect=cam.rect;var oldActive=RenderTexture.active;float oldAspect=cam.aspect;
         float aspect=Project.Aspect;
-        int width=aspect>=1?288:Mathf.Max(8,Mathf.RoundToInt(220*aspect));
-        int height=aspect>=1?Mathf.Max(8,Mathf.RoundToInt(288/aspect)):220;
+        int width=aspect>=1?longWidth:Mathf.Max(8,Mathf.RoundToInt(portraitHeight*aspect));
+        int height=aspect>=1?Mathf.Max(8,Mathf.RoundToInt(longWidth/aspect)):portraitHeight;
         var rt=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
         try
         {
-            var ordered=Project.shots.OrderBy(s=>s.start).Skip(first).Take(max).ToList();
-            var frames=ordered.Select(s=>s.start).ToList();if(frames.Count==0)frames.Add(Frame);
-            foreach(int f in frames)
+            for(int i=0;i<count;i++)
             {
-                EvaluateScene(Project,f);
+                at(i);
                 cam.targetTexture=rt;cam.rect=new Rect(0,0,1,1);cam.aspect=aspect;cam.Render();
                 RenderTexture.active=rt;var pic=new Texture2D(width,height,TextureFormat.RGB24,false);
                 pic.ReadPixels(new Rect(0,0,width,height),0,0);pic.Apply();images.Add(pic);
             }
         }
+        catch{foreach(var image in images)Destroy(image);throw;}
         finally
         {
             cam.targetTexture=old;cam.rect=oldRect;cam.aspect=oldAspect;RenderTexture.active=oldActive;

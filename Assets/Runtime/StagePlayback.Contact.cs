@@ -50,7 +50,9 @@ public sealed partial class StagePlayback
             propOwners[item.prop]=frame>=item.frame && exchange.valid?item.receiver:item.giver;
             if(frame<item.frame)approaching.Add(item.prop);
         }
-        Evaluate(project,frame);
+        EvaluateBodyAndFace(project,frame);
+        // 手的接触目标也可以在演员身上，例如另一名演员佩戴的胸牌。
+        PlaceWearables(project,frame,propRoot);
         sampledHands.Clear();
         foreach(var pair in actors)foreach(var arm in pair.Value.poseRig.arms)sampledHands[pair.Key+"|"+arm.Key]=arm.Value.Palm;
         if(project.contacts!=null)foreach(var cue in project.contacts){
@@ -68,11 +70,19 @@ public sealed partial class StagePlayback
             contactsNow[cue.id]=Measure(arm,p,weight,"手部接触","");
         }
         foreach(var item in activeTransfers.Values)Carry(frame,item,exchanges[item],propRoot(item.prop));
+        // 接触与递交可能改变了持物手的姿势。递交中的那件道具由 Carry 独占。
+        PlaceWearables(project,frame,propRoot);
         // 同一只手有后设约束时，面板仍报告最终掌心与先前目标间的真实误差。
         if(project.contacts!=null)foreach(var cue in project.contacts)
             if(contactsNow.TryGetValue(cue.id,out var state) && state.hasPoint && Arm(cue.actor,cue.hand,out var arm)){
+                if(!cue.actorTarget){
+                    var attached=project.props.Find(p=>p.id==cue.target);
+                    if(attached!=null && PropWear.At(attached,frame)!=null && anchor(cue.target,cue.socket,out var finalPoint))
+                        state.target=finalPoint;
+                }
                 state.palm=arm.Palm;state.error=Vector3.Distance(state.palm,state.target);contactsNow[cue.id]=state;
             }
+        ApplyJointShapes(project);
     }
     static ContactReport Missing(string why)=>new ContactReport{description=why};
     static ContactReport Measure(ContactArm arm,Vector3 target,float w,string message,string owner)

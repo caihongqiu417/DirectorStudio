@@ -109,5 +109,17 @@ public sealed class ActorPoseRig
         position=Vector3.zero;rotation=Quaternion.identity;return false;
     }
     internal Transform Bone(string joint)=>joints.TryGetValue(joint,out var j)?j.bone:null;
+
+    // 道具的局部轴来自绑定姿势时的角色朝向。手有掌心数据时以掌心为原点。
+    internal bool WearAnchor(string id,out Pose anchor)
+    {
+        anchor=default;
+        if(!joints.TryGetValue(id??"",out var joint))return false;
+        Vector3 p=joint.bone.position;
+        string side=id=="LeftHand"?"Left":id=="RightHand"?"Right":null;
+        if(side!=null && arms.TryGetValue(side,out var arm))p=arm.Palm;
+        anchor=new Pose(p,joint.bone.rotation*joint.axis);
+        return true;
+    }
 }
 

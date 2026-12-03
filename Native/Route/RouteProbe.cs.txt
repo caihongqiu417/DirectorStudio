@@ -1,0 +1,114 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+
+public sealed class RouteProbe : MonoBehaviour
+{
+    [Serializable] class Check {public string name,note;public bool pass;}
+    [Serializable] class Footprint {public string name;public Vector2[] hull;}
+    [Serializable] class Report {public string result,unity,error,runId;public List<Check> checks=new List<Check>();public int editableKeys,expandedNodes,locomotionCandidates;public float routeMetres,rawDirectMetres,smallRadius,largeRadius,walkedHeight,minimumRotatedClearance;public string project,matchedClip;public List<Footprint> footprints=new List<Footprint>();public List<MoveKey> route;}
+    readonly Report result=new Report();DirectorApp app;string output;
+    static object UI(DirectorWorkbench workbench,string name)=>typeof(DirectorWorkbench).GetField(name,System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).GetValue(workbench);
+    void SaveCamera(Camera camera,string file){
+        var previous=camera.targetTexture;var rect=camera.rect;var active=RenderTexture.active;
+        var texture=RenderTexture.GetTemporary(640,360,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);var shot=new Texture2D(640,360,TextureFormat.RGB24,false);
+        try{camera.targetTexture=texture;camera.rect=new Rect(0,0,1,1);camera.Render();RenderTexture.active=texture;
+            shot.ReadPixels(new Rect(0,0,640,360),0,0,false);shot.Apply();File.WriteAllBytes(file,shot.EncodeToJPG(92));}
+        finally{camera.targetTexture=previous;camera.rect=rect;RenderTexture.active=active;Destroy(shot);RenderTexture.ReleaseTemporary(texture);}}
+    void Test(string name,bool pass,string note=""){result.checks.Add(new Check{name=name,pass=pass,note=note});if(!pass)throw new Exception(name+" "+note);}
+    static RouteBlocker Box(float x,float y,float z,float w,float h,float d,float yaw=0)=>RouteBlocker.FromBox(new Bounds(Vector3.zero,new Vector3(w,h,d)),Matrix4x4.TRS(new Vector3(x,y,z),Quaternion.Euler(0,yaw,0),Vector3.one));
+    static ActorRouteSettings Cfg(float radius=.30f)=>new ActorRouteSettings{radius=radius,height=1.8f,slope=35,step=.16f,margin=2,configured=true};
+    static bool Fails(Action f,string text){try{f();return false;}catch(Exception e){return e.Message.Contains(text);}}
+    IEnumerator Start(){
+        result.unity=Application.unityVersion;result.runId=Environment.GetEnvironmentVariable("DIRECTOR_ROUTE_RUN");output=Environment.GetEnvironmentVariable("DIRECTOR_ROUTE_QA");app=gameObject.AddComponent<DirectorApp>();
+        var run=Tests();while(true){bool next=false;try{next=run.MoveNext();}catch(Exception e){result.error=e.ToString();}if(!next)break;yield return run.Current;}
+        result.result=result.error==null?"PASS":"FAIL";File.WriteAllText(Path.Combine(output,"player.json"),JsonUtility.ToJson(result,true));Application.Quit(result.error==null?0:1);
+    }
+    IEnumerator Tests(){
+        yield return null;
+        var open=new List<RouteBlocker>();var cfg=Cfg();var start=new Vector3(0,0,-2);var goal=new Vector2(0,2);
+        // 门墙伸出搜索域，堵死时不能绕过墙的两端。
+        List<RouteBlocker> Gate(float gap)=>new List<RouteBlocker>{Box(-(4+gap/2),1,0,8,2,.1f),Box(4+gap/2,1,0,8,2,.1f)};
+        var slim=new ActorRoutePlanner(Cfg(.26f),null,Gate(.70f));slim.Build(start,goal,0,72,false);
+        var broad=new ActorRoutePlanner(Cfg(.40f),null,Gate(.70f));result.smallRadius=.26f;result.largeRadius=.40f;
+        Test("70 厘米门：细演员通过、宽演员被挡",slim.keys.Count==2&&Fails(()=>broad.Build(start,goal,0,72,false),"没有可通行"));
+        var wide=new ActorRoutePlanner(Cfg(.40f),null,Gate(1.18f));wide.Build(start,goal,0,72,false);
+        Test("118 厘米门放行宽演员",wide.keys.Count==2);
+        var beam=new List<RouteBlocker>{Box(0,1.66f,0,12,.12f,.25f)};var shortCfg=Cfg();shortCfg.height=1.46f;
+        var under=new ActorRoutePlanner(shortCfg,null,beam);under.Build(start,goal,0,72,false);
+        var tall=new ActorRoutePlanner(cfg,null,beam);
+        Test("同半径的演员按头顶净高区分横梁",under.keys.Count==2&&Fails(()=>tall.Build(start,goal,0,72,false),"没有可通行"));
+        var sealedWall=new ActorRoutePlanner(cfg,null,Gate(0));Test("封死门无路且保留失败",Fails(()=>sealedWall.Build(start,goal,0,72,false),"没有可通行"));
+        using(var stopSearch=new CancellationTokenSource()){
+            var large=Cfg(.20f);large.margin=15;
+            var longSearch=new ActorRoutePlanner(large,null,new List<RouteBlocker>{Box(0,1,0,90,2,.10f)},stopSearch.Token);
+            var work=Task.Run(()=>longSearch.Build(start,goal,0,72,false),stopSearch.Token);
+            while(Volatile.Read(ref longSearch.visited)<32&&!work.IsCompleted)yield return null;
+            stopSearch.Cancel();while(!work.IsCompleted)yield return null;
+            Test("搜索已开始后实际取消",work.IsCanceled&&longSearch.visited>=32,"已展开 "+longSearch.visited+" 格");
+        }
+        var low=new ActorRoutePlanner(cfg,null,new List<RouteBlocker>{Box(0,.06f,0,12,.12f,.7f)});low.Build(start,goal,0,72,false);
+        result.walkedHeight=low.keys.Max(k=>k.position.y);Test("可跨 12 厘米台阶写出抬脚与落回",Mathf.Abs(result.walkedHeight-.12f)<.001f&&low.keys.Last().position.y==0);
+        var limited=Cfg();limited.step=.07f;var stop=new ActorRoutePlanner(limited,null,new List<RouteBlocker>{Box(0,.06f,0,12,.12f,.7f)});
+        Test("相同台阶超过跨高会堵住",Fails(()=>stop.Build(start,goal,0,72,false),"没有可通行"));
+        var rushed=new ActorRoutePlanner(cfg,null,new List<RouteBlocker>{Box(0,.06f,0,12,.12f,.7f)});
+        Test("只有一帧的台阶路线不丢弃高度拐点",Fails(()=>rushed.Build(start,goal,0,1,false),"帧数不足"));
+        var terrainSettings=new StageSettings{set="Terrain",terrain=new StageTerrain{width=8,depth=8,centerX=0,centerZ=0,relief=0,ridge=0,baseY=0}};
+        terrainSettings.terrain.strokes.Add(new TerrainStamp{x=0,z=0,radius=1.8f,strength=1.15f,operation="raise"});
+        StageTerrainGrid terrain=StageTerrainGrid.Read(terrainSettings);var steep=Cfg();steep.slope=8;steep.margin=3;var slopes=new ActorRoutePlanner(steep,terrain,open);
+        var slopeStart=new Vector3(0,0,-2.8f);var slopeGoal=new Vector2(0,2.8f);
+        Test("真实可塑笔触三角坡挡住直线",!slopes.Clear(new Vector2(0,-2.8f),slopeGoal));slopes.Build(slopeStart,slopeGoal,0,110,true);
+        Test("绕开陡坡的贴地键",slopes.keys.Count>2&&slopes.keys.All(k=>Mathf.Abs(k.position.y)<.0001f));
+        var relaxed=Cfg();relaxed.slope=70;var ridge=new ActorRoutePlanner(relaxed,terrain,open);ridge.Build(slopeStart,slopeGoal,0,110,false);
+        Test("放宽坡度后穿过山脊，世界高度键抬高",ridge.keys.Max(k=>k.position.y)>1&&ridge.length>4);
+        Test("终点超出地形边界拒绝",Fails(()=>slopes.Build(slopeStart,new Vector2(7,4),0,90,true),"终点"));
+        var moving=new CastActor{id="walk",asset="Sakurada",position=new Vector3(0,0,-3),motionMatching=true};
+        moving.path.Add(new MoveKey{frame=0,position=moving.position,yaw=23});moving.path.Add(new MoveKey{frame=12,position=moving.position,yaw=14});
+        moving.path.Add(new MoveKey{frame=40,position=new Vector3(.5f,0,1)});moving.path.Add(new MoveKey{frame=160,position=new Vector3(4,0,5),yaw=66});
+        moving.actions.Add(new ActionCue{start=0,length=9,clip="Idle"});var guard=new CastActor{id="other",asset="Puppet",position=new Vector3(0,0,2)};
+        var table=new StageProp{id="desk",asset="Table",name="斜桌",rotation=new Vector3(0,42,0),scale=new Vector3(1.7f,1,1)};
+        var wall=new StageProp{id="wall",asset="Wall",name="斜墙",position=new Vector3(-1.2f,0,.72f),rotation=new Vector3(0,-28,0)};
+        app.Edit("摆设",()=>{app.Project.actors.Add(moving);app.Project.actors.Add(guard);app.Project.props.Add(table);app.Project.props.Add(wall);});
+        app.Seek(12);var scene=app.GetComponent<SetDesigner>();var boxes=new List<RouteBlocker>();
+        foreach(var p in app.Project.props){var t=scene.PropTransform(p.id);var col=t.GetComponent<BoxCollider>();var shape=RouteBlocker.FromBox(new Bounds(col.center,col.size),t.localToWorldMatrix);boxes.Add(shape);result.footprints.Add(new Footprint{name=p.name,hull=shape.hull});}
+        var routeCfg=Cfg();routeCfg.margin=4;routeCfg.blockers.AddRange(new[]{"desk","wall"});string before=JsonUtility.ToJson(app.Project);
+        var canceled=new CancellationTokenSource();canceled.Cancel();var discard=app.PlanRoute(moving,routeCfg,new Vector2(0,3),120,canceled.Token);
+        while(!discard.calculation.IsCompleted)yield return null;
+        Test("取消后台任务保留工程",discard.calculation.IsCanceled&&before==JsonUtility.ToJson(app.Project));canceled.Dispose();
+        var draft=app.PlanRoute(moving,routeCfg,new Vector2(0,3),120,default);while(!draft.calculation.IsCompleted)yield return null;
+        var path=draft.calculation.GetAwaiter().GetResult();result.rawDirectMetres=6;result.routeMetres=path.length;result.expandedNodes=path.visited;result.editableKeys=path.keys.Count;result.route=path.keys;
+        Test("真实旋转桌墙迫使改道；预览不改工程",path.keys.Count>2&&path.length>6&&before==JsonUtility.ToJson(app.Project)&&draft.oldKeys==2);
+        app.Seek(13);Test("预览后改变起始帧拒绝应用",Fails(()=>app.ApplyRoute(draft),"重新预览"));app.Seek(12);
+        var first=JsonUtility.ToJson(moving.path[0]);var last=JsonUtility.ToJson(moving.path.Last());app.ApplyRoute(draft);
+        Test("单次确认保留外部关键帧与原动作",JsonUtility.ToJson(moving.path[0])==first&&JsonUtility.ToJson(moving.path.Last())==last&&moving.actions.Count==1&&moving.motionMatching);
+        var frames=new Dictionary<int,Vector3>();float clearance=float.PositiveInfinity;
+        for(int f=12;f<=120;f++){StagePlayback.Route(moving,f,out var p,out _);frames[f]=p;var xy=new Vector2(p.x,p.z);foreach(var box in boxes)clearance=Mathf.Min(clearance,box.Distance(xy));}
+        result.minimumRotatedClearance=clearance;Test("109 帧回放避开旋转包围盒",clearance>=routeCfg.radius-.0001f);
+        for(int f=120;f>=12;f-=3){StagePlayback.Route(moving,f,out var p,out _);if(p!=frames[f])throw new Exception("倒拖坐标漂移");}
+        Test("倒序采样一致",true);app.Seek(65);bool matches=app.Stage.TryGetMotionMatch(moving.id,out var matched);result.matchedClip=matched.clip;result.locomotionCandidates=matched.candidateCount;
+        Test("规划路点进入实际步态检索",matches&&!matched.manualOverride&&matched.candidateCount>0,matched.clip);app.Undo();Test("一次撤销恢复原工程",JsonUtility.ToJson(app.Project)==before);app.Redo();
+        var file=Path.Combine(output,"演员绕障.director");app.SavePath(file);app.NewProject();app.OpenPath(file);var reopened=app.Project.actors.Find(a=>a.id=="walk");
+        Test("保存重开，阻挡 ID 和关键帧保留",reopened!=null&&reopened.routePlanning.blockers.SequenceEqual(routeCfg.blockers));
+        foreach(var kv in frames){StagePlayback.Route(reopened,kv.Key,out var p,out _);if((p-kv.Value).magnitude>.00001f)throw new Exception("重开走位偏差");}result.project=Path.GetFileName(file);
+        Test("重开 109 帧逐帧一致",true);
+        app.NewProject();var ui=app.GetComponent<DirectorWorkbench>();var cards=(string[][])UI(ui,"exampleIds");
+        Test("布景第五张卡是路线排练",cards[2][4]=="RouteStudy");ui.OpenListedExample(cards[2][4]);yield return null;yield return null;
+        var example=app.Project;var lead=example.actors.Find(a=>a.id=="walk");
+        string state=example.title+" / "+app.Status+" / frame="+app.Frame+" / open="+UI(ui,"routeOpen")+" / end="+UI(ui,"routeEnd")+" / goal="+UI(ui,"routeGoal");
+        Test("从真实示例按钮处理函数打开，停在规划起点",app.Frame==12&&example.title=="路线排练 · 绕过桌墙"&&lead!=null&&
+            (bool)UI(ui,"routeOpen")&&(CastActor)UI(ui,"routeActor")==lead&&(int)UI(ui,"routeEnd")==120&&(Vector2)UI(ui,"routeGoal")==new Vector2(0,3),state);
+        app.Seek(58);yield return null;SaveCamera(app.Stage.FilmCamera,Path.Combine(output,"RouteStudy.jpg"));
+        string cardPicture=Path.Combine(Application.streamingAssetsPath,"Examples","Previews","RouteStudy.jpg");
+        var check=new Texture2D(2,2);Test("发行缩略图由 Player 读入",File.Exists(cardPicture)&&check.LoadImage(File.ReadAllBytes(cardPicture))&&check.width==640&&check.height==360);Destroy(check);
+        app.Seek(12);var changed=JsonUtility.FromJson<ActorRouteSettings>(JsonUtility.ToJson(lead.routePlanning));changed.blockers.Remove("desk");
+        var newGoal=new Vector2(2,3);var newDraft=app.PlanRoute(lead,changed,newGoal,120,default);while(!newDraft.calculation.IsCompleted)yield return null;
+        app.ApplyRoute(newDraft);StagePlayback.Route(lead,120,out var target,out _);
+        Test("模板改终点、取消桌子后写入普通走位",Vector3.Distance(target,new Vector3(2,0,3))<.0001f&&lead.routePlanning.destination==newGoal&&lead.routePlanning.blockers.SequenceEqual(new[]{"wall"}));
+        app.Undo();lead=app.Project.actors.Find(a=>a.id=="walk");Test("示例修改可撤销",lead.routePlanning.destination==new Vector2(0,3)&&lead.routePlanning.blockers.Count==2);
+    }
+}

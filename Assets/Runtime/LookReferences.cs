@@ -35,7 +35,7 @@ internal static class LookReferences
         if(!File.Exists(cached))throw new FileNotFoundException("未找到画风参考图。",file);
         return cached;
     }
-    static IEnumerable<FilmLook> AllLooks(DirectorProject p)
+    internal static IEnumerable<FilmLook> AllLooks(DirectorProject p)
     {
         var list=new List<FilmLook>{p.look};
         list.AddRange(p.shots.Where(s=>s.look!=null).Select(s=>s.look));

@@ -94,7 +94,8 @@ public sealed partial class DirectorWorkbench
         if(B(c.Row(29),"画幅与静帧输出"))Select(View.Picture);
         Section(c,"分镜与布景");
         if(B(c.Row(32),"打开可编辑示例库",false,true))m_Modal=Modal.Examples;
-        Section(c,"项目文件");Small(c,string.IsNullOrEmpty(m_App.ProjectPath)?"尚未指定保存位置":System.IO.Path.GetFileName(m_App.ProjectPath));
+        Section(c,"作品文件");Small(c,string.IsNullOrEmpty(m_App.ProjectPath)?"尚未指定保存位置":System.IO.Path.GetFileName(m_App.ProjectPath));
+        PackageInspector(c);
         if(!string.IsNullOrEmpty(m_App.ProjectPath)&&B(c.Row(27),"复制工程路径"))GUIUtility.systemCopyBuffer=m_App.ProjectPath;
     }
     void AddActor(string asset)
@@ -135,6 +136,7 @@ public sealed partial class DirectorWorkbench
         }
         if(m_Tab=="映射" && ImportedCastGlb.Has(a.asset))ActorBindingInspector(c,a);
         else if(m_Tab=="走位"){
+            RouteInspector(c,a);if(routeOpen)return;
             Str(c,"name","演员名",a.name);Vector(c,"origin","起点（米）",a.position);Num(c.Row(45),"yaw","起始朝向（度）",a.yaw);
             Apply(c,"更新演员",()=>{
                 a.name=S("name",a.name);var position=ReadVector("origin",a.position);float yaw=F("yaw",a.yaw,-360,360);
@@ -162,7 +164,7 @@ public sealed partial class DirectorWorkbench
                 if(B(c.Row(26),"位置缓入缓出　"+(k.ease?"已开":"已关"),k.ease))Commit("已切换插值",()=>k.ease=!k.ease);
                 if(B(c.Row(26),"移除所选路点"))Commit("已移除路点",()=>{a.path.Remove(k);m_Move=-1;});
             }
-        }else if(m_Tab=="表演")ActionInspector(c,a);else if(m_Tab=="姿势"){SecondaryInspector(c,a);PoseInspector(c,a);}else if(m_Tab=="接触")ContactsInspector(c,a);else FaceInspector(c,a);
+        }else if(m_Tab=="表演")ActionInspector(c,a);else if(m_Tab=="姿势"){JointShapeInspector(c,a);SecondaryInspector(c,a);PoseInspector(c,a);}else if(m_Tab=="接触")ContactsInspector(c,a);else FaceInspector(c,a);
         if(B(c.Row(26),"移除演员")){Commit("已移除演员",()=>{P.actors.Remove(a);foreach(var s in P.shots)if(s.target==a.id)s.target="";
             foreach(var d in P.dialogue)if(d.actor==a.id)d.actor="";foreach(var other in P.actors)foreach(var f in other.face)if(f.lookAt==a.id)f.lookAt="";});Select(View.Project);}
     }
@@ -238,7 +240,9 @@ public sealed partial class DirectorWorkbench
     }
     void ShotInspector(DirectorDeskColumn c,FilmShot sh)
     {
-        Section(c,sh.name);Str(c,"sn","镜头名称",sh.name);Int(c.Row(45),"ss","切入帧",sh.start);
+        Section(c,sh.name);
+        if(B(c.Row(28),"实拍比选机位",false,true))OpenAngles();
+        Str(c,"sn","镜头名称",sh.name);Int(c.Row(45),"ss","切入帧",sh.start);
         Apply(c,"更新镜头",()=>{sh.name=S("sn",sh.name);int target=NearestFree(I("ss",sh.start,0,Last),P.shots.Where(x=>x!=sh).Select(x=>x.start),0,Last);
             int delta=target-sh.start;sh.start=target;foreach(var k in sh.keys)k.frame+=delta;
             if(sh.keys.Count>0)P.duration=Mathf.Max(P.duration,sh.keys.Max(k=>k.frame)+1);P.shots.Sort((x,y)=>x.start.CompareTo(y.start));});
@@ -306,6 +310,7 @@ public sealed partial class DirectorWorkbench
     }
     void PropInspector(DirectorDeskColumn c,StageProp p)
     {
+        WearInspector(c,p);
         ClothInspector(c,p);
         Section(c,p.name);if(B(c.Row(29),"用摄影机对准模型"))FrameProp(p);
         if(B(c.Row(29),"按模型尺寸取景、布光"))FrameProp(p,true);

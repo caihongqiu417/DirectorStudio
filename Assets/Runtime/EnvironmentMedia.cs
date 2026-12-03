@@ -30,7 +30,7 @@ internal static class EnvironmentMedia
         try{File.Copy(file,tmp);try{File.Move(tmp,target);}catch(IOException)when(File.Exists(target)){}}
         finally{if(File.Exists(tmp))File.Delete(tmp);}
     }
-    static IEnumerable<string> Keys(DirectorProject doc)
+    internal static IEnumerable<string> Keys(DirectorProject doc)
     {
         var list=new HashSet<string>();
         if(!string.IsNullOrEmpty(doc.stage.environment))list.Add(doc.stage.environment);

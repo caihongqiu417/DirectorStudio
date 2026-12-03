@@ -17,7 +17,7 @@ public static class PropGlb
     static string preparedKey;
     static string Cache => Path.Combine(Application.persistentDataPath,"模型缓存");
     public static bool IsReference(string value) => value!=null && value.StartsWith("glb:",StringComparison.Ordinal);
-    static string Name(string key)
+    internal static string Name(string key)
     {
         int prefix=IsReference(key)?4:ImportedCastGlb.Has(key)?8:0;
         if(prefix==0||key.Length!=prefix+64)throw new InvalidDataException("GLB 资源编号无效。");
@@ -74,7 +74,7 @@ public static class PropGlb
         if(!string.Equals(Path.GetExtension(source),".glb",StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("请选择 .glb 模型文件。");
         var bytes=File.ReadAllBytes(source);string key=Hash(bytes);if(actor)key="cast"+key;CheckDecode(bytes,key);Write(Path.Combine(Cache,Name(key)),key,bytes);return key;
     }
-    static IEnumerable<string> References(DirectorProject project)
+    internal static IEnumerable<string> References(DirectorProject project)
     {
         var seen=new HashSet<string>();foreach(var prop in project.props)if(prop!=null && IsReference(prop.asset) && seen.Add(prop.asset))yield return prop.asset;
         foreach(var actor in project.actors)if(actor!=null && actor.asset!=null && actor.asset.StartsWith("castglb:",StringComparison.Ordinal) && seen.Add(actor.asset))yield return actor.asset;

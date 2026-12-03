@@ -34,6 +34,23 @@ def click(x,y):
     time.sleep(.08)
     win32api.mouse_event(win32con.MOUSEEVENTF_LEFTUP,0,0,0,0)
     time.sleep(.14)
+def enter(value):
+    focus()
+    class Key(ctypes.Structure):
+        _fields_=[('code',ctypes.c_ushort),('scan',ctypes.c_ushort),('flags',ctypes.c_uint),('time',ctypes.c_uint),('info',ctypes.c_size_t)]
+    class Data(ctypes.Union):
+        _fields_=[('key',Key),('mouse',ctypes.c_byte*(32 if ctypes.sizeof(ctypes.c_void_p)==8 else 24))]
+    class Input(ctypes.Structure):
+        _fields_=[('type',ctypes.c_uint),('data',Data)]
+    win32api.keybd_event(win32con.VK_CONTROL,0,0,0);win32api.keybd_event(ord('A'),0,0,0)
+    win32api.keybd_event(ord('A'),0,win32con.KEYEVENTF_KEYUP,0);win32api.keybd_event(win32con.VK_CONTROL,0,win32con.KEYEVENTF_KEYUP,0)
+    for unit in memoryview(value.encode('utf-16-le')).cast('H'):
+        events=(Input*2)()
+        for i,flags in enumerate((4,6)):
+            events[i].type=1;events[i].data.key=Key(0,unit,flags,0,0)
+        if ctypes.windll.user32.SendInput(2,events,ctypes.sizeof(Input))!=2:raise RuntimeError('输入未送到被测窗口。')
+    time.sleep(.12)
+
 def drag(x,y,to_x,to_y):
     focus()
     points=[win32gui.ClientToScreen(hwnd,(int(x+(to_x-x)*i/12),int(y+(to_y-y)*i/12))) for i in range(13)]
@@ -52,5 +69,6 @@ if __name__=='__main__':
         what=args.pop(0)
         if what=='snap':snap(args.pop(0))
         elif what=='click':click(int(args.pop(0)),int(args.pop(0)))
+        elif what=='enter':enter(args.pop(0))
         elif what=='drag':drag(*(int(args.pop(0)) for _ in range(4)))
         elif what=='wait':time.sleep(float(args.pop(0)))

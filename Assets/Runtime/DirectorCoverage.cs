@@ -5,6 +5,21 @@ using UnityEngine;
 
 public sealed partial class DirectorApp
 {
+    internal bool FacePartners(CastActor first,CastActor second)
+    {
+        StagePlayback.Route(first,0,out var a,out _);StagePlayback.Route(second,0,out var b,out _);
+        var line=Vector3.ProjectOnPlane(b-a,Vector3.up);
+        if(line.sqrMagnitude<.01f){Status="请把两位演员的开场位置摆开。";return false;}
+        float angle=Mathf.Atan2(line.x,line.z)*Mathf.Rad2Deg;
+        void Turn(CastActor actor,float yaw){
+            actor.yaw=Mathf.DeltaAngle(0,yaw);
+            var opening=actor.path.Find(k=>k.frame==0);
+            if(opening!=null)opening.yaw=actor.yaw;
+        }
+        Edit("开场让两位演员相向",()=>{Turn(first,angle);Turn(second,angle+180);});
+        return true;
+    }
+
     // 在开切点采样两位演员，生成的是普通镜头和机位关键帧。撤销时三镜一起移除。
     internal FilmShot BlockConversation(CastActor first,CastActor second,bool reverseSide,int seconds)
     {
@@ -84,6 +99,10 @@ public sealed partial class DirectorWorkbench
         var others=ids.Where(id=>id!=coverageFirst).ToArray();
         if(!others.Contains(coverageSecond))coverageSecond=others[0];
         Choose(c,"第二位演员",coverageSecond,others,ContactActorName,id=>coverageSecond=id);
+        if(Frame==0&&B(c.Row(25),"开场让两位演员相向")){
+            var actor=P.actors.Find(a=>a.id==coverageFirst);var partner=P.actors.Find(a=>a.id==coverageSecond);
+            Remember(m_App.FacePartners(actor,partner)?"已写入两位演员的朝向":m_App.Status);
+        }
         if(B(c.Row(25),coverageOtherSide?"机位 · 轴线另一侧":"机位 · 当前一侧",coverageOtherSide))coverageOtherSide=!coverageOtherSide;
         Choose(c,"每镜时长",coverageSeconds.ToString(),new[]{"1","2","3","4","5"},s=>s+" 秒",s=>coverageSeconds=int.Parse(s));
         if(B(c.Row(28),P.shots.Count==0?"排双人、正打、反打":"片尾追加三个镜头",false,true)){

@@ -11,8 +11,8 @@ using UnityEngine;
 public sealed partial class DirectorWorkbench : MonoBehaviour
 {
     enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps }
-    enum Place { None, Move, Actor, Prop, Socket }
-    enum Modal { None, Cast, New, Clip, Examples }
+    enum Place { None, Move, Actor, Prop, Socket, RouteGoal }
+    enum Modal { None, Cast, New, Clip, Examples, Angles }
     DirectorApp m_App;
     DirectorProject m_ShownProject;
     DirectorWorkbenchSkin m_Skin;
@@ -52,16 +52,17 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     static void Fill(Rect r,Color color) => DirectorWorkbenchSkin.Fill(r,color);
 
     void Awake(){m_App=GetComponent<DirectorApp>();}
-    void OnDestroy(){ClearSilhouette();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
+    void OnDestroy(){CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
     void Remember(string message){m_Hint=message;m_HintUntil=Time.unscaledTime+5;}
     void Select(View v,string id="",bool clear=true)
     {
+        if(routeOpen&&(v!=View.Cast||routeActor?.id!=id)){CancelRoute();routeOpen=false;}
         m_View=v;
         if(v==View.Cast)m_Actor=id;
         if(v==View.Shot)m_Shot=id;
         if(v==View.Dialogue)m_Cue=id;
         if(v==View.Prop)m_Prop=id;
-        if(clear){m_Drafts.Clear();m_RightScroll=Vector2.zero;m_Place=Place.None;GUI.FocusControl(null);}
+        if(clear){m_Drafts.Clear();m_RightScroll=Vector2.zero;m_Place=Place.None;if(Event.current!=null)GUI.FocusControl(null);}
     }
     void Commit(string label,Action fn){m_App.Edit(label,fn);m_Drafts.Clear();Remember(label);}
     void RestoreAction(Action action)
@@ -98,6 +99,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(m_App==null||m_App.Project==null)return;
         if(m_ShownProject!=P){
             m_ShownProject=P;m_Trails=null;m_Drafts.Clear();m_Place=Place.None;m_StageCue=-1;
+            if(routeOpen&&routeActor!=Actor){CancelRoute();routeOpen=false;}
             if((m_View==View.Cast&&Actor==null)||(m_View==View.Shot&&Shot==null)||
                 (m_View==View.Dialogue&&Cue==null)||(m_View==View.Prop&&Prop==null))m_View=View.Project;
         }
@@ -234,7 +236,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         CameraGuides(foot);
         if(storyboardView==2)boardWipe=GUI.HorizontalSlider(new Rect(foot.center.x-60,foot.y+8,120,18),boardWipe,.04f,.96f);
         if(m_ShowTrace||storyboardView!=0)return;
-        ViewportTerrain();ViewportCamera();
+        DrawRoutePreview();ViewportTerrain();ViewportCamera();
         if(m_Place==Place.Socket){ViewportSocket();return;}
         ViewportActors();
         if(!GUI.enabled||m_Place==Place.None||Event.current.type!=EventType.MouseDown||
@@ -247,6 +249,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(land){if(!m_App.TerrainHit(ray,out pos)){Remember("请点选可塑外景边界内的地面。");return;}}
         else {if(!ground.Raycast(ray,out float distance)||distance>220){Remember("请选择画面中较近的地面。");return;}pos=ray.GetPoint(distance);}
         pos.y=0;
+        if(m_Place==Place.RouteGoal && Actor!=null)SetRouteGoal(pos);
         if(m_Place==Place.Move&&Actor!=null)WriteMove(Actor,pos,land);
         if(m_Place==Place.Actor&&Actor!=null){var a=Actor;Commit("已移动演员起点",()=>{if(land)a.terrainFollow=true;a.position=pos;var first=a.path.Find(k=>k.frame==0);if(first!=null)first.position=pos;});}
         if(m_Place==Place.Prop&&Prop!=null){var p=Prop;Commit("已摆放道具",()=>{if(land)p.terrainFollow=true;p.position=pos;});}
@@ -256,6 +259,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     {
         Fill(new Rect(0,0,m_Width,m_Height),new Color(0,0,0,.62f));
         if(m_Modal==Modal.Examples){ExampleDialog();return;}
+        if(m_Modal==Modal.Angles){AngleDialog();return;}
         var assets=m_App.Stage==null?new string[0]:m_App.Stage.ActorAssets().OrderBy(a=>a=="Knight"||a=="Mage"||a=="Puppet"?1:0).ToArray();
         float h=m_Modal==Modal.New?159:m_Modal==Modal.Clip?Mathf.Min(490,m_Height-45):Mathf.Min(m_Height-60,157+36*assets.Length);
         var r=new Rect((m_Width-390)/2,(m_Height-h)/2,390,h);Surface(r);
@@ -299,7 +303,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     void HandleKeys()
     {
         Event e=Event.current;if(e.type!=EventType.KeyDown)return;
-        if(e.keyCode==KeyCode.Escape){if(m_Modal!=Modal.None)m_Modal=Modal.None;else if(m_Bare)m_Bare=false;else m_Place=Place.None;e.Use();return;}
+        if(e.keyCode==KeyCode.Escape){if(m_Modal==Modal.Angles)ClearAngles();if(m_Modal!=Modal.None)m_Modal=Modal.None;else if(m_Bare)m_Bare=false;else m_Place=Place.None;e.Use();return;}
         if(m_Modal!=Modal.None||m_App.Exporting)return;
         if((e.control||e.command)&&e.keyCode==KeyCode.S){if(e.shift)m_App.SaveAs();else m_App.Save();e.Use();return;}
         if((e.control||e.command)&&e.keyCode==KeyCode.O){RestoreAction(m_App.Open);e.Use();return;}

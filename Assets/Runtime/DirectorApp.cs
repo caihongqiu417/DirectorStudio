@@ -47,6 +47,7 @@ public sealed partial class DirectorApp : MonoBehaviour
         var args = Environment.GetCommandLineArgs();
         for (int i=1; i<args.Length; i++)
         {
+            if(args[i].EndsWith(".directorpack",StringComparison.OrdinalIgnoreCase)&&File.Exists(args[i])){OpenPackagePath(args[i]);break;}
             if (args[i].EndsWith(".director",StringComparison.OrdinalIgnoreCase) && File.Exists(args[i]))
             { OpenPath(args[i]); break; }
         }
@@ -136,13 +137,14 @@ public sealed partial class DirectorApp : MonoBehaviour
     {
         if (Exporting) return;
         Run(() => {
-            picker.Choose("打开剧情工程","导演工程","director",false,WorkingDirectory(),"",OpenPath);
+            picker.Choose("打开剧情工程或作品包","导演工程和可编辑作品包","director;directorpack",false,WorkingDirectory(),"",OpenPath);
         });
     }
 
     public void OpenPath(string path)
     {
         if (Exporting) return;
+        if(string.Equals(Path.GetExtension(path),".directorpack",StringComparison.OrdinalIgnoreCase)){OpenPackagePath(path);return;}
         Run(() => {
             path = Path.GetFullPath(path);
             var project = ProjectFiles.Read(path);
@@ -313,6 +315,7 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     private void Update()
     {
+        PollPackage();
         if (picker.Open) Run(picker.Poll);
         PollLook(); PollModel();PollCloth();
         if (Tracing) { Run(AdvanceTrace); return; }
@@ -400,6 +403,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     }
     private void OnApplicationQuit()
     {
+        StopPackage();
         CancelCloth();
         animaticOutput?.Dispose();animaticOutput=null;
         picker.Dispose(); CancelLipAnalysis(); CancelModelImport(); CancelTrace(); CancelLookJob(); DirectorDenoiser.Release();

@@ -1,0 +1,16 @@
+using UnityEditor;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+public static class BuildRouteProbe
+{
+    public static void Build()
+    {
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
+        new GameObject("RouteProbe").AddComponent<RouteProbe>();
+        EditorSceneManager.SaveScene(scene,"Assets/RouteProbe.unity");
+        PlayerSettings.companyName="DirectorStudio GPU QA";PlayerSettings.productName="Route clearance acceptance";
+        var report=BuildPipeline.BuildPlayer(new[]{"Assets/RouteProbe.unity"},"Build/RouteProbe.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
+        if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception("测试 Player 构建失败");
+    }
+}

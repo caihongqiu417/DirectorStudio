@@ -95,6 +95,8 @@ public sealed partial class SetDesigner
             data.actors=new Vector3[length];
         }
         if(project.handoffs!=null && project.handoffs.Any(h=>h.prop==prop.id || (other!=null&&h.prop==other.id)))throw new InvalidDataException("此版本布面烘焙读取道具的变换或刚体轨，尚不读取手部交接覆盖。");
+        if(PropWear.Overlaps(prop,s.start,s.end) || (other!=null && PropWear.Overlaps(other,s.start,s.end)))
+            throw new InvalidDataException("布面烘焙区间与骨点穿戴重叠，请选用未穿戴的布面和碰撞箱。");
         for(int i=0;i<length;i++){
             int frame=s.start+i;data.holders[i]=PropAt(project,prop,frame)*offset;
             if(Mathf.Abs(data.holders[i].determinant)<1e-10f)throw new InvalidDataException("布面道具缩放为零，无法记录局部顶点。");
