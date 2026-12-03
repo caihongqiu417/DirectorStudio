@@ -1,22 +1,22 @@
 \documentclass[UTF8,scheme=plain,fontset=fandol,11pt]{ctexart}
 \usepackage[paperwidth=278mm,paperheight=185mm,left=12mm,right=12mm,top=12mm,bottom=14mm]{geometry}
 \usepackage{graphicx,xcolor,fancyhdr,hyperref,indentfirst}
-\hypersetup{unicode,pdftitle={导演片场 · 玩家上手手册}}
 \definecolor{ink}{HTML}{16292A}\definecolor{teal}{HTML}{22685B}\definecolor{muted}{HTML}{48615F}
+\hypersetup{unicode,pdflang={zh-CN},colorlinks=true,urlcolor=teal,pdftitle={导演片场 · 玩家上手手册}}
 \pagecolor[HTML]{FAFAF7}\color{ink}
 \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\small\color{muted}导演片场\quad Windows 客户端\quad 06}
+\fancyfoot[L]{\small\color{muted}导演片场\quad Windows 客户端\quad 07}
 \fancyfoot[R]{\small\color{muted}玩家上手手册 \quad\thepage}
 \setlength{\footskip}{8mm}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}
 \graphicspath{{figures/}}
-\newcommand{\titleline}[2]{\noindent{\sffamily\bfseries\fontsize{24}{29}\selectfont #1}\hfill{\small\color{teal}#2}\par\vspace{3mm}}
-\newcommand{\leftphoto}[2]{\noindent\begin{minipage}[t]{.624\textwidth}\vspace{0pt}\centering\includegraphics[width=\linewidth,height=103mm,keepaspectratio]{#1}\par\vspace{2mm}{\raggedright\small\color{muted}#2\par}\end{minipage}}
+\newcommand{\titleline}[2]{\pdfbookmark[1]{#1}{guide-\thepage}\noindent{\sffamily\bfseries\fontsize{24}{29}\selectfont #1}\hfill{\small\color{teal}#2}\par\vspace{3mm}}
+\newcommand{\leftphoto}[3][0 0 0 0]{\noindent\begin{minipage}[t]{.624\textwidth}\vspace{0pt}\centering\includegraphics[trim=#1,clip,width=\linewidth,height=103mm,keepaspectratio]{#2}\par\vspace{2mm}{\raggedright\small\color{muted}#3\par}\end{minipage}}
 \newcommand{\startcopy}{\hfill\begin{minipage}[t]{.349\textwidth}\vspace{0pt}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}\linespread{1.12}\selectfont}
 \newcommand{\hint}[1]{\par\noindent{\color{teal}\bfseries #1}\par}
 \newcommand{\guidepanel}[2]{\begin{minipage}[t]{.48\textwidth}\vspace{0pt}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}\noindent\parbox[c][70mm][c]{\linewidth}{\centering\includegraphics[width=\linewidth,height=69mm,keepaspectratio]{#1}}\par{\noindent\small\color{muted}#2\par}\vspace{1mm}}
 \begin{document}
 \titleline{从空工程排一场双人戏}{选角、布景、机位}
-\leftphoto{from-blank.jpg}{独立客户端实拍。两位演员、海港、三镜和对白均由空工程加入。底部是时间线，右侧是这句对白的口形。}\startcopy
+\leftphoto{from-blank.jpg}{从空工程排出的海港双人戏。底部是三镜的时间线，右侧是选中对白的口型。}\startcopy
 完整解压便携包，打开 \texttt{DirectorStudio.exe}。点中央「排第一场戏」，选第一位演员。左侧「添加演员」可添加第二位。同一美术系列的演员比较容易放进同一场戏。
 
 点「布景 · 灯光 · 天气」，把初始布景从摄影棚切到海港。在演员的「走位」里点地面定起点。把两人摆开，给摄影机留出能看到彼此的位置。
@@ -80,6 +80,32 @@
 打开「数字艺术 → 人像柔光箱 · 横竖对照」。在「片场灯光 · 摆灯」改矩形尺寸和朝向，用路径追踪校样看眼球反光和鼻影。实时视口可用于摆灯位，灯面形状对反光的影响在校样中判断。
 
 把灯绑定到所选镜头，再拖过切点。反打镜头可以有自己的补光，连续拖动时间线便能看出两张脸的亮度是否接得上。
+\end{minipage}\newpage
+\titleline{把另一副骨架的动作交给演员}{源帧、骨骼对应、表演轨}
+\leftphoto[155bp 355bp 155bp 65bp]{motion-import.jpg}{实拍局部。100STYLE 的 Neutral\_FW 每秒采样 60 次，框中选了源帧 327 至 447。}\startcopy
+在空作品中选一位演员，点「表演 → 导入 BVH 动作」。素材和演员可以来自不同作者。打开「骨骼对应」，核对髋部、肩、前臂和手。自动识别遗漏的关节可以按源文件的完整骨骼路径指定。
+
+在「排入时间线」填源帧的开始与结束，再点插入。例如取一条 60 fps 素材的第 327 至 447 帧，放在 24 fps 作品里，时长约两秒。移动、裁切、混合以及只影响上半身都在普通动作轨上进行。
+
+演员的场内路线由「走位」决定。近景里要改抬手时机，可以换动作速度或叠加局部姿势。署名和素材原件随可编辑作品包交付。
+\end{minipage}\newpage
+\titleline{让两只手在观众能看清的地方交接}{交接位置、握型、材质高光}
+\noindent\guidepanel{handoff07.jpg}{《渡口的罗盘》片场校样。给方和收方分别握住罗盘的一侧。}
+打开「物理与互动 → 渡口的罗盘」。点击时间线「接触」行上的交接标记，查看工具报告的持有人和对齐误差。选「在画面点交接位置」，点选拍摄画面，再用「近／远 5 厘米」调深度。
+
+给两只手分别选握型并调强度。展开「指尖与道具表面接点」，为拇指和食指选点，查看各指尖距接点还有几厘米。开启「道具随持有手转动」，拖过递交和收手的几帧。够不到时，把两人站近一些。
+\end{minipage}\hfill\guidepanel{copper07.jpg}{同一份带切线和方向图的模型，左右铜芯的高光旋转了 90 度。}
+打开「数字艺术 → 拉丝铜饰」。任选一枚，在「模型材质」选铜芯，调「各向异性」与「切线方向」。演员的衣料和发片也可以在「特写材质」分槽调整。旋转模型或换灯位，再检查光带是否跟着表面的纹理走。
+
+实时画面适合摆灯和调直接光。观察环境在布料或拉丝金属上的反光形状时，在同一帧出路径追踪校样。
+\end{minipage}\newpage
+\titleline{在剪切帧检查光色，再保存参考}{切点、划像、画风参考}
+\leftphoto{cut07.jpg}{同一切点的两张实拍分别来自上一镜末帧和下一镜首帧。}\startcopy
+打开「画风 → 切点前后」，点「放大对照」。在「并排」看演员两镜的肤色。切到「划像」，拖动底部滑杆，让分界移过天空、暗部和衣服。点击「监看」可切换亮度波形或色度图。
+
+点监看画面上方的帧名，再点「返回画风」。选全片、场次或当前镜头，点「定当前帧」保存这帧参考。「提取明暗色」会更新阴影与高光着色。也可导入自有参考图或调色表。
+
+需要新方向时，把这张参考交给有「片场参考图」输入的 ComfyUI 工作流。生成候选后由导演选用。不同镜头共享同一套已保存的渲染参数，也能为某一镜做有意的偏离。
 \end{minipage}\newpage
 \titleline{统一画风，带走可再编辑的作品}{画风、校样、输出}
 \leftphoto{looks.jpg}{同一组三镜按行对照画风。一起看肤色、阴影和天空，再决定哪一镜需要有意偏离。}\startcopy

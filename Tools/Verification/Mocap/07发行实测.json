@@ -1,0 +1,83 @@
+{
+  "version": "director-studio-07",
+  "releaseZip": "导演片场-director-workbench-07.zip",
+  "bytes": 324697188,
+  "sha256": "dfec20e0489e49d85ee4ee93cb4315305173cb4da060a1e2eed8b02af7a98a15",
+  "examples": 23,
+  "verifiedAssembliesAndFiles": {
+    "DirectorStudio.exe": "e991e9a65d6f38e70cb190fec87f2401b8578a29db7bf0c2d60131665dac1d7d",
+    "DirectorStudio_Data/Managed/Assembly-CSharp.dll": "3976e14fe00a2fa61f18357d0259160204f9a624d628b838c1ae4d946d53ba60",
+    "DirectorStudio_Data/Plugins/x86_64/DirectorGlb.dll": "5ac9974c75f8f4ae7cc259897920ad15e84eb83f9647d48562254da3535b8440",
+    "DirectorStudio_Data/StreamingAssets/Examples/BvhExchange.director": "b9782576e643f62589930bc36155302ca6479363d1abaa27374d69f216c28b0c",
+    "DirectorStudio_Data/StreamingAssets/Examples/Previews/BvhExchange.jpg": "91ce25add9c5d2796e1d7cb1f5a8aec86f585e6b73f5ecbfab518effa42a450e",
+    "玩家上手手册.pdf": "489d5c4f7386d071739469102c47231387a1e32cfb7a9b9e42c74624591c8381",
+    "片场入门.txt": "46a09ca2686abf821c959480ba9a947cabec50187a45a5f45ecb4a50f5687f70"
+  },
+  "sample": {
+    "package": "渡口的罗盘.directorpack",
+    "packageSha256": "21afe7fe7eb20b849b2e9ee0732dceba2dd98dfaa443aa72491d5fdb6a981393",
+    "reopenedDocumentSha256": "47c268ee0a9e2c0acd6491859b54e2118b2da5694f66bb7f3a0504b00602f3fe",
+    "assemblySha256": "3976e14fe00a2fa61f18357d0259160204f9a624d628b838c1ae4d946d53ba60",
+    "movie": "三镜连续排演.mp4",
+    "movieSha256": "cd73293f21ba3ed0060bc930ee76eb637208a56d1b8d1c3d06417aa0d711443a",
+    "bytes": 1922359,
+    "shots": [
+      [
+        0,
+        "渡口 · 两人"
+      ],
+      [
+        19,
+        "递出 · 看向对方"
+      ],
+      [
+        46,
+        "罗盘 · 双手合上"
+      ]
+    ],
+    "stream": {
+      "codec_name": "h264",
+      "width": 768,
+      "height": 432,
+      "avg_frame_rate": "24/1",
+      "nb_read_frames": "87"
+    },
+    "pathTracedFrames": 87,
+    "samplesPerPixel": [
+      24
+    ],
+    "bounces": [
+      4
+    ],
+    "trianglesMinMax": [
+      925781,
+      925781
+    ],
+    "completeFfmpegDecode": true
+  },
+  "bodyAndHandChecks": {
+    "passed": 159,
+    "failed": 0,
+    "projectSHA256": "b9782576e643f62589930bc36155302ca6479363d1abaa27374d69f216c28b0c",
+    "rawResultsSHA256": "999b4a90ee38c72ff8887e997fbc7cd317def3cb4419fc8e96056e33225dc9f3"
+  },
+  "cameraCoverage": {
+    "size": [
+      768,
+      432
+    ],
+    "frame": 82,
+    "visible": 2416,
+    "projected": 3493
+  },
+  "compassUHD": {
+    "pixels": [
+      3840,
+      2160
+    ],
+    "samples": 64,
+    "bounces": 5,
+    "sha256": "7ce96999f271666eb561fa32dc992cac4fc7a45c1198046b90e0ed9460cf661d"
+  },
+  "review": "记录实际单机 Windows Player 操作、导出及独立缓存复开。手部距离按骨架标记到道具接点计算，盲测和商业 CG 品质尚待独立评审。"
+}
