@@ -38,6 +38,7 @@ Material:
     - _Cutoff: 0
     - _Glossiness: 0.26
     - _Metallic: 0
+    - _SurfaceRole: 0
     m_Colors:
     - _Color: {r: 0.89, g: 0.91, b: 0.87, a: 1}
   m_BuildTextureStacks: []

@@ -1,0 +1,149 @@
+{
+    "version": 1,
+    "title": "姿势复测 HarborScholar",
+    "fps": 24,
+    "duration": 64,
+    "actors": [
+        {
+            "id": "actor",
+            "name": "HarborScholar",
+            "asset": "HarborScholar",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "yaw": 0.0,
+            "motionMatching": false,
+            "path": [],
+            "actions": [
+                {
+                    "start": 0,
+                    "length": 64,
+                    "blend": 0,
+                    "clip": "Walking_A",
+                    "speed": 0.699999988079071,
+                    "sourceSeconds": 0.0,
+                    "upperBody": false
+                }
+            ],
+            "face": [
+                {
+                    "frame": 0,
+                    "smile": 0.07999999821186066,
+                    "brow": 0.27000001072883608,
+                    "blink": 0.0,
+                    "mouth": 0.0,
+                    "lookAt": "",
+                    "eyesOnly": false,
+                    "eyeYaw": 0.0,
+                    "eyePitch": 0.0
+                }
+            ],
+            "poses": [
+                {
+                    "id": "reach",
+                    "name": "侧身抬手",
+                    "start": 8,
+                    "fadeIn": 8,
+                    "hold": 10,
+                    "fadeOut": 8,
+                    "weight": 0.8199999928474426,
+                    "joints": [
+                        {
+                            "joint": "Spine",
+                            "degrees": {
+                                "x": -8.0,
+                                "y": 12.0,
+                                "z": 11.0
+                            }
+                        },
+                        {
+                            "joint": "Head",
+                            "degrees": {
+                                "x": 5.0,
+                                "y": -13.0,
+                                "z": -4.0
+                            }
+                        },
+                        {
+                            "joint": "LeftUpperArm",
+                            "degrees": {
+                                "x": -20.0,
+                                "y": -18.0,
+                                "z": -74.0
+                            }
+                        },
+                        {
+                            "joint": "LeftForearm",
+                            "degrees": {
+                                "x": -54.0,
+                                "y": 8.0,
+                                "z": -11.0
+                            }
+                        },
+                        {
+                            "joint": "RightUpperArm",
+                            "degrees": {
+                                "x": 8.0,
+                                "y": 12.0,
+                                "z": -18.0
+                            }
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "shots": [
+        {
+            "id": "fixed",
+            "name": "镜头",
+            "target": "",
+            "start": 0,
+            "keys": [
+                {
+                    "frame": 0,
+                    "position": {
+                        "x": 0.3499999940395355,
+                        "y": 1.159999966621399,
+                        "z": 2.9000000953674318
+                    },
+                    "aim": {
+                        "x": 0.0,
+                        "y": 1.0399999618530274,
+                        "z": 0.0
+                    },
+                    "focal": 47.0,
+                    "focus": 3.0,
+                    "aperture": 11.0,
+                    "roll": 0.0,
+                    "bezierMove": false,
+                    "outHandle": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "inHandle": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ease": true
+                }
+            ]
+        }
+    ],
+    "dialogue": [],
+    "stage": {
+        "set": "Studio",
+        "weather": "Clear",
+        "seed": 17,
+        "hour": 17.0,
+        "intensity": 1.0,
+        "rain": 0.0,
+        "wind": 0.30000001192092898
+    },
+    "stageCues": [],
+    "props": []
+}

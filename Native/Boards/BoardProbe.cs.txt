@@ -29,9 +29,11 @@ public sealed class BoardProbe : MonoBehaviour
         }catch(Exception e){data.result="FAIL";data.error=e.ToString();code=1;Debug.LogError(e);}
         File.WriteAllText(Path.Combine(folder,"board-player.json"),JsonUtility.ToJson(data,true));
         if(code==0){
-            yield return null;yield return new WaitForEndOfFrame();
-            var tex=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
-            tex.ReadPixels(new Rect(0,0,tex.width,tex.height),0,0);tex.Apply();
+            yield return new WaitForSecondsRealtime(4f);
+            while(!UnityEngine.Rendering.SplashScreen.isFinished)yield return null;
+            for(int k=0;k<8;k++)yield return null;
+            yield return new WaitForEndOfFrame();
+            var tex=ScreenCapture.CaptureScreenshotAsTexture();
             File.WriteAllBytes(Path.Combine(folder,"board-ui.png"),tex.EncodeToPNG());Destroy(tex);
         }
         Application.Quit(code);

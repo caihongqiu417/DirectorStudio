@@ -114,8 +114,11 @@ public static class PrepareActors
         {
             string materialPath=dir+"/"+s.name+".mat";
             var mat=AssetDatabase.LoadAssetAtPath<Material>(materialPath);
-            if(mat==null){mat=new Material(surfaceShader);AssetDatabase.CreateAsset(mat,materialPath);}
-            mat.name=s.name;mat.shader=surfaceShader;
+            bool harbor=name=="HarborPilot" || name=="HarborScholar";
+            int role=!harbor?0:s.name.EndsWith("_Skin")?1:s.name.EndsWith("_Iris")?2:s.name.EndsWith("_TiedHair")||s.name.EndsWith("_Brows")?3:0;
+            var shader=role==2?AssetDatabase.LoadAssetAtPath<Shader>(Cast+"/FilmEye.shader"):surfaceShader;
+            if(mat==null){mat=new Material(shader);AssetDatabase.CreateAsset(mat,materialPath);}
+            mat.name=s.name;mat.shader=shader;mat.SetFloat("_SurfaceRole",role);
             mat.mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(dir+"/"+s.texture);
             mat.color=new Color(s.color[0],s.color[1],s.color[2],s.color[3]);
             if(!string.IsNullOrEmpty(s.normal)){
@@ -126,7 +129,7 @@ public static class PrepareActors
             }
             mat.SetFloat("_Cutoff",s.alpha=="OPAQUE"?0:s.alpha=="MASK"?Mathf.Clamp(s.cutoff,.05f,.95f):.08f);
             mat.SetFloat("_Cull",s.doubleSided?0:2);mat.doubleSidedGI=s.doubleSided;
-            mat.SetFloat("_Metallic",s.metallic);mat.SetFloat("_Glossiness",1-s.roughness);
+            if(mat.HasProperty("_Metallic"))mat.SetFloat("_Metallic",s.metallic);mat.SetFloat("_Glossiness",1-s.roughness);
             EditorUtility.SetDirty(mat);
             importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material),s.name),mat);
         }

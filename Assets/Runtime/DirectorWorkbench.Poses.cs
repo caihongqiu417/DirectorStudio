@@ -10,7 +10,7 @@ public sealed partial class DirectorWorkbench
         {"Pelvis","骨盆"},{"Spine","脊柱"},{"Chest","胸椎"},{"Neck","颈"},{"Head","头"},
         {"LeftShoulder","左肩"},{"RightShoulder","右肩"},{"LeftUpperArm","左上臂"},{"RightUpperArm","右上臂"},
         {"LeftForearm","左前臂"},{"RightForearm","右前臂"},{"LeftHand","左手"},{"RightHand","右手"},
-        {"LeftThigh","左大腿"},{"RightThigh","右大腿"},{"LeftShin","左小腿"},{"RightShin","右小腿"}
+        {"LeftThigh","左大腿"},{"RightThigh","右大腿"},{"LeftShin","左小腿"},{"RightShin","右小腿"},{"LeftFoot","左脚"},{"RightFoot","右脚"}
     };
     static string JointName(string id)=>PoseLabels.TryGetValue(id??"",out var name)?name:id;
     void SelectPose(CastActor actor,ActorPoseKey key)

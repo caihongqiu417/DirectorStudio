@@ -1,0 +1,115 @@
+{
+  "version": 1,
+  "title": "蓄力与释放 · 动作时间曲线",
+  "duration": 48,
+  "fps": 24,
+  "actors": [
+    {
+      "id": "a",
+      "name": "闻绫",
+      "asset": "HarborScholar",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "yaw": 0,
+      "path": [],
+      "actions": [
+        {
+          "clip": "Cheer",
+          "start": 0,
+          "length": 33,
+          "speed": 1,
+          "sourceSeconds": 0,
+          "blend": 0,
+          "upperBody": false,
+          "timing": [
+            {
+              "time": 0.5,
+              "source": 0.25
+            },
+            {
+              "time": 0.62,
+              "source": 0.25
+            },
+            {
+              "time": 0.82,
+              "source": 0.85
+            }
+          ]
+        }
+      ],
+      "face": [],
+      "poses": []
+    }
+  ],
+  "shots": [
+    {
+      "id": "s",
+      "name": "正面中景",
+      "start": 0,
+      "target": "",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.13,
+            "y": 1.33,
+            "z": 2.22
+          },
+          "aim": {
+            "x": 0,
+            "y": 1.15,
+            "z": 0
+          },
+          "focal": 38,
+          "focus": 2.22,
+          "aperture": 8,
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "intensity": 0.36,
+    "hour": 17,
+    "seed": 6,
+    "wind": 0,
+    "rain": 0
+  },
+  "stageCues": [],
+  "props": [],
+  "dialogue": [],
+  "look": {
+    "name": "原色",
+    "nodes": [],
+    "atmosphere": 0
+  },
+  "canvasWidth": 640,
+  "canvasHeight": 360,
+  "shutterAngle": 0,
+  "lamps": [
+    {
+      "id": "light",
+      "name": "柔光",
+      "position": {
+        "x": -1.4,
+        "y": 2.5,
+        "z": 1.5
+      },
+      "color": {
+        "r": 1,
+        "g": 0.87,
+        "b": 0.75,
+        "a": 1
+      },
+      "intensity": 3.2,
+      "radius": 0.65,
+      "range": 12,
+      "enabled": true
+    }
+  ]
+}

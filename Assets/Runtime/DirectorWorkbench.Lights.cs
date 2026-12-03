@@ -52,7 +52,7 @@ public sealed partial class DirectorWorkbench
         row=c.Row(45);Int(Part(row,0,2),"lightStart","开始帧",s.start);Int(Part(row,1,2),"lightEnd","结束帧 / 0 常亮",s.end);
         Apply(c,"应用灯光",()=>{
             s.name=S("lightName",s.name);s.position=ReadVector("lightPos",s.position);
-            s.radius=F("lightRadius",s.radius,.01f,6f);s.intensity=F("lightPower",s.intensity,0,100);
+            s.radius=F("lightRadius",s.radius,.0001f,100000);s.intensity=F("lightPower",s.intensity,0,1e12f);
             s.color=new Color(I("red",Mathf.RoundToInt(255*s.color.r),0,255)/255f,I("green",Mathf.RoundToInt(255*s.color.g),0,255)/255f,I("blue",Mathf.RoundToInt(255*s.color.b),0,255)/255f);
             s.start=I("lightStart",s.start,0,Last);s.end=I("lightEnd",s.end,0,Last+1);
             if(s.end>0)s.end=Mathf.Max(s.start+1,s.end);

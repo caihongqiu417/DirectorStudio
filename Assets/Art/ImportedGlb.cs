@@ -19,6 +19,9 @@ internal sealed class ImportedGlb : IDisposable
     [DllImport(Dll)] static extern void GlbClose(IntPtr model);
     [DllImport(Dll)] static extern int GlbPartCount(IntPtr model);
     [DllImport(Dll)] static extern int GlbMaterialCount(IntPtr model);
+    [DllImport(Dll)] static extern IntPtr GlbMaterialName(IntPtr model,int sourceIndex);
+    [DllImport(Dll)] static extern int GlbSocketCount(IntPtr model);
+    [DllImport(Dll)] static extern IntPtr GlbSocket(IntPtr model,int index,[Out] float[] matrix);
     [DllImport(Dll)] static extern int GlbPart(IntPtr model,int part,[Out] float[] matrix,out int vertices,out int indices,out int material,out IntPtr name);
     [DllImport(Dll)] static extern int GlbFloats(IntPtr model,int part,int field,[Out] float[] output,int length);
     [DllImport(Dll)] static extern int GlbIndices(IntPtr model,int part,[Out] int[] output,int count);
@@ -30,6 +33,7 @@ internal sealed class ImportedGlb : IDisposable
     readonly List<UnityEngine.Object> owned=new List<UnityEngine.Object>();
     readonly Dictionary<int,Texture2D> textures=new Dictionary<int,Texture2D>();
     public int users;
+    public PropSocket[] sockets;
 
     public static ImportedGlb Read(byte[] bytes)
     {
@@ -38,19 +42,47 @@ internal sealed class ImportedGlb : IDisposable
         {
             IntPtr err=GlbOpen(pin.AddrOfPinnedObject(),bytes.Length,out data);
             if(err!=IntPtr.Zero)throw new InvalidDataException(Marshal.PtrToStringUTF8(err));
-            var shader=Resources.Load<Shader>("Sets/ImportedPbr");if(shader==null)throw new IOException("找不到 GLB 材质着色器。");
-            int count=GlbMaterialCount(data);var materials=new Material[count+1];
-            for(int i=0;i<count;i++) {GlbMaterial(data,i,out var m);materials[i]=model.MaterialFor(data,shader,m);}
-            var fallback=new Material(shader){name="默认 glTF 材质"};model.owned.Add(fallback);materials[count]=fallback;
-            for(int i=0;i<GlbPartCount(data);i++)model.AddPiece(data,i,materials);
+            model.ReadSockets(data);
+            model.Prepare(data,false);
             return model;
         }
         catch {model.Dispose();throw;}
         finally {if(data!=IntPtr.Zero)GlbClose(data);pin.Free();}
     }
-    Material MaterialFor(IntPtr data,Shader shader,MaterialData d)
+    internal static ImportedGlb CastResources(IntPtr data)
     {
-        var m=new Material(shader){name="导入的 PBR 材质"};owned.Add(m);
+        var result=new ImportedGlb();
+        try {result.Prepare(data,true);return result;}
+        catch {result.Dispose();throw;}
+    }
+    internal int PartCount => pieces.Count;
+    internal Mesh MeshAt(int index) => pieces[index].mesh;
+    internal Material MaterialAt(int index) => pieces[index].material;
+
+    void Prepare(IntPtr data,bool localGeometry)
+    {
+            var shader=Resources.Load<Shader>("Sets/ImportedPbr");if(shader==null)throw new IOException("找不到 GLB 材质着色器。");
+            int count=GlbMaterialCount(data);var materials=new Material[count+1];
+            for(int i=0;i<count;i++) {GlbMaterial(data,i,out var m);materials[i]=MaterialFor(data,shader,m,i);}
+            var fallback=new Material(shader){name="-1 · 默认材质"};owned.Add(fallback);materials[count]=fallback;
+            for(int i=0;i<GlbPartCount(data);i++)AddPiece(data,i,materials,localGeometry);
+    }
+    void ReadSockets(IntPtr data)
+    {
+        var ids=new HashSet<string>();sockets=new PropSocket[GlbSocketCount(data)];
+        var matrix=new float[16];
+        for(int i=0;i<sockets.Length;i++){
+            string id=Marshal.PtrToStringUTF8(GlbSocket(data,i,matrix));
+            if(!ids.Add(id))throw new InvalidDataException("GLB 中的接点重名："+id);
+            var point=new Vector3(-matrix[12],matrix[13],matrix[14]);
+            var forward=new Vector3(-matrix[8],matrix[9],matrix[10]).normalized;
+            sockets[i]=new PropSocket(id,id,point,forward,id.StartsWith("Join_",StringComparison.Ordinal));
+        }
+    }
+    Material MaterialFor(IntPtr data,Shader shader,MaterialData d,int sourceIndex)
+    {
+        IntPtr name=GlbMaterialName(data,sourceIndex);string original=name==IntPtr.Zero?null:Marshal.PtrToStringUTF8(name);
+        var m=new Material(shader){name=sourceIndex+" · "+(string.IsNullOrWhiteSpace(original)?"未命名材质":original)};owned.Add(m);
         m.SetColor("_Color",d.color.gamma);m.SetColor("_Glow",new Color(d.emission.x,d.emission.y,d.emission.z).gamma);
         m.SetFloat("_Roughness",d.rough);m.SetFloat("_Metal",d.metal);m.SetFloat("_NormalStrength",d.normalMap<0?0:d.normalScale);
         m.SetFloat("_OcclusionStrength",d.occlusion);m.SetFloat("_Cull",d.twoSided!=0?0:2);m.SetFloat("_Cutoff",d.cutoff);
@@ -76,10 +108,10 @@ internal sealed class ImportedGlb : IDisposable
         return result==0?null:values;
     }
     static Vector3 Triple(float[] a,int i) => new Vector3(a[i*3],a[i*3+1],a[i*3+2]);
-    void AddPiece(IntPtr data,int index,Material[] materials)
+    void AddPiece(IntPtr data,int index,Material[] materials,bool localGeometry)
     {
         var matrix=new float[16];GlbPart(data,index,matrix,out int n,out int ic,out int material,out IntPtr name);
-        Matrix4x4 transform=Matrix4x4.identity;for(int k=0;k<16;k++)transform[k]=matrix[k];
+        Matrix4x4 transform=Matrix4x4.identity;if(!localGeometry)for(int k=0;k<16;k++)transform[k]=matrix[k];
         transform=Matrix4x4.Scale(new Vector3(-1,1,1))*transform;var normalMatrix=transform.inverse.transpose;
         var mesh=new Mesh{name=name==IntPtr.Zero?"网格 "+(index+1):Marshal.PtrToStringUTF8(name),indexFormat=n>65535?IndexFormat.UInt32:IndexFormat.UInt16};owned.Add(mesh);
         var p=Attribute(data,index,0,n*3);var norms=Attribute(data,index,1,n*3);var tex=Attribute(data,index,2,n*2);var t=Attribute(data,index,3,n*4);

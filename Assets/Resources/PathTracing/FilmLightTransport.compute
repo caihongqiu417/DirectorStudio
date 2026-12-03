@@ -8,11 +8,26 @@ struct Mat { float4 baseColor, emission, surface, maps, uv, extra, wrap; };
 struct LightData { float4 posType, colorPower, dirRange; };
 
 StructuredBuffer<Tri> _Triangles;
+struct VertexMotion {float3 a,b,c,na,nb,nc;};
+StructuredBuffer<VertexMotion> _VertexMotion;
+float _ShutterTime;
+float4 _OriginEnd,_ForwardEnd,_RightEnd,_UpEnd,_LensEnd;
+
+Tri AtExposureTime(int id)
+{
+    Tri t=_Triangles[id];
+    if(t.meta.w>0)
+    {
+        VertexMotion d=_VertexMotion[(int)t.meta.w-1];
+        t.a.xyz+=d.a*_ShutterTime;t.b.xyz+=d.b*_ShutterTime;t.c.xyz+=d.c*_ShutterTime;
+        t.na.xyz+=d.na*_ShutterTime;t.nb.xyz+=d.nb*_ShutterTime;t.nc.xyz+=d.nc*_ShutterTime;
+    }
+    return t;
+}
 StructuredBuffer<Node> _Nodes;
 StructuredBuffer<int> _Order;
 StructuredBuffer<Mat> _Materials;
 StructuredBuffer<LightData> _Lights;
-Texture2DArray<float4> _BaseMaps, _NormalMaps, _RoughMaps;
 Texture2D<float4> _Environment;
 SamplerState sampler_linear_repeat;
 RWTexture2D<float4> _Accum, _Display;
@@ -133,9 +148,11 @@ float2 ImportedUv(float2 uv,float code,float halfTexel)
     int k=(int)code;return float2(WrapAxis(uv.x,k&3,halfTexel),WrapAxis(uv.y,(k>>2)&3,halfTexel));
 }
 
+#include "FilmTexturePages.hlsl"
+
 bool IntersectTri(int id, float3 ro, float3 rd, float limit, bool rainVisible, out float t, out float3 w)
 {
-    Tri tri = _Triangles[id];
+    Tri tri = AtExposureTime(id);
     t=0; w=0;
     if(tri.meta.z>0)
     {
@@ -168,7 +185,7 @@ bool IntersectTri(int id, float3 ro, float3 rd, float limit, bool rainVisible, o
     if ((flags & 2)!=0)
     {
         float alpha=mat.baseColor.a;
-        if (mat.maps.x>=0) alpha*=_BaseMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(TexCoord(tri,w,mat),mat.wrap.x,.5/1024),mat.maps.x),0).a;
+        if (mat.maps.x>=0) alpha*=ReadBasePage(mat.maps.x,TexCoord(tri,w,mat),mat.wrap.x,0).a;
         if (alpha<mat.surface.z) return false;
     }
     return true;
@@ -232,12 +249,13 @@ bool Visible(float3 p,float3 geometric,float3 dir,float limit)
 }
 
 //---------- 饰面、纹理与 GGX 镀层 ----------
+#include "../Cast/EyeOptics.cginc"
 
 struct Surface {float3 color, emission, geometric, normal, f0; float rough,metal; bool water,front;};
 
 Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
 {
-    Tri tri=_Triangles[id];
+    Tri tri=AtExposureTime(id);
     Mat mat=_Materials[(int)tri.meta.x];
     Surface s;
     float3 e1=tri.b.xyz-tri.a.xyz, e2=tri.c.xyz-tri.a.xyz;
@@ -249,22 +267,37 @@ Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
     s.normal=s.front ? interpolated : -interpolated;
     s.water=((int)mat.surface.w & 1)!=0;
     float2 uv=TexCoord(tri,w,mat);
+    bool eye=((int)mat.surface.w & 16)!=0;
+    if(eye){
+        float2 du=(float2(tri.b.w,tri.nb.w)-float2(tri.a.w,tri.na.w))*mat.uv.xy;
+        float2 dv=(float2(tri.c.w,tri.nc.w)-float2(tri.a.w,tri.na.w))*mat.uv.xy;
+        uv=FilmIrisUV(uv,s.normal,-rd,e1,e2,du,dv,mat.extra.y,mat.extra.z);
+    }
+    float2 d1=(float2(tri.b.w,tri.nb.w)-float2(tri.a.w,tri.na.w))*mat.uv.xy;
+    float2 d2=(float2(tri.c.w,tri.nc.w)-float2(tri.a.w,tri.na.w))*mat.uv.xy;
+    // 摄影机一像素的世界宽度，换成这块三角形的 UV 尺寸，远处的纹理可采样对应 mip。
+    float areaUV=abs(d1.x*d2.y-d1.y*d2.x),areaWorld=length(cross(e1,e2));
+    float footprint=2*_Lens.x*distance(p,_Origin.xyz)/max(1,_Width)*sqrt(areaUV/max(1e-9,areaWorld))/max(.2,abs(dot(s.geometric,rd)));
     float4 base=mat.baseColor;
-    if (mat.maps.x>=0) base*=_BaseMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(uv,mat.wrap.x,.5/1024),mat.maps.x),0);
+    if (mat.maps.x>=0) base*=ReadBasePage(mat.maps.x,uv,mat.wrap.x,footprint);
     s.color=max(0.0,base.rgb);
     s.emission=max(0.0,mat.emission.rgb);
     s.metal=saturate(mat.surface.y);
     s.rough=mat.surface.x;
     bool glb=((int)mat.surface.w & 8)!=0;
-    if(glb && mat.extra.x>=0)s.emission*=_BaseMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(uv,mat.wrap.w,.5/1024),mat.extra.x),0).rgb;
+    if(glb && mat.extra.x>=0)s.emission*=ReadBasePage(mat.extra.x,uv,mat.wrap.w,footprint).rgb;
     if (mat.maps.z>=0)
     {
-        float4 packed=_RoughMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(uv,mat.wrap.z,.5/512),mat.maps.z),0);
+        float4 packed=ReadRoughPage(mat.maps.z,uv,mat.wrap.z,footprint);
         s.rough*=glb?packed.g:packed.r;
         if(glb)s.metal*=packed.b;
     }
     s.rough=clamp(s.rough,.035,1.0);
     s.f0=s.water ? .02037 : lerp(float3(.04,.04,.04),s.color,s.metal);
+    if(eye){
+        float f=(mat.extra.z-1)/(mat.extra.z+1);
+        s.f0=f*f;s.rough=clamp(mat.extra.w,.06,.5);
+    }
 
     if (mat.maps.y>=0)
     {
@@ -278,7 +311,7 @@ Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
             float3 authoredB=(e2*du1.x-e1*du2.x)/det;
             float3 b=cross(s.normal,t);
             b*=dot(b,authoredB)<0 ? -1 : 1;
-            float3 mapped=_NormalMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(uv,mat.wrap.y,.5/1024),mat.maps.y),0).xyz*2-1;
+            float3 mapped=ReadNormalPage(mat.maps.y,uv,mat.wrap.y,footprint).xyz*2-1;
             if(glb)mapped.y=-mapped.y;
             s.normal=SafeUnit(t*mapped.x*mat.maps.w+b*mapped.y*mat.maps.w+s.normal*max(.02,mapped.z),s.normal);
         }
@@ -482,11 +515,16 @@ void Trace(uint3 id : SV_DispatchThreadID)
     if (id.x>=(uint)_Width || id.y>=(uint)_Height) return;
     uint rng=Hash(id.x+id.y*(uint)_Width)^Hash((uint)_Sample+0x9e3779b9u)^Hash((uint)_Salt)^Hash((uint)_Frame+0x632be59bu);
     float2 film=(float2(id.xy)+Next2(rng))/float2(_Width,_Height)*2-1;
-    float3 pinhole=normalize(_Forward.xyz+_Right.xyz*(film.x*_Lens.x)+_Up.xyz*(film.y*_Lens.y));
-    float3 focus=_Origin.xyz+pinhole*(_Lens.z/max(.001,dot(pinhole,_Forward.xyz)));
-    float2 aperture=Disk(Next2(rng))*_Lens.w;
-    float3 ro=_Origin.xyz+_Right.xyz*aperture.x+_Up.xyz*aperture.y;
-    float3 dir=(_Lens.w>0 && _Lens.z>0) ? normalize(focus-ro) : pinhole;
+    float3 origin=lerp(_Origin.xyz,_OriginEnd.xyz,_ShutterTime);
+    float3 forward=normalize(lerp(_Forward.xyz,_ForwardEnd.xyz,_ShutterTime));
+    float3 right=normalize(lerp(_Right.xyz,_RightEnd.xyz,_ShutterTime));
+    float3 up=normalize(lerp(_Up.xyz,_UpEnd.xyz,_ShutterTime));
+    float4 lens=lerp(_Lens,_LensEnd,_ShutterTime);
+    float3 pinhole=normalize(forward+right*(film.x*lens.x)+up*(film.y*lens.y));
+    float3 focus=origin+pinhole*(lens.z/max(.001,dot(pinhole,forward)));
+    float2 aperture=Disk(Next2(rng))*lens.w;
+    float3 ro=origin+right*aperture.x+up*aperture.y;
+    float3 dir=(lens.w>0 && lens.z>0) ? normalize(focus-ro) : pinhole;
     float3 result=Integrate(ro,dir,rng);
     float3 sum=result;
     if (_Sample!=0) sum+=_Accum[id.xy].rgb;

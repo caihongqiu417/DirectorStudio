@@ -18,9 +18,11 @@ public class ActorPoseKey
     public List<JointOffset> joints=new List<JointOffset>();
     public int Length => Mathf.Max(0,fadeIn)+Mathf.Max(1,hold)+Mathf.Max(0,fadeOut);
     public float WeightAt(int frame)
+        =>Envelope(frame-start,fadeIn,hold,fadeOut,weight);
+    public static float Envelope(int t,int fadeIn,int hold,int fadeOut,float weight)
     {
-        int t=frame-start,into=Mathf.Max(0,fadeIn),stay=Mathf.Max(1,hold);
-        if(t<0 || t>=Length)return 0;
+        int into=Mathf.Max(0,fadeIn),stay=Mathf.Max(1,hold);
+        if(t<0 || t>=into+stay+Mathf.Max(0,fadeOut))return 0;
         float a=1;
         if(t<into)a=Mathf.SmoothStep(0,1,t/(float)into);
         if(t>=into+stay)a=1-Mathf.SmoothStep(0,1,(t-into-stay+1f)/Mathf.Max(1,fadeOut));
@@ -38,12 +40,19 @@ public sealed class ActorPoseRig
     }
     readonly Dictionary<string,Joint> joints=new Dictionary<string,Joint>();
     public readonly string[] names;
+    public readonly Dictionary<string,ContactArm> arms=new Dictionary<string,ContactArm>();
     bool sampled;
-    public ActorPoseRig(Transform actor,Transform[] source)
+    public ActorPoseRig(Transform actor,Transform[] source):this(actor,source,null){}
+    internal ActorPoseRig(Transform actor,Transform[] source,ImportedActorRig imported)
     {
         var available=new Dictionary<string,Transform>(StringComparer.OrdinalIgnoreCase);
         foreach(var b in source)if(!available.ContainsKey(b.name))available.Add(b.name,b);
         void Map(string id,params string[] aliases){
+            if(imported!=null){
+                var mapped=imported.Resolve(id,aliases);
+                if(mapped!=null)joints[id]=new Joint{bone=mapped,axis=Quaternion.Inverse(mapped.rotation)*actor.rotation};
+                return;
+            }
             foreach(string alias in aliases)if(available.TryGetValue(alias,out var bone)){
                 joints[id]=new Joint{bone=bone,axis=Quaternion.Inverse(bone.rotation)*actor.rotation};return;
             }
@@ -59,7 +68,20 @@ public sealed class ActorPoseRig
             Map(s+"Forearm",v+"LowerArm","lowerarm."+k,"lowerarm01."+k);
             Map(s+"Hand",v+"Hand","wrist."+k);
             Map(s+"Thigh",v+"UpperLeg","upperleg."+k,"upperleg01."+k);
+            Map(s+"Foot",v+"Foot","foot."+k,"foot01."+k);
             Map(s+"Shin",v+"LowerLeg","lowerleg."+k,"lowerleg01."+k);
+            if(joints.TryGetValue(s+"UpperArm",out var upper) && joints.TryGetValue(s+"Forearm",out var lower) && joints.TryGetValue(s+"Hand",out var hand) &&
+                lower.bone!=upper.bone && hand.bone!=lower.bone && lower.bone.IsChildOf(upper.bone) && hand.bone.IsChildOf(lower.bone)){
+                Transform finger=null,index=null,little=null;
+                foreach(var b in hand.bone.GetComponentsInChildren<Transform>(true)){
+                    var label=b.name.ToLowerInvariant();
+                    if(finger==null && (label.Contains("middle1") || label.Contains("middleproximal") || label.StartsWith("finger3-1") || label.EndsWith("middle01")))finger=b;
+                    if(index==null && (label.Contains("index1") || label.Contains("indexproximal") || label.StartsWith("finger2-1")))index=b;
+                    if(little==null && (label.Contains("little1") || label.Contains("littleproximal") || label.StartsWith("finger5-1")))little=b;
+                }
+                var inward=(actor.position-hand.bone.position);inward=Vector3.Project(inward,actor.right).normalized-actor.up*.55f;
+                arms[s]=new ContactArm(upper.bone,lower.bone,hand.bone,finger,index,little,inward);
+            }
         }
         names=new List<string>(joints.Keys).ToArray();
     }
@@ -86,5 +108,6 @@ public sealed class ActorPoseRig
         if(joints.TryGetValue(joint??"",out var j)){position=j.bone.position;rotation=j.bone.rotation;return true;}
         position=Vector3.zero;rotation=Quaternion.identity;return false;
     }
+    internal Transform Bone(string joint)=>joints.TryGetValue(joint,out var j)?j.bone:null;
 }
 

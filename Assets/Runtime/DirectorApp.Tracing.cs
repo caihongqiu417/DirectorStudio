@@ -70,7 +70,7 @@ public sealed partial class DirectorApp
         if(tracer==null)throw new InvalidOperationException("缺少路径追踪着色器。");
         traceKernel=tracer.FindKernel("Trace");resolveKernel=tracer.FindKernel("Resolve");
         Tracing=true;
-        pathScene=new TraceScene();
+        pathScene=new TraceScene(master!=null,doc.textureDetail);
         pathAccum=TraceTexture(width,height,RenderTextureFormat.ARGBFloat);
         pathDisplay=TraceTexture(width,height,RenderTextureFormat.ARGBHalf);
         pathResolved=TraceTexture(width,height,RenderTextureFormat.ARGBHalf);
@@ -81,16 +81,8 @@ public sealed partial class DirectorApp
 
     private void SetupTraceFrame(DirectorProject doc,int frame)
     {
+        BindShutter(doc,frame,Stage.FilmCamera);
         pathScene.Bind(tracer,traceKernel);
-        var camera=Stage.FilmCamera;
-        var tr=camera.transform;
-        float halfX=Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f)*camera.aspect;
-        // Fill 片门在宽幅裁上下，在竖幅裁左右，与工作台摄影机使用同一块传感器。
-        float aspect=(float)pathAccum.width/pathAccum.height;
-        if(camera.usePhysicalProperties)halfX=Mathf.Min(camera.sensorSize.x,camera.sensorSize.y*aspect)/(2f*Mathf.Max(1,camera.focalLength));
-        float halfY=halfX*pathAccum.height/pathAccum.width;
-        tracer.SetVector("_Origin",tr.position);tracer.SetVector("_Forward",tr.forward);tracer.SetVector("_Right",tr.right);tracer.SetVector("_Up",tr.up);
-        tracer.SetVector("_Lens",new Vector4(halfX,halfY,camera.focusDistance,camera.focalLength*.001f/(2f*Mathf.Max(.7f,camera.aperture))));
         tracer.SetInt("_Width",pathAccum.width);tracer.SetInt("_Height",pathAccum.height);
         tracer.SetInt("_Bounces",Mathf.Clamp(PathBounces,1,12));tracer.SetInt("_Frame",frame);tracer.SetInt("_Salt",doc.StageAt(frame).seed);
         Texture env=scenery.EnvironmentMap;
@@ -124,6 +116,8 @@ public sealed partial class DirectorApp
             return;
         }
         int gx=(pathAccum.width+7)/8,gy=(pathAccum.height+7)/8;
+        // 每次积累使用一个快门时刻，直接光、反射和阴影都读取这个时刻的同一几何。
+        tracer.SetFloat("_ShutterTime",Mathf.Repeat(.5f+pathSamples*.61803398875f,1f));
         tracer.SetInt("_Sample",pathSamples);
         tracer.Dispatch(traceKernel,gx,gy,1);
         pathSamples++;
@@ -131,9 +125,10 @@ public sealed partial class DirectorApp
         filmStyle.GradeImage(pathResolved,pathDisplay);
         TraceStatus="路径追踪　"+pathSamples+" / "+desiredSamples+" 采样　"+PathBounces+" 次反弹";
         if(tracedMovie)TraceStatus="第 "+(output.NextFrame+1)+" / "+outputSnapshot.duration+" 帧　"+TraceStatus;
+        if(master!=null)TraceStatus="EXR 母版 "+(TraceFrame+1)+" / "+masterProject.duration+" 帧　"+TraceStatus;
         Status=TraceStatus;
         if(pathSamples<desiredSamples)return;
-        if(useDenoise || !string.IsNullOrEmpty(hdrFile))
+        if(useDenoise || master!=null || !string.IsNullOrEmpty(hdrFile))
         {
             int width=pathAccum.width,height=pathAccum.height;
             var rgb=ReadLinearRadiance(width,height);
@@ -149,6 +144,7 @@ public sealed partial class DirectorApp
                 TraceStatus="正在为第 "+(TraceFrame+1)+" 帧去噪";Status=TraceStatus;
                 return;
             }
+            if(master!=null)ResolveDenoised(rgb);
         }
         FinishTracedFrame();
     }
@@ -183,6 +179,7 @@ public sealed partial class DirectorApp
 
     private void FinishTracedFrame()
     {
+        if(master!=null){WriteMasterFrame();return;}
         if(!tracedMovie)
         {
             pathScene.Dispose();pathScene=null;Tracing=false;
@@ -214,7 +211,7 @@ public sealed partial class DirectorApp
         var setting=outputSnapshot.StageAt(output.NextFrame);
         if(setting.set!=previousSet || setting.seed!=previousSeed || !pathScene.Refit())
         {
-            pathScene.Dispose();pathScene=new TraceScene();previousSet=setting.set;previousSeed=setting.seed;
+            pathScene.Dispose();pathScene=new TraceScene(false,outputSnapshot.textureDetail);previousSet=setting.set;previousSeed=setting.seed;
         }
         TraceFrame=output.NextFrame;pathSamples=0;SetupTraceFrame(outputSnapshot,TraceFrame);
     }
@@ -234,6 +231,7 @@ public sealed partial class DirectorApp
     }
     public void CancelTrace()
     {
+        if(master!=null){EndMaster("已暂停母版，已写完整的帧可续算。");return;}
         bool movie=tracedMovie;tracedMovie=false;stillFile=null;ReleaseTrace();
         if(movie && output!=null)FinishOutput();
         TraceStatus="校样已关闭";

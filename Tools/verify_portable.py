@@ -6,11 +6,13 @@ import numpy as np
 from PIL import Image
 
 root=Path(__file__).resolve().parents[1]
-proof=root/'Evidence'/'Portable'
-proof.mkdir(parents=True,exist_ok=True)
+
 args=argparse.ArgumentParser()
 args.add_argument('archive',type=Path)
 a=args.parse_args()
+base=root/'Evidence'/'Portable'/a.archive.stem
+base.mkdir(parents=True,exist_ok=True)
+proof=Path(tempfile.mkdtemp(prefix='check-',dir=base))
 with tempfile.TemporaryDirectory(prefix='DirectorPackage-') as session:
     folder=Path(session)
     with zipfile.ZipFile(a.archive) as contents:contents.extractall(folder)
@@ -69,4 +71,4 @@ with tempfile.TemporaryDirectory(prefix='DirectorPackage-') as session:
                 编码=[video['codec_name'],sound['codec_name']],实际运行位置='刚解压的便携包',
                 参考图SHA256=Path(reference).stem)
     (proof/'验证.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),'utf8')
-    print(json.dumps(result,ensure_ascii=False))
+    print(proof/'验证.json',json.dumps(result,ensure_ascii=False))

@@ -22,7 +22,7 @@ public sealed partial class DirectorWorkbench
         Apply(c,"应用空间控制点",()=>{left.outHandle=ReadVector("camOut",left.outHandle);right.inHandle=ReadVector("camIn",right.inHandle);});
     }
 
-    void FrameProp(StageProp prop)
+    void FrameProp(StageProp prop,bool withLamps=false)
     {
         if(Cam==null || !m_App.PropBounds(prop.id,out var b))return;
         var view=Cam.transform.forward;
@@ -34,11 +34,13 @@ public sealed partial class DirectorWorkbench
         var shot=LiveShot();var fresh=shot==null;
         if(fresh)shot=new FilmShot{id=DirectorProject.Id(),name=prop.name,start=Frame};
         var old=shot.keys.Find(k=>k.frame==Frame);
-        Commit("按模型外形取景",()=>{
+        Commit(withLamps?"按模型尺寸取景并布置三盏灯":"按模型外形取景",()=>{
             if(fresh)P.shots.Add(shot);
             var k=old??new CameraKey{frame=Frame};
             k.aim=b.center;k.position=b.center-view*dist;k.focal=f;k.focus=dist;k.aperture=5.6f;
-            shot.target="";if(old==null)shot.keys.Add(k);
+            if(m_App.Stage.TryCameraTarget(shot.target,out var tracked))k.targetOffset=b.center-tracked;
+            if(old==null)shot.keys.Add(k);
+            if(withLamps)PropStudioLights.Place(P,prop,b,view);
         });
         Select(View.Shot,shot.id);m_CamKey=shot.keys.FindIndex(k=>k.frame==Frame);
     }

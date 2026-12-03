@@ -6,13 +6,12 @@ public sealed partial class DirectorApp
 {
     public void PickProp(Action<StageProp> inserted)
     {
-        if(picker.Open || Exporting || Tracing)return;
-        Run(()=>picker.Choose("导入道具模型","GLB 静态模型","glb",false,WorkingDirectory(),"",file=>{
-            string asset=PropGlb.Import(file);
-            var prop=new StageProp{id=DirectorProject.Id(),asset=asset,name=Path.GetFileNameWithoutExtension(file)};
+        ChooseModel("导入道具模型", result=>{
+            string asset=PropGlb.Import(result.glbPath);
+            var prop=new StageProp{id=DirectorProject.Id(),asset=asset,name=Path.GetFileNameWithoutExtension(result.sourceName)};
             Edit("导入道具模型",()=>Project.props.Add(prop));
             inserted(prop);
-        }));
+        });
     }
 
     public bool PropBounds(string id,out Bounds bounds)

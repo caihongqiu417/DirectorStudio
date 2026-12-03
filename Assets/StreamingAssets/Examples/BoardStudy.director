@@ -1,0 +1,464 @@
+{
+  "version": 1,
+  "title": "两幅分镜与演员脚点",
+  "fps": 24,
+  "duration": 240,
+  "canvasWidth": 720,
+  "canvasHeight": 1280,
+  "pictureSamples": 64,
+  "movieSamples": 64,
+  "rayBounces": 5,
+  "actors": [
+    {
+      "id": "cast-b",
+      "name": "舟遥",
+      "asset": "Mage",
+      "position": {
+        "x": 2.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "yaw": 149.0,
+      "motionMatching": false,
+      "path": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 2.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "yaw": 149.0,
+          "ease": false
+        },
+        {
+          "frame": 22,
+          "position": {
+            "x": 1.0999996662139893,
+            "y": 0.3499999940395355,
+            "z": 7.099997520446777
+          },
+          "yaw": 149.0,
+          "ease": false
+        },
+        {
+          "frame": 81,
+          "position": {
+            "x": 0.850000262260437,
+            "y": 0.6000000238418579,
+            "z": 7.100005149841309
+          },
+          "yaw": 149.0,
+          "ease": false
+        }
+      ],
+      "actions": [],
+      "face": [],
+      "poses": []
+    },
+    {
+      "id": "cast-a",
+      "name": "砚生 · 近景",
+      "asset": "Knight",
+      "position": {
+        "x": -2.0,
+        "y": 0.0,
+        "z": 1.0
+      },
+      "yaw": 36.0,
+      "motionMatching": false,
+      "path": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -2.0,
+            "y": 0.0,
+            "z": 1.0
+          },
+          "yaw": 36.0,
+          "ease": false
+        },
+        {
+          "frame": 22,
+          "position": {
+            "x": -0.5000002384185791,
+            "y": 0.3499999940395355,
+            "z": 4.90000057220459
+          },
+          "yaw": 36.0,
+          "ease": false
+        },
+        {
+          "frame": 81,
+          "position": {
+            "x": -0.9999999403953552,
+            "y": 0.6000000238418579,
+            "z": 4.90000057220459
+          },
+          "yaw": 36.0,
+          "ease": false
+        }
+      ],
+      "actions": [],
+      "face": [],
+      "poses": []
+    }
+  ],
+  "shots": [
+    {
+      "id": "01f543df1c664349a10c4124990e3e57",
+      "name": "分镜机位 1",
+      "target": "",
+      "start": 22,
+      "beginsScene": false,
+      "overrideSceneLook": false,
+      "overrideLook": false,
+      "sceneLook": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "look": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "keys": [
+        {
+          "frame": 22,
+          "position": {
+            "x": 3.0,
+            "y": 2.0,
+            "z": -8.0
+          },
+          "aim": {
+            "x": 1.1130869388580322,
+            "y": 1.371029019355774,
+            "z": -2.339262008666992
+          },
+          "focal": 40.0,
+          "focus": 6.0,
+          "aperture": 5.599999904632568,
+          "roll": 0.0,
+          "bezierMove": false,
+          "outHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "inHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "ease": true
+        }
+      ]
+    },
+    {
+      "id": "reverse-angle",
+      "name": "反打·竖幅",
+      "target": "",
+      "start": 60,
+      "beginsScene": false,
+      "overrideSceneLook": false,
+      "overrideLook": false,
+      "sceneLook": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "look": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "keys": [
+        {
+          "frame": 60,
+          "position": {
+            "x": 0.30000001192092896,
+            "y": 1.899999976158142,
+            "z": -6.0
+          },
+          "aim": {
+            "x": 0.10000000149011612,
+            "y": 1.649999976158142,
+            "z": 7.0
+          },
+          "focal": 31.0,
+          "focus": 6.0,
+          "aperture": 5.599999904632568,
+          "roll": 3.0,
+          "bezierMove": false,
+          "outHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "inHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "boards": [
+    {
+      "id": "8c8a921e29484b85bc47463fa9136cc2",
+      "name": "横幅走位",
+      "image": "LookMedia/b0ab30a05c9d187d5876f0a76615bf703f7c291e6c0a44fa31c4b1642bef56ce.img",
+      "shot": "01f543df1c664349a10c4124990e3e57",
+      "frame": 22,
+      "imageWidth": 768,
+      "imageHeight": 480,
+      "canvasWidth": 1280,
+      "canvasHeight": 720,
+      "groundY": 0.3499999940395355,
+      "focal": 40.0,
+      "sensor": {
+        "x": 36.0,
+        "y": 24.0
+      },
+      "lower": {
+        "x": -0.4500000774860382,
+        "y": -0.25312504172325134
+      },
+      "upper": {
+        "x": 0.4500000774860382,
+        "y": 0.25312504172325134
+      },
+      "gateFit": "Fill",
+      "cameraPosition": {
+        "x": 3.0,
+        "y": 2.0,
+        "z": -8.0
+      },
+      "cameraRotation": {
+        "x": 0.051808856427669525,
+        "y": -0.15996147692203522,
+        "z": 0.008407420478761196,
+        "w": 0.9857268929481506
+      },
+      "feet": [
+        {
+          "actor": "cast-a",
+          "actorName": "砚生",
+          "uv": {
+            "x": 0.5696931481361389,
+            "y": 0.5355549454689026
+          }
+        },
+        {
+          "actor": "cast-b",
+          "actorName": "舟遥",
+          "uv": {
+            "x": 0.744381844997406,
+            "y": 0.5100292563438416
+          }
+        }
+      ]
+    },
+    {
+      "id": "4c5b4e2f93b8441c9c078949ee181335",
+      "name": "竖幅反打",
+      "image": "LookMedia/2ccf430f67eae4f8266701fcbc21db1491011ddbe95f84985d429c753ac2f174.img",
+      "shot": "reverse-angle",
+      "frame": 81,
+      "imageWidth": 720,
+      "imageHeight": 980,
+      "canvasWidth": 720,
+      "canvasHeight": 1280,
+      "groundY": 0.6000000238418579,
+      "focal": 31.0,
+      "sensor": {
+        "x": 36.0,
+        "y": 24.0
+      },
+      "lower": {
+        "x": -0.2177419513463974,
+        "y": -0.3870968222618103
+      },
+      "upper": {
+        "x": 0.2177419513463974,
+        "y": 0.3870968222618103
+      },
+      "gateFit": "Fill",
+      "cameraPosition": {
+        "x": 0.30000001192092896,
+        "y": 1.899999976158142,
+        "z": -6.0
+      },
+      "cameraRotation": {
+        "x": 0.009408000856637955,
+        "y": -0.007940264418721199,
+        "z": 0.026248879730701447,
+        "w": 0.999579668045044
+      },
+      "feet": [
+        {
+          "actor": "cast-a",
+          "actorName": "砚生",
+          "uv": {
+            "x": 0.25074952840805054,
+            "y": 0.6586748957633972
+          }
+        },
+        {
+          "actor": "cast-b",
+          "actorName": "舟遥",
+          "uv": {
+            "x": 0.6218088269233704,
+            "y": 0.6397253274917603
+          }
+        }
+      ]
+    }
+  ],
+  "look": {
+    "name": "原色",
+    "reference": "",
+    "workflowJson": "",
+    "workflowName": "",
+    "referenceNote": "",
+    "shadow": {
+      "r": 0.23999999463558197,
+      "g": 0.4000000059604645,
+      "b": 0.5299999713897705,
+      "a": 1.0
+    },
+    "highlight": {
+      "r": 0.8799999952316284,
+      "g": 0.6100000143051147,
+      "b": 0.36000001430511475,
+      "a": 1.0
+    },
+    "protectSkin": 0.699999988079071,
+    "atmosphere": 0.0,
+    "airDensity": 0.00800000037997961,
+    "environmentEV": 0.0,
+    "airTint": {
+      "r": 0.550000011920929,
+      "g": 0.6399999856948853,
+      "b": 0.6899999976158142,
+      "a": 1.0
+    },
+    "nodes": []
+  },
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "seed": 17,
+    "hour": 17.0,
+    "intensity": 1.0,
+    "rain": 0.0,
+    "wind": 0.30000001192092896
+  },
+  "stageCues": [],
+  "lamps": [],
+  "props": []
+}

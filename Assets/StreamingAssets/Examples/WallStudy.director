@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "title": "窗边的桌子 · 模块布景",
+  "fps": 24,
+  "duration": 48,
+  "canvasWidth": 1280,
+  "canvasHeight": 720,
+  "pictureSamples": 64,
+  "movieSamples": 64,
+  "rayBounces": 5,
+  "actors": [],
+  "shots": [
+    {
+      "id": "window-cam",
+      "name": "模块窗墙",
+      "target": "",
+      "start": 0,
+      "beginsScene": false,
+      "overrideSceneLook": false,
+      "overrideLook": false,
+      "sceneLook": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "look": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -0.550000011920929,
+            "y": 1.340000033378601,
+            "z": -3.6500000953674316
+          },
+          "aim": {
+            "x": 0.05000000074505806,
+            "y": 1.149999976158142,
+            "z": 1.649999976158142
+          },
+          "focal": 42.0,
+          "focus": 5.340000152587891,
+          "aperture": 8.0,
+          "roll": 0.0,
+          "bezierMove": false,
+          "outHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "inHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "boards": [],
+  "look": {
+    "name": "原色",
+    "reference": "",
+    "workflowJson": "",
+    "workflowName": "",
+    "referenceNote": "",
+    "shadow": {
+      "r": 0.23999999463558197,
+      "g": 0.4000000059604645,
+      "b": 0.5299999713897705,
+      "a": 1.0
+    },
+    "highlight": {
+      "r": 0.8799999952316284,
+      "g": 0.6100000143051147,
+      "b": 0.36000001430511475,
+      "a": 1.0
+    },
+    "protectSkin": 0.699999988079071,
+    "atmosphere": 0.0,
+    "airDensity": 0.00800000037997961,
+    "environmentEV": 0.0,
+    "airTint": {
+      "r": 0.550000011920929,
+      "g": 0.6399999856948853,
+      "b": 0.6899999976158142,
+      "a": 1.0
+    },
+    "nodes": []
+  },
+  "stage": {
+    "set": "Harbor",
+    "weather": "Clear",
+    "seed": 17,
+    "hour": 15.0,
+    "intensity": 1.0,
+    "rain": 0.0,
+    "wind": 0.30000001192092896
+  },
+  "stageCues": [],
+  "lamps": [],
+  "props": [
+    {
+      "id": "floor",
+      "asset": "FloorTile",
+      "name": "靠海的地板",
+      "position": {
+        "x": 0.0,
+        "y": 0.029999999329447746,
+        "z": 1.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
+    },
+    {
+      "id": "watch-window",
+      "asset": "WindowWall",
+      "name": "可换的窗墙",
+      "position": {
+        "x": 0.0,
+        "y": 0.029999999329447746,
+        "z": 2.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
+    },
+    {
+      "id": "right-wall",
+      "asset": "Wall",
+      "name": "右手木墙",
+      "position": {
+        "x": 1.0,
+        "y": 0.029999999329447746,
+        "z": 1.0
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 90.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
+    },
+    {
+      "id": "writing-desk",
+      "asset": "Table",
+      "name": "写字桌",
+      "position": {
+        "x": -0.3400000035762787,
+        "y": 0.029999999329447746,
+        "z": 0.8799999952316284
+      },
+      "rotation": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "scale": {
+        "x": 1.0,
+        "y": 1.0,
+        "z": 1.0
+      }
+    }
+  ]
+}

@@ -1,0 +1,62 @@
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+public sealed partial class DirectorWorkbench
+{
+    readonly Dictionary<string,Texture2D> examplePictures=new Dictionary<string,Texture2D>();
+    int exampleCategory;
+    readonly string[] categories={"剧情与表演","数字艺术","布景与交互"};
+    readonly string[][] exampleIds={
+        new[]{"HarborLetter","PairedCast","MotionTiming","BoardStudy"},
+        new[]{"AntiqueCamera","PainterPortrait"},
+        new[]{"Tidewatch","RainShelter","WallStudy","PropPhysics","TwoHands"}
+    };
+    readonly string[][] exampleTitles={
+        new[]{"海港来信 · 三镜对话","同系角色 · 双人对戏","蓄力与释放 · 动作曲线","两幅分镜 · 从脚点走位"},
+        new[]{"旧相机 · 黄铜与皮腔","灯下的绘师 · 竖幅"},
+        new[]{"岸边候潮 · 海港外景","雨中木屋 · 室内","窗边的桌子 · 模块布景","桌边落物与推箱","伸手与交接"}
+    };
+
+    Texture2D ExamplePicture(string id)
+    {
+        if(examplePictures.TryGetValue(id,out var value))return value;
+        string file=Path.Combine(Application.streamingAssetsPath,"Examples","Previews",id+".jpg");
+        if(File.Exists(file)){
+            value=new Texture2D(2,2,TextureFormat.RGB24,false);
+            if(!value.LoadImage(File.ReadAllBytes(file),true)){Destroy(value);value=null;}
+        }
+        examplePictures[id]=value;
+        return value;
+    }
+
+    void CloseExamplePictures()
+    {
+        foreach(var pic in examplePictures.Values)if(pic!=null)Destroy(pic);
+        examplePictures.Clear();
+    }
+
+    void ExampleDialog()
+    {
+        float width=Mathf.Min(800,m_Width-60);
+        float card=(width-48)/3;
+        float photo=card*200/360;
+        float block=photo+34;
+        var r=new Rect((m_Width-width)/2,(m_Height-120-block*2)/2,width,120+block*2);
+        Surface(r);
+        Text(new Rect(r.x+16,r.y+8,r.width-150,35),"从示例开始",m_Skin.Heading);
+        if(B(new Rect(r.xMax-84,r.y+8,68,29),"关闭"))m_Modal=Modal.None;
+        var tabs=new Rect(r.x+16,r.y+51,r.width-32,29);
+        for(int i=0;i<categories.Length;i++)if(B(Part(tabs,i,categories.Length),categories[i],exampleCategory==i))exampleCategory=i;
+        for(int i=0;i<exampleIds[exampleCategory].Length;i++){
+            string id=exampleIds[exampleCategory][i],title=exampleTitles[exampleCategory][i];
+            float x=r.x+16+(i%3)*(card+8),y=r.y+96+(i/3)*(block+8);
+            var pic=new Rect(x,y,card,photo);
+            var texture=ExamplePicture(id);
+            if(texture!=null)GUI.DrawTexture(pic,texture,ScaleMode.ScaleToFit);
+            if(GUI.Button(pic,GUIContent.none,GUIStyle.none)||B(new Rect(x,pic.yMax,card,29),title)){
+                m_Modal=Modal.None;m_App.OpenExample(id);Select(View.Project);m_LeftTab="片场";
+            }
+        }
+    }
+}

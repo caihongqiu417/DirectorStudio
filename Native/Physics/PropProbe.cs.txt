@@ -1,0 +1,113 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+
+// 用实际 SET 桌/箱网格、Knight 的导演走位和私有 PhysX 求解器，通过正式 Player 入口烘焙。
+public sealed class PropProbe : MonoBehaviour
+{
+    [Serializable] class Record {
+        public string status,error,device;
+        public float tableTop,boxBottom,meshBottom,baselineDisplacement,pushedDisplacement,rotationChange,reversePositionError,reverseDegrees;
+        public int tableFirstFrame,actorFirstFrame,samples,substeps;
+        public bool isolated,cancelKeptOld,failureKeptOld,staleWhenActorMoved,reopened,undoRestores,shapeMatchesScale,scannedSphere,beforeStartResetsCollider;
+    }
+    Record r=new Record();DirectorApp app;SetDesigner set;string folder;
+    void Require(bool ok,string what){if(!ok)throw new Exception(what+" / "+app.Status);}
+    IEnumerator Start()
+    {
+        folder=Environment.GetEnvironmentVariable("DIRECTOR_PHYSICS_QA");Directory.CreateDirectory(folder);
+        r.device=Application.unityVersion+" / "+SystemInfo.graphicsDeviceName;var run=Verify();
+        while(true){
+            bool next=false;try{next=run.MoveNext();}catch(Exception e){r.error=e.ToString();Debug.LogException(e);}
+            if(!next)break;yield return run.Current;
+        }
+        r.status=string.IsNullOrEmpty(r.error)?"PASS":"FAIL";
+        File.WriteAllText(Path.Combine(folder,"physics-player.json"),JsonUtility.ToJson(r,true));
+        if(r.status=="PASS"){
+            app.Seek(21);
+            var ui=app.GetComponent<DirectorWorkbench>();var flags=BindingFlags.NonPublic|BindingFlags.Instance;
+            var view=typeof(DirectorWorkbench).GetField("m_View",flags);
+            view.SetValue(ui,Enum.Parse(view.FieldType,"Prop"));
+            typeof(DirectorWorkbench).GetField("m_Prop",flags).SetValue(ui,"push");
+            yield return new WaitForSecondsRealtime(4f);
+            while(!UnityEngine.Rendering.SplashScreen.isFinished)yield return null;
+            typeof(DirectorWorkbench).GetField("m_RightScroll",flags).SetValue(ui,new Vector2(0,488));
+            for(int i=0;i<6;i++)yield return null;
+            yield return new WaitForEndOfFrame();
+            var image=ScreenCapture.CaptureScreenshotAsTexture();
+            File.WriteAllBytes(Path.Combine(folder,"碰撞范围.png"),image.EncodeToPNG());Destroy(image);
+        }
+        Application.Quit(r.status=="PASS"?0:1);
+    }
+    IEnumerator Verify()
+    {
+        app=gameObject.AddComponent<DirectorApp>();set=app.GetComponent<SetDesigner>();
+        var table=new StageProp{id="table",name="木桌",asset="Table"};
+        var drop=new StageProp{id="drop",name="落桌木箱",position=new Vector3(0,2.4f,0),scale=new Vector3(.42f,.51f,.49f),
+            physics=new PropPhysicsSettings{enabled=true,start=6,end=110,mass=2.4f}};
+        app.Edit("布置落桌测试",()=>{
+            app.Project.props.Add(table);app.Project.props.Add(drop);
+            app.Project.shots.Add(new FilmShot{id="action-camera",name="推箱 · 观察机位",
+                keys={new CameraKey{position=new Vector3(7.5f,2.6f,-4.9f),aim=new Vector3(3.75f,.77f,0),focal=34}}});
+        });
+        var baseSize=set.PropTransform(drop.id).GetComponent<BoxCollider>().size;
+        var box=PropPhysics.Shape(drop,set);
+        r.shapeMatchesScale=Vector3.Distance(Vector3.Scale(baseSize,drop.scale),box.size)<.000001f;
+        app.Seek(60);var original=set.PropTransform(drop.id).position;
+        app.BakeProp(drop);r.isolated=Vector3.Distance(set.PropTransform(drop.id).position,original)<.000001f&&drop.bake==null;
+        while(app.BakingProp)yield return null;
+        Require(drop.bake?.poses!=null,"未取得落桌烘焙");r.samples=drop.bake.poses.Length;r.substeps=drop.bake.substeps;
+        var contact=drop.bake.hits.FindIndex(h=>h.other=="prop:table");Require(contact>=0,"没有真实桌面接触事件");
+        r.tableFirstFrame=drop.bake.hits[contact].frame;
+        app.Seek(110);var rest=set.PropTransform(drop.id);
+        r.tableTop=set.PropTransform(table.id).GetComponent<BoxCollider>().bounds.max.y;r.boxBottom=rest.GetComponent<BoxCollider>().bounds.min.y;
+        r.meshBottom=rest.GetComponentsInChildren<MeshFilter>().Min(mesh=>mesh.sharedMesh.vertices.Min(v=>mesh.transform.TransformPoint(v).y));
+        Require(Mathf.Abs(r.boxBottom-r.tableTop)<.02f&&Mathf.Abs(r.meshBottom-r.tableTop)<.02f&&r.tableFirstFrame>6,"落桌高度不符");
+        app.Seek(3);var authored=drop.position.y+box.min.y;
+        r.beforeStartResetsCollider=Mathf.Abs(rest.GetComponent<BoxCollider>().bounds.min.y-authored)<.00001f;
+        Require(r.beforeStartResetsCollider,"倒拖到烘焙前的主片场碰撞没有随可见道具复位");
+        app.Undo();r.undoRestores=app.Project.props.Find(x=>x.id=="drop").bake?.poses==null||app.Project.props.Find(x=>x.id=="drop").bake.poses.Length==0;
+        app.Redo();drop=app.Project.props.Find(x=>x.id=="drop");
+        string old=JsonUtility.ToJson(drop.bake);
+        app.BakeProp(drop);app.CancelPropBake();r.cancelKeptOld=JsonUtility.ToJson(drop.bake)==old;
+        float height=drop.physics.actorHeight;app.Edit("测试无效胶囊",()=>drop.physics.actorHeight=.05f);
+        app.BakeProp(drop);r.failureKeptOld=!app.BakingProp&&JsonUtility.ToJson(drop.bake)==old;app.Undo();
+        drop=app.Project.props.Find(x=>x.id=="drop");
+
+        var push=new StageProp{id="push",name="被推动的木箱",position=new Vector3(4,.18f,0),rotation=new Vector3(2,21,4),
+            scale=new Vector3(.74f,.74f,.74f),physics=new PropPhysicsSettings{enabled=true,start=0,end=84,mass=1.3f}};
+        app.Edit("布置空场对照",()=>app.Project.props.Add(push));
+        app.BakeProp(push);while(app.BakingProp)yield return null;Require(push.bake!=null,"空场烘焙失败");
+        r.baselineDisplacement=push.bake.poses.Last().position.x-push.position.x;
+        var actor=new CastActor{id="actorA",name="推箱演员",asset="Knight",position=new Vector3(2,0,-.1f),
+            path={new MoveKey{frame=0,position=new Vector3(2,0,-.1f)},new MoveKey{frame=54,position=new Vector3(6.1f,0,-.1f)}}};
+        app.Edit("添加经过道具的演员",()=>app.Project.actors.Add(actor));r.staleWhenActorMoved=push.bake.input!=PropPhysics.Input(app.Project,push);
+        app.BakeProp(push);while(app.BakingProp)yield return null;
+        contact=push.bake.hits.FindIndex(h=>h.other=="actor:actorA");Require(contact>=0,"没有演员碰撞");
+        r.actorFirstFrame=push.bake.hits[contact].frame;
+        r.pushedDisplacement=push.bake.poses.Last().position.x-push.position.x;
+        r.rotationChange=push.bake.poses.Max(p=>Quaternion.Angle(p.rotation,Quaternion.Euler(push.rotation)));
+        Require(r.pushedDisplacement>r.baselineDisplacement+.55f,"演员未明显推动道具");
+        var sphere=new StageProp{id="ball",name="球形碰撞测试",position=new Vector3(-2,1.8f,0),
+            scale=Vector3.one*.49f,physics=new PropPhysicsSettings{enabled=true,sphere=true,start=4,end=73,mass=.8f,groundY=.37f,velocity=new Vector3(1.4f,0,0)}};
+        app.Edit("设置滚动用球形碰撞",()=>app.Project.props.Add(sphere));app.BakeProp(sphere);
+        while(app.BakingProp)yield return null;Require(sphere.bake?.poses!=null,"球形烘焙失败");
+        var ss=PropPhysics.Shape(sphere,set);var last=sphere.bake.poses.Last();
+        var ballBottom=(last.position+last.rotation*ss.center).y-PropPhysics.Radius(ss);
+        r.scannedSphere=sphere.bake.hits.Any(h=>h.other=="ground")&&Mathf.Abs(ballBottom-sphere.physics.groundY)<.02f&&last.position.x>sphere.position.x+.2f;
+        app.BakeProp(drop);while(app.BakingProp)yield return null;
+        app.BakeProp(push);while(app.BakingProp)yield return null;
+        var projectFile=Path.Combine(folder,"落桌与推箱.director");app.SavePath(projectFile);
+        Require(File.Exists(projectFile),"未保存工程");string saved=JsonUtility.ToJson(push.bake);app.NewProject();app.OpenPath(projectFile);
+        var reopened=app.Project.props.Find(x=>x.id=="push");r.reopened=saved==JsonUtility.ToJson(reopened.bake);
+        foreach(int frame in new[]{84,3,43,17,54,1,84,9,39,74}){
+            app.Seek(frame);var root=set.PropTransform(reopened.id);var sample=reopened.bake.poses[frame];
+            r.reversePositionError=Mathf.Max(r.reversePositionError,Vector3.Distance(root.position,sample.position));
+            r.reverseDegrees=Mathf.Max(r.reverseDegrees,Quaternion.Angle(root.rotation,sample.rotation));
+        }
+        Require(r.isolated&&r.shapeMatchesScale&&r.undoRestores&&r.cancelKeptOld&&r.failureKeptOld&&r.staleWhenActorMoved&&r.reopened&&r.scannedSphere&&r.reversePositionError<.00001f&&r.reverseDegrees<.06f,"重开/倒拖/保持旧解检查失败");
+    }
+}

@@ -8,9 +8,12 @@ public class DirectorProject
     public int version = 1;
     public string title = "未命名作品";
     public int fps = 24, duration = 240;
+    public float shutterAngle;
+    public int textureDetail=1024;
     public int canvasWidth=1280,canvasHeight=720,pictureSamples=64,movieSamples=64,rayBounces=5;
     public float Aspect => (float)Math.Max(1,canvasWidth)/Math.Max(1,canvasHeight);
     public List<CastActor> actors = new List<CastActor>();
+    public List<ImportedActorSettings> importedCast=new List<ImportedActorSettings>();
     public List<FilmShot> shots = new List<FilmShot>();
     public List<DialogueCue> dialogue = new List<DialogueCue>();
     public List<ConceptBoard> boards = new List<ConceptBoard>();
@@ -29,6 +32,8 @@ public class DirectorProject
 
     public List<StudioLamp> lamps=new List<StudioLamp>();
     public List<StageProp> props = new List<StageProp>();
+    public List<HandContactKey> contacts = new List<HandContactKey>();
+    public List<PropHandoff> handoffs = new List<PropHandoff>();
 
     public FilmShot ShotAt(int frame)
     {
@@ -75,6 +80,7 @@ public class CastActor
     public List<ActionCue> actions = new List<ActionCue>();
     public List<FaceKey> face = new List<FaceKey>();
     public List<ActorPoseKey> poses = new List<ActorPoseKey>();
+    public ActorPortraitSettings portrait;
 }
 
 [Serializable]
@@ -87,11 +93,13 @@ public class ActionCue
     public string clip = "Idle";
     public float speed = 1, sourceSeconds;
     public bool upperBody;
+    public List<ActionTimingPoint> timing=new List<ActionTimingPoint>();
 }
 
 [Serializable]
 public class FaceKey
 {
+    public List<SourceShapeWeight> sourceShapes=new List<SourceShapeWeight>();
     public int frame;
     public float smile, brow, blink, mouth;
     public string lookAt = "";
@@ -119,6 +127,8 @@ public class CameraKey
     public float focal = 40, focus = 6, aperture = 5.6f, roll;
     public bool bezierMove;
     public Vector3 outHandle,inHandle;
+    // 跟踪演员时，相对演员瞄准点的世界空间偏移（米）。
+    public Vector3 targetOffset;
     public bool ease = true;
 }
 
@@ -142,6 +152,9 @@ public class StageProp
 {
     public string id = "", asset = "Crate", name = "道具";
     public Vector3 position, rotation, scale = Vector3.one;
+    public List<PropFinish> finishes=new List<PropFinish>();
+    public PropPhysicsSettings physics;
+    public PropPhysicsBake bake;
 }
 
 [Serializable]

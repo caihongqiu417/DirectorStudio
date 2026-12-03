@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
-    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose }
+    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Contact }
     sealed class Grip
     {
         internal Track type;
@@ -29,7 +29,8 @@ public sealed partial class DirectorWorkbench
         if(B(new Rect(top.xMax-82,top.y,82,top.height),"＋ 对白"))AddDialogue();
         int labelWidth=64;float ry=top.yMax+5;
         m_TrackArea=new Rect(m_Time.x+labelWidth,ry,m_Time.width-labelWidth-9,m_Time.yMax-ry-5);
-        float line=Mathf.Min(28,(m_TrackArea.height-21)/7f);
+        int rowCount=m_Tab=="接触" || (P.contacts?.Count??0)>0 || (P.handoffs?.Count??0)>0?8:7;
+        float line=Mathf.Min(28,(m_TrackArea.height-21)/rowCount);
         m_TrackControl=GUIUtility.GetControlID(158814,FocusType.Passive);
         Text(new Rect(m_Time.x+7,ry,labelWidth-6,19),"场次帧",m_Skin.Small);
         Fill(new Rect(m_TrackArea.x,ry,m_TrackArea.width,20),DirectorWorkbenchSkin.Well);
@@ -39,12 +40,13 @@ public sealed partial class DirectorWorkbench
         Rect ruler=new Rect(m_TrackArea.x,ry,m_TrackArea.width,20);
         if(GUI.enabled&&Down(ruler)){m_Grip=new Grip{type=Track.Ruler};GUI.FocusControl(null);m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}
         var shots=P.shots.OrderBy(s=>s.start).ToArray();var a=Actor??P.actors.FirstOrDefault();
-        string[] names={"镜头","机位","走位","动作","对白","布景","姿势"};
-        for(int i=0;i<7;i++){
+        string[] names={"镜头","机位","走位","动作","对白","布景","姿势","接触"};
+        for(int i=0;i<rowCount;i++){
             var lane=new Rect(m_TrackArea.x,ry+21+i*line,m_TrackArea.width,line-2);
             Fill(lane,i%2==0?DirectorWorkbenchSkin.Well:DirectorWorkbenchSkin.Background);
             Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),names[i],m_Skin.Small);
             if(i==6)DrawPoseLane(lane,a);
+            if(i==7)DrawContactLane(lane,a);
             if(i==0){for(int j=0;j<shots.Length;j++){var s=shots[j];int end=j+1<shots.Length?shots[j+1].start:P.duration;
                 var r=Bar(lane,s.start,end);Color col=m_View==View.Shot&&s==Shot?DirectorWorkbenchSkin.Active:ShotColor;
                 Segment(r,s.name,col);

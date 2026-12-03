@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 public sealed partial class SetDesigner
 {
@@ -9,6 +9,7 @@ public sealed partial class SetDesigner
             case "Crate": Crate(g,Vector3.zero,1f);break;
             case "Bench": Bench(g,Vector3.zero,1);break;
             case "Boat": Boat(g,Vector3.zero,0,1,true);break;
+            case "Wall":case "WindowWall":case "WindowShutters":case "FloorTile":case "Table":ModularPiece(g,asset);break;
         }
     }
 

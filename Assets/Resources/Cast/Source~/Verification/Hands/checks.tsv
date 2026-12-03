@@ -1,0 +1,23 @@
+case	actor	frame	status	errorMetres	owner	upperArmLengthChange	foreArmLengthChange	gripDistance
+table	HarborScholar	8	手部接触	0.0000004	-	0.0000000	0.0000002	-
+palm-surface	HarborScholar	8	掌心朝下角差 0.00000 度	-	-	-	-	-
+window-replacement	HarborScholar	8	窗台高度差 0.12000	0.0000004	-	-	-	-
+other-hand	HarborScholar	8	手部接触	0.0000005	-	-	-	-
+far-table	HarborScholar	8	手部接触	2.7120840	-	-	-	-
+pass	HarborScholar	20	交接前	0.0000004	giver	-	-	0.0000000
+pass	HarborScholar	27	已交接	0.0000004	receiver	-	-	0.0000000
+pass	HarborScholar	45	已交接	0.0000004	receiver	-	-	0.0000000
+pass	HarborScholar	27	已交接	0.0000004	receiver	-	-	0.0000000
+rejected-pass	HarborScholar	39	超过手臂可达范围	3.2128220	giver	-	-	-
+second-transfer	HarborScholar	45	已交接; 当前持有人不是指定给出者	0.0000004	giver	-	-	-
+table	Sakurada	8	手部接触	0.0000004	-	0.0000000	0.0000002	-
+palm-surface	Sakurada	8	掌心朝下角差 0.00000 度	-	-	-	-	-
+window-replacement	Sakurada	8	窗台高度差 0.12000	0.0000004	-	-	-	-
+other-hand	Sakurada	8	手部接触	0.0000002	-	-	-	-
+far-table	Sakurada	8	手部接触	2.7120840	-	-	-	-
+pass	Sakurada	20	交接前	0.0000004	giver	-	-	0.0000000
+pass	Sakurada	27	已交接	0.0000004	receiver	-	-	0.0000000
+pass	Sakurada	45	已交接	0.0000004	receiver	-	-	0.0000000
+pass	Sakurada	27	已交接	0.0000004	receiver	-	-	0.0000000
+rejected-pass	Sakurada	39	超过手臂可达范围	3.1909500	giver	-	-	-
+second-transfer	Sakurada	45	已交接; 当前持有人不是指定给出者	0.0000003	giver	-	-	-

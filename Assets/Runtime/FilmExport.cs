@@ -77,6 +77,19 @@ internal sealed class FilmExport : IDisposable
     internal void Finish(DirectorProject doc)
     {
         int result = FilmClose(writer); writer = IntPtr.Zero; Check(result);
+        string captions=Captions(doc);
+        string subtitle = Path.ChangeExtension(final, ".srt");
+        if (File.Exists(final)) File.Replace(temporary, final, null); else File.Move(temporary, final);
+        if (captions.Length > 0)
+        {
+            string basename = Path.Combine(Path.GetDirectoryName(final),Path.GetFileNameWithoutExtension(final));
+            for (int n=2;File.Exists(subtitle);n++) subtitle=basename+"-"+n+".srt";
+            File.WriteAllText(subtitle, captions, new UTF8Encoding(true));
+        }
+    }
+
+    internal static string Captions(DirectorProject doc)
+    {
         var captions = new StringBuilder();
         var ordered = doc.dialogue.FindAll(c => !string.IsNullOrWhiteSpace(c.text) && c.start < doc.duration && c.length > 0);
         ordered.Sort((a,b) => a.start.CompareTo(b.start));
@@ -88,14 +101,7 @@ internal sealed class FilmExport : IDisposable
             captions.AppendLine(c.text);
             captions.AppendLine();
         }
-        string subtitle = Path.ChangeExtension(final, ".srt");
-        if (File.Exists(final)) File.Replace(temporary, final, null); else File.Move(temporary, final);
-        if (captions.Length > 0)
-        {
-            string basename = Path.Combine(Path.GetDirectoryName(final),Path.GetFileNameWithoutExtension(final));
-            for (int n=2;File.Exists(subtitle);n++) subtitle=basename+"-"+n+".srt";
-            File.WriteAllText(subtitle, captions.ToString(), new UTF8Encoding(true));
-        }
+        return captions.ToString();
     }
 
     private static string TimeCode(long frame, int fps)

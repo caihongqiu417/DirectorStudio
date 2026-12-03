@@ -11,7 +11,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     public StagePlayback Stage { get; private set; }
     public string Status { get; private set; } = "";
     public string ProjectPath { get; private set; }
-    public bool Exporting => output != null;
+    public bool Exporting => output != null || master!=null;
     public int ExportWidth = 1280, ExportHeight = 720;
 
     private StudioLighting studioLighting;
@@ -51,7 +51,7 @@ public sealed partial class DirectorApp : MonoBehaviour
         }
         for (int i=1;i+2<args.Length;i++)
         {
-            if (args[i] != "--render" && args[i]!="--trace-movie" && args[i]!="--trace-still") continue;
+            if (args[i] != "--render" && args[i]!="--trace-movie" && args[i]!="--trace-still" && args[i]!="--exr-sequence") continue;
             commandRender=true;
             string source=Path.GetFullPath(args[i+1]);
             if (!string.Equals(ProjectPath,source,StringComparison.OrdinalIgnoreCase))
@@ -74,6 +74,7 @@ public sealed partial class DirectorApp : MonoBehaviour
                 StillHeight=ExportHeight=Mathf.Clamp(h,64,8192)/2*2;
             if(args[i]=="--trace-still"){commandStill=true;TraceStillTo(args[i+2],StillWidth,StillHeight);}
             else if(args[i]=="--trace-movie")ExportTracedPath(args[i+2]);
+            else if(args[i]=="--exr-sequence")ExportMasterPath(args[i+2]);
             else ExportPath(args[i+2]);
             if (!Exporting&&!Tracing) { Debug.LogError(Status); Application.Quit(3); }
             return;
@@ -224,6 +225,7 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     private void Restore(string snapshot)
     {
+        CancelModelImport();
         Project=JsonUtility.FromJson<DirectorProject>(snapshot);
         UseProjectCanvas();
         Stage.Prepare(Project); Evaluate();
@@ -232,7 +234,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void SetProject(DirectorProject project,string path)
     {
         StopPlayback();
-        InvalidateTrace(); CancelLookJob(); referenceKey=null;
+        InvalidateTrace(); CancelLookJob(); CancelModelImport(); referenceKey=null;
         audioPlayer.Clear(); undo.Clear(); redo.Clear();
         dirty=draftPending=false; beforeGesture=null;
         Project=project; ProjectPath=path; Frame=0;
@@ -283,7 +285,9 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void EvaluateScene(DirectorProject doc,int frame)
     {
         scenery.Evaluate(doc,frame);
-        Stage.Evaluate(doc,frame);
+        EvaluateFinishes(doc);
+        PropPhysics.Apply(doc,frame,scenery);
+        Stage.Evaluate(doc,frame,scenery.PropTransform,scenery.TryGetContactAnchor);
         studioLighting.Evaluate(doc,frame);
         filmStyle.SelectLook(doc.LookAt(frame));
     }
@@ -291,8 +295,9 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void Update()
     {
         if (picker.Open) Run(picker.Poll);
-        PollLook();
+        PollLook(); PollModel();
         if (Tracing) { Run(AdvanceTrace); return; }
+        if (master!=null) { Run(AdvanceMaster); return; }
         if (Exporting) { Run(WriteOutputFrame); return; }
         if (draftPending && Time.realtimeSinceStartupAsDouble>draftTime)
         {
@@ -344,6 +349,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     public void CancelExport()
     {
         if (!Exporting) return;
+        if(master!=null){EndMaster("已暂停母版，已写完整的帧可续算。");return;}
         if(tracedMovie)CancelTrace();else FinishOutput(); Status="已取消导出";
     }
 
@@ -365,7 +371,8 @@ public sealed partial class DirectorApp : MonoBehaviour
         try { operation(); }
         catch(Exception e)
         {
-            if (Tracing) CancelTrace();
+            if(master!=null)EndMaster("母版已暂停");
+            else if (Tracing) CancelTrace();
             if (Exporting) FinishOutput();
             Status=e.Message; Debug.LogWarning("导演片场　"+e.Message);
             if(commandRender) Application.Quit(3);
@@ -373,7 +380,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     }
     private void OnApplicationQuit()
     {
-        picker.Dispose(); CancelTrace(); CancelLookJob(); DirectorDenoiser.Release();
+        picker.Dispose(); CancelModelImport(); CancelTrace(); CancelLookJob(); DirectorDenoiser.Release();
         if (output!=null) { output.Dispose(); output=null; }
         if (dirty) Run(() => ProjectFiles.Save(Project,ProjectFiles.Draft,ProjectPath));
     }

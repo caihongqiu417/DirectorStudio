@@ -20,6 +20,14 @@ HarborScholar 与领航人共用 MakeHuman 1.3.0 的 CC0 美术数据和本项�
 
 从 Source~ 中用 Blender 执行 harbor_mesh.py 并以 HarborScholar 为末尾参数，它会调用 scholar_cloth.py。用 Python 运行 scholar_weave.py 完成底色和法线，再以同一演员名在 Blender 执行 convert.py。此模型在独立 Windows Player 读取到 29,951 个顶点、24 个蒙皮网格、13 个材质、163 骨、四条面部控制、八段动作和 163 个动作匹配候选源帧。验证的双人原图、单人实拍、同机位工程、运行脚本和求值数据均在 Source~/Verification/HarborPair。
 
+## 姿势、接触和交接
+
+在演员的“姿势”页选“在当前帧定姿”。选择骨盆、脊柱、胸椎、颈、头或四肢关节，填局部转角，再设峰值权重和淡入、保持、淡出的帧数。列表只显示当前模型能映射到的真实关节。角度以角色绑定姿态校准到角色右、上、前轴，然后随当前关节运动。片场先采样原动画，再叠加姿势，随后计算眼神与手部接触。形态键仍按表情轨独立求值。两种实际骨架的动作叠加、倒拖、恢复和新工程重放可查 Source~/Verification/Poses。
+
+演员的“接触”页可选择左右手、独立道具的具名表面接点或另一位演员的手。给道具勾选“掌心贴向表面”，腕部还会按表面法线旋转。窗口列出接触区间、当前目标和掌心误差。双骨 IK 按这名演员的实际肩、肘、掌心求解，超出臂长时手停在可达位置。带明确手指关节的骨架用指根校准掌心，其他骨架用腕与前臂估算。系统没有布置手指抓握，也没有全身平衡或身体间碰撞求解。
+
+“道具交接”设置给出者、接收者及其左右手、道具、持有起止帧和交换帧。两只手可握同一个局部点，也可分别握物体两侧。片场在交换帧实算两只手，测量握点对齐后的距离；超出臂长或误差超过容差时保留原持有人。持有期间道具跟随手掌的位置，朝向保留首次持有时的作者或烘焙旋转；结束帧之后恢复布景或物理烘焙轨。新打开作品直接跳到交换后的帧，仍会回算当时能否交付。Source~/Verification/Hands 保存了两个演员组合、同一窗台换件、目标移远、连续交接和倒拖的实测数据。
+
 ## Sakurada Fumiriya 与 Sendagaya Shino
 
 两名角色的原始造型和模型由 pixiv 的 VRoid Project 制作。作者分别将 Sakurada Fumiriya 和 Sendagaya Shino 指定为 CC0，允许编辑和再分发。片场接入的是着衣的人形游戏角色，有脸、身体、头发、服装和分开的眼部材质。两位演员均按原造型呈现。[Sakurada 原作者说明](https://vroid.pixiv.help/hc/en-us/articles/360014788554-Sakurada-Fumiriya) · [Shino 原作者说明](https://vroid.pixiv.help/hc/en-us/articles/360013482714-Sendagaya-Shino) · [带 VRM 下载的再发行记录](https://opengameart.org/content/vroid-studio-cc0-models)
@@ -49,3 +57,9 @@ Knight 和 Mage 来自 Kay Lousberg 的 KayKit Adventurers Character Pack 1.0。
 PrepareActors.Run 导入 FBX 的 Generic 骨架，显式绑定色板贴图，选出文件自带的待机、行走、跑步、互动、坐卧和跳跃片段。工作台用米和场次帧控制根的位置，AnimationClipPlayable 按动作源时间采样蒙皮。上半身轨通过 AvatarMask 覆盖脊柱以上骨骼。眼睛、嘴部等面部通道按演员的实际资源显示。
 
 Puppet 是片场原创头像与 KayKit 骑士衣身合成的独立选角。PrepareActors.BuildHead 生成头部、耳、五官和头发网格，把微笑、抬眉、眨眼和张口写成四个 Unity BlendShape。头像随头骨运动，表情时间线在身体动作完成求值后写入形态键。此处的场景材质和深度景深是为 Built-in 管线制作的预览实现。
+
+## 两名海港演员的特写材质
+
+开发时从 MakeHuman high-poly 眼球读取了分离的内外网格和两眼的实际纹理区域。片场的眼表材质在外层表面计算介质高光，并用折射方向在有深度的虹膜平面取色。导演可调整虹膜深度（毫米）和表面粗糙度。皮肤细节控制的是由角色原始 2048 像素色图高频成分生成的法线，未测量毛孔几何，也没有实现皮下散射。两位演员的渲染控制只写各实例的皮肤和眼睛材质。[MakeHuman 素材说明](https://download.makehumancommunity.org/mpfb/docs/materials/overview.html) [Disney 眼部结构测量研究](https://studios.disneyresearch.com/2014/11/19/high-quality-capture-of-eyes/)
+
+Source~/Verification/Eyes 保留独立 Windows Player 的 13 组同机位光栅实拍和测量脚本。正面切换眼表时，600×400 图上有 1,052 个像素至少一个色通道的差值超过 3/255，改变皮肤法线强度时为 5,491 个像素。左右转头每步 1.5°，固定眼区相邻帧的眼表差分平均变动 1.96–2.12 个 8 位色值。该数值含转头带来的高光位移，适用于这组灯光和画幅。

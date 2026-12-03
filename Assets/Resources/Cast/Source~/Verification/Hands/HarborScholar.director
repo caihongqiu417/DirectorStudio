@@ -1,0 +1,240 @@
+{
+    "version": 1,
+    "title": "手部接触 HarborScholar",
+    "fps": 24,
+    "duration": 64,
+    "actors": [
+        {
+            "id": "giver",
+            "name": "领航人",
+            "asset": "HarborPilot",
+            "position": {
+                "x": -0.23000000417232514,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "yaw": 56.0,
+            "motionMatching": false,
+            "path": [],
+            "actions": [
+                {
+                    "start": 0,
+                    "length": 64,
+                    "blend": 0,
+                    "clip": "Idle",
+                    "speed": 0.0,
+                    "sourceSeconds": 0.2800000011920929,
+                    "upperBody": false
+                }
+            ],
+            "face": [],
+            "poses": []
+        },
+        {
+            "id": "receiver",
+            "name": "接收人",
+            "asset": "HarborScholar",
+            "position": {
+                "x": 0.25999999046325686,
+                "y": 0.0,
+                "z": 0.014999999664723874
+            },
+            "yaw": -57.0,
+            "motionMatching": false,
+            "path": [],
+            "actions": [
+                {
+                    "start": 0,
+                    "length": 64,
+                    "blend": 0,
+                    "clip": "Idle",
+                    "speed": 0.0,
+                    "sourceSeconds": 0.2800000011920929,
+                    "upperBody": false
+                }
+            ],
+            "face": [],
+            "poses": []
+        }
+    ],
+    "shots": [
+        {
+            "id": "coverage",
+            "name": "镜头",
+            "target": "",
+            "start": 0,
+            "keys": [
+                {
+                    "frame": 0,
+                    "position": {
+                        "x": 0.11999999731779099,
+                        "y": 1.1799999475479127,
+                        "z": 2.8499999046325685
+                    },
+                    "aim": {
+                        "x": 0.0,
+                        "y": 1.0499999523162842,
+                        "z": 0.0
+                    },
+                    "focal": 49.0,
+                    "focus": 2.8499999046325685,
+                    "aperture": 11.0,
+                    "roll": 0.0,
+                    "bezierMove": false,
+                    "outHandle": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "inHandle": {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 0.0
+                    },
+                    "ease": true
+                }
+            ]
+        }
+    ],
+    "dialogue": [],
+    "stage": {
+        "set": "Studio",
+        "weather": "Clear",
+        "seed": 17,
+        "hour": 17.0,
+        "intensity": 1.0,
+        "rain": 0.0,
+        "wind": 0.30000001192092898
+    },
+    "stageCues": [],
+    "props": [
+        {
+            "id": "table",
+            "asset": "Table",
+            "name": "桌",
+            "physics": {
+                "enabled": false,
+                "sphere": false,
+                "start": 0,
+                "end": 0,
+                "mass": 1.0,
+                "groundY": 0.0,
+                "actorRadius": 0.30000001192092898,
+                "actorHeight": 1.7000000476837159,
+                "velocity": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "bake": {
+                "start": 0,
+                "substeps": 0,
+                "input": "",
+                "poses": [],
+                "hits": []
+            },
+            "position": {
+                "x": 0.13969330489635468,
+                "y": 0.2819814682006836,
+                "z": 0.3346841335296631
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            }
+        },
+        {
+            "id": "parcel",
+            "asset": "Crate",
+            "name": "交接的小盒",
+            "physics": {
+                "enabled": false,
+                "sphere": false,
+                "start": 0,
+                "end": 0,
+                "mass": 1.0,
+                "groundY": 0.0,
+                "actorRadius": 0.30000001192092898,
+                "actorHeight": 1.7000000476837159,
+                "velocity": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                }
+            },
+            "bake": {
+                "start": 0,
+                "substeps": 0,
+                "input": "",
+                "poses": [],
+                "hits": []
+            },
+            "position": {
+                "x": -0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.10000000149011612
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "scale": {
+                "x": 0.11999999731779099,
+                "y": 0.11999999731779099,
+                "z": 0.11999999731779099
+            }
+        }
+    ],
+    "contacts": [
+        {
+            "id": "touch",
+            "actor": "giver",
+            "hand": "Right",
+            "target": "table",
+            "socket": "Tabletop",
+            "targetHand": "Left",
+            "actorTarget": false,
+            "orientToSurface": true,
+            "start": 0,
+            "fadeIn": 6,
+            "hold": 5,
+            "fadeOut": 4,
+            "weight": 1.0
+        }
+    ],
+    "handoffs": [
+        {
+            "id": "pass",
+            "prop": "parcel",
+            "giver": "giver",
+            "giverHand": "Right",
+            "receiver": "receiver",
+            "receiverHand": "Left",
+            "carryStart": 15,
+            "frame": 27,
+            "carryEnd": 49,
+            "approach": 7,
+            "release": 8,
+            "tolerance": 0.014999999664723874,
+            "gripLocal": {
+                "x": -0.33000001311302187,
+                "y": 0.10000000149011612,
+                "z": 0.0
+            },
+            "separateGrips": true,
+            "receiverGripLocal": {
+                "x": 0.33000001311302187,
+                "y": 0.10000000149011612,
+                "z": 0.0
+            }
+        }
+    ]
+}

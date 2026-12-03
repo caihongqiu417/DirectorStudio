@@ -73,6 +73,7 @@ internal static class ProjectFiles
             doc.stage == null || doc.shots == null || doc.actors == null || doc.props == null || doc.dialogue == null)
             throw new InvalidDataException("此文件缺少工程字段，或使用了不支持的版本。");
         if(doc.canvasWidth<=0 || doc.canvasHeight<=0){doc.canvasWidth=1280;doc.canvasHeight=720;}
+        if(doc.textureDetail<=0)doc.textureDetail=1024;
         if(doc.pictureSamples<1)doc.pictureSamples=64;
         if(doc.movieSamples<1)doc.movieSamples=64;
         if(doc.rayBounces<1)doc.rayBounces=5;

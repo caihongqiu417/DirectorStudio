@@ -1,0 +1,7 @@
+Antique Camera  /  旧相机静物示例
+
+模型由 Maximillan Kamps 为 UX3D 制作，2018 年按 CC0 1.0 发布。三脚架上的 UX3D 标志保留作者的标志说明。模型原始 GLB 字节随作品放在 Models 文件夹。
+来源 https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera
+CC0 https://creativecommons.org/publicdomain/zero/1.0/legalcode
+标志说明 https://github.com/KhronosGroup/glTF-Sample-Assets/blob/main/LICENSES/LicenseRef-LegalMark-UX3D.txt
+《旧相机》工程的机位、灯位、材质呈现和画幅由导演片场配置。

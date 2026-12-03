@@ -5,12 +5,13 @@ using UnityEngine.Animations;
 using UnityEngine.Playables;
 
 /* 独立 Player 的片场。工作台拥有工程；这里持有演员实例与手动求值的动作图。 */
-public sealed class StagePlayback : MonoBehaviour
+public sealed partial class StagePlayback : MonoBehaviour
 {
     public const string CameraGazeTarget="@camera";
     public Camera FilmCamera { get; private set; }
     readonly Dictionary<string, CastActorAsset> library = new Dictionary<string, CastActorAsset>();
     readonly Dictionary<string, ActorView> actors = new Dictionary<string, ActorView>();
+    readonly Dictionary<string,ImportedActorSettings> externalCatalog=new Dictionary<string,ImportedActorSettings>();
     readonly Dictionary<string, Vector3> gazeTargets = new Dictionary<string, Vector3>();
     static readonly string[] FaceControls = { "smile", "brow", "blink", "mouth" };
     bool loaded;
@@ -39,6 +40,7 @@ public sealed class StagePlayback : MonoBehaviour
     {
         EnsureReady();
         var keys = new List<string>(library.Keys);
+        keys.AddRange(externalCatalog.Keys);
         keys.Sort(StringComparer.Ordinal);
         if (keys.Remove("Shino")) keys.Insert(0, "Shino");
         if (keys.Remove("Sakurada")) keys.Insert(0, "Sakurada");
@@ -49,6 +51,7 @@ public sealed class StagePlayback : MonoBehaviour
     public string[] ClipsFor(string asset)
     {
         EnsureReady();
+        foreach(var v in actors.Values)if(v.externalRig!=null && v.asset.actorKey==asset)return v.externalRig.clips;
         if (!library.TryGetValue(asset ?? "", out var entry)) return Array.Empty<string>();
         if (entry.clipNames == null) entry.clipNames = Array.ConvertAll(entry.clips, c => c.name);
         return entry.clipNames;
@@ -56,6 +59,7 @@ public sealed class StagePlayback : MonoBehaviour
     public string[] FaceChannelsFor(string asset)
     {
         EnsureReady();
+        foreach(var v in actors.Values)if(v.externalRig!=null && v.asset.actorKey==asset)return v.externalRig.faceControls.ToArray();
         return library.TryGetValue(asset ?? "", out var entry) &&
             (entry.puppetFace || (entry.facialSuffixes!=null && entry.facialSuffixes.Length==4)) ? FaceControls : Array.Empty<string>();
     }
@@ -85,6 +89,7 @@ public sealed class StagePlayback : MonoBehaviour
         state=view.motionState;return true;
     }
     public string[] PoseJointsForActor(string id) => actors.TryGetValue(id??"",out var view)?view.poseRig.names:Array.Empty<string>();
+    public bool HasPortraitControls(string id)=>actors.TryGetValue(id??"",out var view) && view.portrait.Available;
     public bool TryGetPoseJoint(string id,string joint,out Vector3 position,out Quaternion rotation)
     {
         position=Vector3.zero;rotation=Quaternion.identity;
@@ -100,8 +105,22 @@ public sealed class StagePlayback : MonoBehaviour
     {
         EnsureReady();
         var retained = new HashSet<string>();
+        externalCatalog.Clear();
+        if(project.importedCast!=null)foreach(var cfg in project.importedCast)externalCatalog[cfg.asset]=cfg;
         foreach (CastActor actor in project.actors)
         {
+            if(ImportedCastGlb.Has(actor.asset)){
+                if(!externalCatalog.TryGetValue(actor.asset,out var cfg))continue;
+                retained.Add(actor.id);
+                string signature=JsonUtility.ToJson(cfg);
+                if(actors.TryGetValue(actor.id,out var previous) && previous.mappingSignature==signature)continue;
+                var dynamicEntry=ScriptableObject.CreateInstance<CastActorAsset>();dynamicEntry.actorKey=cfg.asset;
+                ActorView loadedView;
+                try {loadedView=new ActorView(dynamicEntry,transform,actor.name,cfg);}
+                catch {Destroy(dynamicEntry);throw;}
+                if(previous!=null)previous.Dispose();
+                actors[actor.id]=loadedView;continue;
+            }
             if (!library.TryGetValue(actor.asset ?? "", out var asset)) continue;
             retained.Add(actor.id);
             if (actors.TryGetValue(actor.id, out var view) && view.asset == asset) continue;
@@ -118,12 +137,7 @@ public sealed class StagePlayback : MonoBehaviour
         foreach (CastActor actor in project.actors)
         {
             if (!actors.TryGetValue(actor.id, out var view)) continue;
-            Vector3 pos; float yaw;
-            Route(actor, frame, out pos, out yaw);
-            view.root.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
-            // 用当前帧前后的位移判定底层步态。表演片段与上身覆盖随后叠加。
-            Route(actor, frame+1, out var next, out _);
-            view.Sample(actor, frame, project.fps, Vector3.Distance(pos,next)*project.fps);
+            SampleBody(project,actor,view,frame);
             gazeTargets[actor.id]=view.AimPoint;
         }
         // 在转头前保存对手眼睛与当前镜位，互看时两个演员都读取同一帧的身体姿态。
@@ -131,6 +145,13 @@ public sealed class StagePlayback : MonoBehaviour
         gazeTargets[CameraGazeTarget]=FilmCamera.transform.position;
         foreach (CastActor actor in project.actors)
             if (actors.TryGetValue(actor.id, out var view)) ApplyFace(actor, view, frame);
+    }
+    static void SampleBody(DirectorProject project,CastActor actor,ActorView view,int frame)
+    {
+        Route(actor,frame,out var pos,out float yaw);
+        view.root.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));
+        Route(actor,frame+1,out var next,out _);
+        view.Sample(actor,frame,project.fps,Vector3.Distance(pos,next)*project.fps);
     }
     internal static void Route(CastActor actor, int frame, out Vector3 pos, out float yaw)
     {
@@ -156,25 +177,37 @@ public sealed class StagePlayback : MonoBehaviour
             if (key.frame<=frame && (left==null || key.frame>=left.frame)) left=key;
             if (key.frame>frame && (right==null || key.frame<right.frame)) right=key;
         }
-        if(left==null) { view.Face(0,0,0,0); return; }
+        if(left==null) { if(view.externalRig==null)view.Face(0,0,0,0); return; }
         float t=right==null?0:(float)(frame-left.frame)/(right.frame-left.frame);
         right=right??left;
         view.Face(Mathf.Lerp(left.smile,right.smile,t),Mathf.Lerp(left.brow,right.brow,t),
             Mathf.Lerp(left.blink,right.blink,t),Mathf.Lerp(left.mouth,right.mouth,t));
+        if(view.externalRig!=null)view.SourceFace(left,right,t);
         Vector3? target=null;
         if(!string.IsNullOrEmpty(left.lookAt) && left.lookAt!=actor.id && gazeTargets.TryGetValue(left.lookAt,out var aim))
             target=aim;
         view.Gaze(target,left.eyesOnly,Mathf.Lerp(left.eyeYaw,right.eyeYaw,t),Mathf.Lerp(left.eyePitch,right.eyePitch,t));
     }
+    readonly CameraKey currentCamera = new CameraKey();
     void EvaluateCamera(DirectorProject project,int frame)
     {
-        FilmShot shot=null;
-        foreach(var item in project.shots)
-            if(item.start<=frame && (shot==null || item.start>=shot.start)) shot=item;
-        if(shot==null || shot.keys.Count==0)
-        {
-            SetCamera(new Vector3(3,2,-8),new Vector3(0,1,1),40,6,5.6f,0);
-            return;
+        var shot=project.ShotAt(frame);SampleCamera(shot,frame,currentCamera);
+        var aim=currentCamera.aim;
+        if(shot!=null && TryCameraTarget(shot.target,out var target))aim=target+currentCamera.targetOffset;
+        SetCamera(currentCamera.position,aim,currentCamera.focal,currentCamera.focus,currentCamera.aperture,currentCamera.roll);
+    }
+    internal bool TryCameraTarget(string id,out Vector3 point)
+    {
+        if(!string.IsNullOrEmpty(id) && actors.TryGetValue(id,out var target)){point=target.AimPoint;return true;}
+        point=Vector3.zero;return false;
+    }
+    // 视口新增关键帧与回放读取相同的插值结果。镜头播放复用 currentCamera，无逐帧分配。
+    internal static void SampleCamera(FilmShot shot,int frame,CameraKey sample)
+    {
+        sample.frame=frame;
+        if(shot==null || shot.keys.Count==0){
+            sample.position=new Vector3(3,2,-8);sample.aim=new Vector3(0,1,1);sample.focal=40;sample.focus=6;sample.aperture=5.6f;
+            sample.roll=0;sample.targetOffset=Vector3.zero;sample.ease=true;return;
         }
         CameraKey a=null,b=null;
         foreach(var key in shot.keys)
@@ -191,10 +224,10 @@ public sealed class StagePlayback : MonoBehaviour
             float u=1-t;
             pos=u*u*u*a.position+3*u*u*t*(a.position+a.outHandle)+3*u*t*t*(b.position+b.inHandle)+t*t*t*b.position;
         }
-        var aim=Vector3.Lerp(a.aim,b.aim,t);
-        if(!string.IsNullOrEmpty(shot.target) && actors.TryGetValue(shot.target,out var target)) aim=target.AimPoint;
-        SetCamera(pos,aim,Mathf.Lerp(a.focal,b.focal,t),Mathf.Lerp(a.focus,b.focus,t),
-            Mathf.Lerp(a.aperture,b.aperture,t),Mathf.LerpAngle(a.roll,b.roll,t));
+        sample.position=pos;sample.aim=Vector3.Lerp(a.aim,b.aim,t);
+        sample.focal=Mathf.Lerp(a.focal,b.focal,t);sample.focus=Mathf.Lerp(a.focus,b.focus,t);
+        sample.aperture=Mathf.Lerp(a.aperture,b.aperture,t);sample.roll=Mathf.LerpAngle(a.roll,b.roll,t);
+        sample.targetOffset=Vector3.Lerp(a.targetOffset,b.targetOffset,t);sample.ease=b.ease;
     }
     void SetCamera(Vector3 pos, Vector3 aim,float focal,float focus,float aperture,float roll)
     {
@@ -203,7 +236,9 @@ public sealed class StagePlayback : MonoBehaviour
         var up=Mathf.Abs(Vector3.Dot(direction.normalized,Vector3.up))>.999f?Vector3.forward:Vector3.up;
         FilmCamera.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(direction,up)*Quaternion.Euler(0,0,roll));
         FilmCamera.focalLength=Mathf.Max(1,focal);
-        FilmCamera.focusDistance=Mathf.Max(.051f,focus);
+        FilmCamera.focusDistance=Mathf.Max(.001f,focus);
+        FilmCamera.nearClipPlane=Mathf.Clamp(FilmCamera.focusDistance*.05f,.0005f,.05f);
+        FilmCamera.farClipPlane=Mathf.Max(300,FilmCamera.focusDistance*4);
         FilmCamera.aperture=Mathf.Clamp(aperture,.7f,32);
     }
     void OnDestroy() { foreach(var actor in actors.Values) actor.Dispose(); }
@@ -224,24 +259,47 @@ public sealed class StagePlayback : MonoBehaviour
         readonly ClipLayer body,upper;
         readonly DirectorLocomotion locomotion=new DirectorLocomotion();
         public readonly ActorPoseRig poseRig;
+        public readonly ActorPortrait portrait;
+        public readonly ImportedActorRig externalRig;
+        public readonly ImportedActorAnimation externalAnimation;
+        public readonly string mappingSignature;
         public MotionMatchState motionState;
         readonly SkinnedMeshRenderer face;
         readonly Transform leftEye,rightEye;
+        public bool HasEyes=>leftEye!=null||rightEye!=null;
+        public Transform SourceJoint(string role)=>role=="LeftEye"?leftEye:role=="RightEye"?rightEye:poseRig.Bone(role);
         readonly List<FaceChannel> channels=new List<FaceChannel>();
+        readonly Dictionary<string,List<FaceChannel>> rawShapes=new Dictionary<string,List<FaceChannel>>();
         readonly List<ActionCue> cues=new List<ActionCue>();
         struct FaceChannel{public SkinnedMeshRenderer renderer;public int shape,channel;}
         Vector3 headAimLocal;
         Quaternion rawHead,rawLeftEye,rawRightEye;
         readonly Quaternion headAxis,leftEyeAxis,rightEyeAxis;
         bool evaluated;
-        public ActorView(CastActorAsset entry,Transform parent,string name)
+        public ActorView(CastActorAsset entry,Transform parent,string name,ImportedActorSettings imported=null)
         {
             asset=entry; root=new GameObject(name);root.transform.SetParent(parent,false);
-            var model=UnityEngine.Object.Instantiate(entry.model,root.transform);
-            model.transform.localRotation=Quaternion.Euler(0,entry.modelYaw,0)*model.transform.localRotation;
-            var bones=model.GetComponentsInChildren<Transform>(true);
-            poseRig=new ActorPoseRig(root.transform,bones);
-            foreach(var t in bones){
+            GameObject model;Transform[] bones;
+            if(imported!=null){
+                // 单独放一层朝向校准，源动画重置节点时仍保留导演选定的正面。
+                var alignment=new GameObject("模型朝向");alignment.transform.SetParent(root.transform,false);
+                alignment.transform.localRotation=Quaternion.Euler(0,imported.yaw,0);
+                alignment.transform.localScale=Vector3.one*(imported.scale>0?imported.scale:1);
+                ImportedCastInstance instance;
+                try{instance=ImportedCastGlb.Instantiate(imported.asset,alignment.transform);}
+                catch{UnityEngine.Object.Destroy(root);throw;}
+                model=instance.Root;bones=instance.Bones;entry.clips=instance.Clips;
+                mappingSignature=JsonUtility.ToJson(imported);externalRig=new ImportedActorRig(instance,imported);
+                poseRig=new ActorPoseRig(root.transform,bones,externalRig);
+                head=poseRig.Bone("Head");leftEye=externalRig.Resolve("LeftEye");rightEye=externalRig.Resolve("RightEye");
+                externalAnimation=new ImportedActorAnimation(instance,poseRig.Bone("Spine")??poseRig.Bone("Chest"));
+            }else{
+                model=UnityEngine.Object.Instantiate(entry.model,root.transform);
+                model.transform.localRotation=Quaternion.Euler(0,entry.modelYaw,0)*model.transform.localRotation;
+                bones=model.GetComponentsInChildren<Transform>(true);
+                poseRig=new ActorPoseRig(root.transform,bones);
+            }
+            if(imported==null)foreach(var t in bones){
                 if(t.name.Equals(entry.headBone,StringComparison.OrdinalIgnoreCase))head=t;
                 if(t.name==entry.leftEyeBone)leftEye=t;
                 if(t.name==entry.rightEyeBone)rightEye=t;
@@ -255,8 +313,8 @@ public sealed class StagePlayback : MonoBehaviour
             foreach(var renderer in model.GetComponentsInChildren<Renderer>(true))
             {
                 string mesh=renderer.name.ToLowerInvariant();
-                if(mesh.Contains("sword")||mesh.Contains("shield")||mesh.Contains("staff")||mesh.Contains("wand")||
-                    (entry.puppetFace && mesh=="knight_head")) {renderer.enabled=false;continue;}
+                if(imported==null && (mesh.Contains("sword")||mesh.Contains("shield")||mesh.Contains("staff")||mesh.Contains("wand")||
+                    (entry.puppetFace && mesh=="knight_head"))) {renderer.enabled=false;continue;}
                 if(entry.palette!=null) {
                     var slots=renderer.sharedMaterials;
                     for(int i=0;i<slots.Length;i++)slots[i]=entry.palette;
@@ -265,6 +323,13 @@ public sealed class StagePlayback : MonoBehaviour
                 if(renderer is SkinnedMeshRenderer skin){
                     skin.updateWhenOffscreen=true;
                     skin.forceMatrixRecalculationPerRender=true;
+                    if(externalRig!=null && skin.sharedMesh!=null)for(int shape=0;shape<skin.sharedMesh.blendShapeCount;shape++){
+                        string source=skin.sharedMesh.GetBlendShapeName(shape);
+                        var channel=new FaceChannel{renderer=skin,shape=shape};
+                        if(!rawShapes.TryGetValue(source,out var list))rawShapes[source]=list=new List<FaceChannel>();
+                        list.Add(channel);
+                        if(externalRig.shapeRoles.TryGetValue(source,out int semantic)){channel.channel=semantic;channels.Add(channel);}
+                    }
                     if(entry.facialSuffixes!=null && skin.sharedMesh!=null)
                         for(int shape=0;shape<skin.sharedMesh.blendShapeCount;shape++)
                             for(int c=0;c<entry.facialSuffixes.Length;c++)
@@ -295,6 +360,8 @@ public sealed class StagePlayback : MonoBehaviour
                 face.localBounds=entry.faceMesh.bounds;
             }
             visible=model.GetComponentsInChildren<Renderer>(true);
+            portrait=new ActorPortrait(visible);
+            if(externalRig!=null)return;
             var animator=model.GetComponentInChildren<Animator>();
             if(animator==null)animator=model.AddComponent<Animator>();
             animator.applyRootMotion=false;animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
@@ -309,10 +376,15 @@ public sealed class StagePlayback : MonoBehaviour
         }
         public void Sample(CastActor actor,int frame,int fps,float metresPerSecond)
         {
+            portrait.Apply(actor.portrait);
             poseRig.Restore();
             if(evaluated && head!=null) head.localRotation=rawHead;
             if(evaluated && leftEye!=null)leftEye.localRotation=rawLeftEye;
             if(evaluated && rightEye!=null)rightEye.localRotation=rawRightEye;
+            if(externalRig!=null){
+                externalAnimation.Evaluate(externalRig,actor,frame,fps,metresPerSecond);
+                RememberPose(actor,frame);return;
+            }
             body.Begin();upper.Begin();
             motionState=default(MotionMatchState);
             if(actor.motionMatching && asset.locomotion!=null && asset.locomotion.Length>0){
@@ -338,12 +410,16 @@ public sealed class StagePlayback : MonoBehaviour
                         1-Mathf.Clamp01((float)(elapsed-cue.length)/cue.blend);
                 if(weight<=0)continue;
                 if(!cue.upperBody)motionState.manualOverride=true;
-                double seconds=cue.sourceSeconds+Math.Min(elapsed,cue.length-1)*(double)cue.speed/fps;
+                double seconds=ActionTiming.Seconds(cue,elapsed,fps);
                 (cue.upperBody?upper:body).Add(clip,seconds,weight);
             }
             body.End(false);float upperWeight=upper.End(true);
             layers.SetInputWeight(1,upperWeight);
             graph.Evaluate(0);
+            RememberPose(actor,frame);
+        }
+        void RememberPose(CastActor actor,int frame)
+        {
             if(head!=null)rawHead=head.localRotation;
             if(leftEye!=null)rawLeftEye=leftEye.localRotation;
             if(rightEye!=null)rawRightEye=rightEye.localRotation;
@@ -389,7 +465,19 @@ public sealed class StagePlayback : MonoBehaviour
                 c.renderer.SetBlendShapeWeight(c.shape,100*Mathf.Clamp01(value));
             }
         }
-        public void Dispose(){if(graph.IsValid())graph.Destroy();if(root!=null){root.SetActive(false);UnityEngine.Object.Destroy(root);}}
+        public void SourceFace(FaceKey left,FaceKey right,float t)
+        {
+            foreach(var shape in rawShapes){
+                var a=left.sourceShapes?.Find(s=>s.name==shape.Key);var b=right.sourceShapes?.Find(s=>s.name==shape.Key);
+                if(a==null && b==null)continue;
+                foreach(var dest in shape.Value){
+                    float source=dest.renderer.GetBlendShapeWeight(dest.shape)/100f;
+                    float amount=Mathf.Lerp(a!=null?a.weight:source,b!=null?b.weight:(a!=null?a.weight:source),t);
+                    dest.renderer.SetBlendShapeWeight(dest.shape,100*Mathf.Clamp01(amount));
+                }
+            }
+        }
+        public void Dispose(){portrait.Dispose();if(graph.IsValid())graph.Destroy();if(externalRig!=null)UnityEngine.Object.Destroy(asset);if(root!=null){root.SetActive(false);UnityEngine.Object.Destroy(root);}}
     }
 
     // 一条混合器的输入按照覆盖顺序叠加。倒拖时每条源动作都重新用绝对秒定位。

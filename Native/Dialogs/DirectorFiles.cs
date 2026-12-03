@@ -19,11 +19,22 @@ sealed class DirectorFiles
         {
             Application.EnableVisualStyles();
             Func<string,string> arg = k => Environment.GetEnvironmentVariable("DIRECTOR_FILE_" + k);
+            if(arg("EXT")=="@folder")
+            {
+                using(var folder=new FolderBrowserDialog())
+                {
+                    folder.Description=arg("TITLE");folder.SelectedPath=arg("DIRECTORY");folder.ShowNewFolderButton=true;
+                    if(folder.ShowDialog(new Owner(long.Parse(arg("OWNER"))))!=DialogResult.OK)return 1;
+                    using(var writer=new StreamWriter(Console.OpenStandardOutput(),new UTF8Encoding(false)))writer.Write(folder.SelectedPath);
+                    return 0;
+                }
+            }
             using (FileDialog dialog = arg("SAVE") == "1" ? (FileDialog)new SaveFileDialog() : new OpenFileDialog())
             {
                 dialog.Title = arg("TITLE");
-                dialog.Filter = arg("LABEL") + "|*." + arg("EXT");
-                dialog.DefaultExt = arg("EXT");
+                string[] extensions = arg("EXT").Split(';');
+                dialog.Filter = arg("LABEL") + "|" + string.Join(";", Array.ConvertAll(extensions, extension => "*." + extension));
+                dialog.DefaultExt = extensions[0];
                 dialog.AddExtension = true;
                 dialog.RestoreDirectory = true;
                 dialog.InitialDirectory = arg("DIRECTORY");

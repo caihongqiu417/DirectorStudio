@@ -12,7 +12,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
 {
     enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps }
     enum Place { None, Move, Actor, Prop }
-    enum Modal { None, Cast, New, Clip }
+    enum Modal { None, Cast, New, Clip, Examples }
     DirectorApp m_App;
     DirectorProject m_ShownProject;
     DirectorWorkbenchSkin m_Skin;
@@ -27,8 +27,10 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     Rect m_Left,m_Right,m_Center,m_Film,m_Time;
     bool m_Bare;
     string m_CastFamily="全部";
+    Vector2 m_CastScroll;
     static string FamilyOf(string asset)
     {
+        if(ImportedCastGlb.Has(asset))return "外部";
         if(asset=="HarborPilot" || asset=="HarborScholar")return "写实";
         if(asset=="Sakurada" || asset=="Shino")return "日系";
         return "简模";
@@ -50,7 +52,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     static void Fill(Rect r,Color color) => DirectorWorkbenchSkin.Fill(r,color);
 
     void Awake(){m_App=GetComponent<DirectorApp>();}
-    void OnDestroy(){ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
+    void OnDestroy(){CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
     void Remember(string message){m_Hint=message;m_HintUntil=Time.unscaledTime+5;}
     void Select(View v,string id="",bool clear=true)
     {
@@ -95,7 +97,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     {
         if(m_App==null||m_App.Project==null)return;
         if(m_ShownProject!=P){
-            m_ShownProject=P;m_Drafts.Clear();m_Place=Place.None;m_StageCue=-1;
+            m_ShownProject=P;m_Trails=null;m_Drafts.Clear();m_Place=Place.None;m_StageCue=-1;
             if((m_View==View.Cast&&Actor==null)||(m_View==View.Shot&&Shot==null)||
                 (m_View==View.Dialogue&&Cue==null)||(m_View==View.Prop&&Prop==null))m_View=View.Project;
         }
@@ -124,7 +126,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
                 return;
             }
             bool panelEnabled=GUI.enabled;GUI.enabled=panelEnabled&&m_Modal==Modal.None&&!m_App.Exporting;
-            Header();Left();Viewport();Right();Timeline();
+            Header();Left();Viewport();DrawPropPhysicsGuides();Right();Timeline();
             GUI.enabled=panelEnabled;
             if(m_Modal!=Modal.None)Dialog();
             if(m_App.Exporting)ExportOverlay();
@@ -170,9 +172,11 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
             foreach(var a in P.actors.ToArray())if(B(c.Row(28,3),a.name,m_View==View.Cast&&a==Actor)){
                 Select(View.Cast,a.id);m_Tab="走位";m_Move=-1;m_Action=-1;m_Face=-1;}
             Section(c,"道具  "+P.props.Count);
-            if(B(c.Row(28),"＋ 导入 GLB 模型"))m_App.PickProp(p=>Select(View.Prop,p.id));
+            if(B(c.Row(28),"＋ 导入道具模型"))m_App.PickProp(p=>Select(View.Prop,p.id));
             var props=c.Row();if(B(Part(props,0,3),"＋ 木箱"))AddProp("Crate","木箱");
             if(B(Part(props,1,3),"灯笼"))AddProp("Lantern","灯笼");if(B(Part(props,2,3),"小船"))AddProp("Boat","小船");
+            if(m_App.ImportingModel && B(c.Row(27),"取消读取模型"))m_App.CancelModelImport();
+            ModulePalette(c);
             foreach(var p in P.props.ToArray())if(B(c.Row(27,3),p.name,m_View==View.Prop&&p==Prop))Select(View.Prop,p.id);
             Section(c,"对白  "+P.dialogue.Count);
             if(B(c.Row(),"＋ 写对白"))AddDialogue();
@@ -210,12 +214,13 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         Fill(new Rect(m_Film.xMax,m_Film.y,m_Center.xMax-m_Film.xMax,m_Film.height),Color.black);
         string msg=m_Place==Place.None?(Time.unscaledTime<m_HintUntil?m_Hint:m_App.Status):"在画面中的地面点击放置　·　Esc 取消";
         if(string.IsNullOrEmpty(msg))msg=P.actors.Count==0?"从左侧添加演员，在下方时间线安排第一镜。":"拖动时间尺回看当前场次。";
-        TraceTools(top);
+        TraceTools(top);ModuleOverlay();TrailOverlay();
         if(m_App.Tracing)msg=m_App.TraceStatus;
         else if(m_ShowTrace)msg="当前帧路径追踪校样　·　"+m_App.TraceStatus;
-        Text(new Rect(foot.x+8,foot.y,foot.width-12,foot.height),msg,m_Skin.Detail);
+        Text(new Rect(foot.x+8,foot.y,foot.width-108,foot.height),msg,m_Skin.Detail);
+        CameraGuides(foot);
         if(m_ShowTrace)return;
-        ViewportActors();
+        ViewportCamera();ViewportActors();
         if(!GUI.enabled||m_Place==Place.None||Event.current.type!=EventType.MouseDown||
            Event.current.button!=0||!m_Film.Contains(Event.current.mousePosition)||Cam==null)return;
         var mouse=Event.current.mousePosition;
@@ -232,6 +237,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     void Dialog()
     {
         Fill(new Rect(0,0,m_Width,m_Height),new Color(0,0,0,.62f));
+        if(m_Modal==Modal.Examples){ExampleDialog();return;}
         var assets=m_App.Stage==null?new string[0]:m_App.Stage.ActorAssets().OrderBy(a=>a=="Knight"||a=="Mage"||a=="Puppet"?1:0).ToArray();
         float h=m_Modal==Modal.New?159:m_Modal==Modal.Clip?Mathf.Min(490,m_Height-45):Mathf.Min(m_Height-60,157+36*assets.Length);
         var r=new Rect((m_Width-390)/2,(m_Height-h)/2,390,h);Surface(r);
@@ -242,15 +248,22 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
                 m_Modal=Modal.None;RestoreAction(m_App.NewProject);Select(View.Project);m_LeftTab="片场";}
         }else if(m_Modal==Modal.Clip)ClipDialog(r);else{
             float y=r.y+49;
-            var families=new[]{"全部","写实","日系","简模"};
+            var families=new[]{"全部","写实","日系","简模","外部"};
             for(int j=0;j<families.Length;j++)
                 if(B(Part(new Rect(r.x+16,y,r.width-32,28),j,families.Length),families[j],families[j]==m_CastFamily))m_CastFamily=families[j];
             y+=36;
-            foreach(var asset in assets){
-                if(m_CastFamily!="全部" && FamilyOf(asset)!=m_CastFamily)continue;
-                string label=AssetName(asset)+"  /  "+FamilyOf(asset);
-                if(B(new Rect(r.x+16,y,r.width-32,30),label)){AddActor(asset);m_Modal=Modal.None;break;}y+=35;}
-            if(assets.Length==0)Text(new Rect(r.x+16,y,345,25),"正在准备角色库。",m_Skin.Detail);
+            if(B(new Rect(r.x+16,y,r.width-32,30),"导入演员模型",false,true)){
+                m_Modal=Modal.None;m_App.PickCast(a=>{Select(View.Cast,a.id);m_Tab="映射";m_Drafts.Clear();});
+            }
+            y+=36;
+            var list=assets.Where(s=>m_CastFamily=="全部"||FamilyOf(s)==m_CastFamily).ToArray();
+            var area=new Rect(r.x+16,y,r.width-32,Mathf.Max(20,r.yMax-47-y));
+            m_CastScroll=GUI.BeginScrollView(area,m_CastScroll,new Rect(0,0,area.width-20,list.Length*34));
+            for(int i=0;i<list.Length;i++){
+                string asset=list[i],label=AssetDisplayName(asset)+"  /  "+FamilyOf(asset);
+                if(B(new Rect(0,i*34,area.width-20,30),label)){AddActor(asset);m_Modal=Modal.None;}
+            }
+            GUI.EndScrollView();
         }
         if(B(new Rect(r.xMax-135,r.yMax-49,119,34),"取消"))m_Modal=Modal.None;
     }

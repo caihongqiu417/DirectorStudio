@@ -1,0 +1,76 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+public sealed class MasterProbe : MonoBehaviour
+{
+    DirectorApp app;string root,mode,source;
+    void Check(bool ok,string m){if(!ok)throw new InvalidOperationException(m+" / "+app.Status);}
+    IEnumerator Start()
+    {
+        root=Environment.GetEnvironmentVariable("DIRECTOR_MASTER_QA");
+        mode=Environment.GetEnvironmentVariable("DIRECTOR_MASTER_MODE");Directory.CreateDirectory(root);
+        source=Path.Combine(root,"十二帧同期声.director");app=gameObject.AddComponent<DirectorApp>();
+        if(Environment.GetCommandLineArgs().Contains("--exr-sequence"))yield break;
+        var it=Run();string failure=null;
+        while(true){bool next=false;try{next=it.MoveNext();}catch(Exception e){failure=e.ToString();Debug.LogException(e);}
+            if(!next)break;yield return it.Current;}
+        File.WriteAllText(Path.Combine(root,mode+".log"),failure??"PASS");Application.Quit(failure==null?0:1);
+    }
+    void CreateProject()
+    {
+        string wav=Path.Combine(root,"原始对白校准音.wav");
+        using(var w=new BinaryWriter(File.Create(wav))){
+            void Tag(string s)=>w.Write(Encoding.ASCII.GetBytes(s));int n=11000;
+            Tag("RIFF");w.Write(36+2*n);Tag("WAVE");Tag("fmt ");w.Write(16);w.Write((short)1);w.Write((short)1);
+            w.Write(48000);w.Write(96000);w.Write((short)2);w.Write((short)16);Tag("data");w.Write(2*n);
+            for(int i=0;i<n;i++)w.Write((short)(10000*Math.Cos(2*Math.PI*731*i/48000)));
+        }
+        var sound=ProjectFiles.ImportWav(wav);
+        app.Edit("母版验证",()=>{
+            var p=app.Project;p.title="十二帧同期声";p.duration=12;p.fps=29;p.canvasWidth=160;p.canvasHeight=90;p.movieSamples=4;p.rayBounces=3;
+            p.look=FilmLook.Preset("落日琥珀");
+            p.props.Add(new StageProp{id="crate",name="近景木箱",asset="Crate",position=new Vector3(0,.05f,.2f)});
+            p.actors.Add(new CastActor{id="actor",name="远景演员",asset="Knight",position=new Vector3(-1,0,1),yaw=144,
+                path={new MoveKey{frame=0,position=new Vector3(-1,0,1),yaw=144},new MoveKey{frame=11,position=new Vector3(-.25f,0,1),yaw=172}}});
+            p.shots.Add(new FilmShot{id="camera",name="移动摄影机",keys={
+                new CameraKey{frame=0,position=new Vector3(2.6f,1.9f,-3.3f),aim=new Vector3(0,.69f,.3f),focal=32},
+                new CameraKey{frame=11,position=new Vector3(2.05f,1.55f,-2.8f),aim=new Vector3(-.2f,.72f,.3f),focal=35}}});
+            p.dialogue.Add(new DialogueCue{id="cue",start=3,length=5,text="现在开始。",audio=sound});
+        });app.SavePath(source);
+    }
+    IEnumerator Run()
+    {
+        if(mode=="interrupt")CreateProject();
+        app.OpenPath(source);Check(app.Project.duration==12,"未载入测试项目");
+        string folder=Path.Combine(root,mode=="continuous"?"continuous":"resumed");
+        if(mode=="reject"){
+            int count=Directory.GetFiles(Path.Combine(folder,"frames"),"*.exr").Length;
+            app.Edit("改画风",()=>app.Project.look.name="另一色彩版");app.ExportMasterPath(folder);
+            Check(!app.Exporting&&app.Status.Contains("不一致"),"画风冲突未拒绝");app.Undo();
+            app.Edit("改变画幅",()=>app.Project.canvasWidth=180);app.ExportMasterPath(folder);
+            Check(!app.Exporting&&app.Status.Contains("不一致"),"画幅冲突未拒绝");app.Undo();
+            app.Edit("移动道具",()=>app.Project.props[0].position+=Vector3.right);app.ExportMasterPath(folder);
+            Check(!app.Exporting&&app.Status.Contains("不一致"),"作品冲突未拒绝");app.Undo();
+            string other=Path.Combine(root,"mismatched-build");Directory.CreateDirectory(other);
+            string manifest=File.ReadAllText(Path.Combine(folder,"sequence.json"));
+            File.WriteAllText(Path.Combine(other,"sequence.json"),manifest.Replace(Application.buildGUID,"another-build"));
+            app.ExportMasterPath(other);Check(!app.Exporting&&app.Status.Contains("不一致"),"应用构建冲突未拒绝");
+            Check(count==Directory.GetFiles(Path.Combine(folder,"frames"),"*.exr").Length,"冲突改变旧结果");
+            yield break;
+        }
+        app.ExportMasterPath(folder);Check(app.Exporting,"启动输出失败");
+        if(mode=="resume")Check(app.FinishedMasterFrames==4,"没有从已完成的四帧续算");
+        while(app.Exporting){
+            if(mode=="interrupt"&&app.FinishedMasterFrames>=4){
+                app.CancelExport();Check(!app.Exporting&&!File.Exists(Path.Combine(folder,"complete.json")),"取消失败");
+                Check(Directory.GetFiles(Path.Combine(folder,"frames"),"*.exr").Length==4,"已提交帧数异常");yield break;
+            }
+            yield return null;
+        }
+        Check(File.Exists(Path.Combine(folder,"complete.json")),"输出未正常结束");
+    }
+}

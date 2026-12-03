@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 /* 场次当前可见的真实三角形与材质。拓扑稳定时只更新活动演员和移动道具；
    节点与三角形共用世界米坐标。 */
-internal sealed class TraceScene : IDisposable
+internal sealed partial class TraceScene : IDisposable
 {
     [StructLayout(LayoutKind.Sequential)]
     struct Triangle { public Vector4 a,b,c,na,nb,nc,meta; }
@@ -36,7 +37,6 @@ internal sealed class TraceScene : IDisposable
     readonly HashSet<Texture> packedNormals=new HashSet<Texture>();
     Material decodeNormal;
     ComputeBuffer geometry,tree,orderBuffer,materialBuffer,lampBuffer;
-    RenderTexture baseMaps,normalMaps,roughMaps;
     Triangle[] triangles;
     int[] order;
     Node[] nodes;
@@ -46,9 +46,23 @@ internal sealed class TraceScene : IDisposable
     internal int NodeCount => used;
     internal int TextureCount => colors.Count+normals.Count+roughness.Count;
 
-    internal TraceScene()
+    readonly bool stableSceneOrder;
+    internal TraceScene(bool stableOrder=false,int maxTextureSize=1024)
     {
+        stableSceneOrder=stableOrder;
+        textureLimit=Mathf.Clamp(maxTextureSize,256,4096);
         try { Capture(); } catch { Dispose(); throw; }
+    }
+    IEnumerable<T> ObjectsForFrame<T>() where T:Component
+    {
+        var all=UnityEngine.Object.FindObjectsByType<T>(FindObjectsSortMode.InstanceID);
+        if(!stableSceneOrder)return all;
+        // 续算会创建新的 Unity 实例。先按片场层级，再按几何所在地点与网格名排定光源和三角形顺序。
+        string PathOf(Transform t)=>t.parent==null?t.name:PathOf(t.parent)+"/"+t.name;
+        string MeshOf(T c)=>c is SkinnedMeshRenderer sk?sk.sharedMesh?.name:c.GetComponent<MeshFilter>()?.sharedMesh?.name;
+        return all.OrderBy(c=>PathOf(c.transform),StringComparer.Ordinal)
+            .ThenBy(c=>c.transform.position.x).ThenBy(c=>c.transform.position.y).ThenBy(c=>c.transform.position.z)
+            .ThenBy(c=>MeshOf(c),StringComparer.Ordinal);
     }
     static Vector4 Pack(Vector3 v,float w) { return new Vector4(v.x,v.y,v.z,w); }
     static float F(Material m,string key,float f) { return m.HasProperty(key)?m.GetFloat(key):f; }
@@ -81,6 +95,8 @@ internal sealed class TraceScene : IDisposable
         if(normal!=null && !m.HasProperty("_NormalMap") && m.HasProperty("_BumpMap"))packedNormals.Add(normal);
         int flags=water?1:0;
         if(glb)flags|=8;
+        bool eye=F(m,"_SurfaceRole",0)==2 && F(m,"_EyeLayer",0)>.5f;
+        if(eye)flags|=16;
         float cutoff=F(m,"_Cutoff",0);
         if((m.renderQueue>=2450 || m.IsKeywordEnabled("_ALPHATEST_ON") || (cutoff>0 && (m.shader.name.Contains("Grass") || m.shader.name.Contains("Cast")))) && !water) flags|=2;
         if(F(m,"_Cull",2)==0)flags|=4;
@@ -92,7 +108,7 @@ internal sealed class TraceScene : IDisposable
             surface=new Vector4(water?.1f:F(m,"_Roughness",1-F(m,"_Glossiness",.45f)),F(m,"_Metal",F(m,"_Metallic",0)),(flags&2)!=0?Mathf.Clamp01(cutoff):0,flags),
             maps=new Vector4(Index(colors,primary),Index(normals,strength>0?normal:null),Index(roughness,strength>0?rough:null),F(m,"_NormalStrength",F(m,"_BumpScale",1))),
             uv=new Vector4(scale.x,scale.y,offset.x,offset.y),
-            extra=new Vector4(Index(colors,emissionMap),0,0,0),
+            extra=new Vector4(Index(colors,emissionMap),F(m,"_IrisDepthMM",0),F(m,"_CorneaIOR",1.376f),F(m,"_CorneaRoughness",.16f)),
             wrap=glb?new Vector4(WrapCode(primary),WrapCode(normal),WrapCode(rough),WrapCode(emissionMap)):Vector4.zero};
         id=values.Count;values.Add(s);surfaces.Add(m,id);return id;
     }
@@ -107,7 +123,7 @@ internal sealed class TraceScene : IDisposable
     {
         values.Add(new Surface{color=Color.gray.linear,surface=new Vector4(.7f,0,0,0),maps=new Vector4(-1,-1,-1,0),uv=new Vector4(1,1,0,0)});
         int total=0;
-        foreach(var renderer in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.InstanceID))
+        foreach(var renderer in ObjectsForFrame<Renderer>())
         {
             if(!renderer.enabled||!renderer.gameObject.activeInHierarchy)continue;
             var skin=renderer as SkinnedMeshRenderer;
@@ -146,9 +162,10 @@ internal sealed class TraceScene : IDisposable
             }
         }
         if(total>0)BuildNode(0,0,total);
-        geometry=Buffer(triangles);tree=Buffer(nodes,used);orderBuffer=Buffer(order);materialBuffer=Buffer(values.ToArray());
+        motionBuffer=Buffer(Array.Empty<VertexMotion>());
+        geometry=Buffer(triangles);tree=Buffer(nodes,used);orderBuffer=Buffer(order);
         decodeNormal=new Material(Resources.Load<Shader>("PathTracing/UnpackNormals"));
-        baseMaps=Atlas(colors,1024,true);normalMaps=Atlas(normals,1024,false);roughMaps=Atlas(roughness,512,false);
+        PrepareTexturePages();materialBuffer=Buffer(values.ToArray());
     }
     void RefreshPart(Part p)
     {
@@ -182,6 +199,7 @@ internal sealed class TraceScene : IDisposable
             var t=triangles[order[k]];
             // 雨丝的宽边朝当前摄影机展开。节点在所有相机方向都包住这条宽边。
             Vector3 triLo=Vector3.Min(t.a,Vector3.Min(t.b,t.c)),triHi=Vector3.Max(t.a,Vector3.Max(t.b,t.c));
+            EndBounds(t,ref triLo,ref triHi);
             if(t.meta.z>0){var margin=Vector3.one*t.meta.z;triLo-=margin;triHi+=margin;}
             lo=Vector3.Min(lo,triLo);hi=Vector3.Max(hi,triHi);
         }
@@ -225,18 +243,19 @@ internal sealed class TraceScene : IDisposable
                 (p.rain==null || p.rain.Revision==p.rainRevision))continue;
             RefreshPart(p);geometry.SetData(triangles,p.start,p.start,p.material.Length);changed=true;
         }
-        if(changed)
-        {
-            for(int i=used-1;i>=0;i--)
-            {
-                var n=nodes[i];
-                if(n.count>0)Bounds(n.left,n.count,out n.lo,out n.hi);
-                else {n.lo=Vector3.Min(nodes[n.left].lo,nodes[n.left+1].lo);n.hi=Vector3.Max(nodes[n.left].hi,nodes[n.left+1].hi);}
-                nodes[i]=n;
-            }
-            tree.SetData(nodes,0,0,used);
-        }
+        if(changed)UpdateBounds();
         return true;
+    }
+    void UpdateBounds()
+    {
+        for(int i=used-1;i>=0;i--)
+        {
+            var n=nodes[i];
+            if(n.count>0)Bounds(n.left,n.count,out n.lo,out n.hi);
+            else {n.lo=Vector3.Min(nodes[n.left].lo,nodes[n.left+1].lo);n.hi=Vector3.Max(nodes[n.left].hi,nodes[n.left+1].hi);}
+            nodes[i]=n;
+        }
+        if(used>0)tree.SetData(nodes,0,0,used);
     }
     static ComputeBuffer Buffer<T>(T[] data,int n=-1) where T:struct
     {
@@ -244,29 +263,15 @@ internal sealed class TraceScene : IDisposable
         var b=new ComputeBuffer(Math.Max(1,n),Marshal.SizeOf(typeof(T)));
         if(n>0)b.SetData(data,0,0,n);return b;
     }
-    RenderTexture Atlas(List<Texture> images,int sz,bool srgb)
-    {
-        var desc=new RenderTextureDescriptor(sz,sz,RenderTextureFormat.ARGB32,0){
-            dimension=TextureDimension.Tex2DArray,volumeDepth=Math.Max(1,images.Count),sRGB=srgb};
-        var target=new RenderTexture(desc){wrapMode=TextureWrapMode.Repeat,filterMode=FilterMode.Bilinear};
-        target.Create();
-        var old=RenderTexture.active;
-        for(int i=0;i<images.Count;i++)
-        {
-            var rt=RenderTexture.GetTemporary(sz,sz,0,RenderTextureFormat.ARGB32,srgb?RenderTextureReadWrite.sRGB:RenderTextureReadWrite.Linear);
-            if(images==normals && packedNormals.Contains(images[i]))Graphics.Blit(images[i],rt,decodeNormal);else Graphics.Blit(images[i],rt);
-            Graphics.CopyTexture(rt,0,0,target,i,0);RenderTexture.ReleaseTemporary(rt);
-        }
-        RenderTexture.active=old;return target;
-    }
     internal void Bind(ComputeShader s,int k)
     {
+        s.SetBuffer(k,"_VertexMotion",motionBuffer);
         s.SetBuffer(k,"_Triangles",geometry);s.SetBuffer(k,"_Nodes",tree);s.SetBuffer(k,"_Order",orderBuffer);
         s.SetBuffer(k,"_Materials",materialBuffer);s.SetInt("_NodeCount",used);
         s.SetVector("_DirectorRainLight",Shader.GetGlobalVector("_DirectorRainLight"));
-        s.SetTexture(k,"_BaseMaps",baseMaps);s.SetTexture(k,"_NormalMaps",normalMaps);s.SetTexture(k,"_RoughMaps",roughMaps);
+        BindTexturePages(s,k);
         var lamps=new List<Lamp>();
-        foreach(var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.InstanceID))
+        foreach(var l in ObjectsForFrame<Light>())
         {
             if(!l.enabled || !l.gameObject.activeInHierarchy || l.intensity<=0)continue;
             bool sun=l.type==LightType.Directional;
@@ -280,8 +285,9 @@ internal sealed class TraceScene : IDisposable
     public void Dispose()
     {
         if(decodeNormal!=null)UnityEngine.Object.Destroy(decodeNormal);
+        motionBuffer?.Release();
         geometry?.Release();tree?.Release();orderBuffer?.Release();materialBuffer?.Release();lampBuffer?.Release();
         foreach(var p in parts)if(p.baked!=null)UnityEngine.Object.Destroy(p.baked);
-        foreach(var rt in new[]{baseMaps,normalMaps,roughMaps})if(rt!=null){rt.Release();UnityEngine.Object.Destroy(rt);}
+        ReleaseTexturePages();
     }
 }

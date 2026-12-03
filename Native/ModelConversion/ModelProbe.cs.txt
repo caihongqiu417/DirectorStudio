@@ -1,0 +1,81 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using UnityEngine;
+
+// 两个 Windows Player 进程分别进行转换/保存和复制后的冷启动解码。
+public sealed class ModelProbe : MonoBehaviour
+{
+    [Serializable] class RunReport {
+        public string result,error,key;public int meshRenderers;
+        public bool changedTexture,duplicateContentShared,cancelledWorker,noPendingWork,missingTextureRejected,coldProjectDecoded;
+        public string[] cacheNames;
+    }
+    DirectorApp app;RunReport result=new RunReport();string root,inputs,mode;
+    void Need(bool condition,string msg){if(!condition)throw new InvalidOperationException(msg);}
+    IEnumerator Start()
+    {
+        root=Environment.GetEnvironmentVariable("DIRECTOR_MODEL_QA");inputs=Environment.GetEnvironmentVariable("DIRECTOR_MODEL_FIXTURES");
+        mode=Environment.GetEnvironmentVariable("DIRECTOR_MODEL_MODE");Directory.CreateDirectory(root);
+        app=gameObject.AddComponent<DirectorApp>();var run=mode=="restore"?Restore():ConvertAll();
+        while(true){bool next=false;try{next=run.MoveNext();}catch(Exception e){result.error=e.ToString();Debug.LogException(e);}
+            if(!next)break;yield return run.Current;}
+        result.result=string.IsNullOrEmpty(result.error)?"PASS":"FAIL";
+        File.WriteAllText(Path.Combine(root,"player-"+mode+".json"),JsonUtility.ToJson(result,true));Application.Quit(result.result=="PASS"?0:1);
+    }
+    IEnumerator ConvertAll()
+    {
+        var obj=Path.Combine(inputs,"三角形.obj");
+        var first=ModelConversion.ConvertAsync(obj,CancellationToken.None);var repeat=ModelConversion.ConvertAsync(obj,CancellationToken.None);
+        while(!first.IsCompleted||!repeat.IsCompleted)yield return null;
+        var before=first.GetAwaiter().GetResult();result.duplicateContentShared=repeat.GetAwaiter().GetResult().glbPath==before.glbPath;
+        File.Copy(Path.Combine(inputs,"对照.png"),Path.Combine(inputs,"色板.png"),true);
+        var replacement=ModelConversion.ConvertAsync(obj,CancellationToken.None);while(!replacement.IsCompleted)yield return null;
+        var after=replacement.GetAwaiter().GetResult();result.changedTexture=before.glbPath!=after.glbPath;
+        File.Move(Path.Combine(inputs,"色板.png"),Path.Combine(inputs,"临时移走.png"));
+        var missing=ModelConversion.ConvertAsync(obj,CancellationToken.None);while(!missing.IsCompleted)yield return null;
+        result.missingTextureRejected=missing.IsFaulted&&missing.Exception.GetBaseException() is InvalidDataException;
+        File.Move(Path.Combine(inputs,"临时移走.png"),Path.Combine(inputs,"色板.png"));
+        File.Copy(after.diagnosticPath,Path.Combine(root,"OBJ.json"),true);
+        string[] files={"双缓冲.gltf","原生.glb","authored-zup-centimeters.fbx","Knight.fbx","Sakurada.vrm"};
+        var cache=new System.Collections.Generic.List<string>{after.glbPath};
+        foreach(string name in files){
+            var converted=ModelConversion.ConvertAsync(Path.Combine(inputs,name),CancellationToken.None);
+            while(!converted.IsCompleted)yield return null;
+            var value=converted.GetAwaiter().GetResult();cache.Add(value.glbPath);
+            File.Copy(value.diagnosticPath,Path.Combine(root,name+".json"),true);
+            if(name=="双缓冲.gltf")Need(value.images==1&&value.meshes==1,"分离 glTF 的贴图或几何丢失");
+            if(name=="authored-zup-centimeters.fbx")Need(value.sourceUp=="+Z"&&Mathf.Abs(value.metersPerSourceUnit-.01f)<.00001f
+                &&Mathf.Abs(value.maxMeters[0]-value.minMeters[0]-2)<.0001f&&Mathf.Abs(value.maxMeters[1]-value.minMeters[1]-1)<.0001f,"FBX 单位/轴向转换错误");
+            if(name=="Knight.fbx")Need(value.skins==1&&value.animationNames.Contains("Walking_A")&&value.animations==76,"FBX 动作或蒙皮丢失");
+            if(name=="Sakurada.vrm")Need(value.skins==3&&value.morphTargets==39&&value.extensions.Contains("VRM"),"VRM 元数据或形态键丢失");
+        }
+        using(var cts=new CancellationTokenSource()){
+            var cancel=ModelConversion.ConvertAsync(Path.Combine(inputs,"Knight.fbx"),cts.Token);
+            for(int i=0;i<600&&!cancel.IsCompleted;i++){
+                if(System.Diagnostics.Process.GetProcessesByName("DirectorModel").Length>0)break;yield return null;
+            }
+            cts.Cancel();while(!cancel.IsCompleted)yield return null;result.cancelledWorker=cancel.IsCanceled;
+        }
+        result.noPendingWork=!Directory.GetDirectories(Path.Combine(Application.persistentDataPath,"转换模型"),"work-*").Any();
+        Need(result.changedTexture&&result.duplicateContentShared&&result.missingTextureRejected&&result.cancelledWorker&&result.noPendingWork,"并发或取消回归失败");
+        string key=PropGlb.Import(after.glbPath);result.key=key;
+        app.Edit("导入转换的带贴图道具",()=>app.Project.props.Add(new StageProp{id="converted",asset=key,name="本地模型"}));
+        app.SavePath(Path.Combine(root,"author","转换作品.director"));result.cacheNames=cache.ToArray();
+        Need(File.Exists(app.ProjectPath),"工程未保存");
+    }
+    IEnumerator Restore()
+    {
+        string file=Path.Combine(root,"portable","转换作品.director");var doc=JsonUtility.FromJson<DirectorProject>(File.ReadAllText(file));
+        string id=doc.props.Single().asset;string cached=Path.Combine(Application.persistentDataPath,"模型缓存",id.Substring(4)+".glb");
+        if(File.Exists(cached)){string backup=Path.Combine(root,"old-cache.glb");File.Copy(cached,backup,true);File.Delete(cached);}
+        Need(!Directory.Exists(inputs),"原始素材目录尚未移走");app.OpenPath(file);yield return null;
+        var stage=app.GetComponent<SetDesigner>();var t=stage.PropTransform("converted");Need(t!=null,"复制工程缺少道具");
+        var render=t.GetComponentsInChildren<Renderer>();result.meshRenderers=render.Length;
+        result.coldProjectDecoded=render.Any(x=>x.sharedMaterials.Any(m=>m.mainTexture!=null))&&File.Exists(cached);
+        Need(result.coldProjectDecoded,"冷启动未解码贴图与几何");result.key=id;
+    }
+}
