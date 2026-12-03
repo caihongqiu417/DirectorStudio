@@ -1,0 +1,278 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEngine;
+
+/* 独立 Windows Player 的编辑入口。所有作者修改经 DirectorApp 写入工程。
+   拍摄相机直接绘制中央视口；工作台面板不参与离屏成片。 */
+[DisallowMultipleComponent]
+public sealed partial class DirectorWorkbench : MonoBehaviour
+{
+    enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps }
+    enum Place { None, Move, Actor, Prop }
+    enum Modal { None, Cast, New, Clip }
+    DirectorApp m_App;
+    DirectorProject m_ShownProject;
+    DirectorWorkbenchSkin m_Skin;
+    View m_View=View.Project;
+    Place m_Place;
+    Modal m_Modal;
+    string m_Actor="",m_Shot="",m_Cue="",m_Prop="",m_Tab="走位",m_LeftTab="片场";
+    int m_Move=-1,m_Action=-1,m_Face=-1,m_CamKey=-1;
+    string m_Hint="";
+    float m_HintUntil, m_UIScale, m_Width, m_Height, m_LeftHeight=510,m_RightHeight=700;
+    Vector2 m_LeftScroll,m_RightScroll;
+    Rect m_Left,m_Right,m_Center,m_Film,m_Time;
+    bool m_Bare;
+    string m_CastFamily="全部";
+    static string FamilyOf(string asset)
+    {
+        if(asset=="HarborPilot" || asset=="HarborScholar")return "写实";
+        if(asset=="Sakurada" || asset=="Shino")return "日系";
+        return "简模";
+    }
+    readonly Dictionary<string,string> m_Drafts=new Dictionary<string,string>();
+    DirectorProject P => m_App.Project;
+    CastActor Actor => P.actors.Find(x=>x.id==m_Actor);
+    FilmShot Shot => P.shots.Find(x=>x.id==m_Shot);
+    DialogueCue Cue => P.dialogue.Find(x=>x.id==m_Cue);
+    StageProp Prop => P.props.Find(x=>x.id==m_Prop);
+    Camera Cam => m_App.Stage == null ? null : m_App.Stage.FilmCamera;
+    int Last => Mathf.Max(0,P.duration-1);
+    int Frame => Mathf.Clamp(m_App.Frame,0,Last);
+    static readonly CultureInfo CI=CultureInfo.InvariantCulture;
+    static readonly Color ShotColor=DirectorWorkbenchSkin.Hex(0x5e857d),
+        MoveColor=DirectorWorkbenchSkin.Hex(0x4f8f74), ActColor=DirectorWorkbenchSkin.Hex(0x8a704f),
+        VoiceColor=DirectorWorkbenchSkin.Hex(0x696e95);
+    static Rect Part(Rect r,int i,int n) => DirectorDeskColumn.Part(r,i,n);
+    static void Fill(Rect r,Color color) => DirectorWorkbenchSkin.Fill(r,color);
+
+    void Awake(){m_App=GetComponent<DirectorApp>();}
+    void OnDestroy(){ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
+    void Remember(string message){m_Hint=message;m_HintUntil=Time.unscaledTime+5;}
+    void Select(View v,string id="",bool clear=true)
+    {
+        m_View=v;
+        if(v==View.Cast)m_Actor=id;
+        if(v==View.Shot)m_Shot=id;
+        if(v==View.Dialogue)m_Cue=id;
+        if(v==View.Prop)m_Prop=id;
+        if(clear){m_Drafts.Clear();m_RightScroll=Vector2.zero;m_Place=Place.None;GUI.FocusControl(null);}
+    }
+    void Commit(string label,Action fn){m_App.Edit(label,fn);m_Drafts.Clear();Remember(label);}
+    void RestoreAction(Action action)
+    {
+        action();m_Drafts.Clear();m_Place=Place.None;GUI.FocusControl(null);
+        if((m_View==View.Cast&&Actor==null)||(m_View==View.Shot&&Shot==null)||
+           (m_View==View.Dialogue&&Cue==null)||(m_View==View.Prop&&Prop==null))m_View=View.Project;
+    }
+    void LayoutDesk()
+    {
+        float fit=Mathf.Min(Screen.width/1130f,Screen.height/645f);
+        float dpi=Screen.dpi>0 ? Mathf.Clamp(Screen.dpi/105f,.95f,1.5f) : 1f;
+        m_UIScale=Mathf.Min(Mathf.Max(.45f,fit),Mathf.Max(1,dpi));
+        m_Width=Screen.width/m_UIScale;m_Height=Screen.height/m_UIScale;
+        float left=Mathf.Clamp(m_Width*.17f,178,245),right=Mathf.Clamp(m_Width*.21f,244,320);
+        float bottom=Mathf.Clamp(m_Height*.245f,164,212);
+        m_Left=new Rect(0,54,left,m_Height-54);
+        m_Right=new Rect(m_Width-right,54,right,m_Height-54);
+        m_Time=new Rect(left+1,m_Height-bottom,m_Width-left-right-2,bottom);
+        m_Center=new Rect(left+1,54,m_Width-left-right-2,m_Time.y-54);
+        var space=new Rect(m_Center.x,m_Center.y+38,m_Center.width,m_Center.height-65);
+        float w=Mathf.Min(space.width,space.height*P.Aspect),h=w/P.Aspect;
+        m_Film=new Rect(space.center.x-w/2,space.center.y-h/2,w,h);
+        if(m_Bare){
+            w=Mathf.Min(m_Width,m_Height*P.Aspect);h=w/P.Aspect;
+            m_Film=new Rect((m_Width-w)/2,(m_Height-h)/2,w,h);
+        }
+        var camera=Cam;
+        if(camera!=null&&!m_App.Exporting&&camera.targetTexture==null)
+            camera.rect=new Rect(m_Film.x/m_Width,1-m_Film.yMax/m_Height,m_Film.width/m_Width,m_Film.height/m_Height);
+    }
+    void OnGUI()
+    {
+        if(m_App==null||m_App.Project==null)return;
+        if(m_ShownProject!=P){
+            m_ShownProject=P;m_Drafts.Clear();m_Place=Place.None;m_StageCue=-1;
+            if((m_View==View.Cast&&Actor==null)||(m_View==View.Shot&&Shot==null)||
+                (m_View==View.Dialogue&&Cue==null)||(m_View==View.Prop&&Prop==null))m_View=View.Project;
+        }
+        if(m_Skin==null)m_Skin=new DirectorWorkbenchSkin();
+        LayoutDesk();var original=GUI.matrix;
+        GUI.matrix=Matrix4x4.Scale(new Vector3(m_UIScale,m_UIScale,1));
+        try{
+            if(m_BoardOpen){BoardWindow();return;}
+            if(m_LookOpen)
+            {
+                if(Event.current.type==EventType.KeyDown&&Event.current.keyCode==KeyCode.Escape){m_LookOpen=false;Event.current.Use();}
+                else LookWindow();
+                return;
+            }
+            HandleKeys();
+            if(m_Bare){
+                Fill(new Rect(0,0,m_Width,m_Film.y),Color.black);
+                Fill(new Rect(0,m_Film.yMax,m_Width,m_Height-m_Film.yMax),Color.black);
+                Fill(new Rect(0,m_Film.y,m_Film.x,m_Film.height),Color.black);
+                Fill(new Rect(m_Film.xMax,m_Film.y,m_Width-m_Film.xMax,m_Film.height),Color.black);
+                if(m_App.TracePreview!=null&&m_App.TraceFrame==Frame){
+                    if(m_ShowTrace&&Event.current.type==EventType.Repaint)GUI.DrawTexture(m_Film,m_App.TracePreview,ScaleMode.ScaleToFit,false);
+                    if(B(new Rect(m_Width-242,12,108,30),m_ShowTrace?"查看实时":"查看校样",m_ShowTrace))m_ShowTrace=!m_ShowTrace;
+                }
+                if(B(new Rect(m_Width-126,12,112,30),"返回工作台"))m_Bare=false;
+                return;
+            }
+            bool panelEnabled=GUI.enabled;GUI.enabled=panelEnabled&&m_Modal==Modal.None&&!m_App.Exporting;
+            Header();Left();Viewport();Right();Timeline();
+            GUI.enabled=panelEnabled;
+            if(m_Modal!=Modal.None)Dialog();
+            if(m_App.Exporting)ExportOverlay();
+        }finally{GUI.matrix=original;}
+    }
+    bool B(Rect r,string text,bool selected=false,bool primary=false,string tip=null)
+        => m_Skin.Hit(r,text,selected,primary,tip);
+    void Text(Rect r,string s,GUIStyle style=null){GUI.Label(r,s??"",style??m_Skin.Label);}
+    void Surface(Rect r){Fill(r,DirectorWorkbenchSkin.Panel);}
+    void Header()
+    {
+        Fill(new Rect(0,0,m_Width,54),DirectorWorkbenchSkin.Background);
+        Fill(new Rect(0,53,m_Width,1),DirectorWorkbenchSkin.Line);
+        Text(new Rect(15,6,142,39),"导演工作台",m_Skin.ProjectTitle);
+        if(B(new Rect(153,10,Mathf.Clamp(m_Width*.17f,150,242),33),P.title,m_View==View.Project))Select(View.Project);
+        float x=m_Width-10;
+        if(HeaderButton(ref x,99,"高质量导出",true))m_App.ExportTraced();
+        if(HeaderButton(ref x,80,"快速导出"))m_App.Export();
+        if(HeaderButton(ref x,66,"另存为"))m_App.SaveAs();
+        if(HeaderButton(ref x,55,"保存"))m_App.Save();
+        if(HeaderButton(ref x,55,"打开"))RestoreAction(m_App.Open);
+        if(HeaderButton(ref x,55,"新建"))m_Modal=Modal.New;
+        x-=8;
+        if(HeaderButton(ref x,52,"重做"))RestoreAction(m_App.Redo);
+        if(HeaderButton(ref x,52,"撤销"))RestoreAction(m_App.Undo);
+        if(HeaderButton(ref x,62,"画风")){m_LookOpen=true;m_SheetStart=0;RebuildSheet();}
+        if(HeaderButton(ref x,60,"静帧"))Select(View.Picture);
+    }
+    bool HeaderButton(ref float x,float w,string label,bool primary=false)
+    {x-=w;bool hit=B(new Rect(x,10,w,33),label,false,primary);x-=5;return hit;}
+    void Left()
+    {
+        Surface(m_Left);var tabs=new Rect(m_Left.x+9,m_Left.y+8,m_Left.width-18,32);
+        for(int i=0;i<2;i++){string v=i==0?"片场":"分镜";if(B(Part(tabs,i,2),v,m_LeftTab==v))m_LeftTab=v;}
+        var area=new Rect(m_Left.x+8,m_Left.y+48,m_Left.width-16,m_Left.height-55);
+        var c=StartScroll(area,ref m_LeftScroll,m_LeftHeight);
+        if(m_LeftTab=="片场"){
+            Section(c,"场景");if(B(c.Row(),"布景 · 灯光 · 天气",m_View==View.Stage))Select(View.Stage);
+            if(B(c.Row(),"分镜图 · 脚点走位"))OpenBoards();
+            if(B(c.Row(),"片场灯光 · 摆灯",m_View==View.Lamps))Select(View.Lamps);
+            Section(c,"演员  "+P.actors.Count);
+            if(B(c.Row(),"＋ 添加演员",false,P.actors.Count==0)){m_CastFamily=P.actors.Count==0?"全部":FamilyOf(P.actors[0].asset);m_Modal=Modal.Cast;}
+            foreach(var a in P.actors.ToArray())if(B(c.Row(28,3),a.name,m_View==View.Cast&&a==Actor)){
+                Select(View.Cast,a.id);m_Tab="走位";m_Move=-1;m_Action=-1;m_Face=-1;}
+            Section(c,"道具  "+P.props.Count);
+            if(B(c.Row(28),"＋ 导入 GLB 模型"))m_App.PickProp(p=>Select(View.Prop,p.id));
+            var props=c.Row();if(B(Part(props,0,3),"＋ 木箱"))AddProp("Crate","木箱");
+            if(B(Part(props,1,3),"灯笼"))AddProp("Lantern","灯笼");if(B(Part(props,2,3),"小船"))AddProp("Boat","小船");
+            foreach(var p in P.props.ToArray())if(B(c.Row(27,3),p.name,m_View==View.Prop&&p==Prop))Select(View.Prop,p.id);
+            Section(c,"对白  "+P.dialogue.Count);
+            if(B(c.Row(),"＋ 写对白"))AddDialogue();
+            foreach(var d in P.dialogue.ToArray())if(B(c.Row(26,3),(d.start+" f　"+DialogueLabel(d)),m_View==View.Dialogue&&d==Cue)){
+                Select(View.Dialogue,d.id);m_App.Seek(d.start);}
+        }else{
+            Section(c,"镜头  "+P.shots.Count);
+            if(B(c.Row(),"＋ 新增机位",false,P.shots.Count==0))AddShot();
+            foreach(var s in P.shots.OrderBy(s=>s.start).ToArray())if(B(c.Row(32),s.start+" f　"+s.name,m_View==View.Shot&&Shot==s)){
+                Select(View.Shot,s.id);m_CamKey=-1;m_App.Seek(s.start);}
+            Small(c,"镜头从切点持续到下一镜。");
+        }
+        m_LeftHeight=c.Y+8;GUI.EndScrollView();
+    }
+    DirectorDeskColumn StartScroll(Rect area,ref Vector2 scroll,float contentHeight)
+    {
+        var w=area.width-17;
+        scroll=GUI.BeginScrollView(area,scroll,new Rect(0,0,w,Mathf.Max(area.height-1,contentHeight)));
+        return new DirectorDeskColumn(w);
+    }
+    void Section(DirectorDeskColumn c,string s){var r=c.Row(28,2);Text(r,s,m_Skin.Heading);}
+    void Small(DirectorDeskColumn c,string s){Text(c.Row(21,2),s,m_Skin.Detail);}
+    FilmShot LiveShot()=>P.shots.Where(s=>s.start<=Frame).OrderBy(s=>s.start).LastOrDefault();
+    void Viewport()
+    {
+        var top=new Rect(m_Center.x,m_Center.y,m_Center.width,38);
+        var foot=new Rect(m_Center.x,m_Center.yMax-27,m_Center.width,27);
+        Fill(top,DirectorWorkbenchSkin.Well);Fill(foot,DirectorWorkbenchSkin.Well);
+        var live=LiveShot();
+        Text(new Rect(top.x+12,top.y,top.width-317,38),live==null?"片场视口 · 排练机位":"拍摄视口  /  "+live.name,m_Skin.Heading);
+        if(B(new Rect(top.xMax-94,top.y+5,83,28),"全屏预览"))m_Bare=true;
+        Fill(new Rect(m_Center.x,top.yMax,m_Center.width,m_Film.y-top.yMax),Color.black);
+        Fill(new Rect(m_Center.x,m_Film.yMax,m_Center.width,foot.y-m_Film.yMax),Color.black);
+        Fill(new Rect(m_Center.x,m_Film.y,m_Film.x-m_Center.x,m_Film.height),Color.black);
+        Fill(new Rect(m_Film.xMax,m_Film.y,m_Center.xMax-m_Film.xMax,m_Film.height),Color.black);
+        string msg=m_Place==Place.None?(Time.unscaledTime<m_HintUntil?m_Hint:m_App.Status):"在画面中的地面点击放置　·　Esc 取消";
+        if(string.IsNullOrEmpty(msg))msg=P.actors.Count==0?"从左侧添加演员，在下方时间线安排第一镜。":"拖动时间尺回看当前场次。";
+        TraceTools(top);
+        if(m_App.Tracing)msg=m_App.TraceStatus;
+        else if(m_ShowTrace)msg="当前帧路径追踪校样　·　"+m_App.TraceStatus;
+        Text(new Rect(foot.x+8,foot.y,foot.width-12,foot.height),msg,m_Skin.Detail);
+        if(m_ShowTrace)return;
+        ViewportActors();
+        if(!GUI.enabled||m_Place==Place.None||Event.current.type!=EventType.MouseDown||
+           Event.current.button!=0||!m_Film.Contains(Event.current.mousePosition)||Cam==null)return;
+        var mouse=Event.current.mousePosition;
+        var ray=Cam.ViewportPointToRay(new Vector3((mouse.x-m_Film.x)/m_Film.width,1-(mouse.y-m_Film.y)/m_Film.height,0));
+        var ground=new Plane(Vector3.up,Vector3.zero);
+        Event.current.Use();
+        if(!ground.Raycast(ray,out float distance)||distance>220){Remember("请选择画面中较近的地面。");return;}
+        var pos=ray.GetPoint(distance);pos.y=0;
+        if(m_Place==Place.Move&&Actor!=null)WriteMove(Actor,pos);
+        if(m_Place==Place.Actor&&Actor!=null){var a=Actor;Commit("已移动演员起点",()=>{a.position=pos;var first=a.path.Find(k=>k.frame==0);if(first!=null)first.position=pos;});}
+        if(m_Place==Place.Prop&&Prop!=null){var p=Prop;Commit("已摆放道具",()=>p.position=pos);}
+        m_Place=Place.None;
+    }
+    void Dialog()
+    {
+        Fill(new Rect(0,0,m_Width,m_Height),new Color(0,0,0,.62f));
+        var assets=m_App.Stage==null?new string[0]:m_App.Stage.ActorAssets().OrderBy(a=>a=="Knight"||a=="Mage"||a=="Puppet"?1:0).ToArray();
+        float h=m_Modal==Modal.New?159:m_Modal==Modal.Clip?Mathf.Min(490,m_Height-45):Mathf.Min(m_Height-60,157+36*assets.Length);
+        var r=new Rect((m_Width-390)/2,(m_Height-h)/2,390,h);Surface(r);
+        Text(new Rect(r.x+16,r.y+10,r.width-32,32),m_Modal==Modal.New?"新建空白工程":m_Modal==Modal.Clip?"选择角色动作":"从角色库添加演员",m_Skin.Heading);
+        if(m_Modal==Modal.New){
+            Text(new Rect(r.x+16,r.y+47,r.width-32,26),"请先保存需要保留的作品。",m_Skin.Detail);
+            if(B(new Rect(r.x+16,r.yMax-49,177,34),"新建空工程",false,true)){
+                m_Modal=Modal.None;RestoreAction(m_App.NewProject);Select(View.Project);m_LeftTab="片场";}
+        }else if(m_Modal==Modal.Clip)ClipDialog(r);else{
+            float y=r.y+49;
+            var families=new[]{"全部","写实","日系","简模"};
+            for(int j=0;j<families.Length;j++)
+                if(B(Part(new Rect(r.x+16,y,r.width-32,28),j,families.Length),families[j],families[j]==m_CastFamily))m_CastFamily=families[j];
+            y+=36;
+            foreach(var asset in assets){
+                if(m_CastFamily!="全部" && FamilyOf(asset)!=m_CastFamily)continue;
+                string label=AssetName(asset)+"  /  "+FamilyOf(asset);
+                if(B(new Rect(r.x+16,y,r.width-32,30),label)){AddActor(asset);m_Modal=Modal.None;break;}y+=35;}
+            if(assets.Length==0)Text(new Rect(r.x+16,y,345,25),"正在准备角色库。",m_Skin.Detail);
+        }
+        if(B(new Rect(r.xMax-135,r.yMax-49,119,34),"取消"))m_Modal=Modal.None;
+    }
+    static string AssetName(string a)
+    {switch(a){case "HarborPilot":return "沈渡  ·  领航人";case "HarborScholar":return "闻绫  ·  海图绘师";case "Sakurada":return "樱田  ·  Sakurada";case "Shino":return "志乃  ·  Shino";case "Knight":return "骑士  ·  Knight";case "Mage":return "法师  ·  Mage";case "Puppet":return "表演人偶  ·  Puppet";default:return a;}}
+    static string DialogueLabel(DialogueCue d)=>string.IsNullOrWhiteSpace(d.text)?"待填台词":d.text;
+    void ExportOverlay()
+    {
+        float w=Mathf.Min(560,m_Width-40);var r=new Rect((m_Width-w)/2,m_Height-66,w,52);Surface(r);
+        Text(new Rect(r.x+10,r.y+6,w-105,40),m_App.Status,m_Skin.Detail);
+        if(B(new Rect(r.xMax-89,r.y+10,79,32),"取消导出"))m_App.CancelExport();
+    }
+    void HandleKeys()
+    {
+        Event e=Event.current;if(e.type!=EventType.KeyDown)return;
+        if(e.keyCode==KeyCode.Escape){if(m_Modal!=Modal.None)m_Modal=Modal.None;else if(m_Bare)m_Bare=false;else m_Place=Place.None;e.Use();return;}
+        if(m_Modal!=Modal.None||m_App.Exporting)return;
+        if((e.control||e.command)&&e.keyCode==KeyCode.S){if(e.shift)m_App.SaveAs();else m_App.Save();e.Use();return;}
+        if((e.control||e.command)&&e.keyCode==KeyCode.O){RestoreAction(m_App.Open);e.Use();return;}
+        if(!string.IsNullOrEmpty(GUI.GetNameOfFocusedControl()))return;
+        if((e.control||e.command)&&e.keyCode==KeyCode.Z){if(e.shift)RestoreAction(m_App.Redo);else RestoreAction(m_App.Undo);e.Use();}
+        else if(e.keyCode==KeyCode.Space){m_App.TogglePlay();e.Use();}
+        else if(e.keyCode==KeyCode.LeftArrow||e.keyCode==KeyCode.RightArrow){m_App.Seek(Mathf.Clamp(Frame+(e.keyCode==KeyCode.LeftArrow?-1:1)*(e.shift?P.fps:1),0,Last));e.Use();}
+    }
+}

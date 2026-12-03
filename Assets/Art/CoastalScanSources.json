@@ -1,0 +1,664 @@
+{
+  "license": "CC0-1.0",
+  "license_url": "https://polyhaven.com/license",
+  "geometry_conversion": "Blender 5.0.1, official glTF mesh and UV, decimate collapse+triangulate for large reliefs, Y-up FBX with no embedded images. Source and output triangle counts follow. Seven smaller rocks preserve source triangulation. The clipped ends of the cliff were tapered below the waterline. Five grass cluster shapes preserve the original triangles. Furniture was re-exported with original UVs and materials, no polygon reduction.",
+  "assets": [
+    {
+      "asset": "coastal_cliff_01",
+      "url": "https://polyhaven.com/a/coastal_cliff_01",
+      "authors": {
+        "Rob Tuytel": "Photography, processing",
+        "Rico Cilliers": "cleanup"
+      },
+      "license": "CC0-1.0",
+      "maps": [
+        {
+          "name": "coastal_cliff_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/coastal_cliff_01/coastal_cliff_01_1k.gltf",
+          "bytes": 2825,
+          "md5": "da3cb728c6ce195ecc0261d976251c40"
+        },
+        {
+          "name": "coastal_cliff_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/coastal_cliff_01/coastal_cliff_01.bin",
+          "bytes": 13179840,
+          "md5": "d9f1e368b18c018e158d06ab9d924646"
+        },
+        {
+          "name": "CliffColor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/coastal_cliff_01/coastal_cliff_01_diff_2k.jpg",
+          "bytes": 2465846,
+          "md5": "9e1adf2e9f996d85c40f7dde57a97de8"
+        },
+        {
+          "name": "CliffRough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/coastal_cliff_01/coastal_cliff_01_rough_2k.jpg",
+          "bytes": 1330842,
+          "md5": "e2b315f3295b02c04cfb8434469f48d8"
+        },
+        {
+          "name": "CliffNormal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/coastal_cliff_01/coastal_cliff_01_nor_gl_2k.jpg",
+          "bytes": 3054804,
+          "md5": "54f0fed4e2ee6893c8c114c4ec1bf66a"
+        },
+        {
+          "name": "CliffAO.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/2k/coastal_cliff_01/coastal_cliff_01_ao_2k.jpg",
+          "bytes": 1998711,
+          "md5": "a7b035ab5d9c267920443b37a0e18789"
+        }
+      ]
+    },
+    {
+      "asset": "coast_line_02",
+      "url": "https://polyhaven.com/a/coast_line_02",
+      "authors": {
+        "Rob Tuytel": "Photography, processing",
+        "Rico Cilliers": "cleanup"
+      },
+      "license": "CC0-1.0",
+      "maps": [
+        {
+          "name": "coast_line_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/coast_line_02/coast_line_02_1k.gltf",
+          "bytes": 2800,
+          "md5": "166654f7f4faefc1f13c7b54ef142c74"
+        },
+        {
+          "name": "coast_line_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/coast_line_02/coast_line_02.bin",
+          "bytes": 21369232,
+          "md5": "25bf94049c34f044dc837bffe22c40c7"
+        },
+        {
+          "name": "ReefColor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coast_line_02/coast_line_02_diff_1k.jpg",
+          "bytes": 721588,
+          "md5": "4132e766552618ce14bc8f2fe5ac11a1"
+        },
+        {
+          "name": "ReefRough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coast_line_02/coast_line_02_rough_1k.jpg",
+          "bytes": 411096,
+          "md5": "1b3c39fb40aa8d05a6a72bb6e26aaae1"
+        },
+        {
+          "name": "ReefNormal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coast_line_02/coast_line_02_nor_gl_1k.jpg",
+          "bytes": 1084463,
+          "md5": "423f4cb5b026a0e0efc8213c225883aa"
+        },
+        {
+          "name": "ReefAO.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/coast_line_02/coast_line_02_ao_1k.jpg",
+          "bytes": 733009,
+          "md5": "d8281ea1971db4d7f213a0b647cdac15"
+        }
+      ]
+    },
+    {
+      "asset": "rock_moss_set_02",
+      "url": "https://polyhaven.com/a/rock_moss_set_02",
+      "authors": {
+        "Kless Gyzen": "All"
+      },
+      "license": "CC0-1.0",
+      "maps": [
+        {
+          "name": "rock_moss_set_02.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/rock_moss_set_02/rock_moss_set_02_1k.gltf",
+          "bytes": 11608,
+          "md5": "257569e8c064d0cf198ff866446a5f96"
+        },
+        {
+          "name": "rock_moss_set_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/rock_moss_set_02/rock_moss_set_02.bin",
+          "bytes": 1316572,
+          "md5": "a63878339f14feceab7347cc28110eaa"
+        },
+        {
+          "name": "StonesColor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_02/rock_moss_set_02_diff_1k.jpg",
+          "bytes": 194307,
+          "md5": "50a31622ba7d6f3b8157035ce375de4d"
+        },
+        {
+          "name": "StonesRough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_02/rock_moss_set_02_rough_1k.jpg",
+          "bytes": 146226,
+          "md5": "5de4c0669f19304230fa550a8f3ac0f4"
+        },
+        {
+          "name": "StonesNormal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_02/rock_moss_set_02_nor_gl_1k.jpg",
+          "bytes": 273527,
+          "md5": "936601de53528f15a12d16a7e187a4f1"
+        },
+        {
+          "name": "StonesAO.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/rock_moss_set_02/rock_moss_set_02_ao_1k.jpg",
+          "bytes": 113765,
+          "md5": "aba6cfe4fb67cae62b01cedee0f52231"
+        }
+      ]
+    },
+    {
+      "asset": "coast_sand_02",
+      "url": "https://polyhaven.com/a/coast_sand_02",
+      "authors": {
+        "Rob Tuytel": "All"
+      },
+      "license": "CC0-1.0",
+      "maps": [
+        {
+          "name": "TideSandColor.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_02/coast_sand_02_diff_1k.jpg",
+          "bytes": 923953,
+          "md5": "854479f7ceea9f940275f6733453600a"
+        },
+        {
+          "name": "TideSandRough.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_02/coast_sand_02_rough_1k.jpg",
+          "bytes": 479959,
+          "md5": "5c7ee2bc3d0ff6ccad956d660a024eb5"
+        },
+        {
+          "name": "TideSandNormal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_02/coast_sand_02_nor_gl_1k.jpg",
+          "bytes": 1113299,
+          "md5": "ab2f0168551ddb91350654d620a16be7"
+        },
+        {
+          "name": "TideSandHeight.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/coast_sand_02/coast_sand_02_disp_1k.jpg",
+          "bytes": 369570,
+          "md5": "0fc02e100a4dcbd7f0272ea3deee1591"
+        }
+      ]
+    },
+    {
+      "asset": "grass_medium_02",
+      "url": "https://polyhaven.com/a/grass_medium_02",
+      "license": "CC0-1.0",
+      "authors": {
+        "Rico Cilliers": "All"
+      },
+      "maps": [
+        {
+          "name": "textures/grass_medium_02_nor_gl_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_nor_gl_1k.jpg",
+          "bytes": 118146,
+          "md5": "90b4c27b0c0ff058bd37b88bb70784c1"
+        },
+        {
+          "name": "textures/grass_medium_02_diff_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_diff_1k.jpg",
+          "bytes": 161235,
+          "md5": "4bb5230e09358d60dd767331685b2d36"
+        },
+        {
+          "name": "textures/grass_medium_02_arm_1k.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_arm_1k.jpg",
+          "bytes": 241181,
+          "md5": "2b7a7e6f8b71fd2da62cf172d4784bbb"
+        },
+        {
+          "name": "grass_medium_02.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/4k/grass_medium_02/grass_medium_02.bin",
+          "bytes": 272048,
+          "md5": "145041ae03fe02783a0adbd1cdcb4988"
+        },
+        {
+          "name": "grass_opacity",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/grass_medium_02/grass_medium_02_alpha_1k.jpg",
+          "bytes": 114863,
+          "md5": "12c2de4a6c317080a151b2933a5fca5e"
+        }
+      ]
+    },
+    {
+      "asset": "kloppenheim_06_puresky",
+      "url": "https://polyhaven.com/a/kloppenheim_06_puresky",
+      "authors": {
+        "Greg Zaal": "Original",
+        "Jarod Guest": "Sky edits"
+      },
+      "license": "CC0-1.0",
+      "maps": [
+        {
+          "name": "CoastalClouds.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/kloppenheim_06_puresky_4k.hdr",
+          "md5": "63e9826c43b973f8b6ecb07cb6a89227",
+          "bytes": 17385661
+        }
+      ]
+    },
+    {
+      "asset": "belfast_sunset_puresky",
+      "url": "https://polyhaven.com/a/belfast_sunset_puresky",
+      "authors": {
+        "Greg Zaal": "Processing",
+        "Dimitrios Savva": "Photography",
+        "Jarod Guest": "Sky edits"
+      },
+      "license": "CC0-1.0",
+      "maps": [
+        {
+          "name": "DuskCloud.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/belfast_sunset_puresky_2k.hdr",
+          "bytes": 4563204,
+          "md5": "4bb56d6163ef1c7ec762e4a7ef8ede81"
+        }
+      ]
+    },
+    {
+      "asset": "cannon",
+      "url": "https://polyhaven.com/a/cannon",
+      "authors": {
+        "Greg Zaal": "All"
+      },
+      "license": "CC0-1.0",
+      "maps": [
+        {
+          "name": "RainCloud.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/cannon_2k.hdr",
+          "bytes": 5682084,
+          "md5": "dede8625d6ca239bf802cfa07d33cbce"
+        }
+      ]
+    },
+    {
+      "asset": "secluded_beach",
+      "url": "https://polyhaven.com/a/secluded_beach",
+      "authors": {
+        "Greg Zaal": "All",
+        "Rico Cilliers": "Backplates"
+      },
+      "license": "CC0-1.0",
+      "maps": [
+        {
+          "name": "DayCoast.hdr",
+          "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/secluded_beach_2k.hdr",
+          "bytes": 6315212,
+          "md5": "3ecac05563374d2939e9585e678de834"
+        }
+      ]
+    },
+    {
+      "asset": "chinese_tea_table",
+      "url": "https://polyhaven.com/a/chinese_tea_table",
+      "license": "CC0-1.0",
+      "authors": {
+        "Kirill Sannikov": "All"
+      },
+      "maps": [
+        {
+          "name": "chinese_tea_table.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/chinese_tea_table/chinese_tea_table_1k.gltf",
+          "md5": "742112f24cdcf8c357aacc8f255664e5",
+          "bytes": 2793
+        },
+        {
+          "name": "chinese_tea_table.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/chinese_tea_table/chinese_tea_table.bin",
+          "md5": "8dcb405bff1e509e3c846278ce2f3ad9",
+          "bytes": 78792
+        },
+        {
+          "name": "TeaTableColor",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/chinese_tea_table/chinese_tea_table_diff_1k.jpg",
+          "md5": "eec9f6e3d2c3f7335abd4760e3a30ba2",
+          "bytes": 447131
+        },
+        {
+          "name": "TeaTableRough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/chinese_tea_table/chinese_tea_table_rough_1k.jpg",
+          "md5": "37f15d7f54ae95fd97e8c290f43a9036",
+          "bytes": 449158
+        },
+        {
+          "name": "TeaTableNormal",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/chinese_tea_table/chinese_tea_table_nor_gl_1k.jpg",
+          "md5": "f3398ab803461ee8247b05ad9b9992ba",
+          "bytes": 548449
+        }
+      ]
+    },
+    {
+      "asset": "chinese_stool",
+      "url": "https://polyhaven.com/a/chinese_stool",
+      "license": "CC0-1.0",
+      "authors": {
+        "Kirill Sannikov": "All"
+      },
+      "maps": [
+        {
+          "name": "chinese_stool.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/chinese_stool/chinese_stool_1k.gltf",
+          "md5": "260547e2e492af393aedd6a6a460c3a1",
+          "bytes": 2883
+        },
+        {
+          "name": "chinese_stool.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/chinese_stool/chinese_stool.bin",
+          "md5": "a2951579ea0f4421b754331fb748d6f2",
+          "bytes": 40172
+        },
+        {
+          "name": "StoolColor",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/chinese_stool/chinese_stool_diff_1k.jpg",
+          "md5": "10519c09d42b36c461540f3e727df211",
+          "bytes": 542758
+        },
+        {
+          "name": "StoolRough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/chinese_stool/chinese_stool_rough_1k.jpg",
+          "md5": "472cbed4b7f4382eccb03de76062b528",
+          "bytes": 475286
+        },
+        {
+          "name": "StoolNormal",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/chinese_stool/chinese_stool_nor_gl_1k.jpg",
+          "md5": "8b15a90085107867de316844cf03b3d7",
+          "bytes": 629035
+        },
+        {
+          "name": "StoolAO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/chinese_stool/chinese_stool_ao_1k.jpg",
+          "md5": "dba1ae5f95197575b9218fd121027407",
+          "bytes": 321548
+        }
+      ]
+    },
+    {
+      "asset": "wooden_lantern_01",
+      "url": "https://polyhaven.com/a/wooden_lantern_01",
+      "license": "CC0-1.0",
+      "authors": {
+        "James Ray Cock": "All"
+      },
+      "maps": [
+        {
+          "name": "wooden_lantern_01.gltf",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/wooden_lantern_01/wooden_lantern_01_1k.gltf",
+          "md5": "e31edca6461023e076183cb74721b0b9",
+          "bytes": 9540
+        },
+        {
+          "name": "wooden_lantern_01.bin",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/wooden_lantern_01/wooden_lantern_01.bin",
+          "md5": "3784667126369ce5c21db3c7436409cb",
+          "bytes": 268136
+        },
+        {
+          "name": "HarborLampColor",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_lantern_01/wooden_lantern_01_diff_1k.jpg",
+          "md5": "8f9f537ab312b1ec85acb1f5aaf7ad17",
+          "bytes": 712250
+        },
+        {
+          "name": "HarborLampRough",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_lantern_01/wooden_lantern_01_rough_1k.jpg",
+          "md5": "5c81e931bd1c6259c72c93d8ad61d589",
+          "bytes": 670966
+        },
+        {
+          "name": "HarborLampNormal",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_lantern_01/wooden_lantern_01_nor_gl_1k.jpg",
+          "md5": "9db1fa975880b3cf6da5e6c30853e0cf",
+          "bytes": 747945
+        },
+        {
+          "name": "HarborLampAO",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Models/jpg/1k/wooden_lantern_01/wooden_lantern_01_ao_1k.jpg",
+          "md5": "bd466468b9ad8376abc35a8cec03e156",
+          "bytes": 404114
+        }
+      ]
+    }
+  ],
+  "geometry": [
+    {
+      "asset": "coastal_cliff_01",
+      "source_triangles": 461824,
+      "render_meshes": [
+        {
+          "object": "Cliff",
+          "triangles": 41000,
+          "dimensions_xyz_blender_meters": [
+            91.977783203125,
+            10.95732307434082,
+            10.308711051940918
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "coast_line_02",
+      "source_triangles": 756940,
+      "render_meshes": [
+        {
+          "object": "Reef",
+          "triangles": 44000,
+          "dimensions_xyz_blender_meters": [
+            45.64022445678711,
+            23.269622802734375,
+            2.296969175338745
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "rock_moss_set_02",
+      "source_triangles": 57647,
+      "render_meshes": [
+        {
+          "object": "Stones_1",
+          "triangles": 9826,
+          "dimensions_xyz_blender_meters": [
+            1.6930084228515625,
+            1.2151459455490112,
+            0.7447943687438965
+          ]
+        },
+        {
+          "object": "Stones_2",
+          "triangles": 8000,
+          "dimensions_xyz_blender_meters": [
+            1.2063313722610474,
+            0.9836459755897522,
+            0.52867192029953
+          ]
+        },
+        {
+          "object": "Stones_3",
+          "triangles": 7894,
+          "dimensions_xyz_blender_meters": [
+            1.628928303718567,
+            1.0114696025848389,
+            0.6098546981811523
+          ]
+        },
+        {
+          "object": "Stones_4",
+          "triangles": 8000,
+          "dimensions_xyz_blender_meters": [
+            2.202923536300659,
+            1.551635980606079,
+            0.76845383644104
+          ]
+        },
+        {
+          "object": "Stones_5",
+          "triangles": 8000,
+          "dimensions_xyz_blender_meters": [
+            1.9536983966827393,
+            1.5288825035095215,
+            1.3105237483978271
+          ]
+        },
+        {
+          "object": "Stones_6",
+          "triangles": 7999,
+          "dimensions_xyz_blender_meters": [
+            1.5795526504516602,
+            1.4434565305709839,
+            0.7360103130340576
+          ]
+        },
+        {
+          "object": "Stones_7",
+          "triangles": 7928,
+          "dimensions_xyz_blender_meters": [
+            2.0914292335510254,
+            1.1382818222045898,
+            1.2564328908920288
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "grass_medium_02",
+      "source_triangles": 7842,
+      "render_meshes": [
+        {
+          "object": "Grass_1",
+          "triangles": 714,
+          "dimensions_xyz_blender_meters": [
+            0.11912186443805695,
+            0.11976241320371628,
+            0.1569303721189499
+          ]
+        },
+        {
+          "object": "Grass_2",
+          "triangles": 1760,
+          "dimensions_xyz_blender_meters": [
+            0.17912700772285461,
+            0.1992683708667755,
+            0.17956401407718658
+          ]
+        },
+        {
+          "object": "Grass_3",
+          "triangles": 1215,
+          "dimensions_xyz_blender_meters": [
+            0.2616771459579468,
+            0.24951034784317017,
+            0.23166149854660034
+          ]
+        },
+        {
+          "object": "Grass_4",
+          "triangles": 2489,
+          "dimensions_xyz_blender_meters": [
+            0.3173760771751404,
+            0.36192572116851807,
+            0.260376513004303
+          ]
+        },
+        {
+          "object": "Grass_5",
+          "triangles": 1664,
+          "dimensions_xyz_blender_meters": [
+            0.35556933283805847,
+            0.43324655294418335,
+            0.40323612093925476
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "chinese_tea_table",
+      "source_triangles": 2508,
+      "render_meshes": [
+        {
+          "object": "chinese_tea_table",
+          "triangles": 2508,
+          "dimensions_xyz_blender_meters": [
+            0.8413149118423462,
+            0.8356219530105591,
+            0.4986410439014435
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "chinese_stool",
+      "source_triangles": 1090,
+      "render_meshes": [
+        {
+          "object": "chinese_stool",
+          "triangles": 1090,
+          "dimensions_xyz_blender_meters": [
+            0.5064058899879456,
+            0.598973274230957,
+            0.6305584907531738
+          ]
+        }
+      ]
+    },
+    {
+      "asset": "wooden_lantern_01",
+      "source_triangles": 8321,
+      "render_meshes": [
+        {
+          "object": "wooden_lantern_01",
+          "triangles": 5619,
+          "dimensions_xyz_blender_meters": [
+            0.22104808688163757,
+            0.22102510929107666,
+            0.40427714586257935
+          ]
+        },
+        {
+          "object": "wooden_lantern_01_door",
+          "triangles": 2054,
+          "dimensions_xyz_blender_meters": [
+            0.14443844556808472,
+            0.04824633151292801,
+            0.3106577396392822
+          ]
+        },
+        {
+          "object": "wooden_lantern_01_handle",
+          "triangles": 648,
+          "dimensions_xyz_blender_meters": [
+            0.1777169108390808,
+            0.013157940469682217,
+            0.17264318466186523
+          ]
+        }
+      ]
+    }
+  ],
+  "unity_to_cycles": {
+    "_MainTex": "Base Color, sRGB",
+    "_NormalMap": "RGB tangent normal GL, linear, via Normal Map node",
+    "_RoughMap": "Roughness, linear R",
+    "_OcclusionMap": "linear occlusion for raster preview",
+    "_HeightMap": "linear height component used to displace terrain mesh",
+    "_Metal": "metallic scalar",
+    "_Glow": "emission color",
+    "EnvironmentMap": "2:1 latitude-longitude Radiance HDR, original linear radiance",
+    "EnvironmentYawDegrees": "positive yaw offsets U by yaw/360 in sky UV",
+    "EnvironmentExposure": "linear gain",
+    "_ShoreColor": "Additional gravel blending on top of the principal sand; blend varies with world position and sand height in raster. PT currently uses the primary sand material.",
+    "_MainTex.a": "Plant opacity, Alpha Clip at 0.38. The author-provided grass mask was packed with color."
+  },
+  "local_mesh_hashes": {
+    "Cliff.fbx": "8c4ad14cfb9aff4702418e1faeb186919ebef27205e64b19bf0b63706a8e9279",
+    "Grass.fbx": "33a9d8f2e415f3814e3813824006277a4f441c4005f3cad1aae55bd54d2abcba",
+    "HarborLamp.fbx": "4318a7fbee0e16d403ac2804ff7a563b3d9b16b3212f75392ec9b3c122e0909c",
+    "Reef.fbx": "5beec5432a0c45ae275bb6796b522c35d8568aacb01dcef2e2cd8051df5d28ca",
+    "Stones.fbx": "8a0ae9999b8081cb749fe69a40a40ffb160a8e362135d4faa396799661a33191",
+    "Stool.fbx": "e4287b1a88b60ae59c3a9a0f26af24408f60ffff1834ac84f1555f6bb454aeaf",
+    "TeaTable.fbx": "1d91aab27e0ba742da371347009d41c8ed478f45627ec4150e5895a089482715"
+  },
+  "texture_conversion": "For scalar AO, roughness and displacement maps, the original decoded grayscale is stored in PNG red. Other channels serve no material function. Standalone import is explicitly linear RGB24. Grass uses the original color and opacity in one PNG; HDR photographs are unmodified. The original 2K Secluded Beach panorama is stored in Assets/Art/CoastalReference as an optional DCC reference.",
+  "original_procedural_textures": {
+    "WaveSlopes.png": "Original periodic Phillips-spectrum tangent normals, 512x512, 16m tile, RMS slope 0.135, source seed 14921, two differently oriented scales sampled in the water shader.",
+    "Sailcloth.png": "Original tileable woven cotton color used by the boat and awning, seed 389."
+  }
+}

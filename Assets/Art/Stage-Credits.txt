@@ -1,0 +1,30 @@
+DirectorStudio | 舞台美术与来源
+
+港湾木栈桥、船体、布帆、木屋结构、雨丝和海面由本项目制作。海面法线由周期 Phillips 波谱生成。海滩和室内布景还使用以下作者发布的 CC0 资产。FBX 已保留实际 UV，人物、摄影机和布景项目文件不含王者项目资产。
+
+coastal_cliff_01 — Rob Tuytel, Rico Cilliers — https://polyhaven.com/a/coastal_cliff_01
+coast_line_02 — Rob Tuytel, Rico Cilliers — https://polyhaven.com/a/coast_line_02
+rock_moss_set_02 — Kless Gyzen — https://polyhaven.com/a/rock_moss_set_02
+coast_sand_02 — Rob Tuytel — https://polyhaven.com/a/coast_sand_02
+grass_medium_02 — Rico Cilliers — https://polyhaven.com/a/grass_medium_02
+kloppenheim_06_puresky — Greg Zaal, Jarod Guest — https://polyhaven.com/a/kloppenheim_06_puresky
+belfast_sunset_puresky — Greg Zaal, Dimitrios Savva, Jarod Guest — https://polyhaven.com/a/belfast_sunset_puresky
+cannon — Greg Zaal — https://polyhaven.com/a/cannon
+secluded_beach — Greg Zaal, Rico Cilliers — https://polyhaven.com/a/secluded_beach
+chinese_tea_table — Kirill Sannikov — https://polyhaven.com/a/chinese_tea_table
+chinese_stool — Kirill Sannikov — https://polyhaven.com/a/chinese_stool
+wooden_lantern_01 — James Ray Cock — https://polyhaven.com/a/wooden_lantern_01
+weathered_planks — Dimitrios Savva, Dario Barresi — https://polyhaven.com/a/weathered_planks
+rocky_trail — Amal Kumar — https://polyhaven.com/a/rocky_trail
+
+许可 https://polyhaven.com/license
+CC0 1.0 https://creativecommons.org/publicdomain/zero/1.0/
+在 CoastalScanSources.json 中可查原件下载地址、原件校验值、转换后的模型校验值和材质通道。粗糙度、遮蔽与高度的原始灰度写入线性 PNG 的 R 通道。岸草的颜色和遮罩合并为 RGBA。额外的原始海滩全景位于 CoastalReference。下表记录最先取得的两套木板与碎石材质的原始 JPG 下载哈希。
+
+Filename | SHA-256 | Author-provided download
+TimberColor.jpg | 01c9a372cfd7a7bf471b59c2458ed3ccecc93448aebf7ba0cc5b3b5b6ed24349 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_diff_1k.jpg
+TimberNormal.jpg | 381d298f3194ec4961b04b4912b9b6efea4b2ff7b914dac57e24c8b6b0be6a25 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_nor_gl_1k.jpg
+TimberRough.jpg | a017728183597417a350d1846a5a46db9702ee6d472a21c5da2f23015d606aa3 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_planks/weathered_planks_rough_1k.jpg
+ShoreGravelColor.jpg | 7f20d83cd4a67f9c38abf72f39f5a3749a962e90bdc156998be027b1227a5bd6 | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_trail/rocky_trail_diff_1k.jpg
+ShoreGravelNormal.jpg | 087b8912c8cf40a528965c4282a5b3e4be011da5790273ffcdb5bd2697bde7dd | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_trail/rocky_trail_nor_gl_1k.jpg
+ShoreGravelRough.jpg | aa17fcfe3be8fa4d79316d1c7e7a3e32e8522849fb4811e7009aec7762275caa | https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rocky_trail/rocky_trail_rough_1k.jpg

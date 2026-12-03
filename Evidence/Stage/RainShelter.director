@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "title": "灯下听雨",
+  "fps": 24,
+  "duration": 96,
+  "actors": [
+    {
+      "id": "shelter-actor",
+      "name": "守灯人",
+      "asset": "Sakurada",
+      "position": {
+        "x": -2.1,
+        "y": 0,
+        "z": 1.37
+      },
+      "yaw": 139,
+      "path": [],
+      "actions": [],
+      "face": [
+        {
+          "frame": 0,
+          "smile": 0.015,
+          "brow": 0,
+          "blink": 0,
+          "mouth": 0,
+          "lookAt": ""
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "shelter-shot",
+      "name": "灯光落在守灯人脸上",
+      "target": "",
+      "start": 0,
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.03,
+            "y": 1.56,
+            "z": -1.98
+          },
+          "aim": {
+            "x": -1.75,
+            "y": 1.48,
+            "z": 1.5
+          },
+          "focal": 43,
+          "focus": 3.98,
+          "aperture": 4.8,
+          "roll": 0,
+          "ease": true
+        },
+        {
+          "frame": 95,
+          "position": {
+            "x": -0.08,
+            "y": 1.54,
+            "z": -1.85
+          },
+          "aim": {
+            "x": -1.77,
+            "y": 1.5,
+            "z": 1.47
+          },
+          "focal": 44,
+          "focus": 3.8,
+          "aperture": 4.8,
+          "roll": 0,
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "props": [
+    {
+      "id": "crate-lamp",
+      "asset": "Lantern",
+      "name": "木箱上的煤油灯",
+      "position": {
+        "x": -3.3,
+        "y": 1.16,
+        "z": -0.42
+      },
+      "rotation": {
+        "x": 0,
+        "y": 18,
+        "z": 0
+      },
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    }
+  ],
+  "stage": {
+    "set": "Cabin",
+    "weather": "Rain",
+    "hour": 19.45,
+    "intensity": 1.18,
+    "rain": 0.78,
+    "wind": 0.51,
+    "seed": 17
+  },
+  "stageCues": []
+}

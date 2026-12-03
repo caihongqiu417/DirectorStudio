@@ -1,0 +1,53 @@
+{
+    "name": "HarborScholar",
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "editor": false,
+    "development": false,
+    "bones": 163,
+    "vertices": 29568,
+    "shapes": 4,
+    "materials": 13,
+    "renderers": 24,
+    "changedVertices": 3080,
+    "clips": [
+        "Idle",
+        "Walking_A",
+        "Running_A",
+        "Interact",
+        "Cheer",
+        "Walking_TurnLeft",
+        "Walking_TurnRight",
+        "Walking_Stop"
+    ],
+    "actualSurfaces": [
+        "Scholar_WovenJade : Director/FilmCharacter : Scholar_WovenJade_Base",
+        "Scholar_IndigoWool : Director/FilmCharacter : Scholar_IndigoWool_Base",
+        "Scholar_Leather : Director/FilmCharacter : Scholar_Leather_Base",
+        "Scholar_BurnishedBrass : Director/FilmCharacter : Scholar_BurnishedBrass_Base",
+        "Scholar_Brows : Director/FilmCharacter : Scholar_Brows_Base",
+        "Scholar_GreenJade : Director/FilmCharacter : Scholar_GreenJade_Base",
+        "Scholar_Brocade : Director/FilmCharacter : Scholar_Brocade_Base",
+        "Scholar_Iris : Director/FilmCharacter : Scholar_Iris_Base",
+        "Scholar_Skin : Director/FilmCharacter : Scholar_Skin_Base",
+        "Scholar_TealMantle : Director/FilmCharacter : Scholar_TealMantle_Base",
+        "Scholar_Teeth : Director/FilmCharacter : Scholar_Teeth_Base",
+        "Scholar_TiedHair : Director/FilmCharacter : Scholar_TiedHair_Base",
+        "Scholar_Tongue : Director/FilmCharacter : Scholar_Tongue_Base"
+    ],
+    "height": 1.5967613458633423,
+    "faceVertexRms": 0.005095807369798422,
+    "sourceYaw": 0.0,
+    "walkRmsMetres": 0.08922415226697922,
+    "walkRepeatRmsMetres": 0.0,
+    "changedPerChannel": [
+        1866,
+        519,
+        702,
+        1938
+    ],
+    "head": {
+        "x": -0.005768877454102039,
+        "y": 1.3927497863769532,
+        "z": 0.11414176225662232
+    }
+}

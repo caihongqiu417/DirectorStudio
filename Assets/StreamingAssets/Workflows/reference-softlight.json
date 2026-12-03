@@ -1,0 +1,22 @@
+{
+  "1": {
+    "class_type": "LoadImage",
+    "_meta": { "title": "片场参考图" },
+    "inputs": { "image": "example.png" }
+  },
+  "2": {
+    "class_type": "ImageBlur",
+    "_meta": { "title": "柔化参考图" },
+    "inputs": { "image": ["1", 0], "blur_radius": 7, "sigma": 3.2 }
+  },
+  "3": {
+    "class_type": "ImageBlend",
+    "_meta": { "title": "柔光叠印" },
+    "inputs": { "image1": ["1", 0], "image2": ["2", 0], "blend_factor": 0.36, "blend_mode": "soft_light" }
+  },
+  "4": {
+    "class_type": "SaveImage",
+    "_meta": { "title": "输出候选参考图" },
+    "inputs": { "images": ["3", 0], "filename_prefix": "DirectorStudio/reference-softlight" }
+  }
+}

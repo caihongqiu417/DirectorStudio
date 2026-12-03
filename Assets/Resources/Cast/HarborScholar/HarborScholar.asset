@@ -1,0 +1,2322 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aa3556c192f19ca4a931d56e81a5c1fa, type: 3}
+  m_Name: HarborScholar
+  m_EditorClassIdentifier: Assembly-CSharp::CastActorAsset
+  actorKey: HarborScholar
+  model: {fileID: 919132149155446097, guid: d66acf25fbc26c443a22d898b65de248, type: 3}
+  palette: {fileID: 0}
+  clips:
+  - {fileID: -623603649343465320, guid: d66acf25fbc26c443a22d898b65de248, type: 3}
+  - {fileID: -1609281748187839663, guid: d66acf25fbc26c443a22d898b65de248, type: 3}
+  - {fileID: 723096430288179899, guid: d66acf25fbc26c443a22d898b65de248, type: 3}
+  - {fileID: 1963079803359675471, guid: d66acf25fbc26c443a22d898b65de248, type: 3}
+  - {fileID: -626948583029366203, guid: d66acf25fbc26c443a22d898b65de248, type: 3}
+  - {fileID: -8206857311389296499, guid: d66acf25fbc26c443a22d898b65de248, type: 3}
+  - {fileID: -4885119122951247324, guid: d66acf25fbc26c443a22d898b65de248, type: 3}
+  - {fileID: -4807389317913785953, guid: d66acf25fbc26c443a22d898b65de248, type: 3}
+  upperBody: {fileID: 31900000, guid: def1d492377064a488bb6586b24919af, type: 2}
+  locomotion:
+  - clipIndex: 0
+    sourceFrame: 0
+    next: 1
+    left: {x: -0.15808268, y: 0.06634432, z: 0.028381996}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 1
+    next: 2
+    left: {x: -0.15808268, y: 0.06634432, z: 0.028381996}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: 0, y: 0, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 2
+    next: 3
+    left: {x: -0.15808268, y: 0.06634432, z: 0.028381981}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 3
+    next: 4
+    left: {x: -0.15808268, y: 0.06634432, z: 0.028381981}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 4
+    next: 5
+    left: {x: -0.15808268, y: 0.06634432, z: 0.028381981}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: 0, y: 0, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 5
+    next: 6
+    left: {x: -0.15808268, y: 0.06634432, z: 0.028381966}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 6
+    next: 7
+    left: {x: -0.15808268, y: 0.06634432, z: 0.028381966}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: -0.00000071525574, y: 0.0000014305115, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 7
+    next: 8
+    left: {x: -0.15808271, y: 0.06634438, z: 0.028381951}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: 0.0000010728836, y: -0.000002861023, z: 0.000002861023}
+    rightVelocity: {x: 0.0000014305115, y: 0.000002861023, z: -0.000002503395}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 8
+    next: 9
+    left: {x: -0.15808266, y: 0.06634426, z: 0.02838207}
+    right: {x: 0.15808274, y: 0.06634444, z: 0.028381892}
+    leftVelocity: {x: 0.00000035762787, y: 0, z: -0.00000071525574}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 9
+    next: 10
+    left: {x: -0.15808265, y: 0.06634426, z: 0.02838204}
+    right: {x: 0.15808274, y: 0.06634444, z: 0.028381892}
+    leftVelocity: {x: 0, y: 0, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 10
+    next: 11
+    left: {x: -0.15808265, y: 0.06634426, z: 0.028382026}
+    right: {x: 0.15808274, y: 0.06634444, z: 0.028381892}
+    leftVelocity: {x: 0, y: 0.0000014305115, z: -0.00000071525574}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 11
+    next: 12
+    left: {x: -0.15808265, y: 0.06634432, z: 0.028381996}
+    right: {x: 0.15808274, y: 0.06634444, z: 0.028381892}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 12
+    next: 13
+    left: {x: -0.15808265, y: 0.06634432, z: 0.028381996}
+    right: {x: 0.15808274, y: 0.06634444, z: 0.028381892}
+    leftVelocity: {x: 0, y: -0.0000042915344, z: 0.00000071525574}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 13
+    next: 14
+    left: {x: -0.15808265, y: 0.06634414, z: 0.028382026}
+    right: {x: 0.15808274, y: 0.06634444, z: 0.028381892}
+    leftVelocity: {x: 0, y: 0, z: -0.00000071525574}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 14
+    next: 15
+    left: {x: -0.15808265, y: 0.06634414, z: 0.028381996}
+    right: {x: 0.15808274, y: 0.06634444, z: 0.028381892}
+    leftVelocity: {x: -0.00000035762787, y: -0.0000042915344, z: 0.000002861023}
+    rightVelocity: {x: 0.0000010728836, y: 0.000002861023, z: -0.0000021457672}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 15
+    next: 16
+    left: {x: -0.15808266, y: 0.06634396, z: 0.028382115}
+    right: {x: 0.15808278, y: 0.06634456, z: 0.028381802}
+    leftVelocity: {x: 0, y: 0, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 16
+    next: 17
+    left: {x: -0.15808266, y: 0.06634396, z: 0.0283821}
+    right: {x: 0.15808278, y: 0.06634456, z: 0.028381802}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 17
+    next: 18
+    left: {x: -0.15808266, y: 0.06634396, z: 0.0283821}
+    right: {x: 0.15808278, y: 0.06634456, z: 0.028381802}
+    leftVelocity: {x: 0.00000071525574, y: -0.0000042915344, z: 0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 18
+    next: 19
+    left: {x: -0.15808263, y: 0.066343784, z: 0.028382115}
+    right: {x: 0.15808278, y: 0.06634456, z: 0.028381802}
+    leftVelocity: {x: 0, y: 0.0000014305115, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 19
+    next: 20
+    left: {x: -0.15808263, y: 0.066343844, z: 0.0283821}
+    right: {x: 0.15808278, y: 0.06634456, z: 0.028381802}
+    leftVelocity: {x: 0, y: 0.000002861023, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 20
+    next: 21
+    left: {x: -0.15808263, y: 0.06634396, z: 0.028382085}
+    right: {x: 0.15808278, y: 0.06634456, z: 0.028381802}
+    leftVelocity: {x: 0.000002861023, y: -0.0000042915344, z: 0.0000021457672}
+    rightVelocity: {x: -0.0000014305115, y: -0.0000042915344, z: -0.00000035762787}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 21
+    next: 22
+    left: {x: -0.15808252, y: 0.066343784, z: 0.028382175}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: -0.00000071525574, y: 0, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 22
+    next: 23
+    left: {x: -0.15808254, y: 0.066343784, z: 0.02838216}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: -0.000002861023, z: 0.0000010728836}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 23
+    next: 24
+    left: {x: -0.15808254, y: 0.066343665, z: 0.028382204}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 24
+    next: 25
+    left: {x: -0.15808254, y: 0.066343665, z: 0.02838219}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 25
+    next: 26
+    left: {x: -0.15808254, y: 0.066343665, z: 0.028382175}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 26
+    next: 27
+    left: {x: -0.15808254, y: 0.066343665, z: 0.028382175}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 27
+    next: 28
+    left: {x: -0.15808254, y: 0.066343665, z: 0.02838216}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: -0.0000014305115, z: -0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 28
+    next: 29
+    left: {x: -0.15808254, y: 0.066343606, z: 0.028382145}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 29
+    next: 30
+    left: {x: -0.15808254, y: 0.066343606, z: 0.028382145}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0.00000071525574, y: 0.000002861023, z: 0.0000035762787}
+    rightVelocity: {x: 0, y: 0.0000014305115, z: -0.0000017881393}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 30
+    next: 31
+    left: {x: -0.15808252, y: 0.066343725, z: 0.028382294}
+    right: {x: 0.15808272, y: 0.06634444, z: 0.028381713}
+    leftVelocity: {x: -0.00000071525574, y: -0.0000042915344, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 31
+    next: 32
+    left: {x: -0.15808254, y: 0.066343546, z: 0.028382294}
+    right: {x: 0.15808272, y: 0.06634444, z: 0.028381713}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 32
+    next: 33
+    left: {x: -0.15808254, y: 0.066343546, z: 0.028382294}
+    right: {x: 0.15808272, y: 0.06634444, z: 0.028381713}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 33
+    next: 34
+    left: {x: -0.15808254, y: 0.066343546, z: 0.028382294}
+    right: {x: 0.15808272, y: 0.06634444, z: 0.028381713}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 34
+    next: 35
+    left: {x: -0.15808254, y: 0.066343546, z: 0.028382294}
+    right: {x: 0.15808272, y: 0.06634444, z: 0.028381713}
+    leftVelocity: {x: 0, y: 0.0000014305115, z: -0.0000035762787}
+    rightVelocity: {x: 0, y: -0.0000014305115, z: 0.0000017881393}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 35
+    next: 36
+    left: {x: -0.15808254, y: 0.066343606, z: 0.028382145}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 36
+    next: 37
+    left: {x: -0.15808254, y: 0.066343606, z: 0.028382145}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0.0000014305115, z: 0.00000071525574}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 37
+    next: 38
+    left: {x: -0.15808254, y: 0.066343665, z: 0.028382175}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0, z: 0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 38
+    next: 39
+    left: {x: -0.15808254, y: 0.066343665, z: 0.02838219}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 39
+    next: 40
+    left: {x: -0.15808254, y: 0.066343665, z: 0.02838219}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0, y: 0, z: 0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 40
+    next: 41
+    left: {x: -0.15808254, y: 0.066343665, z: 0.028382204}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: 0.00000071525574, y: 0, z: 0.00000071525574}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 41
+    next: 42
+    left: {x: -0.15808252, y: 0.066343665, z: 0.028382234}
+    right: {x: 0.15808272, y: 0.06634438, z: 0.028381787}
+    leftVelocity: {x: -0.000002861023, y: 0.0000042915344, z: -0.0000032186508}
+    rightVelocity: {x: 0.0000014305115, y: 0.0000042915344, z: 0.00000035762787}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 42
+    next: 43
+    left: {x: -0.15808263, y: 0.066343844, z: 0.0283821}
+    right: {x: 0.15808278, y: 0.06634456, z: 0.028381802}
+    leftVelocity: {x: 0, y: 0, z: 0.00000035762787}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 43
+    next: 44
+    left: {x: -0.15808263, y: 0.066343844, z: 0.028382115}
+    right: {x: 0.15808278, y: 0.06634456, z: 0.028381802}
+    leftVelocity: {x: -0.00000035762787, y: 0, z: 0.0000010728836}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 44
+    next: 45
+    left: {x: -0.15808265, y: 0.066343844, z: 0.02838216}
+    right: {x: 0.15808278, y: 0.06634456, z: 0.028381802}
+    leftVelocity: {x: 0, y: 0.000005722046, z: -0.0000035762787}
+    rightVelocity: {x: -0.0000010728836, y: -0.000002861023, z: 0.0000021457672}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 45
+    next: 46
+    left: {x: -0.15808265, y: 0.06634408, z: 0.02838201}
+    right: {x: 0.15808274, y: 0.06634444, z: 0.028381892}
+    leftVelocity: {x: 0.00000071525574, y: 0.0000014305115, z: 0.0000010728836}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 46
+    next: 47
+    left: {x: -0.15808262, y: 0.06634414, z: 0.028382055}
+    right: {x: 0.15808274, y: 0.06634444, z: 0.028381892}
+    leftVelocity: {x: -0.0000017881393, y: 0.0000042915344, z: -0.0000032186508}
+    rightVelocity: {x: -0.0000014305115, y: -0.000002861023, z: 0.000002503395}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 0
+    sourceFrame: 47
+    next: 0
+    left: {x: -0.1580827, y: 0.06634432, z: 0.028381921}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: 0.00000035762787, y: 0, z: 0.0000017881393}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  - clipIndex: 1
+    sourceFrame: 0
+    next: 49
+    left: {x: -0.15808272, y: 0.06634438, z: 0.028381877}
+    right: {x: 0.15808266, y: 0.06634432, z: 0.028382055}
+    leftVelocity: {x: -0.0000032186508, y: -0.0361349, z: -0.51812124}
+    rightVelocity: {x: 0.000002861023, y: 0.10072553, z: 1.592299}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 1
+    next: 50
+    left: {x: -0.15808286, y: 0.06483876, z: 0.0067934915}
+    right: {x: 0.15808278, y: 0.07054122, z: 0.094727844}
+    leftVelocity: {x: -0.00000035762787, y: 0.03945762, z: -0.46295696}
+    rightVelocity: {x: 0.00000035762787, y: 0.22181511, z: 1.4319942}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 2
+    next: 51
+    left: {x: -0.15808287, y: 0.06648283, z: -0.012496382}
+    right: {x: 0.1580828, y: 0.079783514, z: 0.15439427}
+    leftVelocity: {x: 0.000002861023, y: 0.08801937, z: -0.37904584}
+    rightVelocity: {x: 0.0000017881393, y: 0.28477085, z: 1.1980777}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 3
+    next: 52
+    left: {x: -0.15808275, y: 0.0701503, z: -0.028289959}
+    right: {x: 0.15808287, y: 0.091648966, z: 0.20431417}
+    leftVelocity: {x: -0.0000014305115, y: 0.10346317, z: -0.2879995}
+    rightVelocity: {x: 0.00000035762787, y: 0.28267336, z: 0.9186015}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 4
+    next: 53
+    left: {x: -0.15808281, y: 0.07446127, z: -0.04028994}
+    right: {x: 0.15808289, y: 0.10342702, z: 0.24258924}
+    leftVelocity: {x: 0.00000035762787, y: 0.08473635, z: -0.19381213}
+    rightVelocity: {x: -0.000002861023, y: 0.21603584, z: 0.59923124}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 5
+    next: 54
+    left: {x: -0.1580828, y: 0.07799195, z: -0.048365444}
+    right: {x: 0.15808277, y: 0.112428516, z: 0.2675572}
+    leftVelocity: {x: 0.0000021457672, y: 0.036458015, z: -0.09783447}
+    rightVelocity: {x: 0.0000017881393, y: 0.09392452, z: 0.24027014}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 6
+    next: 55
+    left: {x: -0.15808271, y: 0.07951103, z: -0.05244188}
+    right: {x: 0.15808284, y: 0.11634204, z: 0.27756846}
+    leftVelocity: {x: -0.0000017881393, y: -0.028670311, z: 0.01815176}
+    rightVelocity: {x: -0.00000035762787, y: -0.0648036, z: -0.16462183}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 7
+    next: 56
+    left: {x: -0.15808278, y: 0.078316435, z: -0.051685557}
+    right: {x: 0.15808283, y: 0.11364189, z: 0.27070922}
+    leftVelocity: {x: 0.0000035762787, y: -0.08500528, z: 0.18595469}
+    rightVelocity: {x: 0.00000035762787, y: -0.21646643, z: -0.591053}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 8
+    next: 57
+    left: {x: -0.15808263, y: 0.07477455, z: -0.043937445}
+    right: {x: 0.15808284, y: 0.10462245, z: 0.24608201}
+    leftVelocity: {x: -0.0000014305115, y: -0.10773897, z: 0.32710308}
+    rightVelocity: {x: -0.000002861023, y: -0.298306, z: -0.95549726}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 9
+    next: 58
+    left: {x: -0.1580827, y: 0.070285425, z: -0.03030815}
+    right: {x: 0.15808272, y: 0.09219304, z: 0.20626962}
+    leftVelocity: {x: 0, y: -0.09130955, z: 0.42852473}
+    rightVelocity: {x: 0.0000021457672, y: -0.29803455, z: -1.2460241}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 10
+    next: 59
+    left: {x: -0.1580827, y: 0.06648086, z: -0.012452953}
+    right: {x: 0.15808281, y: 0.07977493, z: 0.15435195}
+    leftVelocity: {x: -0.000002861023, y: -0.03973943, z: 0.48492336}
+    rightVelocity: {x: -0.0000010728836, y: -0.22412968, z: -1.4537952}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 11
+    next: 60
+    left: {x: -0.15808281, y: 0.06482505, z: 0.0077521876}
+    right: {x: 0.15808277, y: 0.070436195, z: 0.09377715}
+    leftVelocity: {x: 0.0000042915344, y: 0.036465347, z: 0.49511647}
+    rightVelocity: {x: 0.0000021457672, y: -0.0982064, z: -1.5694854}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 12
+    next: 61
+    left: {x: -0.15808263, y: 0.06634444, z: 0.02838204}
+    right: {x: 0.15808286, y: 0.06634426, z: 0.028381921}
+    leftVelocity: {x: 0.0000021457672, y: 0.09710455, z: 1.559459}
+    rightVelocity: {x: -0.0000042915344, y: -0.036608398, z: -0.4850024}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 13
+    next: 62
+    left: {x: -0.15808254, y: 0.07039046, z: 0.0933595}
+    right: {x: 0.15808268, y: 0.06481891, z: 0.008173488}
+    leftVelocity: {x: -0.000002503395, y: 0.2191118, z: 1.4329684}
+    rightVelocity: {x: 0.00000035762787, y: 0.038576603, z: -0.46358496}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 14
+    next: 63
+    left: {x: -0.15808265, y: 0.07952012, z: 0.15306652}
+    right: {x: 0.1580827, y: 0.06642627, z: -0.011142552}
+    leftVelocity: {x: -0.00000035762787, y: 0.29063308, z: 1.2282894}
+    rightVelocity: {x: 0, y: 0.089256585, z: -0.40981722}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 15
+    next: 64
+    left: {x: -0.15808266, y: 0.09162983, z: 0.20424524}
+    right: {x: 0.1580827, y: 0.070145294, z: -0.02821827}
+    leftVelocity: {x: -0.0000014305115, y: 0.29452658, z: 0.953717}
+    rightVelocity: {x: -0.0000035762787, y: 0.106518745, z: -0.32463992}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 16
+    next: 65
+    left: {x: -0.15808272, y: 0.10390177, z: 0.24398345}
+    right: {x: 0.15808254, y: 0.074583575, z: -0.041744933}
+    leftVelocity: {x: -0.000002503395, y: 0.22429276, z: 0.61695385}
+    rightVelocity: {x: 0.0000014305115, y: 0.087023735, z: -0.21278572}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 17
+    next: 66
+    left: {x: -0.15808283, y: 0.113247305, z: 0.26968986}
+    right: {x: 0.1580826, y: 0.078209564, z: -0.050611004}
+    leftVelocity: {x: 0.00000035762787, y: 0.08662605, z: 0.21991682}
+    rightVelocity: {x: 0.00000035762787, y: 0.034562588, z: -0.07651734}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 18
+    next: 67
+    left: {x: -0.15808281, y: 0.116856724, z: 0.27885306}
+    right: {x: 0.15808262, y: 0.07964967, z: -0.053799227}
+    leftVelocity: {x: -0.0000021457672, y: -0.084199905, z: -0.21362543}
+    rightVelocity: {x: -0.00000071525574, y: -0.033908844, z: 0.069883704}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 19
+    next: 68
+    left: {x: -0.1580829, y: 0.113348395, z: 0.269952}
+    right: {x: 0.15808259, y: 0.0782368, z: -0.050887406}
+    leftVelocity: {x: 0.0000021457672, y: -0.21969938, z: -0.602721}
+    rightVelocity: {x: -0.0000010728836, y: -0.08583355, z: 0.19797885}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 20
+    next: 69
+    left: {x: -0.15808281, y: 0.10419425, z: 0.24483863}
+    right: {x: 0.15808254, y: 0.074660406, z: -0.042638287}
+    leftVelocity: {x: -0.0000014305115, y: -0.29169846, z: -0.938781}
+    rightVelocity: {x: 0.0000032186508, y: -0.10592222, z: 0.30946773}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 21
+    next: 70
+    left: {x: -0.15808287, y: 0.09204015, z: 0.20572275}
+    right: {x: 0.15808268, y: 0.07024698, z: -0.029743798}
+    leftVelocity: {x: -0.0000010728836, y: -0.29198635, z: -1.220983}
+    rightVelocity: {x: 0.0000017881393, y: -0.08986473, z: 0.40281844}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 22
+    next: 71
+    left: {x: -0.15808292, y: 0.07987405, z: 0.15484846}
+    right: {x: 0.15808275, y: 0.066502616, z: -0.012959696}
+    leftVelocity: {x: 0.0000021457672, y: -0.22399378, z: -1.442899}
+    rightVelocity: {x: -0.00000071525574, y: -0.03993541, z: 0.474079}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 1
+    sourceFrame: 23
+    next: 48
+    left: {x: -0.15808283, y: 0.07054098, z: 0.094727665}
+    right: {x: 0.15808272, y: 0.06483864, z: 0.006793596}
+    leftVelocity: {x: 0.000002503395, y: -0.10071838, z: -1.592299}
+    rightVelocity: {x: -0.0000014305115, y: 0.03613633, z: 0.51812303}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.3375}
+    far: {x: 0, y: 0.67499995}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 2
+    sourceFrame: 0
+    next: 73
+    left: {x: -0.15808281, y: 0.06634402, z: 0.028381936}
+    right: {x: 0.15808271, y: 0.06634432, z: 0.028382353}
+    leftVelocity: {x: 0.0000014305115, y: -0.0020172, z: -0.83458436}
+    rightVelocity: {x: 0.0000017881393, y: 0.29541242, z: 2.8851366}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 1
+    next: 74
+    left: {x: -0.15808275, y: 0.06625997, z: -0.006392412}
+    right: {x: 0.15808278, y: 0.07865317, z: 0.14859638}
+    leftVelocity: {x: 0.0000021457672, y: 0.23724872, z: -0.72399706}
+    rightVelocity: {x: -0.0000017881393, y: 0.6690291, z: 2.4705026}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 2
+    next: 75
+    left: {x: -0.15808266, y: 0.076145336, z: -0.036558956}
+    right: {x: 0.15808271, y: 0.106529385, z: 0.251534}
+    leftVelocity: {x: 0.0000010728836, y: 0.34947252, z: -0.54929745}
+    rightVelocity: {x: 0.0000010728836, y: 0.8037565, z: 1.8919816}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 3
+    next: 76
+    left: {x: -0.15808262, y: 0.09070669, z: -0.05944635}
+    right: {x: 0.15808275, y: 0.14001924, z: 0.33036655}
+    leftVelocity: {x: 0.0000010728836, y: 0.31047392, z: -0.34029937}
+    rightVelocity: {x: -0.00000071525574, y: 0.66264224, z: 1.2024679}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 4
+    next: 77
+    left: {x: -0.15808257, y: 0.103643104, z: -0.07362549}
+    right: {x: 0.15808272, y: 0.16762933, z: 0.38046938}
+    leftVelocity: {x: -0.0000017881393, y: 0.12847137, z: -0.11698687}
+    rightVelocity: {x: -0.000002861023, y: 0.26583123, z: 0.42460012}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 5
+    next: 78
+    left: {x: -0.15808265, y: 0.10899608, z: -0.07849994}
+    right: {x: 0.1580826, y: 0.17870563, z: 0.39816105}
+    leftVelocity: {x: 0.0000032186508, y: -0.1307559, z: 0.13373208}
+    rightVelocity: {x: 0.0000042915344, y: -0.27498364, z: -0.4397335}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 6
+    next: 79
+    left: {x: -0.15808252, y: 0.103547916, z: -0.07292777}
+    right: {x: 0.15808278, y: 0.16724798, z: 0.37983882}
+    leftVelocity: {x: -0.000002503395, y: -0.3140831, z: 0.37629068}
+    rightVelocity: {x: -0.000002861023, y: -0.6777992, z: -1.2362537}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 7
+    next: 80
+    left: {x: -0.15808262, y: 0.09046112, z: -0.057248995}
+    right: {x: 0.15808266, y: 0.13900635, z: 0.32832825}
+    leftVelocity: {x: 0.00000071525574, y: -0.34989738, z: 0.5804145}
+    rightVelocity: {x: 0.0000021457672, y: -0.8076482, z: -1.9232776}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 8
+    next: 81
+    left: {x: -0.15808259, y: 0.07588206, z: -0.03306506}
+    right: {x: 0.15808275, y: 0.10535434, z: 0.24819168}
+    leftVelocity: {x: -0.0000010728836, y: -0.2333849, z: 0.7184456}
+    rightVelocity: {x: -0.00000035762787, y: -0.6553048, z: -2.4672275}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 9
+    next: 82
+    left: {x: -0.15808263, y: 0.06615769, z: -0.003129825}
+    right: {x: 0.15808274, y: 0.07804997, z: 0.14539054}
+    leftVelocity: {x: -0.00000500679, y: 0.004486263, z: 0.7562776}
+    rightVelocity: {x: -0.0000032186508, y: -0.28093278, z: -2.808203}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 10
+    next: 83
+    left: {x: -0.15808284, y: 0.06634462, z: 0.028381743}
+    right: {x: 0.1580826, y: 0.06634444, z: 0.028382085}
+    leftVelocity: {x: 0.0000032186508, y: 0.290573, z: 2.8596387}
+    rightVelocity: {x: 0.0000032186508, y: -0.0028755069, z: -0.80862415}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 11
+    next: 84
+    left: {x: -0.15808271, y: 0.07845183, z: 0.14753336}
+    right: {x: 0.15808274, y: 0.06622463, z: -0.0053105876}
+    leftVelocity: {x: -0.0000039339066, y: 0.6904839, z: 2.5426912}
+    rightVelocity: {x: -0.0000032186508, y: 0.24198657, z: -0.79880136}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 12
+    next: 85
+    left: {x: -0.15808287, y: 0.10722199, z: 0.25347883}
+    right: {x: 0.1580826, y: 0.0763074, z: -0.038593978}
+    leftVelocity: {x: 0.000002861023, y: 0.82286024, z: 1.9164777}
+    rightVelocity: {x: 0.000002503395, y: 0.35449934, z: -0.57729363}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 13
+    next: 86
+    left: {x: -0.15808275, y: 0.14150783, z: 0.33333206}
+    right: {x: 0.15808271, y: 0.09107821, z: -0.06264788}
+    leftVelocity: {x: 0.0000021457672, y: 0.6317203, z: 1.1392293}
+    rightVelocity: {x: -0.0000032186508, y: 0.3027706, z: -0.27224922}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 14
+    next: 87
+    left: {x: -0.15808266, y: 0.16782951, z: 0.38079995}
+    right: {x: 0.15808257, y: 0.10369365, z: -0.0739916}
+    leftVelocity: {x: -0.00000071525574, y: 0.24542499, z: 0.39251518}
+    rightVelocity: {x: -0.00000071525574, y: 0.12336302, z: -0.0812062}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 15
+    next: 88
+    left: {x: -0.1580827, y: 0.17805555, z: 0.39715475}
+    right: {x: 0.15808254, y: 0.108833775, z: -0.07737519}
+    leftVelocity: {x: -0.0000014305115, y: -0.22892976, z: -0.3653698}
+    rightVelocity: {x: 0.0000021457672, y: -0.119188786, z: 0.051142573}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 16
+    next: 89
+    left: {x: -0.15808275, y: 0.16851681, z: 0.381931}
+    right: {x: 0.15808263, y: 0.103867576, z: -0.07524425}
+    leftVelocity: {x: -0.000002861023, y: -0.6561713, z: -1.1821561}
+    rightVelocity: {x: -0.000002861023, y: -0.30894613, z: 0.3193574}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 17
+    next: 90
+    left: {x: -0.15808287, y: 0.14117634, z: 0.3326745}
+    right: {x: 0.15808252, y: 0.09099482, z: -0.06193769}
+    leftVelocity: {x: 0.0000014305115, y: -0.8228266, z: -1.9228935}
+    rightVelocity: {x: 0.000002503395, y: -0.35435343, z: 0.5834838}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 18
+    next: 91
+    left: {x: -0.15808281, y: 0.1068919, z: 0.25255394}
+    right: {x: 0.15808262, y: 0.076230094, z: -0.037625864}
+    leftVelocity: {x: 0.000002861023, y: -0.67772806, z: -2.4949737}
+    rightVelocity: {x: 0.000002503395, y: -0.23926574, z: 0.74959785}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 2
+    sourceFrame: 19
+    next: 72
+    left: {x: -0.1580827, y: 0.07865323, z: 0.1485967}
+    right: {x: 0.15808272, y: 0.06626069, z: -0.0063926205}
+    leftVelocity: {x: -0.000002861023, y: -0.295421, z: -2.8851545}
+    rightVelocity: {x: -0.00000035762787, y: 0.0020071864, z: 0.8345994}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: 0, y: 0.775}
+    far: {x: 0, y: 1.5499997}
+    turn: 0
+    speed: 3.1
+  - clipIndex: 5
+    sourceFrame: 0
+    next: 93
+    left: {x: -0.20501041, y: 0.07289094, z: 0.040665943}
+    right: {x: 0.110058956, y: 0.06321292, z: 0.026199698}
+    leftVelocity: {x: -0.22113848, y: 0.002506256, z: 0.0102728605}
+    rightVelocity: {x: 0.35375458, y: 0.15485197, z: 1.9709094}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 1
+    next: 94
+    left: {x: -0.21422452, y: 0.072995365, z: 0.04109398}
+    right: {x: 0.12479873, y: 0.06966509, z: 0.10832092}
+    leftVelocity: {x: -0.19404781, y: 0.06379509, z: 0.030016065}
+    rightVelocity: {x: 0.19229436, y: 0.34209073, z: 1.783458}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 2
+    next: 95
+    left: {x: -0.22230984, y: 0.07565349, z: 0.04234465}
+    right: {x: 0.132811, y: 0.08391887, z: 0.18263167}
+    leftVelocity: {x: -0.15590858, y: 0.10113287, z: 0.04548812}
+    rightVelocity: {x: 0.063825846, y: 0.43859124, z: 1.4912925}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 3
+    next: 96
+    left: {x: -0.22880603, y: 0.07986736, z: 0.044239987}
+    right: {x: 0.1354704, y: 0.102193505, z: 0.24476886}
+    leftVelocity: {x: -0.11672044, y: 0.10936117, z: 0.045219183}
+    rightVelocity: {x: -0.017532349, y: 0.43484402, z: 1.1391277}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 4
+    next: 97
+    left: {x: -0.23366939, y: 0.08442408, z: 0.04612412}
+    right: {x: 0.13473989, y: 0.120312005, z: 0.2922325}
+    leftVelocity: {x: -0.07957828, y: 0.08679485, z: 0.028683543}
+    rightVelocity: {x: -0.050062537, y: 0.33233142, z: 0.7404914}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 5
+    next: 98
+    left: {x: -0.23698515, y: 0.08804053, z: 0.047319267}
+    right: {x: 0.13265395, y: 0.13415915, z: 0.32308632}
+    leftVelocity: {x: -0.042677164, y: 0.03641081, z: -0.0044982433}
+    rightVelocity: {x: -0.03791535, y: 0.14499164, z: 0.29811573}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 6
+    next: 99
+    left: {x: -0.23876336, y: 0.08955765, z: 0.04713184}
+    right: {x: 0.13107415, y: 0.14020047, z: 0.3355078}
+    leftVelocity: {x: 0.0064501762, y: -0.030355453, z: -0.039658427}
+    rightVelocity: {x: 0.00873363, y: -0.09899211, z: -0.19953775}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 7
+    next: 100
+    left: {x: -0.2384946, y: 0.08829284, z: 0.045479406}
+    right: {x: 0.13143805, y: 0.1360758, z: 0.32719374}
+    leftVelocity: {x: 0.0719372, y: -0.08529568, z: -0.029091239}
+    rightVelocity: {x: 0.04583001, y: -0.3332541, z: -0.72853947}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 8
+    next: 101
+    left: {x: -0.23549722, y: 0.08473885, z: 0.04426727}
+    right: {x: 0.13334763, y: 0.12219021, z: 0.29683793}
+    leftVelocity: {x: 0.124483824, y: -0.11001778, z: -0.013454676}
+    rightVelocity: {x: 0.022066355, y: -0.46015406, z: -1.1863797}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 9
+    next: 102
+    left: {x: -0.2303104, y: 0.08015478, z: 0.04370666}
+    right: {x: 0.13426706, y: 0.10301712, z: 0.24740544}
+    leftVelocity: {x: 0.17067683, y: -0.10297394, z: -0.0076771975}
+    rightVelocity: {x: -0.05659783, y: -0.45974565, z: -1.5545983}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 10
+    next: 103
+    left: {x: -0.22319886, y: 0.075864196, z: 0.043386776}
+    right: {x: 0.13190882, y: 0.08386105, z: 0.18263051}
+    leftVelocity: {x: 0.206676, y: -0.06581783, z: -0.013907075}
+    rightVelocity: {x: -0.18285263, y: -0.34514236, z: -1.8128618}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 11
+    next: 104
+    left: {x: -0.21458736, y: 0.073121786, z: 0.042807315}
+    right: {x: 0.12428996, y: 0.06948012, z: 0.1070946}
+    leftVelocity: {x: 0.22601902, y: -0.0042157173, z: -0.031410098}
+    rightVelocity: {x: -0.34155035, y: -0.1504156, z: -1.941498}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 12
+    next: 105
+    left: {x: -0.2051699, y: 0.07294613, z: 0.04149856}
+    right: {x: 0.110058695, y: 0.063212804, z: 0.02619885}
+    leftVelocity: {x: 0.2903055, y: 0.024743557, z: 1.0630856}
+    rightVelocity: {x: -0.3433535, y: -0.032699972, z: -0.8322775}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 13
+    next: 106
+    left: {x: -0.19307384, y: 0.07397711, z: 0.08579379}
+    right: {x: 0.0957523, y: 0.061850306, z: -0.008479379}
+    leftVelocity: {x: 0.18470871, y: 0.10162532, z: 0.99574614}
+    rightVelocity: {x: -0.37031257, y: 0.07125208, z: -0.7584087}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 14
+    next: 107
+    left: {x: -0.18537764, y: 0.0782115, z: 0.12728322}
+    right: {x: 0.08032261, y: 0.06481914, z: -0.040079743}
+    leftVelocity: {x: 0.098701715, y: 0.14424133, z: 0.8486867}
+    rightVelocity: {x: -0.35391247, y: 0.14077091, z: -0.6446607}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 15
+    next: 108
+    left: {x: -0.18126507, y: 0.08422156, z: 0.16264516}
+    right: {x: 0.065576255, y: 0.0706846, z: -0.066940606}
+    leftVelocity: {x: 0.037323117, y: 0.14948165, z: 0.66056013}
+    rightVelocity: {x: -0.29745358, y: 0.16239452, z: -0.49493408}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 16
+    next: 109
+    left: {x: -0.17970994, y: 0.09044996, z: 0.1901685}
+    right: {x: 0.053182356, y: 0.077451035, z: -0.08756286}
+    leftVelocity: {x: 0.0018392801, y: 0.117310524, z: 0.4358518}
+    rightVelocity: {x: -0.20479506, y: 0.13104612, z: -0.3165114}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 17
+    next: 110
+    left: {x: -0.1796333, y: 0.0953379, z: 0.20832899}
+    right: {x: 0.04464923, y: 0.08291129, z: -0.100750834}
+    leftVelocity: {x: -0.009867668, y: 0.052518368, z: 0.17637491}
+    rightVelocity: {x: -0.076726735, y: 0.05188322, z: -0.11189425}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 18
+    next: 111
+    left: {x: -0.18004446, y: 0.09752616, z: 0.21567795}
+    right: {x: 0.04145228, y: 0.08507309, z: -0.105413094}
+    leftVelocity: {x: -0.0036363602, y: -0.034471035, z: -0.11971879}
+    rightVelocity: {x: 0.07576436, y: -0.050265312, z: 0.102880955}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 19
+    next: 112
+    left: {x: -0.18019597, y: 0.09608987, z: 0.21068966}
+    right: {x: 0.04460913, y: 0.0829787, z: -0.10112639}
+    leftVelocity: {x: -0.001517415, y: -0.1167326, z: -0.42709994}
+    rightVelocity: {x: 0.20249337, y: -0.12802345, z: 0.29627287}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 20
+    next: 113
+    left: {x: -0.1802592, y: 0.09122601, z: 0.19289383}
+    right: {x: 0.053046353, y: 0.07764439, z: -0.088781685}
+    leftVelocity: {x: -0.031599283, y: -0.15762126, z: -0.68177104}
+    rightVelocity: {x: 0.2948379, y: -0.16068792, z: 0.47398746}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 21
+    next: 114
+    left: {x: -0.18157583, y: 0.08465846, z: 0.1644867}
+    right: {x: 0.065331265, y: 0.07094906, z: -0.06903221}
+    leftVelocity: {x: -0.09323037, y: -0.15207195, z: -0.87806153}
+    rightVelocity: {x: 0.3521669, y: -0.14202976, z: 0.63499475}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 22
+    next: 115
+    left: {x: -0.18546043, y: 0.07832213, z: 0.12790081}
+    right: {x: 0.080004886, y: 0.065031156, z: -0.042574093}
+    leftVelocity: {x: -0.1827296, y: -0.10427463, z: -1.0105913}
+    rightVelocity: {x: 0.3705325, y: -0.07471821, z: 0.7737361}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 5
+    sourceFrame: 23
+    next: 92
+    left: {x: -0.19307417, y: 0.07397735, z: 0.08579284}
+    right: {x: 0.09544374, y: 0.061917897, z: -0.010335088}
+    leftVelocity: {x: -0.28646994, y: -0.026073933, z: -1.0830455}
+    rightVelocity: {x: 0.35076517, y: 0.031080633, z: 0.87683487}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: -0.0654324, y: 0.3289509}
+    far: {x: -0.2517681, y: 0.607822}
+    turn: -45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 0
+    next: 117
+    left: {x: -0.110058635, y: 0.06321298, z: 0.026198506}
+    right: {x: 0.2050101, y: 0.072891, z: 0.04066657}
+    leftVelocity: {x: 0.3507573, y: -0.031079203, z: -0.87680787}
+    rightVelocity: {x: -0.28646314, y: 0.026069641, z: 1.0830383}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 1
+    next: 118
+    left: {x: -0.09544375, y: 0.061918017, z: -0.010335155}
+    right: {x: 0.19307414, y: 0.07397723, z: 0.08579317}
+    leftVelocity: {x: 0.370525, y: 0.07472107, z: -0.77373487}
+    rightVelocity: {x: -0.18471408, y: 0.10162246, z: 0.99574614}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 2
+    next: 119
+    left: {x: -0.080005206, y: 0.065031394, z: -0.042574108}
+    right: {x: 0.18537772, y: 0.0782115, z: 0.12728259}
+    leftVelocity: {x: 0.3521703, y: 0.14202404, z: -0.6349951}
+    rightVelocity: {x: -0.098700285, y: 0.14424849, z: 0.8486867}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 3
+    next: 120
+    left: {x: -0.065331444, y: 0.07094906, z: -0.06903224}
+    right: {x: 0.1812652, y: 0.084221855, z: 0.16264454}
+    leftVelocity: {x: 0.29483503, y: 0.16069794, z: -0.47398317}
+    rightVelocity: {x: -0.037324905, y: 0.14948308, z: 0.66056657}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 4
+    next: 121
+    left: {x: -0.05304665, y: 0.07764481, z: -0.088781536}
+    right: {x: 0.17971, y: 0.09045032, z: 0.19016814}
+    leftVelocity: {x: 0.2024982, y: 0.12802058, z: -0.29627395}
+    rightVelocity: {x: -0.0018382072, y: 0.117314816, z: 0.43585753}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 5
+    next: 122
+    left: {x: -0.044609226, y: 0.082979, z: -0.10112628}
+    right: {x: 0.17963341, y: 0.095338434, z: 0.20832887}
+    leftVelocity: {x: 0.07576686, y: 0.05026245, z: -0.10287988}
+    rightVelocity: {x: 0.009861946, y: 0.052512646, z: 0.17638063}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 6
+    next: 123
+    left: {x: -0.041452274, y: 0.08507327, z: -0.105412945}
+    right: {x: 0.18004432, y: 0.09752646, z: 0.21567807}
+    leftVelocity: {x: -0.07672763, y: -0.05188322, z: 0.11189139}
+    rightVelocity: {x: 0.0036427975, y: -0.034471035, z: -0.119718075}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 7
+    next: 124
+    left: {x: -0.04464926, y: 0.08291147, z: -0.100750804}
+    right: {x: 0.1801961, y: 0.09609017, z: 0.21068981}
+    leftVelocity: {x: -0.20479077, y: -0.13104898, z: 0.31650567}
+    rightVelocity: {x: 0.007937193, y: -0.117058754, z: -0.43170047}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 8
+    next: 125
+    left: {x: -0.053182207, y: 0.077451095, z: -0.08756307}
+    right: {x: 0.18052682, y: 0.09121272, z: 0.1927023}
+    leftVelocity: {x: -0.29745573, y: -0.16239452, z: 0.49493265}
+    rightVelocity: {x: 0.04509902, y: -0.15781009, z: -0.69218946}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 9
+    next: 126
+    left: {x: -0.065576196, y: 0.07068466, z: -0.066940874}
+    right: {x: 0.18240595, y: 0.0846373, z: 0.16386107}
+    leftVelocity: {x: -0.35391283, y: -0.14076662, z: 0.6446636}
+    rightVelocity: {x: 0.10490334, y: -0.15121794, z: -0.888849}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 10
+    next: 127
+    left: {x: -0.08032256, y: 0.06481938, z: -0.04007989}
+    right: {x: 0.18677692, y: 0.07833655, z: 0.12682569}
+    leftVelocity: {x: -0.370314, y: -0.07125637, z: 0.7584157}
+    rightVelocity: {x: 0.18284655, y: -0.102832675, z: -1.0156009}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 11
+    next: 128
+    left: {x: -0.095752314, y: 0.061850365, z: -0.008479238}
+    right: {x: 0.19439553, y: 0.07405186, z: 0.084508985}
+    leftVelocity: {x: -0.34335762, y: 0.032708555, z: 0.8322787}
+    rightVelocity: {x: 0.27023613, y: -0.02575779, z: -1.067131}
+    leftContact: 0
+    rightContact: 1
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 12
+    next: 129
+    left: {x: -0.11005888, y: 0.06321322, z: 0.026199043}
+    right: {x: 0.20565537, y: 0.072978616, z: 0.04004519}
+    leftVelocity: {x: -0.34095347, y: 0.14867073, z: 1.9281528}
+    rightVelocity: {x: 0.20565784, y: 0.00040912628, z: 0.025170207}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 13
+    next: 130
+    left: {x: -0.124265276, y: 0.069407836, z: 0.10653874}
+    right: {x: 0.21422444, y: 0.07299566, z: 0.04109395}
+    leftVelocity: {x: -0.1831035, y: 0.33701384, z: 1.7852554}
+    rightVelocity: {x: 0.19404745, y: 0.06379223, z: 0.03001535}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 14
+    next: 131
+    left: {x: -0.13189459, y: 0.08345008, z: 0.18092439}
+    right: {x: 0.22230975, y: 0.07565367, z: 0.04234459}
+    leftVelocity: {x: -0.058555484, y: 0.4477179, z: 1.5315835}
+    rightVelocity: {x: 0.1559118, y: 0.10113001, z: 0.04548633}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 15
+    next: 132
+    left: {x: -0.1343344, y: 0.10210499, z: 0.24474037}
+    right: {x: 0.22880608, y: 0.07986742, z: 0.044239853}
+    leftVelocity: {x: 0.02022779, y: 0.45403576, z: 1.1847596}
+    rightVelocity: {x: 0.11671615, y: 0.1093626, z: 0.045217395}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 16
+    next: 133
+    left: {x: -0.13349158, y: 0.12102315, z: 0.29410535}
+    right: {x: 0.23366925, y: 0.0844242, z: 0.04612391}
+    leftVelocity: {x: 0.04725015, y: 0.34593844, z: 0.76252556}
+    rightVelocity: {x: 0.07958007, y: 0.08679628, z: 0.028685331}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 17
+    next: 134
+    left: {x: -0.13152282, y: 0.13543725, z: 0.32587725}
+    right: {x: 0.23698509, y: 0.08804071, z: 0.047319133}
+    leftVelocity: {x: 0.025020719, y: 0.13370633, z: 0.27109337}
+    rightVelocity: {x: 0.042680025, y: 0.036407948, z: -0.004496455}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 18
+    next: 135
+    left: {x: -0.13048029, y: 0.14100835, z: 0.3371728}
+    right: {x: 0.23876342, y: 0.08955771, z: 0.04713178}
+    leftVelocity: {x: -0.027618885, y: -0.12970805, z: -0.2632513}
+    rightVelocity: {x: -0.006451249, y: -0.030352592, z: -0.03965628}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 19
+    next: 136
+    left: {x: -0.13163108, y: 0.13560385, z: 0.326204}
+    right: {x: 0.23849462, y: 0.088293016, z: 0.045479435}
+    leftVelocity: {x: -0.053248644, y: -0.338238, z: -0.7445097}
+    rightVelocity: {x: -0.07498741, y: -0.08622837, z: -0.036083937}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 20
+    next: 137
+    left: {x: -0.13384977, y: 0.121510595, z: 0.29518276}
+    right: {x: 0.23537014, y: 0.08470017, z: 0.043975938}
+    leftVelocity: {x: -0.026843548, y: -0.44910908, z: -1.1652496}
+    rightVelocity: {x: -0.13021588, y: -0.11173296, z: -0.028728247}
+    leftContact: 0
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 21
+    next: 138
+    left: {x: -0.13496825, y: 0.10279772, z: 0.2466307}
+    right: {x: 0.22994448, y: 0.08004463, z: 0.042778928}
+    leftVelocity: {x: 0.05518341, y: -0.44980645, z: -1.5215056}
+    rightVelocity: {x: -0.17410004, y: -0.10403967, z: -0.022288084}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 22
+    next: 139
+    left: {x: -0.13266894, y: 0.08405578, z: 0.18323463}
+    right: {x: 0.22269031, y: 0.07570964, z: 0.041850258}
+    leftVelocity: {x: 0.1888817, y: -0.3453766, z: -1.7979276}
+    rightVelocity: {x: -0.20317805, y: -0.06513977, z: -0.018151045}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 6
+    sourceFrame: 23
+    next: 116
+    left: {x: -0.12479887, y: 0.06966509, z: 0.10832098}
+    right: {x: 0.21422456, y: 0.072995484, z: 0.041093964}
+    leftVelocity: {x: 0.35376567, y: -0.15485054, z: -1.9709394}
+    rightVelocity: {x: -0.22114706, y: -0.0025076866, z: -0.0102574825}
+    leftContact: 1
+    rightContact: 0
+    stopping: 0
+    near: {x: 0.0654324, y: 0.3289509}
+    far: {x: 0.2517681, y: 0.607822}
+    turn: 45
+    speed: 1.35
+  - clipIndex: 7
+    sourceFrame: 0
+    next: 141
+    left: {x: -0.15808268, y: 0.06634432, z: 0.028381981}
+    right: {x: 0.15808262, y: 0.06634438, z: 0.028381981}
+    leftVelocity: {x: -0.00000071525574, y: -0.036041915, z: -0.5259801}
+    rightVelocity: {x: 0, y: 0.10341346, z: 1.6163533}
+    leftContact: 0
+    rightContact: 0
+    stopping: 1
+    near: {x: 0, y: 0.29147726}
+    far: {x: 0, y: 0.4909091}
+    turn: 0
+    speed: 1.35
+  - clipIndex: 7
+    sourceFrame: 1
+    next: 142
+    left: {x: -0.15808271, y: 0.064842574, z: 0.006466143}
+    right: {x: 0.15808262, y: 0.070653275, z: 0.09573004}
+    leftVelocity: {x: 0.0000014305115, y: 0.029963493, z: -0.3899932}
+    rightVelocity: {x: 0.00000071525574, y: 0.18171358, z: 1.214349}
+    leftContact: 0
+    rightContact: 0
+    stopping: 1
+    near: {x: 0, y: 0.27613634}
+    far: {x: 0, y: 0.46022725}
+    turn: 0
+    speed: 1.2886363
+  - clipIndex: 7
+    sourceFrame: 2
+    next: 143
+    left: {x: -0.15808265, y: 0.06609105, z: -0.009783573}
+    right: {x: 0.15808265, y: 0.078224674, z: 0.14632791}
+    leftVelocity: {x: -0.000002503395, y: 0.047193825, z: -0.24408227}
+    rightVelocity: {x: 0.0000014305115, y: 0.16809797, z: 0.79214644}
+    leftContact: 0
+    rightContact: 0
+    stopping: 1
+    near: {x: 0, y: 0.26079544}
+    far: {x: 0, y: 0.42954546}
+    turn: 0
+    speed: 1.2272727
+  - clipIndex: 7
+    sourceFrame: 3
+    next: 144
+    left: {x: -0.15808275, y: 0.06805746, z: -0.019953668}
+    right: {x: 0.15808271, y: 0.085228756, z: 0.17933401}
+    leftVelocity: {x: -0.0000014305115, y: 0.03258419, z: -0.12099016}
+    rightVelocity: {x: 0.0000014305115, y: 0.100346446, z: 0.40057755}
+    leftContact: 0
+    rightContact: 0
+    stopping: 1
+    near: {x: 0, y: 0.24545455}
+    far: {x: 0, y: 0.39886364}
+    turn: 0
+    speed: 1.1659092
+  - clipIndex: 7
+    sourceFrame: 4
+    next: 145
+    left: {x: -0.15808281, y: 0.06941514, z: -0.024994925}
+    right: {x: 0.15808277, y: 0.08940986, z: 0.19602475}
+    leftVelocity: {x: 0.0000014305115, y: 0.00274086, z: -0.02112919}
+    rightVelocity: {x: 0.00000035762787, y: 0.009246826, z: 0.034955263}
+    leftContact: 0
+    rightContact: 0
+    stopping: 1
+    near: {x: 0, y: 0.23011366}
+    far: {x: 0, y: 0.36818185}
+    turn: 0
+    speed: 1.1045455
+  - clipIndex: 7
+    sourceFrame: 5
+    next: 146
+    left: {x: -0.15808275, y: 0.06952934, z: -0.025875308}
+    right: {x: 0.15808278, y: 0.08979514, z: 0.19748122}
+    leftVelocity: {x: -0.0000014305115, y: -0.026550293, z: 0.08050722}
+    rightVelocity: {x: -0.00000071525574, y: -0.079651594, z: -0.3115554}
+    leftContact: 0
+    rightContact: 0
+    stopping: 1
+    near: {x: 0, y: 0.21477272}
+    far: {x: 0, y: 0.33749998}
+    turn: 0
+    speed: 1.0431818
+  - clipIndex: 7
+    sourceFrame: 6
+    next: 147
+    left: {x: -0.15808281, y: 0.06842308, z: -0.02252084}
+    right: {x: 0.15808275, y: 0.086476326, z: 0.18449974}
+    leftVelocity: {x: 0.000002861023, y: -0.039499283, z: 0.17634344}
+    rightVelocity: {x: -0.00000071525574, y: -0.13308299, z: -0.58725}
+    leftContact: 0
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.19943182}
+    far: {x: 0, y: 0.3068182}
+    turn: 0
+    speed: 0.9818182
+  - clipIndex: 7
+    sourceFrame: 7
+    next: 148
+    left: {x: -0.1580827, y: 0.066777274, z: -0.015173197}
+    right: {x: 0.15808272, y: 0.0809312, z: 0.16003099}
+    leftVelocity: {x: 0.0000010728836, y: -0.032432377, z: 0.22441685}
+    rightVelocity: {x: 0.0000010728836, y: -0.13820744, z: -0.74968386}
+    leftContact: 0
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.18409091}
+    far: {x: 0, y: 0.27613637}
+    turn: 0
+    speed: 0.92045456
+  - clipIndex: 7
+    sourceFrame: 8
+    next: 149
+    left: {x: -0.15808265, y: 0.065425925, z: -0.0058224946}
+    right: {x: 0.15808277, y: 0.07517256, z: 0.12879416}
+    leftVelocity: {x: -0.0000010728836, y: -0.013177872, z: 0.25944632}
+    rightVelocity: {x: -0.0000010728836, y: -0.112559795, z: -0.8302882}
+    leftContact: 0
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.16875}
+    far: {x: 0, y: 0.24545455}
+    turn: 0
+    speed: 0.8590909
+  - clipIndex: 7
+    sourceFrame: 9
+    next: 150
+    left: {x: -0.1580827, y: 0.06487685, z: 0.004987769}
+    right: {x: 0.15808272, y: 0.07048257, z: 0.09419882}
+    leftVelocity: {x: 0.0000014305115, y: 0.009082317, z: 0.27939177}
+    rightVelocity: {x: 0.0000014305115, y: -0.070503116, z: -0.8252301}
+    leftContact: 0
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.1534091}
+    far: {x: 0, y: 0.21477273}
+    turn: 0
+    speed: 0.7977272
+  - clipIndex: 7
+    sourceFrame: 10
+    next: 151
+    left: {x: -0.15808263, y: 0.06525528, z: 0.016629092}
+    right: {x: 0.15808278, y: 0.06754494, z: 0.059814233}
+    leftVelocity: {x: 0.0000017881393, y: 0.025809467, z: 0.26053977}
+    rightVelocity: {x: -0.0000014305115, y: -0.028461456, z: -0.7328448}
+    leftContact: 0
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.13806817}
+    far: {x: 0, y: 0.1840909}
+    turn: 0
+    speed: 0.73636365
+  - clipIndex: 7
+    sourceFrame: 11
+    next: 152
+    left: {x: -0.15808256, y: 0.06633067, z: 0.027484916}
+    right: {x: 0.15808272, y: 0.06635904, z: 0.02927903}
+    leftVelocity: {x: 0.00000035762787, y: 0.01834631, z: 0.4944512}
+    rightVelocity: {x: 0.0000042915344, y: -0.019094646, z: -0.25555694}
+    leftContact: 0
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.122727275}
+    far: {x: 0, y: 0.15468751}
+    turn: 0
+    speed: 0.675
+  - clipIndex: 7
+    sourceFrame: 12
+    next: 153
+    left: {x: -0.15808254, y: 0.0670951, z: 0.04808705}
+    right: {x: 0.1580829, y: 0.06556343, z: 0.018630825}
+    leftVelocity: {x: -0.0000039339066, y: 0.017745495, z: 0.3901029}
+    rightVelocity: {x: -0.00000035762787, y: -0.011339664, z: -0.040377975}
+    leftContact: 0
+    rightContact: 0
+    stopping: 1
+    near: {x: 0, y: 0.107386366}
+    far: {x: 0, y: 0.12784092}
+    turn: 0
+    speed: 0.6136364
+  - clipIndex: 7
+    sourceFrame: 13
+    next: 154
+    left: {x: -0.15808271, y: 0.0678345, z: 0.06434134}
+    right: {x: 0.15808289, y: 0.06509095, z: 0.01694841}
+    leftVelocity: {x: -0.0000021457672, y: 0.01048708, z: 0.1465745}
+    rightVelocity: {x: -0.0000021457672, y: -0.0028095245, z: -0.041862845}
+    leftContact: 0
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.092045456}
+    far: {x: 0, y: 0.10355114}
+    turn: 0
+    speed: 0.55227274
+  - clipIndex: 7
+    sourceFrame: 14
+    next: 155
+    left: {x: -0.1580828, y: 0.06827146, z: 0.07044861}
+    right: {x: 0.1580828, y: 0.06497388, z: 0.015204124}
+    leftVelocity: {x: -0.000002503395, y: -0.0000042915344, z: -0.0000872612}
+    rightVelocity: {x: 0.00000035762787, y: -0.000055789948, z: 0.0022559166}
+    leftContact: 1
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.07670455}
+    far: {x: 0, y: 0.081818186}
+    turn: 0
+    speed: 0.4909091
+  - clipIndex: 7
+    sourceFrame: 15
+    next: 156
+    left: {x: -0.1580829, y: 0.06827128, z: 0.07044497}
+    right: {x: 0.15808281, y: 0.06497156, z: 0.015298121}
+    leftVelocity: {x: 0.0000014305115, y: -0.007950783, z: -0.10943055}
+    rightVelocity: {x: -0.0000021457672, y: 0.0019040108, z: 0.035096884}
+    leftContact: 1
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.061363637}
+    far: {x: 0, y: 0.062642045}
+    turn: 0
+    speed: 0.42954546
+  - clipIndex: 7
+    sourceFrame: 16
+    next: 157
+    left: {x: -0.15808284, y: 0.06794, z: 0.065885365}
+    right: {x: 0.15808272, y: 0.06505089, z: 0.01676049}
+    leftVelocity: {x: 0.00000035762787, y: -0.011625767, z: -0.18159547}
+    rightVelocity: {x: 0.0000017881393, y: 0.0040869713, z: 0.056658626}
+    leftContact: 1
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.046022728}
+    far: {x: 0, y: 0.046022728}
+    turn: 0
+    speed: 0.36818182
+  - clipIndex: 7
+    sourceFrame: 17
+    next: 158
+    left: {x: -0.15808283, y: 0.06745559, z: 0.058318887}
+    right: {x: 0.1580828, y: 0.06522118, z: 0.019121267}
+    leftVelocity: {x: 0.0000010728836, y: -0.011273861, z: -0.2165308}
+    rightVelocity: {x: -0.0000035762787, y: 0.00632143, z: 0.066936135}
+    leftContact: 1
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.031960227}
+    far: {x: 0, y: 0.031960227}
+    turn: 0
+    speed: 0.3068182
+  - clipIndex: 7
+    sourceFrame: 18
+    next: 159
+    left: {x: -0.15808278, y: 0.066985846, z: 0.04929677}
+    right: {x: 0.15808265, y: 0.065484576, z: 0.021910273}
+    leftVelocity: {x: -0.00000071525574, y: -0.008398533, z: -0.21409178}
+    rightVelocity: {x: 0.000005364418, y: 0.007795036, z: 0.06593585}
+    leftContact: 1
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.020454546}
+    far: {x: 0, y: 0.020454546}
+    turn: 0
+    speed: 0.24545455
+  - clipIndex: 7
+    sourceFrame: 19
+    next: 160
+    left: {x: -0.15808281, y: 0.06663591, z: 0.04037628}
+    right: {x: 0.15808287, y: 0.06580937, z: 0.0246576}
+    leftVelocity: {x: 0.0000021457672, y: -0.0048265457, z: -0.17419374}
+    rightVelocity: {x: -0.0000035762787, y: 0.0074658394, z: 0.053691745}
+    leftContact: 1
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.011505681}
+    far: {x: 0, y: 0.011505681}
+    turn: 0
+    speed: 0.18409091
+  - clipIndex: 7
+    sourceFrame: 20
+    next: 161
+    left: {x: -0.15808272, y: 0.0664348, z: 0.033118207}
+    right: {x: 0.15808272, y: 0.066120446, z: 0.026894756}
+    leftVelocity: {x: 0.00000035762787, y: -0.0018982887, z: -0.09683874}
+    rightVelocity: {x: 0.00000035762787, y: 0.0045604706, z: 0.030242443}
+    leftContact: 1
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.0051136366}
+    far: {x: 0, y: 0.0051136366}
+    turn: 0
+    speed: 0.122727275
+  - clipIndex: 7
+    sourceFrame: 21
+    next: 162
+    left: {x: -0.15808271, y: 0.066355705, z: 0.02908326}
+    right: {x: 0.15808274, y: 0.066310465, z: 0.028154857}
+    leftVelocity: {x: 0.00000071525574, y: -0.0002732277, z: -0.016830325}
+    rightVelocity: {x: -0.0000014305115, y: 0.0008125305, z: 0.0054513216}
+    leftContact: 1
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0.0012784092}
+    far: {x: 0, y: 0.0012784092}
+    turn: 0
+    speed: 0.061363637
+  - clipIndex: 7
+    sourceFrame: 22
+    next: 0
+    left: {x: -0.15808268, y: 0.06634432, z: 0.028381996}
+    right: {x: 0.15808268, y: 0.06634432, z: 0.028381996}
+    leftVelocity: {x: 0, y: 0, z: 0}
+    rightVelocity: {x: 0, y: 0, z: 0}
+    leftContact: 1
+    rightContact: 1
+    stopping: 1
+    near: {x: 0, y: 0}
+    far: {x: 0, y: 0}
+    turn: 0
+    speed: 0
+  puppetFace: 0
+  headBone: head
+  leftEyeBone: eye.L
+  rightEyeBone: eye.R
+  modelYaw: 0
+  facialSuffixes:
+  - Fcl_MTH_Joy
+  - Fcl_BRW_Surprised
+  - Fcl_EYE_Close
+  - Fcl_MTH_A
+  faceMesh: {fileID: 0}
+  faceMaterials: []

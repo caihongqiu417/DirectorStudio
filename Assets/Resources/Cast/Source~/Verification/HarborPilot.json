@@ -1,0 +1,48 @@
+{
+    "name": "HarborPilot",
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "editor": false,
+    "development": false,
+    "bones": 163,
+    "vertices": 33191,
+    "shapes": 4,
+    "materials": 11,
+    "renderers": 17,
+    "changedVertices": 3242,
+    "clips": [
+        "Idle",
+        "Walking_A",
+        "Running_A",
+        "Interact",
+        "Cheer"
+    ],
+    "actualSurfaces": [
+        "Pilot_IndigoWool : Director/FilmCharacter : Pilot_IndigoWool_Base",
+        "Pilot_Leather : Director/FilmCharacter : Pilot_Leather_Base",
+        "Pilot_Brows : Director/FilmCharacter : Pilot_Brows_Base",
+        "Pilot_Brocade : Director/FilmCharacter : Pilot_Brocade_Base",
+        "Pilot_Iris : Director/FilmCharacter : Pilot_Iris_Base",
+        "Pilot_Skin : Director/FilmCharacter : Pilot_Skin_Base",
+        "Pilot_TealMantle : Director/FilmCharacter : Pilot_TealMantle_Base",
+        "Pilot_WovenJade : Director/FilmCharacter : Pilot_WovenJade_Base",
+        "Pilot_Teeth : Director/FilmCharacter : Pilot_Teeth_Base",
+        "Pilot_TiedHair : Director/FilmCharacter : Pilot_TiedHair_Base",
+        "Pilot_Tongue : Director/FilmCharacter : Pilot_Tongue_Base"
+    ],
+    "height": 1.7742708921432496,
+    "faceVertexRms": 0.006627135910093784,
+    "sourceYaw": 0.0,
+    "walkRmsMetres": 0.19889187812805177,
+    "walkRepeatRmsMetres": 0.0,
+    "changedPerChannel": [
+        1996,
+        527,
+        728,
+        2069
+    ],
+    "head": {
+        "x": -0.006259706802666187,
+        "y": 1.5279815196990967,
+        "z": 0.1172100305557251
+    }
+}

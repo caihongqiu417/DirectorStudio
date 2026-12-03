@@ -1,0 +1,70 @@
+{
+  "frame": 23,
+  "speedMetresPerSecondThroughFrame23": 1.35,
+  "resolution": [
+    440,
+    360
+  ],
+  "routes": {
+    "straight": {
+      "clip": "Walking_A",
+      "sourceFrame24": 23,
+      "candidates": 163,
+      "reverse": {
+        "pixels": 0,
+        "maxChannel8bit": 0
+      },
+      "reopen": {
+        "pixels": 0,
+        "maxChannel8bit": 0
+      }
+    },
+    "left": {
+      "clip": "Walking_TurnLeft",
+      "sourceFrame24": 23,
+      "candidates": 163,
+      "reverse": {
+        "pixels": 4,
+        "maxChannel8bit": 1
+      },
+      "reopen": {
+        "pixels": 0,
+        "maxChannel8bit": 0
+      }
+    },
+    "right": {
+      "clip": "Walking_TurnRight",
+      "sourceFrame24": 1,
+      "candidates": 163,
+      "reverse": {
+        "pixels": 2,
+        "maxChannel8bit": 1
+      },
+      "reopen": {
+        "pixels": 1,
+        "maxChannel8bit": 1
+      }
+    },
+    "stop": {
+      "clip": "Walking_Stop",
+      "sourceFrame24": 1,
+      "candidates": 163,
+      "reverse": {
+        "pixels": 0,
+        "maxChannel8bit": 0
+      },
+      "reopen": {
+        "pixels": 1,
+        "maxChannel8bit": 1
+      }
+    }
+  },
+  "fullBodyManualOverride": {
+    "pixels": 0,
+    "maxChannel8bit": 0
+  },
+  "leftVsRight": {
+    "pixels": 17613,
+    "maxChannel8bit": 224
+  }
+}

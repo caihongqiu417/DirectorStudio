@@ -1,0 +1,18 @@
+{
+  "Sakurada": {
+    "resolution": [
+      800,
+      550
+    ],
+    "changedPixels": 22625,
+    "meanAbsRgb": 1.0926613636363636
+  },
+  "Shino": {
+    "resolution": [
+      800,
+      550
+    ],
+    "changedPixels": 20808,
+    "meanAbsRgb": 1.1140901515151516
+  }
+}

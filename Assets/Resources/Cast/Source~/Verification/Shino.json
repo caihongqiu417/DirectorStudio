@@ -1,0 +1,54 @@
+{
+    "name": "Shino",
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "editor": false,
+    "development": false,
+    "bones": 158,
+    "vertices": 23026,
+    "shapes": 41,
+    "materials": 17,
+    "renderers": 3,
+    "changedVertices": 1554,
+    "clips": [
+        "Idle",
+        "Walking_A",
+        "Running_A",
+        "Interact",
+        "Cheer"
+    ],
+    "actualSurfaces": [
+        "F00_001_01_Body_00_SKIN : Director/FilmCharacter : Base15",
+        "F00_001_01_Tops_01_CLOTH : Director/FilmCharacter : Base17",
+        "F00_001_01_Accessory_01_CLOTH : Director/FilmCharacter : Base18",
+        "F00_001_01_Bottoms_01_CLOTH : Director/FilmCharacter : Base19",
+        "F00_001_01_Shoes_01_CLOTH : Director/FilmCharacter : Base20",
+        "F00_000_HairBack_00_HAIR : Director/FilmCharacter : Base21",
+        "F00_000_00_FaceMouth_00_FACE : Director/FilmCharacter : Base0",
+        "F00_000_00_EyeWhite_00_EYE : Director/FilmCharacter : Base4",
+        "F00_000_00_FaceEyeline_00_FACE : Director/FilmCharacter : Base5",
+        "F00_000_00_FaceEyelash_00_FACE : Director/FilmCharacter : Base7",
+        "F00_000_00_FaceBrow_00_FACE : Director/FilmCharacter : Base8",
+        "F00_000_00_EyeIris_00_EYE : Director/FilmCharacter : Base9",
+        "F00_000_00_EyeHighlight_00_EYE : Director/FilmCharacter : Base10",
+        "F00_000_00_Face_00_SKIN : Director/FilmCharacter : Base11",
+        "F00_000_00_EyeExtra_01_EYE : Director/FilmCharacter : Base14",
+        "F00_000_Hair_00_HAIR_01 : Director/FilmCharacter : Base24",
+        "F00_000_Hair_00_HAIR_02 : Director/FilmCharacter : Base27"
+    ],
+    "height": 1.6552296876907349,
+    "faceVertexRms": 0.00940034631639719,
+    "sourceYaw": 180.0,
+    "walkRmsMetres": 0.1898145228624344,
+    "walkRepeatRmsMetres": 0.0,
+    "changedPerChannel": [
+        735,
+        110,
+        777,
+        658
+    ],
+    "head": {
+        "x": 0.0018815724179148675,
+        "y": 1.481274127960205,
+        "z": 0.021630823612213136
+    }
+}

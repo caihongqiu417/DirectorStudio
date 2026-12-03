@@ -1,0 +1,7 @@
+clip	frames	leftFootMetersZRange	leftContactFrames
+Idle	48	0.0000	48
+Walking_A	24	0.3724	3
+Running_A	20	0.5343	1
+Walking_TurnLeft	24	0.1980	5
+Walking_TurnRight	24	0.4965	3
+Walking_Stop	23	0.1080	10

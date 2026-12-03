@@ -1,0 +1,8 @@
+参考图柔光样片
+
+启动本机 ComfyUI 后，在工作台打开「画风与氛围」。导入一张 PNG 参考图，导入本目录的 reference-softlight.json，再生成候选图。此工作流用 ComfyUI 内置的模糊、柔光混合和保存节点调整已有参考图。在候选中选择采用，即可将图片随导演工程保存。它无需扩散模型或下载权重。
+
+在 ComfyUI 中设计自己的 API 工作流时，将接受本工程参考图的 LoadImage 节点标题设为「片场参考图」。客户端仅在点生成时向当前服务上传选中的 PNG，读取服务器返回的文件名，替换本次提交的对应输入。其他 LoadImage 节点、种子、模型和作者保存的图保持原值。尚未选择项目参考图时使用工作流原有输入，示例默认读取官方 ComfyUI 自带的 input/example.png。
+
+自定义工作流如使用 CheckpointLoaderSimple、KSampler 等节点，须在该 ComfyUI 服务安装相应模型和节点。此示例生成参考图后，由用户采用，再由工作台根据参考图调整色调。
+https://github.com/Comfy-Org/ComfyUI

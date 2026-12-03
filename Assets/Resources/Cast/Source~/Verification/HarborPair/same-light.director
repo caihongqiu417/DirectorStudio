@@ -1,0 +1,122 @@
+{
+    "version": 1,
+    "title": "未命名作品",
+    "fps": 24,
+    "duration": 240,
+    "actors": [
+        {
+            "id": "HarborPilot",
+            "name": "HarborPilot",
+            "asset": "HarborPilot",
+            "position": {
+                "x": -0.3700000047683716,
+                "y": 0.0,
+                "z": 0.029999999329447748
+            },
+            "yaw": 24.0,
+            "motionMatching": false,
+            "path": [],
+            "actions": [
+                {
+                    "start": 0,
+                    "length": 100,
+                    "blend": 0,
+                    "clip": "Idle",
+                    "speed": 0.0,
+                    "sourceSeconds": 0.11999999731779099,
+                    "upperBody": false
+                }
+            ],
+            "face": [
+                {
+                    "frame": 0,
+                    "smile": 0.05999999865889549,
+                    "brow": 0.07999999821186066,
+                    "blink": 0.0,
+                    "mouth": 0.014999999664723874,
+                    "lookAt": "HarborScholar",
+                    "eyesOnly": true,
+                    "eyeYaw": 0.0,
+                    "eyePitch": 0.0
+                }
+            ]
+        },
+        {
+            "id": "HarborScholar",
+            "name": "HarborScholar",
+            "asset": "HarborScholar",
+            "position": {
+                "x": 0.3700000047683716,
+                "y": 0.0,
+                "z": -0.009999999776482582
+            },
+            "yaw": -18.0,
+            "motionMatching": false,
+            "path": [],
+            "actions": [
+                {
+                    "start": 0,
+                    "length": 100,
+                    "blend": 0,
+                    "clip": "Idle",
+                    "speed": 0.0,
+                    "sourceSeconds": 0.11999999731779099,
+                    "upperBody": false
+                }
+            ],
+            "face": [
+                {
+                    "frame": 0,
+                    "smile": 0.11999999731779099,
+                    "brow": 0.07999999821186066,
+                    "blink": 0.0,
+                    "mouth": 0.014999999664723874,
+                    "lookAt": "HarborPilot",
+                    "eyesOnly": true,
+                    "eyeYaw": 0.0,
+                    "eyePitch": 0.0
+                }
+            ]
+        }
+    ],
+    "shots": [
+        {
+            "id": "still",
+            "name": "镜头",
+            "target": "",
+            "start": 0,
+            "keys": [
+                {
+                    "frame": 0,
+                    "position": {
+                        "x": 0.05999999865889549,
+                        "y": 1.440000057220459,
+                        "z": 2.6500000953674318
+                    },
+                    "aim": {
+                        "x": 0.0,
+                        "y": 1.3300000429153443,
+                        "z": 0.0
+                    },
+                    "focal": 54.0,
+                    "focus": 2.6500000953674318,
+                    "aperture": 11.0,
+                    "roll": 0.0,
+                    "ease": true
+                }
+            ]
+        }
+    ],
+    "dialogue": [],
+    "stage": {
+        "set": "Studio",
+        "weather": "Clear",
+        "seed": 17,
+        "hour": 17.0,
+        "intensity": 1.0,
+        "rain": 0.0,
+        "wind": 0.30000001192092898
+    },
+    "stageCues": [],
+    "props": []
+}

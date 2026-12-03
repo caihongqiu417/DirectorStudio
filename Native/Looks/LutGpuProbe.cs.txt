@@ -1,0 +1,96 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEngine;
+
+// 独立 Unity Player 验证入口。使用发行源码中的导入器、存储、镜头继承和调色 Pass。
+public sealed class LutGpuProbe : MonoBehaviour
+{
+    [Serializable] sealed class Result
+    {
+        public string gpu, graphicsApi, pass;
+        public float identity, swap, strength, revisit, order, twoTables, tetrahedral, packageReload;
+        public bool restoredOriginalCubeBytes, invalidRejected;
+    }
+    FilmLookPass pass;
+    RenderTexture source,dest;
+    Texture2D read;
+    Color[] colors;
+    string output;
+    static string Cube(int mode)
+    {
+        var s=new StringBuilder("# DirectorStudio deterministic GPU test\nTITLE \"test\"\nLUT_3D_SIZE 2\nDOMAIN_MIN 0 0 0\nDOMAIN_MAX 1 1 1\n");
+        for(int b=0;b<2;b++)for(int g=0;g<2;g++)for(int r=0;r<2;r++)
+            s.AppendLine(mode==0?r+" "+g+" "+b:mode==1?b+" "+g+" "+r:(r*g*b)+" "+(r*g*b)+" "+(r*g*b));
+        return s.ToString();
+    }
+    static LookNode Table(string key,float amount){return new LookNode("Cube",amount){cube=key,cubeName="回归 LUT"};}
+    static FilmLook Look(params LookNode[] nodes){var f=new FilmLook{protectSkin=0};f.nodes.AddRange(nodes);return f;}
+    static float Encode(float v){return v<=.0031308f?12.92f*v:1.055f*Mathf.Pow(v,1/2.4f)-.055f;}
+    static float Decode(float v){return v<=.04045f?v/12.92f:Mathf.Pow((v+.055f)/1.055f,2.4f);}
+    static Color Swap(Color c,float a){return new Color(Decode(Mathf.Lerp(Encode(c.r),Encode(c.b),a)),c.g,Decode(Mathf.Lerp(Encode(c.b),Encode(c.r),a)),1);}
+    Color[] Render(FilmLook look)
+    {
+        pass.SelectLook(look);pass.GradeImage(source,dest);var old=RenderTexture.active;
+        RenderTexture.active=dest;read.ReadPixels(new Rect(0,0,16,16),0,0);read.Apply();RenderTexture.active=old;
+        return read.GetPixels();
+    }
+    float Check(FilmLook look,Func<Color,Color> expected)
+    {
+        var actual=Render(look);float worst=0;
+        for(int i=0;i<actual.Length;i++){
+            var v=actual[i]-expected(colors[i]);
+            worst=Mathf.Max(worst,Mathf.Abs(v.r),Mathf.Abs(v.g),Mathf.Abs(v.b));
+        }return worst;
+    }
+    void Start()
+    {
+        try{
+            var args=Environment.GetCommandLineArgs();output=args[Array.IndexOf(args,"--evidence")+1];
+            Directory.CreateDirectory(output);
+            pass=gameObject.AddComponent<FilmLookPass>();
+            colors=new Color[256];
+            for(int i=0;i<256;i++)colors[i]=new Color((i%16+.25f)/16.5f,(i/16+.41f)/16.7f,((i*11)%31+.19f)/31.2f,1);
+            var input=new Texture2D(16,16,TextureFormat.RGBAFloat,false,true);
+            input.SetPixels(colors);input.Apply();source=new RenderTexture(16,16,0,RenderTextureFormat.ARGBFloat,RenderTextureReadWrite.Linear);
+            dest=new RenderTexture(16,16,0,RenderTextureFormat.ARGBFloat,RenderTextureReadWrite.Linear);
+            read=new Texture2D(16,16,TextureFormat.RGBAFloat,false,true);Graphics.Blit(input,source);
+            var id=FilmCube.Store(Encoding.UTF8.GetBytes(Cube(0)));
+            var swap=FilmCube.Store(Encoding.UTF8.GetBytes(Cube(1)));
+            var tetra=FilmCube.Store(Encoding.UTF8.GetBytes(Cube(2)));
+            string projectFile=Path.Combine(output,"LUT-回归.director"),pack=Path.Combine(output,"LUT-回归.filmlook");
+            var doc=new DirectorProject{look=Look(Table(id,1))};
+            doc.shots.Add(new FilmShot{id="a",start=0,beginsScene=true,overrideSceneLook=true,sceneLook=Look(Table(id,1))});
+            doc.shots.Add(new FilmShot{id="b",start=12,overrideLook=true,look=Look(Table(swap,1))});
+            ProjectFiles.Save(doc,projectFile,null);FilmLookFile.Save(pack,Look(Table(swap,1)),projectFile);
+            doc=ProjectFiles.Read(projectFile);pass.UseProject(projectFile);
+            var result=new Result{gpu=SystemInfo.graphicsDeviceName,graphicsApi=SystemInfo.graphicsDeviceType.ToString()};
+            result.identity=Check(doc.LookAt(0),c=>c);
+            result.swap=Check(doc.LookAt(12),c=>Swap(c,1));
+            result.revisit=Check(doc.LookAt(0),c=>c);
+            result.strength=Check(Look(Table(swap,.35f)),c=>Swap(c,.35f));
+            result.tetrahedral=Check(Look(Table(tetra,1)),c=>{float v=Mathf.Min(c.r,c.g,c.b);return new Color(v,v,v,1);});
+            var order=Look(Table(swap,1),new LookNode("Warmth",.4f));
+            Func<Color,Color> warm=c=>new Color(c.r*Mathf.Pow(2,.25f*.4f),c.g*Mathf.Pow(2,.03f*.4f),c.b*Mathf.Pow(2,-.28f*.4f),1);
+            result.order=Check(order,c=>warm(Swap(c,1)));
+            order.nodes.Reverse();
+            result.order=Mathf.Max(result.order,Check(order,c=>Swap(new Color(Mathf.Clamp01(warm(c).r),warm(c).g,warm(c).b,1),1)+new Color(Mathf.Max(0,warm(c).r-1),0,0,0)));
+            result.twoTables=Check(Look(Table(swap,1),Table(swap,1)),c=>c);
+            string cached=FilmCube.Resolve(swap,null),moved=cached+".test-backup";
+            if(File.Exists(moved))File.Delete(moved);
+            File.Move(cached,moved);
+            try{
+                pass.UseProject(null);var recovered=FilmLookFile.Read(pack);
+                result.restoredOriginalCubeBytes=File.ReadAllBytes(cached).SequenceEqual(Encoding.UTF8.GetBytes(Cube(1)));
+                result.packageReload=Check(recovered,c=>Swap(c,1));
+            }finally{if(!File.Exists(cached))File.Move(moved,cached);else File.Delete(moved);}
+            try{FilmCube.Parse(Encoding.UTF8.GetBytes("LUT_3D_SIZE 2\n0 0 0\n"));}
+            catch(InvalidDataException){result.invalidRejected=true;}
+            float err=Mathf.Max(result.identity,result.swap,result.revisit,result.strength,result.tetrahedral,result.order,result.twoTables,result.packageReload);
+            result.pass=err<.000035f&&result.restoredOriginalCubeBytes&&result.invalidRejected?"PASS":"FAIL";
+            File.WriteAllText(Path.Combine(output,"gpu.json"),JsonUtility.ToJson(result,true));
+            Debug.Log("LUT_GPU "+result.pass+" max error="+err);Application.Quit(result.pass=="PASS"?0:1);
+        }catch(Exception error){Debug.LogException(error);Application.Quit(2);}
+    }
+}

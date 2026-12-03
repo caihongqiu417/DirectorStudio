@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "title": "潮口等船",
+  "fps": 24,
+  "duration": 96,
+  "actors": [
+    {
+      "id": "tide-actor",
+      "name": "看船的人",
+      "asset": "Shino",
+      "position": {
+        "x": 2.47,
+        "y": 0,
+        "z": 0.29
+      },
+      "yaw": -47,
+      "path": [],
+      "actions": [],
+      "face": [
+        {
+          "frame": 0,
+          "smile": 0.06,
+          "brow": 0,
+          "blink": 0,
+          "mouth": 0,
+          "lookAt": ""
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "tide-shot",
+      "name": "越过岸边，看船进港",
+      "target": "",
+      "start": 0,
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 3.95,
+            "y": 1.61,
+            "z": -6.37
+          },
+          "aim": {
+            "x": -1.45,
+            "y": 1.0,
+            "z": 3.15
+          },
+          "focal": 32,
+          "focus": 7.1,
+          "aperture": 8,
+          "roll": 0,
+          "ease": true
+        },
+        {
+          "frame": 95,
+          "position": {
+            "x": 3.83,
+            "y": 1.59,
+            "z": -5.94
+          },
+          "aim": {
+            "x": -1.4,
+            "y": 1.01,
+            "z": 3.13
+          },
+          "focal": 32,
+          "focus": 6.7,
+          "aperture": 8,
+          "roll": 0,
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "props": [],
+  "stage": {
+    "set": "Harbor",
+    "weather": "Clear",
+    "hour": 15.15,
+    "intensity": 1,
+    "rain": 0,
+    "wind": 0.34,
+    "seed": 17
+  },
+  "stageCues": []
+}

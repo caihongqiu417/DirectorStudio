@@ -1,0 +1,119 @@
+using System;
+using System.Globalization;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using UnityEngine;
+
+internal sealed class FilmExport : IDisposable
+{
+    [DllImport("DirectorFilm", CallingConvention = CallingConvention.Cdecl, CharSet = CharSet.Unicode)]
+    private static extern int FilmOpen(string path, int width, int height, int fps, out IntPtr writer);
+    [DllImport("DirectorFilm", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int FilmFrame(IntPtr writer, byte[] rgb, int frame, byte[] pcm, int bytes, long offset);
+    [DllImport("DirectorFilm", CallingConvention = CallingConvention.Cdecl)]
+    private static extern int FilmClose(IntPtr writer);
+
+    private readonly string final, temporary;
+    private readonly RenderTexture target;
+    private readonly Texture2D pixels;
+    private IntPtr writer;
+    internal int NextFrame { get; private set; }
+
+    internal FilmExport(string path, int width, int height, int fps)
+    {
+        final = path;
+        temporary = Path.Combine(Path.GetDirectoryName(path), "." + Guid.NewGuid().ToString("N") + ".mp4");
+        Check(FilmOpen(temporary, width, height, fps, out writer));
+        target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        target.Create();
+        pixels = new Texture2D(width, height, TextureFormat.RGB24, false, false);
+    }
+
+    internal void Write(Camera camera, DirectorProject doc, string projectPath, DirectorAudio audio)
+    {
+        var old = camera.targetTexture;
+        var rect = camera.rect;
+        float aspect = camera.aspect;
+        var active = RenderTexture.active;
+        try
+        {
+            camera.targetTexture = target;
+            camera.rect = new Rect(0, 0, 1, 1);
+            camera.aspect = (float)target.width / target.height;
+            camera.Render();
+            RenderTexture.active = target;
+            pixels.ReadPixels(new Rect(0, 0, target.width, target.height), 0, 0, false);
+        }
+        finally
+        {
+            RenderTexture.active = active;
+            camera.targetTexture = old;
+            camera.rect = rect;
+            camera.aspect = aspect;
+        }
+        SendPixels(doc,projectPath,audio);
+    }
+
+    internal void WriteImage(RenderTexture texture,DirectorProject doc,string projectPath,DirectorAudio audio)
+    {
+        var previous=RenderTexture.active;
+        try {
+            Graphics.Blit(texture,target);RenderTexture.active=target;
+            pixels.ReadPixels(new Rect(0,0,target.width,target.height),0,0,false);
+        } finally { RenderTexture.active=previous; }
+        SendPixels(doc,projectPath,audio);
+    }
+
+    private void SendPixels(DirectorProject doc,string projectPath,DirectorAudio audio)
+    {
+        long start = (long)NextFrame * DirectorAudio.Rate / doc.fps;
+        int n = (int)(((long)NextFrame + 1) * DirectorAudio.Rate / doc.fps - start);
+        byte[] pcm = audio.Mix(doc, projectPath, start, n);
+        Check(FilmFrame(writer, pixels.GetRawTextureData(), NextFrame, pcm, pcm.Length, start));
+        NextFrame++;
+    }
+
+    internal void Finish(DirectorProject doc)
+    {
+        int result = FilmClose(writer); writer = IntPtr.Zero; Check(result);
+        var captions = new StringBuilder();
+        var ordered = doc.dialogue.FindAll(c => !string.IsNullOrWhiteSpace(c.text) && c.start < doc.duration && c.length > 0);
+        ordered.Sort((a,b) => a.start.CompareTo(b.start));
+        for (int i=0; i<ordered.Count; i++)
+        {
+            var c = ordered[i];
+            captions.AppendLine((i+1).ToString());
+            captions.AppendLine(TimeCode(c.start, doc.fps) + " --> " + TimeCode(Math.Min(doc.duration, (long)c.start+c.length), doc.fps));
+            captions.AppendLine(c.text);
+            captions.AppendLine();
+        }
+        string subtitle = Path.ChangeExtension(final, ".srt");
+        if (File.Exists(final)) File.Replace(temporary, final, null); else File.Move(temporary, final);
+        if (captions.Length > 0)
+        {
+            string basename = Path.Combine(Path.GetDirectoryName(final),Path.GetFileNameWithoutExtension(final));
+            for (int n=2;File.Exists(subtitle);n++) subtitle=basename+"-"+n+".srt";
+            File.WriteAllText(subtitle, captions.ToString(), new UTF8Encoding(true));
+        }
+    }
+
+    private static string TimeCode(long frame, int fps)
+    {
+        long ms = (long)Math.Round(frame * 1000.0 / fps);
+        return string.Format(CultureInfo.InvariantCulture, "{0:00}:{1:00}:{2:00},{3:000}", ms / 3600000, ms / 60000 % 60, ms / 1000 % 60, ms % 1000);
+    }
+
+    private static void Check(int hr)
+    {
+        if (hr < 0) throw new IOException("Windows Media Foundation 导出失败，错误码 0x" + hr.ToString("X8") + "。");
+    }
+
+    public void Dispose()
+    {
+        if (writer != IntPtr.Zero) { FilmClose(writer); writer=IntPtr.Zero; }
+        if (pixels != null) UnityEngine.Object.Destroy(pixels);
+        if (target != null) { target.Release(); UnityEngine.Object.Destroy(target); }
+        if (File.Exists(temporary)) File.Delete(temporary);
+    }
+}

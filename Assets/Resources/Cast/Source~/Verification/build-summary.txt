@@ -1,0 +1,3 @@
+FILM_ACTOR Sakurada clips=5 physical materials=17 visible renderers=3 model yaw=180
+FILM_ACTOR Shino clips=5 physical materials=17 visible renderers=3 model yaw=180
+CUT_BUILD Succeeded errors=0 bytes=149988652

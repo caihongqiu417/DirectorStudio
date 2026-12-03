@@ -1,0 +1,116 @@
+using System;
+using System.Linq;
+using UnityEngine;
+
+public sealed partial class DirectorWorkbench
+{
+    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose }
+    sealed class Grip
+    {
+        internal Track type;
+        internal int origin, low, high, current;
+        internal float mouse;
+        internal bool editing;
+        internal Action<int> write;
+    }
+    Grip m_Grip;
+    int m_TrackControl;
+    Rect m_TrackArea;
+    float X(int f)=>m_TrackArea.x+m_TrackArea.width*f/Mathf.Max(1,P.duration);
+    int FrameAt(float x)=>Mathf.Clamp(Mathf.FloorToInt((x-m_TrackArea.x)/m_TrackArea.width*P.duration),0,Last);
+    void Timeline()
+    {
+        Surface(m_Time);Fill(new Rect(m_Time.x,m_Time.y,m_Time.width,1),DirectorWorkbenchSkin.Line);
+        var top=new Rect(m_Time.x+9,m_Time.y+5,m_Time.width-18,29);
+        if(B(new Rect(top.x,top.y,42,top.height),"回首"))m_App.Seek(0);
+        if(B(new Rect(top.x+47,top.y,62,top.height),m_App.Playing?"暂停":"播放",false,true))m_App.TogglePlay();
+        Text(new Rect(top.x+117,top.y,179,top.height),Frame+" / "+Last+" f    "+P.fps+" fps",m_Skin.Label);
+        if(B(new Rect(top.xMax-164,top.y,78,top.height),"＋ 镜头"))AddShot();
+        if(B(new Rect(top.xMax-82,top.y,82,top.height),"＋ 对白"))AddDialogue();
+        int labelWidth=64;float ry=top.yMax+5;
+        m_TrackArea=new Rect(m_Time.x+labelWidth,ry,m_Time.width-labelWidth-9,m_Time.yMax-ry-5);
+        float line=Mathf.Min(28,(m_TrackArea.height-21)/7f);
+        m_TrackControl=GUIUtility.GetControlID(158814,FocusType.Passive);
+        Text(new Rect(m_Time.x+7,ry,labelWidth-6,19),"场次帧",m_Skin.Small);
+        Fill(new Rect(m_TrackArea.x,ry,m_TrackArea.width,20),DirectorWorkbenchSkin.Well);
+        int step=Mathf.Max(1,P.fps);while(step*m_TrackArea.width/P.duration<65)step*=2;
+        for(int f=0;f<P.duration;f+=step){float x=X(f);Fill(new Rect(x,ry+13,1,7),DirectorWorkbenchSkin.Line);
+            Text(new Rect(x+3,ry-3,50,19),f.ToString(),m_Skin.Small);}
+        Rect ruler=new Rect(m_TrackArea.x,ry,m_TrackArea.width,20);
+        if(GUI.enabled&&Down(ruler)){m_Grip=new Grip{type=Track.Ruler};GUI.FocusControl(null);m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}
+        var shots=P.shots.OrderBy(s=>s.start).ToArray();var a=Actor??P.actors.FirstOrDefault();
+        string[] names={"镜头","机位","走位","动作","对白","布景","姿势"};
+        for(int i=0;i<7;i++){
+            var lane=new Rect(m_TrackArea.x,ry+21+i*line,m_TrackArea.width,line-2);
+            Fill(lane,i%2==0?DirectorWorkbenchSkin.Well:DirectorWorkbenchSkin.Background);
+            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),names[i],m_Skin.Small);
+            if(i==6)DrawPoseLane(lane,a);
+            if(i==0){for(int j=0;j<shots.Length;j++){var s=shots[j];int end=j+1<shots.Length?shots[j+1].start:P.duration;
+                var r=Bar(lane,s.start,end);Color col=m_View==View.Shot&&s==Shot?DirectorWorkbenchSkin.Active:ShotColor;
+                Segment(r,s.name,col);
+                if(GUI.enabled&&Down(r)){Select(View.Shot,s.id);m_LeftTab="分镜";m_CamKey=-1;m_App.Seek(s.start);
+                    int old=s.start,lo=j==0?0:shots[j-1].start+1,hi=j+1<shots.Length?shots[j+1].start-1:Last;
+                    int[] original=s.keys.Select(k=>k.frame).ToArray();
+                    if(original.Length>0)hi=Mathf.Min(hi,Last-original.Max()+old);
+                    SetGrip(Track.Cut,old,lo,hi,f=>{s.start=f;for(int k=0;k<s.keys.Count;k++)s.keys[k].frame=original[k]+f-old;});}}}
+            if(i==1){foreach(var s in shots)foreach(var key in s.keys){Rect r=Marker(lane,key.frame,ShotColor,m_View==View.Shot&&Shot==s&&s.keys.IndexOf(key)==m_CamKey);
+                if(GUI.enabled&&Down(r)){Select(View.Shot,s.id);m_LeftTab="分镜";m_CamKey=s.keys.IndexOf(key);m_App.Seek(key.frame);
+                    SetGrip(Track.Camera,key.frame,Previous(s.keys.Select(k=>k.frame),key.frame,s.start),Next(s.keys.Select(k=>k.frame),key.frame,Last),f=>key.frame=f);}}}
+            if(i==2&&a!=null){foreach(var key in a.path){Rect r=Marker(lane,key.frame,MoveColor,m_View==View.Cast&&m_Tab=="走位"&&a.path.IndexOf(key)==m_Move);
+                if(GUI.enabled&&Down(r)){Select(View.Cast,a.id);m_Move=a.path.IndexOf(key);m_Tab="走位";m_App.Seek(key.frame);
+                    SetGrip(Track.Position,key.frame,Previous(a.path.Select(k=>k.frame),key.frame,0),Next(a.path.Select(k=>k.frame),key.frame,Last),f=>key.frame=f);}}}
+            if(i==3&&a!=null){foreach(var q in a.actions){var r=Bar(lane,q.start,q.start+q.length);Segment(r,ClipName(q.clip),ActColor);
+                if(GUI.enabled&&Down(r)){Select(View.Cast,a.id);m_Tab="表演";m_Action=a.actions.IndexOf(q);m_App.Seek(q.start);
+                    SetGrip(Track.Action,q.start,0,Mathf.Max(0,P.duration-q.length),f=>q.start=f);}}}
+            if(i==4){foreach(var d in P.dialogue){var r=Bar(lane,d.start,d.start+d.length);Segment(r,DialogueLabel(d),VoiceColor);
+                if(GUI.enabled&&Down(r)){Select(View.Dialogue,d.id);m_App.Seek(d.start);SetGrip(Track.Voice,d.start,0,Mathf.Max(0,P.duration-d.length),f=>d.start=f);}}}
+            if(i==5){foreach(var k in P.stageCues){var r=Marker(lane,k.frame,MoveColor,m_View==View.Stage&&P.stageCues.IndexOf(k)==m_StageCue);
+                if(GUI.enabled&&Down(r)){Select(View.Stage);m_StageCue=P.stageCues.IndexOf(k);m_App.Seek(k.frame);SetGrip(Track.Stage,k.frame,
+                    Previous(P.stageCues.Select(v=>v.frame),k.frame,0),Next(P.stageCues.Select(v=>v.frame),k.frame,Last),f=>k.frame=f);}}}
+            if(GUI.enabled&&Down(lane)){m_Grip=new Grip{type=Track.Ruler};GUI.FocusControl(null);m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}
+        }
+        float cursor=X(Frame);Fill(new Rect(cursor,ry,2,m_TrackArea.height),DirectorWorkbenchSkin.Gold);
+        Fill(new Rect(cursor-3,ry,8,5),DirectorWorkbenchSkin.Gold);
+        DragTime();
+    }
+    static int Previous(System.Collections.Generic.IEnumerable<int> frames,int at,int fallback)
+        =>frames.Where(f=>f<at).Select(f=>f+1).DefaultIfEmpty(fallback).Max();
+    static int Next(System.Collections.Generic.IEnumerable<int> frames,int at,int fallback)
+        =>frames.Where(f=>f>at).Select(f=>f-1).DefaultIfEmpty(fallback).Min();
+    Rect Bar(Rect lane,int start,int end)
+    {
+        float l=X(Mathf.Clamp(start,0,P.duration)),r=X(Mathf.Clamp(end,0,P.duration));
+        return new Rect(l,lane.y+1,Mathf.Max(2,r-l-1),Mathf.Max(5,lane.height-2));
+    }
+    void Segment(Rect r,string label,Color color)
+    {
+        Fill(r,color);if(r.width>20)Text(new Rect(r.x+4,r.y,r.width-6,r.height),label,m_Skin.Label);
+    }
+    Rect Marker(Rect lane,int f,Color color,bool selected)
+    {
+        float x=X(f),h=Mathf.Min(13,lane.height-3),y=lane.center.y-h/2;
+        Fill(new Rect(x-4,y,9,h),selected?DirectorWorkbenchSkin.Gold:color);
+        return new Rect(x-6,lane.y,13,lane.height);
+    }
+    static bool Down(Rect r)=>Event.current.type==EventType.MouseDown&&Event.current.button==0&&r.Contains(Event.current.mousePosition);
+    void Capture(){GUIUtility.hotControl=m_TrackControl;Event.current.Use();}
+    void SetGrip(Track type,int origin,int lo,int hi,Action<int> setter)
+    {
+        m_Grip=new Grip{type=type,origin=origin,current=origin,low=lo,high=Mathf.Max(lo,hi),mouse=Event.current.mousePosition.x,write=setter};Capture();
+    }
+    void DragTime()
+    {
+        if(m_Grip==null)return;var e=Event.current;
+        if(e.type==EventType.MouseDrag){
+            if(m_Grip.type==Track.Ruler)m_App.Seek(FrameAt(e.mousePosition.x));
+            else{
+                int delta=Mathf.RoundToInt((e.mousePosition.x-m_Grip.mouse)/m_TrackArea.width*P.duration);
+                int target=Mathf.Clamp(m_Grip.origin+delta,m_Grip.low,m_Grip.high);
+                if(target!=m_Grip.current){
+                    if(!m_Grip.editing){m_App.BeginDrag("移动时间线片段或关键帧");m_Grip.editing=true;}
+                    m_Grip.write(target);m_Grip.current=target;m_App.PreviewDrag();m_App.Seek(target);
+                }
+            }e.Use();
+        }else if(e.type==EventType.MouseUp){if(m_Grip.editing)m_App.EndDrag();m_Grip=null;GUIUtility.hotControl=0;e.Use();}
+    }
+}

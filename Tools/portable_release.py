@@ -1,0 +1,42 @@
+"""只用非开发版 Player 构建目录生成 Windows 便携包，并核对归档 CRC。"""
+from pathlib import Path
+from zipfile import ZipFile, ZIP_DEFLATED
+import argparse
+import os
+import shutil
+import hashlib
+
+root=Path(__file__).resolve().parents[1]
+build=root/'Build'/'Windows'
+releases=root/'Releases'
+parser=argparse.ArgumentParser()
+parser.add_argument('--stamp',required=True)
+args=parser.parse_args()
+if not args.stamp.replace('-','').isalnum():raise ValueError('版本号需要字母、数字或连字符。')
+folder=releases/('导演片场-'+args.stamp)
+folder.mkdir(parents=True,exist_ok=True)
+for item in build.iterdir():
+    if 'DoNotShip' in item.name or 'DontShip' in item.name:continue
+    if item.is_dir():shutil.copytree(item,folder/item.name,dirs_exist_ok=True)
+    else:shutil.copy2(item,folder/item.name)
+notices=folder/'素材和组件来源'
+notices.mkdir(exist_ok=True)
+for rel in ['Assets/Resources/Cast/CAST-SOURCES.md','Assets/Resources/Cast/LICENSE-KayKit.txt','Assets/Resources/Cast/Source~/MakeHuman-LICENSE.md','Assets/Art/Stage-Credits.txt','Assets/Art/CoastalScanSources.json']:
+    shutil.copyfile(root/rel,notices/Path(rel).name)
+shutil.copyfile(root/'Tools'/'片场入门.txt',folder/'片场入门.txt')
+zipfile=folder.with_suffix('.zip')
+temporary=zipfile.with_suffix('.zip.tmp')
+with ZipFile(temporary,'w',ZIP_DEFLATED,compresslevel=2,allowZip64=True) as archive:
+    for file in sorted(folder.rglob('*')):
+        if file.is_file():archive.write(file,file.relative_to(folder))
+with ZipFile(temporary) as archive:
+    failed=archive.testzip()
+    if failed:raise OSError('校验出错 '+failed)
+    for path in ['DirectorStudio.exe','UnityPlayer.dll','DirectorStudio_Data/Managed/Assembly-CSharp.dll',
+                 'DirectorStudio_Data/StreamingAssets/DirectorFiles.exe',
+                 'DirectorStudio_Data/StreamingAssets/Denoise/OpenImageDenoise.dll',
+                 'DirectorStudio_Data/StreamingAssets/Examples/HarborLetter.director',
+                 'DirectorStudio_Data/StreamingAssets/Workflows/reference-softlight.json']:
+        archive.getinfo(path)
+os.replace(temporary,zipfile)
+print(zipfile,zipfile.stat().st_size,'sha256',hashlib.file_digest(zipfile.open('rb'),'sha256').hexdigest(),flush=True)

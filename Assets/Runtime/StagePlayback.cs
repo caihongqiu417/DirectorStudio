@@ -1,0 +1,428 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+
+/* 独立 Player 的片场。工作台拥有工程；这里持有演员实例与手动求值的动作图。 */
+public sealed class StagePlayback : MonoBehaviour
+{
+    public const string CameraGazeTarget="@camera";
+    public Camera FilmCamera { get; private set; }
+    readonly Dictionary<string, CastActorAsset> library = new Dictionary<string, CastActorAsset>();
+    readonly Dictionary<string, ActorView> actors = new Dictionary<string, ActorView>();
+    readonly Dictionary<string, Vector3> gazeTargets = new Dictionary<string, Vector3>();
+    static readonly string[] FaceControls = { "smile", "brow", "blink", "mouth" };
+    bool loaded;
+
+    void Awake() { EnsureReady(); }
+    void EnsureReady()
+    {
+        if (loaded) return;
+        loaded = true;
+        foreach (CastActorAsset asset in Resources.LoadAll<CastActorAsset>("Cast"))
+            if (asset.model != null) library[asset.actorKey] = asset;
+        var cameraObject = new GameObject("电影摄影机");
+        cameraObject.transform.SetParent(transform, false);
+        FilmCamera = cameraObject.AddComponent<Camera>();
+        FilmCamera.tag = "MainCamera";
+        FilmCamera.clearFlags = CameraClearFlags.Skybox;
+        FilmCamera.usePhysicalProperties = true;
+        FilmCamera.sensorSize = new Vector2(36, 24);
+        FilmCamera.gateFit=Camera.GateFitMode.Fill;
+        FilmCamera.nearClipPlane = 0.05f;
+        FilmCamera.farClipPlane = 300f;
+        cameraObject.AddComponent<StageFocus>();
+        SetCamera(new Vector3(3,2,-8), new Vector3(0,1,1), 40, 6, 5.6f, 0);
+    }
+    public string[] ActorAssets()
+    {
+        EnsureReady();
+        var keys = new List<string>(library.Keys);
+        keys.Sort(StringComparer.Ordinal);
+        if (keys.Remove("Shino")) keys.Insert(0, "Shino");
+        if (keys.Remove("Sakurada")) keys.Insert(0, "Sakurada");
+        if (keys.Remove("HarborScholar")) keys.Insert(0, "HarborScholar");
+        if (keys.Remove("HarborPilot")) keys.Insert(0, "HarborPilot");
+        return keys.ToArray();
+    }
+    public string[] ClipsFor(string asset)
+    {
+        EnsureReady();
+        if (!library.TryGetValue(asset ?? "", out var entry)) return Array.Empty<string>();
+        if (entry.clipNames == null) entry.clipNames = Array.ConvertAll(entry.clips, c => c.name);
+        return entry.clipNames;
+    }
+    public string[] FaceChannelsFor(string asset)
+    {
+        EnsureReady();
+        return library.TryGetValue(asset ?? "", out var entry) &&
+            (entry.puppetFace || (entry.facialSuffixes!=null && entry.facialSuffixes.Length==4)) ? FaceControls : Array.Empty<string>();
+    }
+    public bool GetActorBounds(string id,out Bounds bounds)
+    {
+        bounds=default(Bounds);
+        if(!actors.TryGetValue(id??"",out var view))return false;
+        bool found=false;
+        foreach(var renderer in view.visible)
+        {
+            if(!renderer.enabled || !renderer.gameObject.activeInHierarchy)continue;
+            if(!found){bounds=renderer.bounds;found=true;}
+            else bounds.Encapsulate(renderer.bounds);
+        }
+        return found;
+    }
+    public bool GetActorPosition(string id,out Vector3 position)
+    {
+        position=Vector3.zero;
+        if(!actors.TryGetValue(id??"",out var view))return false;
+        position=view.root.transform.position;return true;
+    }
+    public bool TryGetMotionMatch(string actorId,out MotionMatchState state)
+    {
+        state=default(MotionMatchState);
+        if(!actors.TryGetValue(actorId??"",out var view) || view.motionState.candidateCount==0)return false;
+        state=view.motionState;return true;
+    }
+    public string[] PoseJointsForActor(string id) => actors.TryGetValue(id??"",out var view)?view.poseRig.names:Array.Empty<string>();
+    public bool TryGetPoseJoint(string id,string joint,out Vector3 position,out Quaternion rotation)
+    {
+        position=Vector3.zero;rotation=Quaternion.identity;
+        return actors.TryGetValue(id??"",out var view) && view.poseRig.GetWorld(joint,out position,out rotation);
+    }
+    public bool GetActorFacing(string id,out Vector3 forward,out Vector3 head)
+    {
+        forward=Vector3.forward;head=Vector3.zero;
+        if(!actors.TryGetValue(id??"",out var view))return false;
+        forward=view.root.transform.forward;head=view.AimPoint;return true;
+    }
+    public void Prepare(DirectorProject project)
+    {
+        EnsureReady();
+        var retained = new HashSet<string>();
+        foreach (CastActor actor in project.actors)
+        {
+            if (!library.TryGetValue(actor.asset ?? "", out var asset)) continue;
+            retained.Add(actor.id);
+            if (actors.TryGetValue(actor.id, out var view) && view.asset == asset) continue;
+            if (view != null) view.Dispose();
+            actors[actor.id] = new ActorView(asset, transform, actor.name);
+        }
+        foreach (string id in new List<string>(actors.Keys))
+            if (!retained.Contains(id)) { actors[id].Dispose(); actors.Remove(id); }
+    }
+    public void Evaluate(DirectorProject project, int frame)
+    {
+        EnsureReady();
+        gazeTargets.Clear();
+        foreach (CastActor actor in project.actors)
+        {
+            if (!actors.TryGetValue(actor.id, out var view)) continue;
+            Vector3 pos; float yaw;
+            Route(actor, frame, out pos, out yaw);
+            view.root.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
+            // 用当前帧前后的位移判定底层步态。表演片段与上身覆盖随后叠加。
+            Route(actor, frame+1, out var next, out _);
+            view.Sample(actor, frame, project.fps, Vector3.Distance(pos,next)*project.fps);
+            gazeTargets[actor.id]=view.AimPoint;
+        }
+        // 在转头前保存对手眼睛与当前镜位，互看时两个演员都读取同一帧的身体姿态。
+        EvaluateCamera(project, frame);
+        gazeTargets[CameraGazeTarget]=FilmCamera.transform.position;
+        foreach (CastActor actor in project.actors)
+            if (actors.TryGetValue(actor.id, out var view)) ApplyFace(actor, view, frame);
+    }
+    internal static void Route(CastActor actor, int frame, out Vector3 pos, out float yaw)
+    {
+        pos=actor.position; yaw=actor.yaw;
+        MoveKey left=null, right=null;
+        foreach (var key in actor.path)
+        {
+            if (key.frame <= frame && (left==null || key.frame >= left.frame)) left=key;
+            if (key.frame > frame && (right==null || key.frame < right.frame)) right=key;
+        }
+        if (left==null) return;
+        pos=left.position; yaw=left.yaw;
+        if (right==null) return;
+        float t = (float)(frame-left.frame)/(right.frame-left.frame);
+        if (right.ease) t=Mathf.SmoothStep(0,1,t);
+        pos=Vector3.Lerp(left.position,right.position,t); yaw=Mathf.LerpAngle(left.yaw,right.yaw,t);
+    }
+    void ApplyFace(CastActor actor, ActorView view, int frame)
+    {
+        FaceKey left=null, right=null;
+        foreach (var key in actor.face)
+        {
+            if (key.frame<=frame && (left==null || key.frame>=left.frame)) left=key;
+            if (key.frame>frame && (right==null || key.frame<right.frame)) right=key;
+        }
+        if(left==null) { view.Face(0,0,0,0); return; }
+        float t=right==null?0:(float)(frame-left.frame)/(right.frame-left.frame);
+        right=right??left;
+        view.Face(Mathf.Lerp(left.smile,right.smile,t),Mathf.Lerp(left.brow,right.brow,t),
+            Mathf.Lerp(left.blink,right.blink,t),Mathf.Lerp(left.mouth,right.mouth,t));
+        Vector3? target=null;
+        if(!string.IsNullOrEmpty(left.lookAt) && left.lookAt!=actor.id && gazeTargets.TryGetValue(left.lookAt,out var aim))
+            target=aim;
+        view.Gaze(target,left.eyesOnly,Mathf.Lerp(left.eyeYaw,right.eyeYaw,t),Mathf.Lerp(left.eyePitch,right.eyePitch,t));
+    }
+    void EvaluateCamera(DirectorProject project,int frame)
+    {
+        FilmShot shot=null;
+        foreach(var item in project.shots)
+            if(item.start<=frame && (shot==null || item.start>=shot.start)) shot=item;
+        if(shot==null || shot.keys.Count==0)
+        {
+            SetCamera(new Vector3(3,2,-8),new Vector3(0,1,1),40,6,5.6f,0);
+            return;
+        }
+        CameraKey a=null,b=null;
+        foreach(var key in shot.keys)
+        {
+            if(key.frame<=frame && (a==null||key.frame>=a.frame)) a=key;
+            if(key.frame>frame && (b==null||key.frame<b.frame)) b=key;
+        }
+        a=a??b; b=b??a;
+        float t=a.frame==b.frame?0:Mathf.Clamp01((float)(frame-a.frame)/(b.frame-a.frame));
+        if(b.ease)t=Mathf.SmoothStep(0,1,t);
+        var pos=Vector3.Lerp(a.position,b.position,t);
+        if(a!=b && a.bezierMove)
+        {
+            float u=1-t;
+            pos=u*u*u*a.position+3*u*u*t*(a.position+a.outHandle)+3*u*t*t*(b.position+b.inHandle)+t*t*t*b.position;
+        }
+        var aim=Vector3.Lerp(a.aim,b.aim,t);
+        if(!string.IsNullOrEmpty(shot.target) && actors.TryGetValue(shot.target,out var target)) aim=target.AimPoint;
+        SetCamera(pos,aim,Mathf.Lerp(a.focal,b.focal,t),Mathf.Lerp(a.focus,b.focus,t),
+            Mathf.Lerp(a.aperture,b.aperture,t),Mathf.LerpAngle(a.roll,b.roll,t));
+    }
+    void SetCamera(Vector3 pos, Vector3 aim,float focal,float focus,float aperture,float roll)
+    {
+        var direction=aim-pos;
+        if(direction.sqrMagnitude<0.000001f) direction=Vector3.forward;
+        var up=Mathf.Abs(Vector3.Dot(direction.normalized,Vector3.up))>.999f?Vector3.forward:Vector3.up;
+        FilmCamera.transform.SetPositionAndRotation(pos,Quaternion.LookRotation(direction,up)*Quaternion.Euler(0,0,roll));
+        FilmCamera.focalLength=Mathf.Max(1,focal);
+        FilmCamera.focusDistance=Mathf.Max(.051f,focus);
+        FilmCamera.aperture=Mathf.Clamp(aperture,.7f,32);
+    }
+    void OnDestroy() { foreach(var actor in actors.Values) actor.Dispose(); }
+
+    sealed class ActorView
+    {
+        public readonly CastActorAsset asset;
+        public readonly GameObject root;
+        public readonly Renderer[] visible;
+        public readonly Transform head;
+        public Vector3 AimPoint { get {
+            if(face!=null)return face.transform.TransformPoint(new Vector3(0,.48f,.30f));
+            if(leftEye!=null && rightEye!=null)return (leftEye.position+rightEye.position)*.5f;
+            return head!=null?head.TransformPoint(headAimLocal):root.transform.position+Vector3.up*1.4f;
+        } }
+        readonly PlayableGraph graph;
+        readonly AnimationLayerMixerPlayable layers;
+        readonly ClipLayer body,upper;
+        readonly DirectorLocomotion locomotion=new DirectorLocomotion();
+        public readonly ActorPoseRig poseRig;
+        public MotionMatchState motionState;
+        readonly SkinnedMeshRenderer face;
+        readonly Transform leftEye,rightEye;
+        readonly List<FaceChannel> channels=new List<FaceChannel>();
+        readonly List<ActionCue> cues=new List<ActionCue>();
+        struct FaceChannel{public SkinnedMeshRenderer renderer;public int shape,channel;}
+        Vector3 headAimLocal;
+        Quaternion rawHead,rawLeftEye,rawRightEye;
+        readonly Quaternion headAxis,leftEyeAxis,rightEyeAxis;
+        bool evaluated;
+        public ActorView(CastActorAsset entry,Transform parent,string name)
+        {
+            asset=entry; root=new GameObject(name);root.transform.SetParent(parent,false);
+            var model=UnityEngine.Object.Instantiate(entry.model,root.transform);
+            model.transform.localRotation=Quaternion.Euler(0,entry.modelYaw,0)*model.transform.localRotation;
+            var bones=model.GetComponentsInChildren<Transform>(true);
+            poseRig=new ActorPoseRig(root.transform,bones);
+            foreach(var t in bones){
+                if(t.name.Equals(entry.headBone,StringComparison.OrdinalIgnoreCase))head=t;
+                if(t.name==entry.leftEyeBone)leftEye=t;
+                if(t.name==entry.rightEyeBone)rightEye=t;
+            }
+            if(head!=null){
+                headAimLocal=head.InverseTransformPoint(head.position+Vector3.up*.12f);
+                headAxis=Quaternion.Inverse(head.rotation)*root.transform.rotation;
+            }
+            if(leftEye!=null)leftEyeAxis=Quaternion.Inverse(leftEye.rotation)*root.transform.rotation;
+            if(rightEye!=null)rightEyeAxis=Quaternion.Inverse(rightEye.rotation)*root.transform.rotation;
+            foreach(var renderer in model.GetComponentsInChildren<Renderer>(true))
+            {
+                string mesh=renderer.name.ToLowerInvariant();
+                if(mesh.Contains("sword")||mesh.Contains("shield")||mesh.Contains("staff")||mesh.Contains("wand")||
+                    (entry.puppetFace && mesh=="knight_head")) {renderer.enabled=false;continue;}
+                if(entry.palette!=null) {
+                    var slots=renderer.sharedMaterials;
+                    for(int i=0;i<slots.Length;i++)slots[i]=entry.palette;
+                    renderer.sharedMaterials=slots;
+                }
+                if(renderer is SkinnedMeshRenderer skin){
+                    skin.updateWhenOffscreen=true;
+                    skin.forceMatrixRecalculationPerRender=true;
+                    if(entry.facialSuffixes!=null && skin.sharedMesh!=null)
+                        for(int shape=0;shape<skin.sharedMesh.blendShapeCount;shape++)
+                            for(int c=0;c<entry.facialSuffixes.Length;c++)
+                                if(skin.sharedMesh.GetBlendShapeName(shape).EndsWith(entry.facialSuffixes[c],StringComparison.Ordinal))
+                                    channels.Add(new FaceChannel{renderer=skin,shape=shape,channel=c});
+                    if(head!=null && mesh.EndsWith("_head") && !entry.puppetFace){
+                        // 只在角色入场时量一次头部实际网格，特写目标随头骨走。
+                        var baked=new Mesh();skin.BakeMesh(baked);var v=baked.vertices;
+                        if(v.Length>0){
+                            var box=new Bounds(skin.transform.TransformPoint(v[0]),Vector3.zero);
+                            foreach(var p in v)box.Encapsulate(skin.transform.TransformPoint(p));
+                            headAimLocal=head.InverseTransformPoint(box.center+Vector3.up*box.size.y*.025f);
+                        }
+                        UnityEngine.Object.Destroy(baked);
+                    }
+                }
+            }
+            if(entry.puppetFace && entry.faceMesh!=null && head!=null)
+            {
+                var go=new GameObject("原创表情头像");go.transform.SetParent(head,false);
+                go.transform.rotation=root.transform.rotation;
+                go.transform.position=head.position;
+                // FBX 关节可能带导入缩放，头像网格以模型空间米数制作。
+                var scale=go.transform.lossyScale;
+                go.transform.localScale=new Vector3(1/Mathf.Abs(scale.x),1/Mathf.Abs(scale.y),1/Mathf.Abs(scale.z));
+                face=go.AddComponent<SkinnedMeshRenderer>();face.sharedMesh=entry.faceMesh;
+                face.sharedMaterials=entry.faceMaterials;face.updateWhenOffscreen=true;face.forceMatrixRecalculationPerRender=true;
+                face.localBounds=entry.faceMesh.bounds;
+            }
+            visible=model.GetComponentsInChildren<Renderer>(true);
+            var animator=model.GetComponentInChildren<Animator>();
+            if(animator==null)animator=model.AddComponent<Animator>();
+            animator.applyRootMotion=false;animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+            graph=PlayableGraph.Create("片场演员 "+name);graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+            body=new ClipLayer(graph);upper=new ClipLayer(graph);
+            layers=AnimationLayerMixerPlayable.Create(graph,2);
+            graph.Connect(body.mixer,0,layers,0);graph.Connect(upper.mixer,0,layers,1);
+            layers.SetInputWeight(0,1);
+            if(entry.upperBody!=null)layers.SetLayerMaskFromAvatarMask(1,entry.upperBody);
+            AnimationPlayableOutput.Create(graph,"蒙皮",animator).SetSourcePlayable(layers);
+            graph.Play();
+        }
+        public void Sample(CastActor actor,int frame,int fps,float metresPerSecond)
+        {
+            poseRig.Restore();
+            if(evaluated && head!=null) head.localRotation=rawHead;
+            if(evaluated && leftEye!=null)leftEye.localRotation=rawLeftEye;
+            if(evaluated && rightEye!=null)rightEye.localRotation=rawRightEye;
+            body.Begin();upper.Begin();
+            motionState=default(MotionMatchState);
+            if(actor.motionMatching && asset.locomotion!=null && asset.locomotion.Length>0){
+                motionState=locomotion.At(actor,asset,frame,fps);
+                if(motionState.blend<1)body.Add(asset.clips[motionState.fromClip],motionState.fromFrame/24.0,1);
+                body.Add(asset.FindClip(motionState.clip),motionState.sourceFrame/24.0,motionState.blend);
+            }else{
+                string fallback=metresPerSecond>2.3f?"Running_A":metresPerSecond>.04f?"Walking_A":"Idle";
+                var baseClip=asset.FindClip(fallback)??asset.FindClip("Idle");
+                if(baseClip!=null)body.Add(baseClip,(double)frame/fps,1);
+            }
+            cues.Clear();cues.AddRange(actor.actions);
+            cues.Sort((a,b)=>a.start.CompareTo(b.start));
+            foreach(var cue in cues)
+            {
+                int elapsed=frame-cue.start;
+                if(elapsed<0 || cue.length<1 || elapsed>=cue.length+Math.Max(0,cue.blend)) continue;
+                var clip=asset.FindClip(cue.clip);
+                if(clip==null)continue;
+                float weight=1;
+                if(cue.blend>0)
+                    weight=elapsed<cue.length?Mathf.Clamp01((float)elapsed/cue.blend):
+                        1-Mathf.Clamp01((float)(elapsed-cue.length)/cue.blend);
+                if(weight<=0)continue;
+                if(!cue.upperBody)motionState.manualOverride=true;
+                double seconds=cue.sourceSeconds+Math.Min(elapsed,cue.length-1)*(double)cue.speed/fps;
+                (cue.upperBody?upper:body).Add(clip,seconds,weight);
+            }
+            body.End(false);float upperWeight=upper.End(true);
+            layers.SetInputWeight(1,upperWeight);
+            graph.Evaluate(0);
+            if(head!=null)rawHead=head.localRotation;
+            if(leftEye!=null)rawLeftEye=leftEye.localRotation;
+            if(rightEye!=null)rawRightEye=rightEye.localRotation;
+            poseRig.Apply(actor.poses,frame);
+            evaluated=true;
+        }
+        public void Gaze(Vector3? aim,bool eyesOnly,float yaw,float pitch)
+        {
+            if(aim.HasValue && head!=null && !eyesOnly){
+                // 有眼骨时由头先分担转角，保留对手视线在眼睛里的可见偏移。
+                float share=leftEye!=null && rightEye!=null?.62f:1f;
+                Turn(head,headAxis,aim,0,0,share,55,25);
+            }
+            if(aim.HasValue || yaw!=0 || pitch!=0){
+                if(leftEye!=null)Turn(leftEye,leftEyeAxis,aim,yaw,pitch,1,32,21);
+                if(rightEye!=null)Turn(rightEye,rightEyeAxis,aim,yaw,pitch,1,32,21);
+            }
+        }
+        static void Turn(Transform joint,Quaternion toGaze,Vector3? target,float yaw,float pitch,float share,float maxYaw,float maxPitch)
+        {
+            // 模型骨骼轴各异。先转换到绑定姿势的脸朝向，以每只眼的位置计算收敛角。
+            var basis=joint.rotation*toGaze;
+            if(target.HasValue){
+                var delta=Quaternion.Inverse(basis)*(target.Value-joint.position);
+                if(delta.sqrMagnitude>.000001f){
+                    yaw+=share*Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;
+                    pitch+=share*Mathf.Atan2(delta.y,new Vector2(delta.x,delta.z).magnitude)*Mathf.Rad2Deg;
+                }
+            }
+            var turn=Quaternion.Euler(-Mathf.Clamp(pitch,-maxPitch,maxPitch),Mathf.Clamp(yaw,-maxYaw,maxYaw),0);
+            joint.rotation=basis*turn*Quaternion.Inverse(toGaze);
+        }
+        public void Face(float smile,float brow,float blink,float mouth)
+        {
+            if(face!=null){
+                face.SetBlendShapeWeight(0,Mathf.Clamp01(smile)*100);
+                face.SetBlendShapeWeight(1,Mathf.Clamp01(brow)*100);
+                face.SetBlendShapeWeight(2,Mathf.Clamp01(blink)*100);
+                face.SetBlendShapeWeight(3,Mathf.Clamp01(mouth)*100);
+            }
+            foreach(var c in channels){
+                float value=c.channel==0?smile:c.channel==1?brow:c.channel==2?blink:mouth;
+                c.renderer.SetBlendShapeWeight(c.shape,100*Mathf.Clamp01(value));
+            }
+        }
+        public void Dispose(){if(graph.IsValid())graph.Destroy();if(root!=null){root.SetActive(false);UnityEngine.Object.Destroy(root);}}
+    }
+
+    // 一条混合器的输入按照覆盖顺序叠加。倒拖时每条源动作都重新用绝对秒定位。
+    sealed class ClipLayer
+    {
+        readonly PlayableGraph graph;
+        internal readonly AnimationMixerPlayable mixer;
+        readonly List<AnimationClipPlayable> slots=new List<AnimationClipPlayable>();
+        readonly List<float> weights=new List<float>();
+        int used;
+        public ClipLayer(PlayableGraph graph){this.graph=graph;mixer=AnimationMixerPlayable.Create(graph,0);}
+        public void Begin(){used=0;}
+        public void Add(AnimationClip clip,double seconds,float alpha)
+        {
+            if(used==slots.Count){slots.Add(default(AnimationClipPlayable));weights.Add(0);mixer.SetInputCount(used+1);}
+            var playable=slots[used];
+            if(!playable.IsValid() || playable.GetAnimationClip()!=clip)
+            {
+                if(playable.IsValid()){graph.Disconnect(mixer,used);graph.DestroyPlayable(playable);}
+                playable=AnimationClipPlayable.Create(graph,clip);
+                playable.SetSpeed(0);slots[used]=playable;graph.Connect(playable,0,mixer,used);
+            }
+            bool cycle=clip.isLooping || clip.name.StartsWith("Idle") || clip.name.StartsWith("Walking") || clip.name.StartsWith("Running");
+            double len=Math.Max(.00001,clip.length);
+            playable.SetTime(cycle?((seconds%len)+len)%len:Math.Max(0,Math.Min(seconds,len)));
+            for(int i=0;i<used;i++)weights[i]*=1-alpha;
+            weights[used++]=alpha;
+        }
+        public float End(bool normalize)
+        {
+            float sum=0;for(int i=0;i<used;i++)sum+=weights[i];
+            for(int i=0;i<slots.Count;i++)mixer.SetInputWeight(i,i<used?weights[i]/(normalize&&sum>0?sum:1):0);
+            return Mathf.Clamp01(sum);
+        }
+    }
+}

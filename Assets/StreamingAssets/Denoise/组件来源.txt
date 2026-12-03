@@ -1,0 +1,12 @@
+导演工作台离线图像去噪组件
+
+Intel Open Image Denoise 2.5.1 官方 Windows x64 二进制。原库及嵌入的神经网络数据随 CPU 设备和 oneTBB 运行库一同交付，发行包原始许可及第三方清单位于本目录。
+https://github.com/RenderKit/oidn/releases/tag/v2.5.1
+https://www.openimagedenoise.org/documentation.html
+原压缩包 SHA256  f11f91bc072a5e3a564515724cb72ab8fcfbc445c84a84c197ff9b16cc01396f
+
+MSVCP140.dll、VCRUNTIME140.dll、VCRUNTIME140_1.dll 来自 Microsoft Visual Studio 2022 Build Tools 的 VC143 x64 可再发行目录，版本 14.44.35112。这三项适用 Microsoft Visual Studio 的运行库再发行条款，其余项目按各自版权说明使用。
+https://learn.microsoft.com/visualstudio/releases/2022/redistribution
+https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
+
+程序采用 RT 滤镜的高质量模式，在 Windows x64 CPU 上处理线性 HDR 辐亮度。每帧独立求值；算法没有跨帧运动补偿。CPU 须支持 SSE4.1。

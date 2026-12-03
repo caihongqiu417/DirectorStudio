@@ -1,0 +1,380 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using UnityEngine;
+
+public sealed partial class DirectorApp : MonoBehaviour
+{
+    public DirectorProject Project { get; private set; }
+    public int Frame { get; private set; }
+    public bool Playing { get; private set; }
+    public StagePlayback Stage { get; private set; }
+    public string Status { get; private set; } = "";
+    public string ProjectPath { get; private set; }
+    public bool Exporting => output != null;
+    public int ExportWidth = 1280, ExportHeight = 720;
+
+    private StudioLighting studioLighting;
+    private SetDesigner scenery;
+    private FilmLookPass filmStyle;
+    private DirectorAudio audioPlayer;
+    private readonly NativeFiles picker=new NativeFiles();
+    private FilmExport output;
+    private DirectorProject outputSnapshot;
+    private int outputReturnFrame;
+    private string outputFile;
+    private double playStart;
+    private readonly List<string> undo = new List<string>();
+    private readonly List<string> redo = new List<string>();
+    private string beforeGesture, gestureName;
+    private bool dirty, draftPending;
+    private bool commandRender;
+    private double draftTime;
+
+    private void Awake()
+    {
+        Application.runInBackground = true;
+        Application.targetFrameRate = 60;
+        Directory.CreateDirectory(ProjectFiles.Documents);
+        scenery = gameObject.AddComponent<SetDesigner>();
+        studioLighting=gameObject.AddComponent<StudioLighting>();
+        Stage = gameObject.AddComponent<StagePlayback>();
+        filmStyle=Stage.FilmCamera.gameObject.AddComponent<FilmLookPass>();
+        audioPlayer = new DirectorAudio(gameObject);
+        if (GetComponent<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
+        SetProject(new DirectorProject(), null);
+        var args = Environment.GetCommandLineArgs();
+        for (int i=1; i<args.Length; i++)
+        {
+            if (args[i].EndsWith(".director",StringComparison.OrdinalIgnoreCase) && File.Exists(args[i]))
+            { OpenPath(args[i]); break; }
+        }
+        for (int i=1;i+2<args.Length;i++)
+        {
+            if (args[i] != "--render" && args[i]!="--trace-movie" && args[i]!="--trace-still") continue;
+            commandRender=true;
+            string source=Path.GetFullPath(args[i+1]);
+            if (!string.Equals(ProjectPath,source,StringComparison.OrdinalIgnoreCase))
+            { Debug.LogError("无法载入待导出的工程 "+source); Application.Quit(2); return; }
+            useDenoise=Array.IndexOf(args,"--no-denoise")<0;
+            for(int j=1;j+1<args.Length;j++)
+            {
+                if(args[j]=="--dump-hdr")hdrFile=Path.GetFullPath(args[j+1]);
+                if(args[j]=="--samples" && int.TryParse(args[j+1],out int samples))StillSamples=MovieSamples=Mathf.Clamp(samples,1,4096);
+                if(args[j]=="--frame" && int.TryParse(args[j+1],out int frame))Seek(frame);
+                if(args[j]=="--width" && int.TryParse(args[j+1],out int width))
+                {
+                    StillWidth=ExportWidth=Mathf.Clamp(width,64,8192)/2*2;
+                    StillHeight=ExportHeight=Mathf.Max(2,Mathf.RoundToInt(StillWidth/Project.Aspect)/2*2);
+                }
+                if(args[j]=="--bounces" && int.TryParse(args[j+1],out int bounces))PathBounces=Mathf.Clamp(bounces,1,12);
+            }
+            int hi=Array.IndexOf(args,"--height");
+            if(hi>=0 && hi+1<args.Length && int.TryParse(args[hi+1],out int h))
+                StillHeight=ExportHeight=Mathf.Clamp(h,64,8192)/2*2;
+            if(args[i]=="--trace-still"){commandStill=true;TraceStillTo(args[i+2],StillWidth,StillHeight);}
+            else if(args[i]=="--trace-movie")ExportTracedPath(args[i+2]);
+            else ExportPath(args[i+2]);
+            if (!Exporting&&!Tracing) { Debug.LogError(Status); Application.Quit(3); }
+            return;
+        }
+        gameObject.AddComponent<DirectorWorkbench>();
+    }
+
+    public void NewProject()
+    {
+        if (Exporting) return;
+        Run(() => {
+            ArchiveIfDirty();
+            SetProject(new DirectorProject(), null);
+            Status = "已新建空工程";
+        });
+    }
+
+    public void Save()
+    {
+        if (Exporting) return;
+        if (string.IsNullOrEmpty(ProjectPath)) SaveAs(); else SavePath(ProjectPath);
+    }
+
+    public void SaveAs()
+    {
+        if (Exporting) return;
+        Run(() => {
+            picker.Choose("保存剧情工程","导演工程","director",true,WorkingDirectory(),SafeTitle()+".director",SavePath);
+        });
+    }
+
+    public void SavePath(string path)
+    {
+        if (Exporting) return;
+        Run(() => {
+            path = Path.GetFullPath(path);
+            ProjectFiles.Save(Project, path, ProjectPath);
+            ProjectPath = path;
+            dirty = draftPending = false;
+            Status = "已保存　"+Path.GetFileName(path);
+        });
+    }
+
+    public void Open()
+    {
+        if (Exporting) return;
+        Run(() => {
+            picker.Choose("打开剧情工程","导演工程","director",false,WorkingDirectory(),"",OpenPath);
+        });
+    }
+
+    public void OpenPath(string path)
+    {
+        if (Exporting) return;
+        Run(() => {
+            path = Path.GetFullPath(path);
+            var project = ProjectFiles.Read(path);
+            ArchiveIfDirty();
+            SetProject(project,path);
+            Status = "已打开　"+Path.GetFileName(path);
+        });
+    }
+
+    public void RecoverDraft()
+    {
+        if (Exporting) return;
+        if (!File.Exists(ProjectFiles.Draft)) { Status="还没有可恢复的草稿"; return; }
+        Run(() => {
+            var doc = ProjectFiles.Read(ProjectFiles.Draft);
+            ArchiveIfDirty();
+            SetProject(doc,ProjectFiles.Draft);
+            ProjectPath = null;
+            // 草稿目录里的独立音频进入当前会话，另存到任何位置都能解析。
+            foreach (var c in doc.dialogue)
+                if (!string.IsNullOrEmpty(c.audio)) ProjectFiles.ImportWav(ProjectFiles.ResolveMedia(c.audio,ProjectFiles.Draft));
+            LookReferences.CacheProject(doc,ProjectFiles.Draft);
+            BoardMedia.Cache(doc,ProjectFiles.Draft);
+            MarkDirty(); Status="已恢复草稿，可以另存为新工程";
+        });
+    }
+
+    public void AttachAudio(DialogueCue cue)
+    {
+        if (Exporting || cue == null) return;
+        Run(() => {
+            picker.Choose("为这句对白选声音","WAV 音频","wav",false,WorkingDirectory(),"",file => {
+            string uri=ProjectFiles.ImportWav(file);
+            var sound=DirectorAudio.ReadFile(file);
+            Edit("配音", () => {
+                cue.audio=uri;
+                cue.length=Math.Max(1,(int)Math.Ceiling(sound.Frames*(double)Project.fps/sound.rate));
+                Project.duration=Math.Max(Project.duration,cue.start+cue.length);
+            });
+            });
+        });
+    }
+
+    public void Edit(string label, Action change)
+    {
+        if (Exporting) return;
+        if (beforeGesture != null) EndDrag();
+        StopPlayback();
+        string previous=JsonUtility.ToJson(Project);
+        try { change(); }
+        catch (Exception e) { Restore(previous); Status=e.Message; return; }
+        Commit(previous,label);
+    }
+
+    public void BeginDrag(string label)
+    {
+        if (Exporting || beforeGesture != null) return;
+        StopPlayback(); beforeGesture=JsonUtility.ToJson(Project); gestureName=label;
+    }
+
+    public void PreviewDrag()
+    {
+        if (beforeGesture != null) Evaluate();
+    }
+
+    public void EndDrag()
+    {
+        if (beforeGesture == null) return;
+        string before=beforeGesture; beforeGesture=null;
+        Commit(before,gestureName);
+    }
+
+    private void Commit(string previous, string label)
+    {
+        if (JsonUtility.ToJson(Project) == previous) return;
+        undo.Add(previous);
+        if (undo.Count>100) undo.RemoveAt(0);
+        redo.Clear();
+        UseProjectCanvas();
+        Stage.Prepare(Project);
+        Evaluate();
+        MarkDirty(); Status=label;
+    }
+
+    public void Undo() { StepHistory(undo,redo,"已撤销"); }
+    public void Redo() { StepHistory(redo,undo,"已重做"); }
+    private void StepHistory(List<string> from,List<string> to,string label)
+    {
+        if (Exporting || from.Count==0) return;
+        StopPlayback(); beforeGesture=null;
+        int n=from.Count-1; to.Add(JsonUtility.ToJson(Project));
+        Restore(from[n]); from.RemoveAt(n); MarkDirty(); Status=label;
+    }
+
+    private void Restore(string snapshot)
+    {
+        Project=JsonUtility.FromJson<DirectorProject>(snapshot);
+        UseProjectCanvas();
+        Stage.Prepare(Project); Evaluate();
+    }
+
+    private void SetProject(DirectorProject project,string path)
+    {
+        StopPlayback();
+        InvalidateTrace(); CancelLookJob(); referenceKey=null;
+        audioPlayer.Clear(); undo.Clear(); redo.Clear();
+        dirty=draftPending=false; beforeGesture=null;
+        Project=project; ProjectPath=path; Frame=0;
+        UseProjectCanvas();
+        filmStyle.UseProject(path);
+        Stage.Prepare(Project);
+        Evaluate();
+    }
+
+    private void MarkDirty()
+    {
+        InvalidateTrace();
+        dirty=draftPending=true; draftTime=Time.realtimeSinceStartupAsDouble+1.5;
+    }
+
+    private void ArchiveIfDirty()
+    {
+        if (!dirty) return;
+        string file=Path.Combine(Path.GetDirectoryName(ProjectFiles.Draft),
+            SafeTitle()+"-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff")+".director");
+        ProjectFiles.Save(Project,file,ProjectPath);
+    }
+
+    private void StopPlayback() { Playing=false; audioPlayer?.Stop(); }
+    public void TogglePlay()
+    {
+        if (Exporting) return;
+        if (Playing) { StopPlayback(); return; }
+        InvalidateTrace();
+        if (Frame>=Project.duration-1) Frame=0;
+        Playing=true; playStart=Time.realtimeSinceStartupAsDouble-Frame/(double)Project.fps;
+        Evaluate();
+    }
+    public void Seek(int frame)
+    {
+        if (Exporting) return;
+        if (frame!=Frame) InvalidateTrace();
+        StopPlayback(); Frame=Mathf.Clamp(frame,0,Math.Max(0,Project.duration-1)); Evaluate();
+    }
+
+    private void Evaluate()
+    {
+        Frame=Mathf.Clamp(Frame,0,Math.Max(0,Project.duration-1));
+        EvaluateScene(Project,Frame);
+        audioPlayer.Sync(Project,ProjectPath,Frame,Playing);
+    }
+
+    private void EvaluateScene(DirectorProject doc,int frame)
+    {
+        scenery.Evaluate(doc,frame);
+        Stage.Evaluate(doc,frame);
+        studioLighting.Evaluate(doc,frame);
+        filmStyle.SelectLook(doc.LookAt(frame));
+    }
+
+    private void Update()
+    {
+        if (picker.Open) Run(picker.Poll);
+        PollLook();
+        if (Tracing) { Run(AdvanceTrace); return; }
+        if (Exporting) { Run(WriteOutputFrame); return; }
+        if (draftPending && Time.realtimeSinceStartupAsDouble>draftTime)
+        {
+            draftPending=false;
+            Run(() => ProjectFiles.Save(Project,ProjectFiles.Draft,ProjectPath));
+        }
+        if (!Playing) return;
+        int next=(int)((Time.realtimeSinceStartupAsDouble-playStart)*Project.fps);
+        if (next>=Project.duration) { StopPlayback(); next=Project.duration-1; }
+        if (next==Frame) return;
+        Frame=next; Evaluate();
+    }
+
+    public void Export()
+    {
+        if (Exporting) return;
+        Run(() => {
+            picker.Choose("导出带声音的影片","MP4 影片","mp4",true,WorkingDirectory(),SafeTitle()+".mp4",ExportPath);
+        });
+    }
+
+    public void ExportPath(string file)
+    {
+        if (Exporting) return;
+        Run(() => {
+            StopPlayback(); EndDrag(); outputReturnFrame=Frame;
+            outputSnapshot=JsonUtility.FromJson<DirectorProject>(JsonUtility.ToJson(Project));
+            outputFile=Path.GetFullPath(file);
+            Directory.CreateDirectory(Path.GetDirectoryName(outputFile));
+            output=new FilmExport(outputFile,ExportWidth,ExportHeight,outputSnapshot.fps);
+            Stage.Prepare(outputSnapshot);
+            Status="正在导出　0 / "+outputSnapshot.duration;
+        });
+    }
+
+    private void WriteOutputFrame()
+    {
+        int f=output.NextFrame;
+        EvaluateScene(outputSnapshot,f);
+        output.Write(Stage.FilmCamera,outputSnapshot,ProjectPath,audioPlayer);
+        Status="正在导出　"+output.NextFrame+" / "+outputSnapshot.duration;
+        if (output.NextFrame < outputSnapshot.duration) return;
+        output.Finish(outputSnapshot);
+        FinishOutput();
+        Status="已导出　"+Path.GetFileName(outputFile);
+        if (commandRender) { Debug.Log("DIRECTOR_EXPORT "+outputFile); Application.Quit(0); }
+    }
+
+    public void CancelExport()
+    {
+        if (!Exporting) return;
+        if(tracedMovie)CancelTrace();else FinishOutput(); Status="已取消导出";
+    }
+
+    private void FinishOutput()
+    {
+        var old=output; output=null; outputSnapshot=null;
+        try { old?.Dispose(); }
+        finally { Stage.Prepare(Project); Frame=outputReturnFrame; Evaluate(); }
+    }
+
+    private string SafeTitle()
+    {
+        string s=Project.title ?? ""; foreach(char c in Path.GetInvalidFileNameChars()) s=s.Replace(c,'_');
+        return string.IsNullOrWhiteSpace(s) ? "未命名作品" : s.Trim();
+    }
+    private string WorkingDirectory() { return ProjectPath==null ? ProjectFiles.Documents : Path.GetDirectoryName(ProjectPath); }
+    private void Run(Action operation)
+    {
+        try { operation(); }
+        catch(Exception e)
+        {
+            if (Tracing) CancelTrace();
+            if (Exporting) FinishOutput();
+            Status=e.Message; Debug.LogWarning("导演片场　"+e.Message);
+            if(commandRender) Application.Quit(3);
+        }
+    }
+    private void OnApplicationQuit()
+    {
+        picker.Dispose(); CancelTrace(); CancelLookJob(); DirectorDenoiser.Release();
+        if (output!=null) { output.Dispose(); output=null; }
+        if (dirty) Run(() => ProjectFiles.Save(Project,ProjectFiles.Draft,ProjectPath));
+    }
+}

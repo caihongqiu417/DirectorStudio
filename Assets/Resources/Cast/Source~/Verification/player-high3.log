@@ -1,0 +1,54 @@
+Mono path[0] = 'C:/Users/26349/AppData/Local/Temp/director-unity-player-c1bf34ab/Player/CutProbe_Data/Managed'
+Mono config path = 'C:/Users/26349/AppData/Local/Temp/director-unity-player-c1bf34ab/Player/MonoBleedingEdge/etc'
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Initialize engine version: 6000.2.6f2 (4a4dcaec6541)
+[Subsystems] Discovering subsystems at path C:/Users/26349/AppData/Local/Temp/director-unity-player-c1bf34ab/Player/CutProbe_Data/UnitySubsystems
+Forcing GfxDevice: Direct3D 11
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 5070 Ti Laptop GPU (ID=0x2f58)
+    Vendor:   NVIDIA
+    VRAM:     11944 MB
+    Driver:   32.0.16.1656
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  0.150 seconds
+- Finished resetting the current domain, in  0.002 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+UnloadTime: 0.450400 ms
+SKIN_PROBE Body scale=(1.00, 1.00, 1.00) local mesh=Center: (0.00, -0.01, 0.93), Extents: (0.30, 0.21, 0.94) world bounds=Center: (0.00, 0.93, -0.01), Extents: (0.30, 0.94, 0.21) matrix=-1.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	1.00000	0.00000
+0.00000	1.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	1.00000
+SKIN_PROBE Face scale=(1.00, 1.00, 1.00) local mesh=Center: (0.00, 0.05, 1.74), Extents: (0.11, 0.07, 0.12) world bounds=Center: (0.00, 1.74, 0.05), Extents: (0.11, 0.12, 0.07) matrix=-1.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	1.00000	0.00000
+0.00000	1.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	1.00000
+SKIN_PROBE Hair001 scale=(1.00, 1.00, 1.00) local mesh=Center: (0.00, -0.02, 1.78), Extents: (0.13, 0.16, 0.13) world bounds=Center: (0.00, 1.78, -0.02), Extents: (0.13, 0.13, 0.16) matrix=-1.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	1.00000	0.00000
+0.00000	1.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	1.00000
+SKIN_PROBE Body scale=(1.00, 1.00, 1.00) local mesh=Center: (0.00, -0.01, 0.81), Extents: (0.26, 0.19, 0.82) world bounds=Center: (0.00, 0.81, -0.01), Extents: (0.26, 0.82, 0.19) matrix=-1.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	1.00000	0.00000
+0.00000	1.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	1.00000
+SKIN_PROBE Face scale=(1.00, 1.00, 1.00) local mesh=Center: (0.00, 0.03, 1.50), Extents: (0.11, 0.07, 0.12) world bounds=Center: (0.00, 1.50, 0.03), Extents: (0.11, 0.12, 0.07) matrix=-1.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	1.00000	0.00000
+0.00000	1.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	1.00000
+SKIN_PROBE Hair001 scale=(1.00, 1.00, 1.00) local mesh=Center: (-0.01, -0.05, 1.36), Extents: (0.19, 0.16, 0.29) world bounds=Center: (0.01, 1.36, -0.05), Extents: (0.19, 0.29, 0.16) matrix=-1.00000	0.00000	0.00000	0.00000
+0.00000	0.00000	1.00000	0.00000
+0.00000	1.00000	0.00000	0.00000
+0.00000	0.00000	0.00000	1.00000
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.

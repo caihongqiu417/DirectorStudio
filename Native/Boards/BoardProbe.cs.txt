@@ -1,0 +1,121 @@
+using System;
+using System.IO;
+using System.Collections;
+using System.Linq;
+using UnityEngine;
+
+// 在隔离 Windows Player 中用生产工程、摄影机、演员与工作台做端到端复测。
+public sealed class BoardProbe : MonoBehaviour
+{
+    [Serializable] public class Take {
+        public int width,height,imageWidth,imageHeight,frame;
+        public string board,shot;public Vector2[] feet;
+        public float maxGroundErrorMeters,maxActorErrorMeters;
+        public bool rejectedSky,previewUntouched,undoBoth,redoBoth,portableMedia;
+    }
+    [Serializable] public class Report {public string result,error,device;public Take[] takes=new Take[2];public bool rehearsalCamera,stableIds;}
+    string folder;
+    readonly Report data=new Report();
+    DirectorApp app;
+    void Check(bool result,string message){if(!result)throw new Exception(message);}
+    IEnumerator Start()
+    {
+        folder=Environment.GetEnvironmentVariable("DIRECTOR_BOARD_QA");
+        var code=0;
+        try{
+            Directory.CreateDirectory(folder);data.device=SystemInfo.graphicsDeviceName+" / "+SystemInfo.graphicsDeviceType;
+            app=gameObject.AddComponent<DirectorApp>();Run();data.result="PASS";
+            app.GetComponent<DirectorWorkbench>().SendMessage("OpenBoards");
+        }catch(Exception e){data.result="FAIL";data.error=e.ToString();code=1;Debug.LogError(e);}
+        File.WriteAllText(Path.Combine(folder,"board-player.json"),JsonUtility.ToJson(data,true));
+        if(code==0){
+            yield return null;yield return new WaitForEndOfFrame();
+            var tex=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
+            tex.ReadPixels(new Rect(0,0,tex.width,tex.height),0,0);tex.Apply();
+            File.WriteAllBytes(Path.Combine(folder,"board-ui.png"),tex.EncodeToPNG());Destroy(tex);
+        }
+        Application.Quit(code);
+    }
+    void Run()
+    {
+        app.Edit("两名演员",()=>{
+            app.Project.actors.Add(new CastActor{id="cast-a",name="砚生",asset="Knight",yaw=36,position=new Vector3(-2,0,1)});
+            app.Project.actors.Add(new CastActor{id="cast-b",name="舟遥",asset="Mage",yaw=149,position=new Vector3(2,0,1)});
+        });
+        string[] originals=new string[2];
+        for(int i=0;i<2;i++)originals[i]=TakeBoard(i);
+        app.Edit("更改演员名并交换顺序",()=>{app.Project.actors.Reverse();app.Project.actors.Find(a=>a.id=="cast-a").name="砚生 · 近景";});
+        data.stableIds=app.Project.boards.All(b=>b.CanApply(app.Project,out _))&&app.Project.boards.All(b=>b.feet[0].actor=="cast-a");Check(data.stableIds,"演员稳定 ID 失效");
+        string file=Path.Combine(folder,"两幅分镜.director");app.SavePath(file);
+        Check(File.Exists(file)&&app.ProjectPath==file,"工程保存失败 "+app.Status);
+        for(int i=0;i<2;i++){string renamed=originals[i]+".moved";File.Copy(originals[i],renamed,true);File.Delete(originals[i]);}
+        app.NewProject();app.OpenPath(file);Check(app.Project.boards.Count==2,"重开失败 "+app.Status);
+        for(int i=0;i<2;i++){
+            var b=app.Project.boards[i];string referenced=LookReferences.Resolve(b.image,app.ProjectPath);
+            data.takes[i].portableMedia=b.id==data.takes[i].board && b.shot==data.takes[i].shot &&
+                referenced.StartsWith(folder,StringComparison.OrdinalIgnoreCase)&&File.ReadAllBytes(referenced).SequenceEqual(File.ReadAllBytes(originals[i]+".moved")) &&
+                b.feet[1].uv==data.takes[i].feet[1];Check(data.takes[i].portableMedia,"重开后图像/机位/脚点发生变化");
+        }
+    }
+    string TakeBoard(int i)
+    {
+        int frame=i==0?22:81,w=i==0?1280:720,h=i==0?720:1280,iw=i==0?768:720,ih=i==0?480:980;
+        var scene=app.Project;
+        app.Edit("设定摄影机与片门",()=>{
+            scene.canvasWidth=w;scene.canvasHeight=h;
+            if(i==1)scene.shots.Add(new FilmShot{id="reverse-angle",start=60,name="反打·竖幅",keys={new CameraKey{
+                frame=60,position=new Vector3(.3f,1.9f,-6),aim=new Vector3(.1f,1.65f,7),roll=3,focal=31}}});
+        });
+        app.Seek(frame);var cam=app.Stage.FilmCamera;
+        float y=i==0?.35f:.6f;var desired=new[]{new Vector3(i==0?-.5f:-1.0f,y,4.9f),new Vector3(i==0?1.1f:.85f,y,7.1f)};
+        var uvs=desired.Select(world=>AsImage(cam,world,w,h,iw,ih)).ToArray();
+        Check(uvs.All(p=>p.x>.01f&&p.y>.01f&&p.x<.99f&&p.y<.99f),"测试足点超出原图 "+string.Join(",",uvs));
+        string path=Path.Combine(folder,i==0?"横幅走位.png":"竖幅反打.png");DrawPng(path,iw,ih,uvs,i);
+        var b=app.ImportBoard(path);if(i==0){data.rehearsalCamera=scene.shots.Count==1&&scene.shots[0].id==b.shot;Check(data.rehearsalCamera,"排练机位未固化");}
+        app.Edit("地面高度",()=>b.groundY=y);
+        var take=data.takes[i]=new Take{width=w,height=h,imageWidth=iw,imageHeight=ih,frame=frame,board=b.id,shot=b.shot,feet=uvs};
+        var actors=scene.actors.ToArray();
+        var previous=actors.Select(a=>JsonUtility.ToJson(a)).ToArray();
+        app.SetBoardFoot(b,actors[0],uvs[0]);app.SetBoardFoot(b,actors[1],new Vector2(.5f,.015f));
+        take.rejectedSky=!b.CanApply(scene,out _)&&!b.GroundPoint(new Vector2(.5f,.015f),out _);
+        app.ApplyBoard(b);Check(take.rejectedSky&&actors.Select(a=>JsonUtility.ToJson(a)).SequenceEqual(previous),"越过地平线仍有写入");
+        app.SetBoardFoot(b,actors[1],uvs[1]);
+        Check(b.CanApply(scene,out var info),info);
+        for(int j=0;j<2;j++){Check(b.GroundPoint(uvs[j],out var p),"无地面交点");take.maxGroundErrorMeters=Mathf.Max(Vector3.Distance(p,desired[j]),take.maxGroundErrorMeters);}
+        Check(take.maxGroundErrorMeters<.0002f,"相机反投影偏差 "+take.maxGroundErrorMeters);
+        take.previewUntouched=actors.Select(a=>JsonUtility.ToJson(a)).SequenceEqual(previous);Check(take.previewUntouched,"预览改变走位");
+        app.ApplyBoard(b);
+        for(int j=0;j<2;j++){
+            Check(app.Stage.GetActorPosition(actors[j].id,out var actual),"实机演员不存在");
+            take.maxActorErrorMeters=Mathf.Max(Vector3.Distance(actual,desired[j]),take.maxActorErrorMeters);
+        }
+        Check(take.maxActorErrorMeters<.0002f,"实机演员没有跟随走位 "+take.maxActorErrorMeters);
+        app.Undo();take.undoBoth=app.Project.actors.Select(a=>JsonUtility.ToJson(a)).SequenceEqual(previous)&&app.Project.boards.Last().feet.Count==2;
+        Check(take.undoBoth,"一次撤销未恢复两位演员");
+        app.Redo();take.redoBoth=app.Project.actors.All(a=>a.path.Exists(k=>k.frame==frame));Check(take.redoBoth,"重做未还原关键帧");
+        return path;
+    }
+    static Vector2 AsImage(Camera cam,Vector3 world,int w,int h,int iw,int ih)
+    {
+        // 从真实场景点正投影，相机与校准模块只共享画幅和 PNG 尺寸。
+        Vector3 p=cam.WorldToViewportPoint(world);
+        float scale=Mathf.Min(w/(float)iw,h/(float)ih),imageW=iw*scale,imageH=ih*scale;
+        return new Vector2((p.x*w-(w-imageW)/2)/imageW,((1-p.y)*h-(h-imageH)/2)/imageH);
+    }
+    static void DrawPng(string path,int w,int h,Vector2[] uv,int take)
+    {
+        var tex=new Texture2D(w,h,TextureFormat.RGB24,false);var buffer=new Color32[w*h];
+        var bg=new Color32(37,50,60,255);var floor=new Color32(65,86,85,255);
+        for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+            var c=y<h*.56?floor:bg;
+            if(x%(w/12)==0||y%(h/8)==0)c=new Color32(82,103,101,255);
+            buffer[y*w+x]=c;
+        }
+        for(int j=0;j<2;j++) {
+            int cx=Mathf.RoundToInt(uv[j].x*w),cy=Mathf.RoundToInt((1-uv[j].y)*h);
+            for(int y=cy;y<cy+60;y++)for(int x=cx-9;x<=cx+9;x++)
+                if(y>=0&&y<h&&x>=0&&x<w)buffer[y*w+x]=j==0?new Color32(218,180,123,255):new Color32(157,192,185,255);
+        }
+        tex.SetPixels32(buffer);tex.Apply();File.WriteAllBytes(path,tex.EncodeToPNG());Destroy(tex);
+    }
+}

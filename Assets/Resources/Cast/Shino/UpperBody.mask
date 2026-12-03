@@ -1,0 +1,341 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!319 &31900000
+AvatarMask:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: UpperBody
+  m_Mask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000
+  m_Elements:
+  - m_Path: 
+    m_Weight: 0
+  - m_Path: Armature
+    m_Weight: 0
+  - m_Path: Armature/Hairs
+    m_Weight: 0
+  - m_Path: Armature/Root
+    m_Weight: 0
+  - m_Path: Armature/Root/Global
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-0d9961ed-f925-45ac-b491-6815dbb9da79
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-0d9961ed-f925-45ac-b491-6815dbb9da79/HairJoint-4b19ab6e-33be-4ff7-9048-3e528cf52d76
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-0d9961ed-f925-45ac-b491-6815dbb9da79/HairJoint-4b19ab6e-33be-4ff7-9048-3e528cf52d76/HairJoint-93451e85-eaf6-49cf-bea7-11e9b1b1d0bc
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-5e784232-233f-4061-8194-8f591be00b81
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-5e784232-233f-4061-8194-8f591be00b81/HairJoint-51d33840-0f98-4d36-a192-5faae8750315
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-5e784232-233f-4061-8194-8f591be00b81/HairJoint-51d33840-0f98-4d36-a192-5faae8750315/HairJoint-74713f61-9349-436f-a5f9-431329c8448c
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-5e784232-233f-4061-8194-8f591be00b81/HairJoint-51d33840-0f98-4d36-a192-5faae8750315/HairJoint-74713f61-9349-436f-a5f9-431329c8448c/HairJoint-32ea4f94-ae34-4479-ac13-9cf6d719ad68
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-5e784232-233f-4061-8194-8f591be00b81/HairJoint-51d33840-0f98-4d36-a192-5faae8750315/HairJoint-74713f61-9349-436f-a5f9-431329c8448c/HairJoint-32ea4f94-ae34-4479-ac13-9cf6d719ad68/HairJoint-fcefea6d-e9ac-4076-98b1-ac9bb9a3e3c7
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-5e784232-233f-4061-8194-8f591be00b81/HairJoint-51d33840-0f98-4d36-a192-5faae8750315/HairJoint-74713f61-9349-436f-a5f9-431329c8448c/HairJoint-32ea4f94-ae34-4479-ac13-9cf6d719ad68/HairJoint-fcefea6d-e9ac-4076-98b1-ac9bb9a3e3c7/HairJoint-57df0d23-f4d6-4791-83f7-17c36fc4ff02
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-15cbe406-4099-45b5-856c-8c5abbdadeef
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-15cbe406-4099-45b5-856c-8c5abbdadeef/HairJoint-aabbd2b4-0b1a-449e-a67c-282631e03201
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-15cbe406-4099-45b5-856c-8c5abbdadeef/HairJoint-aabbd2b4-0b1a-449e-a67c-282631e03201/HairJoint-0ce90ef2-aa02-4999-a9bb-d879a378bb21
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-17dd99c0-b8b4-401e-8479-b7feae55acc4
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-17dd99c0-b8b4-401e-8479-b7feae55acc4/HairJoint-e619f702-8b6a-4d41-87d6-b17b67b95405
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-17dd99c0-b8b4-401e-8479-b7feae55acc4/HairJoint-e619f702-8b6a-4d41-87d6-b17b67b95405/HairJoint-8e6ca9df-89f3-41b0-a20d-9af041e86b9e
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-17dd99c0-b8b4-401e-8479-b7feae55acc4/HairJoint-e619f702-8b6a-4d41-87d6-b17b67b95405/HairJoint-8e6ca9df-89f3-41b0-a20d-9af041e86b9e/HairJoint-277c83d4-a7e9-4da6-883b-c7ace71aacd5
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-17dd99c0-b8b4-401e-8479-b7feae55acc4/HairJoint-e619f702-8b6a-4d41-87d6-b17b67b95405/HairJoint-8e6ca9df-89f3-41b0-a20d-9af041e86b9e/HairJoint-277c83d4-a7e9-4da6-883b-c7ace71aacd5/HairJoint-827c4fac-d0a9-497e-9b16-99c6e9bc2a09
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-028f7d9a-b8a4-4d92-b7c6-bcf3a0f01695
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-028f7d9a-b8a4-4d92-b7c6-bcf3a0f01695/HairJoint-84ada00a-a986-4cea-87cf-9c0f68b18a7b
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-028f7d9a-b8a4-4d92-b7c6-bcf3a0f01695/HairJoint-84ada00a-a986-4cea-87cf-9c0f68b18a7b/HairJoint-331be3ba-f4ac-4b44-ba0f-fbabc5e08355
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-40bf39dd-d75d-44d7-a3f8-400ac041517f
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-40bf39dd-d75d-44d7-a3f8-400ac041517f/HairJoint-1c4c06f4-799d-407a-a632-c5135e23387f
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-40bf39dd-d75d-44d7-a3f8-400ac041517f/HairJoint-1c4c06f4-799d-407a-a632-c5135e23387f/HairJoint-ebd652d7-9c7a-4991-a7b5-1541d3b62fa9
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-0070fd8e-1d1d-4216-a5a2-df0d52726bc6
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-0070fd8e-1d1d-4216-a5a2-df0d52726bc6/HairJoint-7b6e01d4-c7ef-49fa-b525-4cc9c68f8a65
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-0070fd8e-1d1d-4216-a5a2-df0d52726bc6/HairJoint-7b6e01d4-c7ef-49fa-b525-4cc9c68f8a65/HairJoint-fecd8a29-178d-473e-9424-6adaa3d16907
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-0070fd8e-1d1d-4216-a5a2-df0d52726bc6/HairJoint-7b6e01d4-c7ef-49fa-b525-4cc9c68f8a65/HairJoint-fecd8a29-178d-473e-9424-6adaa3d16907/HairJoint-ac5d02cc-38cd-4155-838f-640d26291f5b
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-1906a1ce-1b58-4a73-8500-32a1e759a35c
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-1906a1ce-1b58-4a73-8500-32a1e759a35c/HairJoint-f0b7c795-5106-4fab-beb9-c0f895e88a89
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-1906a1ce-1b58-4a73-8500-32a1e759a35c/HairJoint-f0b7c795-5106-4fab-beb9-c0f895e88a89/HairJoint-b46fdffa-a53f-4076-83e4-7a50dcb8234f
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-1906a1ce-1b58-4a73-8500-32a1e759a35c/HairJoint-f0b7c795-5106-4fab-beb9-c0f895e88a89/HairJoint-b46fdffa-a53f-4076-83e4-7a50dcb8234f/HairJoint-38cdccb9-4500-49c5-8a0d-def1e7c03f3a
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-60421b4c-bee2-4d6b-8ff9-a2cc1da1bea4
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-60421b4c-bee2-4d6b-8ff9-a2cc1da1bea4/HairJoint-1b387e37-081e-4fbe-8dd9-7d85bb0ad3ed
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-60421b4c-bee2-4d6b-8ff9-a2cc1da1bea4/HairJoint-1b387e37-081e-4fbe-8dd9-7d85bb0ad3ed/HairJoint-54c37321-c7aa-433d-928c-7444e829c2b9
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-795840ac-cc55-4cb0-ab5f-81c16bf834df
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-795840ac-cc55-4cb0-ab5f-81c16bf834df/HairJoint-7a327e31-72de-4128-9eb3-10a73f13016d
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-795840ac-cc55-4cb0-ab5f-81c16bf834df/HairJoint-7a327e31-72de-4128-9eb3-10a73f13016d/HairJoint-ada6194d-3d07-4810-950f-732756e3d330
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-795840ac-cc55-4cb0-ab5f-81c16bf834df/HairJoint-7a327e31-72de-4128-9eb3-10a73f13016d/HairJoint-ada6194d-3d07-4810-950f-732756e3d330/HairJoint-18025069-f981-4979-9662-46df16d897e6
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-795840ac-cc55-4cb0-ab5f-81c16bf834df/HairJoint-7a327e31-72de-4128-9eb3-10a73f13016d/HairJoint-ada6194d-3d07-4810-950f-732756e3d330/HairJoint-18025069-f981-4979-9662-46df16d897e6/HairJoint-e77bf0e4-a6fb-403b-85cd-3ff552a703d7
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-a37fc5ef-4292-4cd9-806e-bd3ea7c61ff8
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-a37fc5ef-4292-4cd9-806e-bd3ea7c61ff8/HairJoint-5a957a85-fc75-4a79-a6a6-dc8c1cafbf53
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-a37fc5ef-4292-4cd9-806e-bd3ea7c61ff8/HairJoint-5a957a85-fc75-4a79-a6a6-dc8c1cafbf53/HairJoint-a348fae2-b1db-440b-abbe-a7a43acf651b
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-a37fc5ef-4292-4cd9-806e-bd3ea7c61ff8/HairJoint-5a957a85-fc75-4a79-a6a6-dc8c1cafbf53/HairJoint-a348fae2-b1db-440b-abbe-a7a43acf651b/HairJoint-433887c8-cb8b-4b9d-a5a2-833927dcccd3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-a37fc5ef-4292-4cd9-806e-bd3ea7c61ff8/HairJoint-5a957a85-fc75-4a79-a6a6-dc8c1cafbf53/HairJoint-a348fae2-b1db-440b-abbe-a7a43acf651b/HairJoint-433887c8-cb8b-4b9d-a5a2-833927dcccd3/HairJoint-75e1bc5b-f4a6-4198-8b00-caa3ded05733
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b6d75a88-8b98-4f07-9970-2e20ae497072
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b6d75a88-8b98-4f07-9970-2e20ae497072/HairJoint-ea9b0d11-3499-419f-b9ed-4e7c4f789a18
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b6d75a88-8b98-4f07-9970-2e20ae497072/HairJoint-ea9b0d11-3499-419f-b9ed-4e7c4f789a18/HairJoint-f11d0e77-af7d-4089-92fd-77f6fc09ef15
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b47a78b7-5d12-4c93-b611-8522faa11860
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b47a78b7-5d12-4c93-b611-8522faa11860/HairJoint-d08f744f-718c-4a2d-9d01-9d4703e10bb3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b47a78b7-5d12-4c93-b611-8522faa11860/HairJoint-d08f744f-718c-4a2d-9d01-9d4703e10bb3/HairJoint-ca96780f-32c3-421c-9f5e-5da67a97a66d
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b47a78b7-5d12-4c93-b611-8522faa11860/HairJoint-d08f744f-718c-4a2d-9d01-9d4703e10bb3/HairJoint-ca96780f-32c3-421c-9f5e-5da67a97a66d/HairJoint-50f8bae7-fb88-4a40-ba0c-6b9ac256457f
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b47a78b7-5d12-4c93-b611-8522faa11860/HairJoint-d08f744f-718c-4a2d-9d01-9d4703e10bb3/HairJoint-ca96780f-32c3-421c-9f5e-5da67a97a66d/HairJoint-50f8bae7-fb88-4a40-ba0c-6b9ac256457f/HairJoint-adec11db-72d9-4ee5-9d13-21501122b31d
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b47a78b7-5d12-4c93-b611-8522faa11860/HairJoint-d08f744f-718c-4a2d-9d01-9d4703e10bb3/HairJoint-ca96780f-32c3-421c-9f5e-5da67a97a66d/HairJoint-50f8bae7-fb88-4a40-ba0c-6b9ac256457f/HairJoint-adec11db-72d9-4ee5-9d13-21501122b31d/HairJoint-fb2f6c7c-94cf-4cf3-832b-257007f99c70
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-b47a78b7-5d12-4c93-b611-8522faa11860/HairJoint-d08f744f-718c-4a2d-9d01-9d4703e10bb3/HairJoint-ca96780f-32c3-421c-9f5e-5da67a97a66d/HairJoint-50f8bae7-fb88-4a40-ba0c-6b9ac256457f/HairJoint-adec11db-72d9-4ee5-9d13-21501122b31d/HairJoint-fb2f6c7c-94cf-4cf3-832b-257007f99c70/HairJoint-986849f0-0394-4f7d-a20e-f45e992ce63d
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-d89208f3-3830-47fb-bc1c-a064cec35a18
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-d89208f3-3830-47fb-bc1c-a064cec35a18/HairJoint-1f501bdd-986c-41f2-9e3d-be318408450e
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-d89208f3-3830-47fb-bc1c-a064cec35a18/HairJoint-1f501bdd-986c-41f2-9e3d-be318408450e/HairJoint-322d03dd-2ad4-45ef-bef1-2172c7b4af0d
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-d89208f3-3830-47fb-bc1c-a064cec35a18/HairJoint-1f501bdd-986c-41f2-9e3d-be318408450e/HairJoint-322d03dd-2ad4-45ef-bef1-2172c7b4af0d/HairJoint-d7d24428-65d9-40d8-a3be-86d09e87d633
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-d89208f3-3830-47fb-bc1c-a064cec35a18/HairJoint-1f501bdd-986c-41f2-9e3d-be318408450e/HairJoint-322d03dd-2ad4-45ef-bef1-2172c7b4af0d/HairJoint-d7d24428-65d9-40d8-a3be-86d09e87d633/HairJoint-bfc0a0dc-2de6-40f8-ad96-79615fa1817d
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-d89208f3-3830-47fb-bc1c-a064cec35a18/HairJoint-1f501bdd-986c-41f2-9e3d-be318408450e/HairJoint-322d03dd-2ad4-45ef-bef1-2172c7b4af0d/HairJoint-d7d24428-65d9-40d8-a3be-86d09e87d633/HairJoint-bfc0a0dc-2de6-40f8-ad96-79615fa1817d/HairJoint-9e951200-9c36-4f68-81d7-872a722c40bb
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-ec053d53-1f0e-461d-92d1-b15ce5b0440b
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-ec053d53-1f0e-461d-92d1-b15ce5b0440b/HairJoint-31d1f4de-c7b3-470d-80bc-d01bf2b2f3cc
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/HairJoint-ec053d53-1f0e-461d-92d1-b15ce5b0440b/HairJoint-31d1f4de-c7b3-470d-80bc-d01bf2b2f3cc/HairJoint-0c658cdc-553a-4463-943c-6e29211baf25
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/J_Adj_L_FaceEyeSet
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/J_Adj_L_FaceEyeSet/J_Adj_L_FaceEye
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/J_Adj_R_FaceEyeSet
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_C_Neck/J_Bip_C_Head/J_Adj_R_FaceEyeSet/J_Adj_R_FaceEye
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Index1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Index1/J_Bip_L_Index2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Index1/J_Bip_L_Index2/J_Bip_L_Index3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Index1/J_Bip_L_Index2/J_Bip_L_Index3/J_Bip_L_Index3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Little1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Little1/J_Bip_L_Little2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Little1/J_Bip_L_Little2/J_Bip_L_Little3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Little1/J_Bip_L_Little2/J_Bip_L_Little3/J_Bip_L_Little3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Middle1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Middle1/J_Bip_L_Middle2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Middle1/J_Bip_L_Middle2/J_Bip_L_Middle3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Middle1/J_Bip_L_Middle2/J_Bip_L_Middle3/J_Bip_L_Middle3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Ring1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Ring1/J_Bip_L_Ring2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Ring1/J_Bip_L_Ring2/J_Bip_L_Ring3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Ring1/J_Bip_L_Ring2/J_Bip_L_Ring3/J_Bip_L_Ring3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Thumb1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Thumb1/J_Bip_L_Thumb2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Thumb1/J_Bip_L_Thumb2/J_Bip_L_Thumb3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Bip_L_Hand/J_Bip_L_Thumb1/J_Bip_L_Thumb2/J_Bip_L_Thumb3/J_Bip_L_Thumb3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Bip_L_LowerArm/J_Sec_L_LowerArm
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_L_Shoulder/J_Bip_L_UpperArm/J_Sec_L_UpperArm
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Index1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Index1/J_Bip_R_Index2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Index1/J_Bip_R_Index2/J_Bip_R_Index3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Index1/J_Bip_R_Index2/J_Bip_R_Index3/J_Bip_R_Index3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Little1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Little1/J_Bip_R_Little2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Little1/J_Bip_R_Little2/J_Bip_R_Little3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Little1/J_Bip_R_Little2/J_Bip_R_Little3/J_Bip_R_Little3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Middle1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Middle1/J_Bip_R_Middle2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Middle1/J_Bip_R_Middle2/J_Bip_R_Middle3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Middle1/J_Bip_R_Middle2/J_Bip_R_Middle3/J_Bip_R_Middle3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Ring1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Ring1/J_Bip_R_Ring2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Ring1/J_Bip_R_Ring2/J_Bip_R_Ring3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Ring1/J_Bip_R_Ring2/J_Bip_R_Ring3/J_Bip_R_Ring3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Thumb1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Thumb1/J_Bip_R_Thumb2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Thumb1/J_Bip_R_Thumb2/J_Bip_R_Thumb3
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Bip_R_Hand/J_Bip_R_Thumb1/J_Bip_R_Thumb2/J_Bip_R_Thumb3/J_Bip_R_Thumb3_end
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Bip_R_LowerArm/J_Sec_R_LowerArm
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Bip_R_Shoulder/J_Bip_R_UpperArm/J_Sec_R_UpperArm
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Sec_L_Bust1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Sec_L_Bust1/J_Sec_L_Bust2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Sec_R_Bust1
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_C_Spine/J_Bip_C_Chest/J_Bip_C_UpperChest/J_Sec_R_Bust1/J_Sec_R_Bust2
+    m_Weight: 1
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Bip_L_LowerLeg
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Bip_L_LowerLeg/J_Bip_L_Foot
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Bip_L_LowerLeg/J_Bip_L_Foot/J_Bip_L_ToeBase
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Bip_L_LowerLeg/J_Bip_L_Foot/J_Bip_L_ToeBase/J_Bip_L_ToeBase_end
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Bip_L_LowerLeg/J_Sec_L_LowerLeg
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Sec_L_SkirtBack
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Sec_L_SkirtBack/J_Sec_L_SkirtBack_end
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Sec_L_SkirtFront
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Sec_L_SkirtFront/J_Sec_L_SkirtFront_end
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Sec_L_SkirtSide
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Sec_L_SkirtSide/J_Sec_L_SkirtSide_end
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_L_UpperLeg/J_Sec_L_UpperLeg
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Bip_R_LowerLeg
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Bip_R_LowerLeg/J_Bip_R_Foot
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Bip_R_LowerLeg/J_Bip_R_Foot/J_Bip_R_ToeBase
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Bip_R_LowerLeg/J_Bip_R_Foot/J_Bip_R_ToeBase/J_Bip_R_ToeBase_end
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Bip_R_LowerLeg/J_Sec_R_LowerLeg
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Sec_R_SkirtBack
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Sec_R_SkirtBack/J_Sec_R_SkirtBack_end
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Sec_R_SkirtFront
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Sec_R_SkirtFront/J_Sec_R_SkirtFront_end
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Sec_R_SkirtSide
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Sec_R_SkirtSide/J_Sec_R_SkirtSide_end
+    m_Weight: 0
+  - m_Path: Armature/Root/Global/Position/J_Bip_C_Hips/J_Bip_R_UpperLeg/J_Sec_R_UpperLeg
+    m_Weight: 0
+  - m_Path: Armature/secondary
+    m_Weight: 0
+  - m_Path: Body
+    m_Weight: 0
+  - m_Path: Face
+    m_Weight: 0
+  - m_Path: Hair001
+    m_Weight: 0

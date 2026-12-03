@@ -1,0 +1,504 @@
+#pragma kernel Trace
+#pragma kernel Resolve
+
+// CPU 上传求值后的世界空间三角形。顶点和法线的 w 分量合起来是一组 UV。
+struct Tri { float4 a, b, c, na, nb, nc, meta; };
+struct Node { float3 lo; int left; float3 hi; int count; };
+struct Mat { float4 baseColor, emission, surface, maps, uv, extra, wrap; };
+struct LightData { float4 posType, colorPower, dirRange; };
+
+StructuredBuffer<Tri> _Triangles;
+StructuredBuffer<Node> _Nodes;
+StructuredBuffer<int> _Order;
+StructuredBuffer<Mat> _Materials;
+StructuredBuffer<LightData> _Lights;
+Texture2DArray<float4> _BaseMaps, _NormalMaps, _RoughMaps;
+Texture2D<float4> _Environment;
+SamplerState sampler_linear_repeat;
+RWTexture2D<float4> _Accum, _Display;
+
+int _Width, _Height, _Sample, _Bounces, _Frame, _Salt;
+int _NodeCount, _LightCount, _HasEnvironment;
+float _EnvYaw, _EnvExposure, _AirDensity;
+float4 _AirLight;
+float4 _DirectorRainLight;
+float4 _Origin, _Forward, _Right, _Up, _Lens, _SkyTop, _SkyHorizon;
+
+static const float PI = 3.14159265359;
+static const float FAR_T = 1.0e25;
+
+uint Hash(uint x)
+{
+    x ^= x >> 16; x *= 0x7feb352du;
+    x ^= x >> 15; x *= 0x846ca68bu;
+    return x ^ (x >> 16);
+}
+
+float Next(inout uint state)
+{
+    state = state * 747796405u + 2891336453u;
+    uint v = ((state >> ((state >> 28u) + 4u)) ^ state) * 277803737u;
+    return float((v ^ (v >> 22u)) >> 8u) * (1.0 / 16777216.0);
+}
+
+float2 Next2(inout uint state)
+{
+    float a = Next(state);
+    float b = Next(state);
+    return float2(a,b);
+}
+
+void Basis(float3 n, out float3 t, out float3 b)
+{
+    t = normalize(cross(abs(n.z) < .95 ? float3(0,0,1) : float3(0,1,0), n));
+    b = cross(n,t);
+}
+
+float3 Lift(float3 local, float3 n)
+{
+    float3 t,b;
+    Basis(n,t,b);
+    return t * local.x + b * local.y + n * local.z;
+}
+
+float2 Disk(float2 u)
+{
+    float r = sqrt(u.x);
+    float angle = 2 * PI * u.y;
+    return r * float2(cos(angle), sin(angle));
+}
+
+float3 CosineHemisphere(float2 u, float3 n)
+{
+    float2 disk = Disk(u);
+    return Lift(float3(disk, sqrt(saturate(1-u.x))), n);
+}
+
+float3 Cone(float2 u, float3 axis, float cosLimit)
+{
+    float z = lerp(1.0, cosLimit, u.x);
+    float r = sqrt(saturate(1-z*z)), phi = 2*PI*u.y;
+    return Lift(float3(r*cos(phi),r*sin(phi),z),axis);
+}
+
+float3 SafeUnit(float3 v, float3 fallback)
+{
+    float vv = dot(v,v);
+    return vv > 1e-16 ? v * rsqrt(vv) : fallback;
+}
+
+float3 Environment(float3 dir)
+{
+    float3 color=lerp(_SkyHorizon.rgb, _SkyTop.rgb, pow(saturate(dir.y),.55));
+    if (_HasEnvironment != 0)
+    {
+        float angle = atan2(dir.x,dir.z) + radians(_EnvYaw);
+        float2 uv = float2(.5 + angle/(2*PI), .5 + asin(clamp(dir.y,-1.0,1.0))/PI);
+        uv.y = clamp(uv.y, .0001, .9999);
+        color=max(0.0, _Environment.SampleLevel(sampler_linear_repeat,uv,0).rgb);
+    }
+    return color * _EnvExposure;
+}
+
+//---------- 三角形与包围盒 ----------
+
+float3 InvDirection(float3 d)
+{
+    return float3(d.x < 0 ? -1 : 1, d.y < 0 ? -1 : 1, d.z < 0 ? -1 : 1) / max(abs(d),1e-20);
+}
+
+float NearBox(Node box, float3 ro, float3 inv, float limit)
+{
+    float3 a=(box.lo-ro)*inv, b=(box.hi-ro)*inv;
+    float3 lo=min(a,b), hi=max(a,b);
+    float enter=max(0.0,max(lo.x,max(lo.y,lo.z)));
+    float leave=min(limit,min(hi.x,min(hi.y,hi.z)));
+    return enter<=leave ? enter : FAR_T;
+}
+
+float2 TexCoord(Tri tri,float3 w,Mat mat)
+{
+    float2 uv = float2(tri.a.w,tri.na.w)*w.x + float2(tri.b.w,tri.nb.w)*w.y + float2(tri.c.w,tri.nc.w)*w.z;
+    return uv*mat.uv.xy+mat.uv.zw;
+}
+
+// 贴图阵列共用采样器。按每张 GLB 图的设置处理镜像或夹边，避免跨边接缝。
+float WrapAxis(float p,int mode,float halfTexel)
+{
+    if(mode==2)p=1-abs(frac(p*.5)*2-1);
+    return mode==0?p:clamp(p,halfTexel,1-halfTexel);
+}
+float2 ImportedUv(float2 uv,float code,float halfTexel)
+{
+    int k=(int)code;return float2(WrapAxis(uv.x,k&3,halfTexel),WrapAxis(uv.y,(k>>2)&3,halfTexel));
+}
+
+bool IntersectTri(int id, float3 ro, float3 rd, float limit, bool rainVisible, out float t, out float3 w)
+{
+    Tri tri = _Triangles[id];
+    t=0; w=0;
+    if(tri.meta.z>0)
+    {
+        if(!rainVisible || tri.meta.y<=0) return false;
+        // 与实时摄影机相同，沿镜头右方展开头尾中心线。宽度和透明度来自同一个雨场网格。
+        float3 side=_Right.xyz*tri.meta.z;
+        tri.a.xyz+=side*tri.a.w;
+        tri.b.xyz+=side*tri.b.w;
+        tri.c.xyz+=side*tri.c.w;
+    }
+    float3 e1=tri.b.xyz-tri.a.xyz, e2=tri.c.xyz-tri.a.xyz;
+    float3 h=cross(rd,e2);
+    float det=dot(e1,h);
+    if (abs(det)<1e-12) return false;
+    float inv=rcp(det);
+    float3 s=ro-tri.a.xyz;
+    float u=inv*dot(s,h);
+    if (u<0 || u>1) return false;
+    float3 q=cross(s,e1);
+    float v=inv*dot(rd,q);
+    if (v<0 || u+v>1) return false;
+    t=inv*dot(e2,q);
+    if (t<=1e-5 || t>=limit) return false;
+    w=float3(1-u-v,u,v);
+    if(tri.meta.z>0) return true;
+    Mat mat=_Materials[(int)tri.meta.x];
+    int flags=(int)mat.surface.w;
+    float3 authored=tri.na.xyz*w.x+tri.nb.xyz*w.y+tri.nc.xyz*w.z;
+    if ((flags & 5)==0 && dot(rd,authored)>0) return false;
+    if ((flags & 2)!=0)
+    {
+        float alpha=mat.baseColor.a;
+        if (mat.maps.x>=0) alpha*=_BaseMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(TexCoord(tri,w,mat),mat.wrap.x,.5/1024),mat.maps.x),0).a;
+        if (alpha<mat.surface.z) return false;
+    }
+    return true;
+}
+
+bool Cast(float3 ro,float3 rd,float limit,bool anyHit,bool rainVisible,out int hit,out float t,out float3 w)
+{
+    hit=-1; t=limit; w=0;
+    if (_NodeCount==0) return false;
+    float3 inv=InvDirection(rd);
+    if (NearBox(_Nodes[0],ro,inv,limit)>=FAR_T) return false;
+    // CPU 每次按数量对半分。32 层已覆盖 int 可索引的全部三角形。
+    int pending[32], used=0, index=0;
+    [loop] while (true)
+    {
+        Node node=_Nodes[index];
+        if (node.count>0)
+        {
+            [loop] for (int i=0;i<node.count;i++)
+            {
+                int id=_Order[node.left+i];
+                float candidate; float3 bary;
+                if (IntersectTri(id,ro,rd,t,rainVisible,candidate,bary))
+                {
+                    hit=id; t=candidate; w=bary;
+                    if (anyHit) return true;
+                }
+            }
+        }
+        else
+        {
+            int left=node.left, right=left+1;
+            float l=NearBox(_Nodes[left],ro,inv,t), r=NearBox(_Nodes[right],ro,inv,t);
+            if (min(l,r)<FAR_T)
+            {
+                if (max(l,r)<FAR_T) pending[used++]=(l<=r ? right : left);
+                index=(l<=r ? left : right);
+                continue;
+            }
+        }
+        if (used==0) break;
+        index=pending[--used];
+    }
+    return hit>=0;
+}
+
+float OffsetDistance(float3 p)
+{
+    return max(.00012, max(abs(p.x),max(abs(p.y),abs(p.z))) * 1.5e-6);
+}
+
+float3 RayStart(float3 p,float3 geometric,float3 dir)
+{
+    return p + (dot(geometric,dir)>=0 ? geometric : -geometric) * OffsetDistance(p);
+}
+
+bool Visible(float3 p,float3 geometric,float3 dir,float limit)
+{
+    float t; float3 w; int id;
+    return !Cast(RayStart(p,geometric,dir),dir,limit,true,false,id,t,w);
+}
+
+//---------- 饰面、纹理与 GGX 镀层 ----------
+
+struct Surface {float3 color, emission, geometric, normal, f0; float rough,metal; bool water,front;};
+
+Surface ReadSurface(int id,float3 w,float3 p,float3 rd)
+{
+    Tri tri=_Triangles[id];
+    Mat mat=_Materials[(int)tri.meta.x];
+    Surface s;
+    float3 e1=tri.b.xyz-tri.a.xyz, e2=tri.c.xyz-tri.a.xyz;
+    float3 geom=normalize(cross(e1,e2));
+    float3 interpolated=SafeUnit(tri.na.xyz*w.x+tri.nb.xyz*w.y+tri.nc.xyz*w.z,geom);
+    if (dot(interpolated,geom)<0) geom=-geom;
+    s.front=dot(rd,geom)<0;
+    s.geometric=s.front ? geom : -geom;
+    s.normal=s.front ? interpolated : -interpolated;
+    s.water=((int)mat.surface.w & 1)!=0;
+    float2 uv=TexCoord(tri,w,mat);
+    float4 base=mat.baseColor;
+    if (mat.maps.x>=0) base*=_BaseMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(uv,mat.wrap.x,.5/1024),mat.maps.x),0);
+    s.color=max(0.0,base.rgb);
+    s.emission=max(0.0,mat.emission.rgb);
+    s.metal=saturate(mat.surface.y);
+    s.rough=mat.surface.x;
+    bool glb=((int)mat.surface.w & 8)!=0;
+    if(glb && mat.extra.x>=0)s.emission*=_BaseMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(uv,mat.wrap.w,.5/1024),mat.extra.x),0).rgb;
+    if (mat.maps.z>=0)
+    {
+        float4 packed=_RoughMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(uv,mat.wrap.z,.5/512),mat.maps.z),0);
+        s.rough*=glb?packed.g:packed.r;
+        if(glb)s.metal*=packed.b;
+    }
+    s.rough=clamp(s.rough,.035,1.0);
+    s.f0=s.water ? .02037 : lerp(float3(.04,.04,.04),s.color,s.metal);
+
+    if (mat.maps.y>=0)
+    {
+        float2 du1=(float2(tri.b.w,tri.nb.w)-float2(tri.a.w,tri.na.w))*mat.uv.xy;
+        float2 du2=(float2(tri.c.w,tri.nc.w)-float2(tri.a.w,tri.na.w))*mat.uv.xy;
+        float det=du1.x*du2.y-du1.y*du2.x;
+        if (abs(det)>1e-12)
+        {
+            float3 t=(e1*du2.y-e2*du1.y)/det;
+            t=SafeUnit(t-s.normal*dot(s.normal,t),float3(0,0,0));
+            float3 authoredB=(e2*du1.x-e1*du2.x)/det;
+            float3 b=cross(s.normal,t);
+            b*=dot(b,authoredB)<0 ? -1 : 1;
+            float3 mapped=_NormalMaps.SampleLevel(sampler_linear_repeat,float3(ImportedUv(uv,mat.wrap.y,.5/1024),mat.maps.y),0).xyz*2-1;
+            if(glb)mapped.y=-mapped.y;
+            s.normal=SafeUnit(t*mapped.x*mat.maps.w+b*mapped.y*mat.maps.w+s.normal*max(.02,mapped.z),s.normal);
+        }
+    }
+    if (s.water)
+    {
+        // 固定到世界坐标与剧情帧的细浪。相同帧重算得到同一片水面。
+        float phase=_Frame*.026;
+        float2 slope=float2(.050*cos(dot(p.xz,float2(3.7,1.8))+phase)+.022*cos(9.1*p.x-phase),
+                            .036*cos(dot(p.xz,float2(-2.1,4.3))-phase)+.020*cos(7.3*p.z+phase));
+        s.normal=SafeUnit(s.normal+float3(slope.x,0,slope.y),s.normal);
+    }
+    if (dot(s.normal,-rd)<.0005 || dot(s.normal,s.geometric)<.001) s.normal=s.geometric;
+    return s;
+}
+
+float3 Fresnel(float3 f0,float vh)
+{
+    float m=pow(saturate(1-vh),5);
+    return f0+(1-f0)*m;
+}
+
+float Dggx(float nh,float a2)
+{
+    float d=(1-nh*nh)+nh*nh*a2;
+    return a2/(PI*d*d);
+}
+
+float SmithG1(float nv,float a2)
+{
+    return 2*nv/max(1e-8,nv+sqrt(a2+(1-a2)*nv*nv));
+}
+
+float SpecChance(Surface s,float nv)
+{
+    if (s.metal>.999) return 1;
+    float3 f=Fresnel(s.f0,nv);
+    float refl=dot(f,float3(.2126,.7152,.0722));
+    float diff=dot(s.color,float3(.2126,.7152,.0722))*(1-s.metal);
+    return clamp(refl/max(.001,refl+diff), .12,.95);
+}
+
+// PDF 包括漫反射与可见 GGX 法线的混合；直接采光和继续追踪共用同一份 BSDF。
+float3 Evaluate(Surface s,float3 v,float3 l,out float pdf)
+{
+    float nv=dot(s.normal,v),nl=dot(s.normal,l);
+    pdf=0;
+    if (nv<=0 || nl<=0 || dot(s.geometric,l)<=0) return 0;
+    float3 h=SafeUnit(v+l,s.normal);
+    float nh=saturate(dot(s.normal,h)), vh=saturate(dot(v,h));
+    float a=s.rough*s.rough, a2=a*a;
+    float d=Dggx(nh,a2), gv=SmithG1(nv,a2), gl=SmithG1(nl,a2);
+    float3 f=Fresnel(s.f0,vh);
+    float3 spec=f*d*gv*gl/max(1e-8,4*nv*nl);
+    float chance=SpecChance(s,nv);
+    pdf=lerp(nl/PI,d*gv/max(1e-8,4*nv),chance);
+    float3 diffuse=(1-f)*(1-s.metal)*s.color/PI;
+    return (spec+(s.water ? 0 : diffuse))*nl;
+}
+
+float3 VisibleGGX(float3 v,float3 n,float alpha,float2 u)
+{
+    // Heitz 的各向同性可见法线采样：拉伸视线，在切平面圆盘采样后再还原。
+    float3 t,b;
+    Basis(n,t,b);
+    float3 vh=normalize(float3(alpha*dot(v,t),alpha*dot(v,b),max(.00001,dot(v,n))));
+    float len=dot(vh.xy,vh.xy);
+    float3 t1=len>1e-8 ? float3(-vh.y,vh.x,0)*rsqrt(len) : float3(1,0,0);
+    float3 t2=cross(vh,t1);
+    float2 disk=Disk(u);
+    disk.y=lerp(sqrt(saturate(1-disk.x*disk.x)),disk.y,.5*(1+vh.z));
+    float3 nh=disk.x*t1+disk.y*t2+sqrt(saturate(1-dot(disk,disk)))*vh;
+    float3 h=normalize(float3(alpha*nh.xy,max(0.0,nh.z)));
+    return normalize(t*h.x+b*h.y+n*h.z);
+}
+
+float PowerWeight(float p,float other)
+{
+    return p*p/max(1e-15,p*p+other*other);
+}
+
+//---------- 灯、天空和多次反弹 ----------
+
+float3 DirectLights(float3 p,Surface s,float3 v,inout uint rng)
+{
+    float3 total=0;
+    [loop] for (int i=0;i<_LightCount;i++)
+    {
+        LightData lamp=_Lights[i];
+        float3 l; float limit=FAR_T, weight=1;
+        if (lamp.posType.w<.5)
+        {
+            l=Cone(Next2(rng),normalize(lamp.dirRange.xyz),cos(clamp(lamp.dirRange.w,0.0,1.57)));
+        }
+        else
+        {
+            float3 toLamp=lamp.posType.xyz-p;
+            float d2=dot(toLamp,toLamp);
+            if (d2<1e-8) continue;
+            float distance=sqrt(d2), radius=clamp(lamp.dirRange.w,0.0,distance*.999);
+            float k=radius*radius/d2;
+            float cosLimit=sqrt(saturate(1-k));
+            l=Cone(Next2(rng),toLamp/distance,cosLimit);
+            // 采样球灯张开的立体角。半径趋零时退化为强度 / 距离平方。
+            weight=2/(d2*(1+cosLimit));
+            float along=dot(l,toLamp);
+            limit=along-sqrt(max(0.0,radius*radius-dot(cross(toLamp,l),cross(toLamp,l))))-OffsetDistance(p);
+        }
+        float ignored;
+        float3 response=Evaluate(s,v,l,ignored);
+        if (any(response>0) && Visible(p,s.geometric,l,limit))
+            total+=response*lamp.colorPower.rgb*(lamp.colorPower.w*weight);
+    }
+    return total;
+}
+
+float3 Integrate(float3 ro,float3 rd,inout uint rng)
+{
+    float3 radiance=0, throughput=1;
+    int bounceCount=clamp(_Bounces,1,16);
+    float skyWeight=1, firstDistance=0;
+    [loop] for (int bounce=0;bounce<bounceCount;bounce++)
+    {
+        int id; float t; float3 w;
+        bool hit=Cast(ro,rd,FAR_T,false,bounce==0,id,t,w);
+        float rainDistance=0;
+        // 按深度合成可见雨丝。第一面窗框或演员会结束循环，挡住它后面的雨。
+        [loop] while(hit)
+        {
+            float4 streak=_Triangles[id].meta;
+            if(streak.z<=0)break;
+            float alpha=streak.y;
+            radiance+=throughput*(_DirectorRainLight.rgb*alpha);
+            throughput*=1-alpha;
+            float step=t+.00015;
+            ro+=rd*step; rainDistance+=step;
+            hit=Cast(ro,rd,FAR_T,false,true,id,t,w);
+        }
+        if (!hit)
+        {
+            radiance+=throughput*Environment(rd)*skyWeight;
+            break;
+        }
+        if(bounce==0)firstDistance=t+rainDistance;
+        float3 p=ro+rd*t,v=-rd;
+        Surface s=ReadSurface(id,w,p,rd);
+        radiance+=throughput*(s.emission+DirectLights(p,s,v,rng));
+
+        float3 nextDir;
+        if (s.water)
+        {
+            float eta=s.front ? 1/1.333 : 1.333;
+            float3 transmitted=refract(rd,s.normal,eta);
+            float reflectance=Fresnel(float3(.02037,.02037,.02037),dot(s.normal,v)).r;
+            bool mirror=dot(transmitted,transmitted)<.01 || Next(rng)<reflectance;
+            nextDir=mirror ? reflect(rd,s.normal) : transmitted;
+            if (!mirror) throughput*=lerp(float3(1,1,1),saturate(s.color),.18);
+            skyWeight=1;
+        }
+        else
+        {
+            // 每次命中也向天空取一个余弦样本；与 BSDF 逃逸射线用幂启发式合并。
+            float3 skyDir=CosineHemisphere(Next2(rng),s.normal);
+            float skyPdf=max(.000001,dot(s.normal,skyDir)/PI), bsdfPdf;
+            float3 skyResponse=Evaluate(s,v,skyDir,bsdfPdf);
+            if (any(skyResponse>0) && Visible(p,s.geometric,skyDir,FAR_T))
+                radiance+=throughput*skyResponse*Environment(skyDir)*PowerWeight(skyPdf,bsdfPdf)/skyPdf;
+
+            float pick=Next(rng); float2 u=Next2(rng);
+            if (pick<SpecChance(s,saturate(dot(s.normal,v))))
+                nextDir=reflect(rd,VisibleGGX(v,s.normal,s.rough*s.rough,u));
+            else
+                nextDir=CosineHemisphere(u,s.normal);
+            float pdf;
+            float3 response=Evaluate(s,v,nextDir,pdf);
+            if (pdf<1e-9 || !any(response>0)) break;
+            throughput*=response/pdf;
+            skyWeight=PowerWeight(pdf,max(0.0,dot(s.normal,nextDir))/PI);
+        }
+        ro=RayStart(p,s.geometric,nextDir); rd=nextDir;
+        if (bounce+1==bounceCount)
+        {
+            if (Visible(p,s.geometric,rd,FAR_T)) radiance+=throughput*Environment(rd)*skyWeight;
+            break;
+        }
+        if (bounce>=2)
+        {
+            float survive=clamp(max(throughput.r,max(throughput.g,throughput.b)),.10,.95);
+            if (Next(rng)>=survive) break;
+            throughput/=survive;
+        }
+    }
+    // 天空图已包含远处空气。只对相机到首个表面的可见距离加空气透视。
+    float transmission=exp(-_AirDensity*firstDistance);
+    return lerp(_AirLight.rgb,radiance,transmission);
+}
+
+[numthreads(8,8,1)]
+void Trace(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x>=(uint)_Width || id.y>=(uint)_Height) return;
+    uint rng=Hash(id.x+id.y*(uint)_Width)^Hash((uint)_Sample+0x9e3779b9u)^Hash((uint)_Salt)^Hash((uint)_Frame+0x632be59bu);
+    float2 film=(float2(id.xy)+Next2(rng))/float2(_Width,_Height)*2-1;
+    float3 pinhole=normalize(_Forward.xyz+_Right.xyz*(film.x*_Lens.x)+_Up.xyz*(film.y*_Lens.y));
+    float3 focus=_Origin.xyz+pinhole*(_Lens.z/max(.001,dot(pinhole,_Forward.xyz)));
+    float2 aperture=Disk(Next2(rng))*_Lens.w;
+    float3 ro=_Origin.xyz+_Right.xyz*aperture.x+_Up.xyz*aperture.y;
+    float3 dir=(_Lens.w>0 && _Lens.z>0) ? normalize(focus-ro) : pinhole;
+    float3 result=Integrate(ro,dir,rng);
+    float3 sum=result;
+    if (_Sample!=0) sum+=_Accum[id.xy].rgb;
+    _Accum[id.xy]=float4(sum,1);
+}
+
+[numthreads(8,8,1)]
+void Resolve(uint3 id : SV_DispatchThreadID)
+{
+    if (id.x>=(uint)_Width || id.y>=(uint)_Height) return;
+    float3 hdr=max(0.0,_Accum[id.xy].rgb/max(_Sample,1));
+    // Narkowicz 拟合显示曲线，结果仍为线性 RGB。最终显示目标负责 sRGB 编码。
+    float3 display=saturate((hdr*(2.51*hdr+.03))/(hdr*(2.43*hdr+.59)+.14));
+    _Display[id.xy]=float4(display,1);
+}

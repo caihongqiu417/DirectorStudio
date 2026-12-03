@@ -1,0 +1,148 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+[Serializable]
+public class DirectorProject
+{
+    public int version = 1;
+    public string title = "未命名作品";
+    public int fps = 24, duration = 240;
+    public int canvasWidth=1280,canvasHeight=720,pictureSamples=64,movieSamples=64,rayBounces=5;
+    public float Aspect => (float)Math.Max(1,canvasWidth)/Math.Max(1,canvasHeight);
+    public List<CastActor> actors = new List<CastActor>();
+    public List<FilmShot> shots = new List<FilmShot>();
+    public List<DialogueCue> dialogue = new List<DialogueCue>();
+    public List<ConceptBoard> boards = new List<ConceptBoard>();
+    public FilmLook look = new FilmLook();
+    public StageSettings stage = new StageSettings();
+    public List<StageCue> stageCues = new List<StageCue>();
+
+    public StageSettings StageAt(int frame)
+    {
+        StageCue active = null;
+        if (stageCues != null)
+            foreach (var cue in stageCues)
+                if (cue.frame <= frame && (active == null || cue.frame >= active.frame)) active=cue;
+        return active == null ? stage : active.settings;
+    }
+
+    public List<StudioLamp> lamps=new List<StudioLamp>();
+    public List<StageProp> props = new List<StageProp>();
+
+    public FilmShot ShotAt(int frame)
+    {
+        FilmShot active=null;
+        foreach(var shot in shots) if(shot.start<=frame && (active==null || shot.start>=active.start))active=shot;
+        return active;
+    }
+    // 首镜开始第一场。导演可在任意切点开始下一场，天气与对白变化各自独立。
+    public FilmShot SceneAt(int frame)
+    {
+        FilmShot first=null,active=null;
+        foreach(var shot in shots)
+        {
+            if(shot.start>frame)continue;
+            if(first==null || shot.start<first.start)first=shot;
+            if(shot.beginsScene && (active==null || shot.start>=active.start))active=shot;
+        }
+        return active??first;
+    }
+
+    public FilmLook SceneLookAt(int frame)
+    {
+        var scene=SceneAt(frame);
+        return scene!=null && scene.overrideSceneLook && scene.sceneLook!=null ? scene.sceneLook : look;
+    }
+
+    public FilmLook LookAt(int frame)
+    {
+        var shot=ShotAt(frame);
+        return shot!=null && shot.overrideLook && shot.look!=null ? shot.look : SceneLookAt(frame);
+    }
+
+    public static string Id() { return Guid.NewGuid().ToString("N"); }
+}
+
+[Serializable]
+public class CastActor
+{
+    public string id = "", name = "演员", asset = "Knight";
+    public Vector3 position;
+    public float yaw;
+    public bool motionMatching;
+    public List<MoveKey> path = new List<MoveKey>();
+    public List<ActionCue> actions = new List<ActionCue>();
+    public List<FaceKey> face = new List<FaceKey>();
+    public List<ActorPoseKey> poses = new List<ActorPoseKey>();
+}
+
+[Serializable]
+public class MoveKey { public int frame; public Vector3 position; public float yaw; public bool ease; }
+
+[Serializable]
+public class ActionCue
+{
+    public int start, length = 48, blend = 6;
+    public string clip = "Idle";
+    public float speed = 1, sourceSeconds;
+    public bool upperBody;
+}
+
+[Serializable]
+public class FaceKey
+{
+    public int frame;
+    public float smile, brow, blink, mouth;
+    public string lookAt = "";
+    public bool eyesOnly;
+    // 眼球相对注视方向的微调角度，正值朝演员右方、上方。
+    public float eyeYaw, eyePitch;
+}
+
+[Serializable]
+public class FilmShot
+{
+    public string id = "", name = "镜头", target = "";
+    public int start;
+    public bool beginsScene, overrideSceneLook, overrideLook;
+    public FilmLook sceneLook;
+    public FilmLook look;
+    public List<CameraKey> keys = new List<CameraKey>();
+}
+
+[Serializable]
+public class CameraKey
+{
+    public int frame;
+    public Vector3 position = new Vector3(0,2,-6), aim = new Vector3(0,1,0);
+    public float focal = 40, focus = 6, aperture = 5.6f, roll;
+    public bool bezierMove;
+    public Vector3 outHandle,inHandle;
+    public bool ease = true;
+}
+
+[Serializable]
+public class DialogueCue
+{
+    public string id = "", actor = "", text = "", audio = "";
+    public int start, length = 48;
+}
+
+[Serializable]
+public class StageSettings
+{
+    public string set = "Studio", weather = "Clear";
+    public int seed = 17;
+    public float hour = 17, intensity = 1, rain, wind = .3f;
+}
+
+[Serializable]
+public class StageProp
+{
+    public string id = "", asset = "Crate", name = "道具";
+    public Vector3 position, rotation, scale = Vector3.one;
+}
+
+[Serializable]
+public class StageCue { public int frame; public StageSettings settings = new StageSettings(); }

@@ -1,0 +1,54 @@
+{
+    "name": "Sakurada",
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "editor": false,
+    "development": false,
+    "bones": 117,
+    "vertices": 29357,
+    "shapes": 39,
+    "materials": 17,
+    "renderers": 3,
+    "changedVertices": 1550,
+    "clips": [
+        "Idle",
+        "Walking_A",
+        "Running_A",
+        "Interact",
+        "Cheer"
+    ],
+    "actualSurfaces": [
+        "M00_001_01_Body_00_SKIN : Director/FilmCharacter : Base15",
+        "M00_001_01_Tops_01_CLOTH : Director/FilmCharacter : Base17",
+        "M00_001_01_Accessory_01_CLOTH : Director/FilmCharacter : Base18",
+        "M00_001_01_Bottoms_01_CLOTH : Director/FilmCharacter : Base19",
+        "M00_001_01_Shoes_01_CLOTH : Director/FilmCharacter : Base20",
+        "M00_000_HairBack_00_HAIR : Director/FilmCharacter : Base21",
+        "M00_000_00_FaceBrow_00_FACE : Director/FilmCharacter : Base0",
+        "M00_000_00_FaceMouth_00_FACE : Director/FilmCharacter : Base4",
+        "M00_000_00_EyeIris_00_EYE : Director/FilmCharacter : Base5",
+        "M00_000_00_EyeHighlight_00_EYE : Director/FilmCharacter : Base6",
+        "M00_000_00_EyeWhite_00_EYE : Director/FilmCharacter : Base7",
+        "M00_000_00_Face_00_SKIN : Director/FilmCharacter : Base8",
+        "M00_000_00_FaceEyelash_00_FACE : Director/FilmCharacter : Base12",
+        "M00_000_00_FaceEyeline_00_FACE : Director/FilmCharacter : Base13",
+        "M00_000_00_EyeExtra_01_EYE : Director/FilmCharacter : Base14",
+        "F00_000_Hair_00_HAIR_01 : Director/FilmCharacter : Base24",
+        "F00_000_Hair_00_HAIR_02 : Director/FilmCharacter : Base27"
+    ],
+    "height": 1.9208290576934815,
+    "faceVertexRms": 0.008363991044461728,
+    "sourceYaw": 180.0,
+    "walkRmsMetres": 0.24735891819000245,
+    "walkRepeatRmsMetres": 0.0,
+    "changedPerChannel": [
+        732,
+        110,
+        744,
+        758
+    ],
+    "head": {
+        "x": 0.0016351090744137765,
+        "y": 1.7318742275238038,
+        "z": 0.03227710723876953
+    }
+}
