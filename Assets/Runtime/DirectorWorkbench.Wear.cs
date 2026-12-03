@@ -42,6 +42,10 @@ public sealed partial class DirectorWorkbench
         var cue=p.wear.Find(w=>w.id==wearKey)??active??p.wear[0];
         string label(string id){var k=p.wear.Find(w=>w.id==id);return k==null?"":k.start+"–"+k.end+" 帧 · "+actorName(k.actor)+" / "+JointName(k.joint);}
         Choose(c,"已记录的穿戴区间",cue.id,p.wear.Select(w=>w.id).ToArray(),label,x=>{wearKey=x;m_Drafts.Clear();});
+        if(cue.surfaceGrip){
+            if(B(c.Row(27),"调整表面握点与握型"))OpenSurfaceGrip(p,cue);
+            return;
+        }
         string key="wear"+cue.id;
         var range=c.Row(42);
         Int(Part(range,0,2),key+"a","开始帧（含）",cue.start);Int(Part(range,1,2),key+"b","结束帧（含）",cue.end);

@@ -7,9 +7,12 @@ internal static class VrmFingerBones
 {
     [Serializable] internal sealed class Node {public int node;public string bone;}
     [Serializable] internal sealed class Old {public Node[] humanBones;}
-    [Serializable] internal sealed class Modern {public Fingers humanBones;}
-    [Serializable] internal sealed class Fingers
+    [Serializable] internal sealed class Modern {public HumanBones humanBones;}
+    [Serializable] internal sealed class HumanBones
     {
+        public Node hips,spine,chest,upperChest,neck,head,leftEye,rightEye;
+        public Node leftShoulder,leftUpperArm,leftLowerArm,leftHand,rightShoulder,rightUpperArm,rightLowerArm,rightHand;
+        public Node leftUpperLeg,leftLowerLeg,leftFoot,rightUpperLeg,rightLowerLeg,rightFoot;
         public Node leftThumbMetacarpal,leftThumbProximal,leftThumbDistal,rightThumbMetacarpal,rightThumbProximal,rightThumbDistal;
         public Node leftIndexProximal,leftIndexIntermediate,leftIndexDistal,rightIndexProximal,rightIndexIntermediate,rightIndexDistal;
         public Node leftMiddleProximal,leftMiddleIntermediate,leftMiddleDistal,rightMiddleProximal,rightMiddleIntermediate,rightMiddleDistal;
@@ -21,7 +24,7 @@ internal static class VrmFingerBones
         var found=new Dictionary<string,Transform>(StringComparer.OrdinalIgnoreCase);
         void Map(string role,Node value){if(!string.IsNullOrEmpty(role)&&value!=null&&value.node>=0&&value.node<nodes.Length)found[role]=nodes[value.node];}
         if(old?.humanBones!=null)foreach(var bone in old.humanBones)if(bone!=null)Map(bone.bone,bone);
-        if(modern?.humanBones!=null)foreach(var field in typeof(Fingers).GetFields()){
+        if(modern?.humanBones!=null)foreach(var field in typeof(HumanBones).GetFields()){
             string role=field.Name.Replace("ThumbProximal","ThumbIntermediate").Replace("ThumbMetacarpal","ThumbProximal");
             Map(role,(Node)field.GetValue(modern.humanBones));
         }

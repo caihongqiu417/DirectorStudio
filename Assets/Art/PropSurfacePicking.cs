@@ -22,7 +22,7 @@ public sealed partial class SetDesigner
             {
                 var a=vertices[indices[i]];var ab=vertices[indices[i+1]]-a;var ac=vertices[indices[i+2]]-a;
                 var cross=Vector3.Cross(direction,ac);float det=Vector3.Dot(ab,cross);
-                if(Mathf.Abs(det)<1e-10f)continue;
+                if(det*det<=1e-12f*ab.sqrMagnitude*cross.sqrMagnitude)continue;
                 var offset=origin-a;float u=Vector3.Dot(offset,cross)/det;
                 if(u<0||u>1)continue;
                 var q=Vector3.Cross(offset,ab);float v=Vector3.Dot(direction,q)/det;
@@ -33,9 +33,12 @@ public sealed partial class SetDesigner
                 // 射线转到网格局部后没有归一化，交距仍以输入射线的米数计。
                 nearest=distance;
                 localPoint=root.InverseTransformPoint(ray.GetPoint(distance));
-                var normal=toMesh.transpose.MultiplyVector(Vector3.Cross(ab,ac)).normalized;
+                // 杯把或珠饰的一片三角面只有几平方毫米，不能用 Vector3.normalized 的固定截断值丢掉其法线。
+                var face=Vector3.Cross(ab,ac);
+                var normal=toMesh.transpose.MultiplyVector(face/face.magnitude);
                 if(Vector3.Dot(normal,ray.direction)>0)normal=-normal;
-                localNormal=root.localToWorldMatrix.transpose.MultiplyVector(normal).normalized;
+                var inRoot=root.localToWorldMatrix.transpose.MultiplyVector(normal);
+                localNormal=inRoot/inRoot.magnitude;
             }
         }
         return !float.IsInfinity(nearest);

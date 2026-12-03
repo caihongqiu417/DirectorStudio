@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
-    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Face, Contact, Prop }
+    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Face, Contact, Prop, Wear }
     sealed class Grip
     {
         internal Track type;
@@ -20,6 +20,8 @@ public sealed partial class DirectorWorkbench
     int FrameAt(float x)=>Mathf.Clamp(Mathf.FloorToInt((x-m_TrackArea.x)/m_TrackArea.width*P.duration),0,Last);
     void Timeline()
     {
+        // 时间线接管指针时先退出未确认的试戴，避免随后又用旧区间渲染或写回。
+        if(heldDraft!=null&&GUI.enabled&&Down(m_Time))CloseSurfaceGrip();
         Surface(m_Time);Fill(new Rect(m_Time.x,m_Time.y,m_Time.width,1),DirectorWorkbenchSkin.Line);
         var top=new Rect(m_Time.x+9,m_Time.y+5,m_Time.width-18,29);
         if(B(new Rect(top.x,top.y,42,top.height),"回首"))m_App.Seek(0);
@@ -31,10 +33,13 @@ public sealed partial class DirectorWorkbench
         int labelWidth=64;float ry=top.yMax+5;
         m_TrackArea=new Rect(m_Time.x+labelWidth,ry,m_Time.width-labelWidth-9,m_Time.yMax-ry-5);
         var a=Actor??P.actors.FirstOrDefault();
-        int rowCount=7,faceRow=-1,contactRow=-1,propRow=-1;
+        int rowCount=7,faceRow=-1,contactRow=-1,propRow=-1,wearRow=-1;
         if(a!=null&&(a.face.Count>0||m_View==View.Cast&&m_Tab=="表情"))faceRow=rowCount++;
         if(m_Tab=="接触"||(P.contacts?.Count??0)>0||(P.handoffs?.Count??0)>0)contactRow=rowCount++;
-        if(m_View==View.Prop&&Prop!=null){propRow=rowCount;rowCount++;}
+        if(m_View==View.Prop&&Prop!=null){
+            propRow=rowCount++;
+            if(Prop.wear!=null && Prop.wear.Count>0)wearRow=rowCount++;
+        }
         float line=Mathf.Min(28,(m_TrackArea.height-21)/rowCount);
         m_TrackControl=GUIUtility.GetControlID(158814,FocusType.Passive);
         Text(new Rect(m_Time.x+7,ry,labelWidth-6,19),"场次帧",m_Skin.Small);
@@ -49,7 +54,8 @@ public sealed partial class DirectorWorkbench
         for(int i=0;i<rowCount;i++){
             var lane=new Rect(m_TrackArea.x,ry+21+i*line,m_TrackArea.width,line-2);
             Fill(lane,i%2==0?DirectorWorkbenchSkin.Well:DirectorWorkbenchSkin.Background);
-            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==propRow?"物件动效":i==faceRow?"表情":i==contactRow?"接触":names[i],m_Skin.Small);
+            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==wearRow?"持握穿戴":i==propRow?"物件动效":i==faceRow?"表情":i==contactRow?"接触":names[i],m_Skin.Small);
+            if(i==wearRow){WearLane(lane,Prop);continue;}
             if(i==propRow){PropMotionLane(lane,Prop);if(GUI.enabled&&Down(lane)){m_Grip=new Grip{type=Track.Ruler};m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}continue;}
             if(i==6)DrawPoseLane(lane,a);
             if(i==contactRow)DrawContactLane(lane,a);
@@ -113,6 +119,37 @@ public sealed partial class DirectorWorkbench
     }
     static bool Down(Rect r)=>Event.current.type==EventType.MouseDown&&Event.current.button==0&&r.Contains(Event.current.mousePosition);
     void Capture(){GUIUtility.hotControl=m_TrackControl;Event.current.Use();}
+    void WearLane(Rect lane,StageProp prop)
+    {
+        foreach(var cue in prop.wear){
+            var bar=Bar(lane,cue.start,cue.end+1);
+            var actor=P.actors.Find(a=>a.id==cue.actor);
+            Segment(bar,(actor?.name??"演员缺失")+" · "+JointName(cue.joint),cue.id==wearKey?DirectorWorkbenchSkin.Active:MoveColor);
+            bool trim=bar.width>=22;
+            if(trim){
+                Fill(new Rect(bar.x,bar.y,2,bar.height),DirectorWorkbenchSkin.Accent);
+                Fill(new Rect(bar.xMax-2,bar.y,2,bar.height),DirectorWorkbenchSkin.Accent);
+            }
+            if(!GUI.enabled || !Down(bar))continue;
+            float x=Event.current.mousePosition.x;
+            wearPanel=true;wearKey=cue.id;m_Drafts.Clear();
+            int first=0,last=Last;
+            var blocking=prop.wear.AsEnumerable();
+            if(cue.surfaceGrip)blocking=blocking.Concat(m_App.GripsOnOtherProps(prop,cue.actor,cue.joint));
+            foreach(var other in blocking){
+                if(other.end<cue.start)first=Mathf.Max(first,other.end+1);
+                if(other.start>cue.end)last=Mathf.Min(last,other.start-1);
+            }
+            if(trim && x<=bar.x+5){
+                m_App.Seek(cue.start);SetGrip(Track.Wear,cue.start,first,cue.end,f=>cue.start=f);
+            }else if(trim && x>=bar.xMax-5){
+                m_App.Seek(cue.end);SetGrip(Track.Wear,cue.end,cue.start,last,f=>cue.end=f);
+            }else{
+                int length=cue.end-cue.start;
+                m_App.Seek(cue.start);SetGrip(Track.Wear,cue.start,first,last-length,f=>{cue.start=f;cue.end=f+length;});
+            }
+        }
+    }
     void SetGrip(Track type,int origin,int lo,int hi,Action<int> setter)
     {
         m_Grip=new Grip{type=type,origin=origin,current=origin,low=lo,high=Mathf.Max(lo,hi),mouse=Event.current.mousePosition.x,write=setter};Capture();

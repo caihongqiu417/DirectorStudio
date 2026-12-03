@@ -72,7 +72,7 @@ public sealed partial class StagePlayback
         }
         foreach(var item in activeTransfers.Values)Carry(frame,item,exchanges[item],propRoot(item.prop),project.props.Find(p=>p.id==item.prop));
         // 接触与递交可能改变了持物手的姿势。递交中的那件道具由 Carry 独占。
-        PlaceWearables(project,frame,propRoot);
+        PlaceWearables(project,frame,propRoot,true);
         // 同一只手有后设约束时，面板仍报告最终掌心与先前目标间的真实误差。
         if(project.contacts!=null)foreach(var cue in project.contacts)
             if(contactsNow.TryGetValue(cue.id,out var state) && state.hasPoint && Arm(cue.actor,cue.hand,out var arm)){

@@ -26,11 +26,20 @@ internal static class MotionBvhMedia
     struct Stamp{internal long length,modified;}
     static readonly Dictionary<string,Stamp> verified=new Dictionary<string,Stamp>(StringComparer.OrdinalIgnoreCase);
     static string Cache=>Path.Combine(UnityEngine.Application.persistentDataPath,"动作缓存");
-    internal static bool IsReference(string key)=>key!=null&&key.StartsWith("bvh:",StringComparison.Ordinal);
+    internal static bool IsReference(string key)
+    {
+        // 源模型也可以把片段命名为 bvh:招手。只有完整内容哈希才引用工程外部动作。
+        if(key==null || key.Length!=68 || !key.StartsWith("bvh:",StringComparison.Ordinal))return false;
+        for(int i=4;i<key.Length;i++){
+            char c=key[i];
+            if(!(c>='0' && c<='9') && !(c>='a' && c<='f'))return false;
+        }
+        return true;
+    }
     internal static ProjectMotion Settings(DirectorProject p,string key)=>p?.importedMotions?.Find(m=>m.asset==key);
     internal static string Relative(string key)
     {
-        if(!IsReference(key)||key.Length!=68||key.Skip(4).Any(c=>!(c>='0'&&c<='9')&&!(c>='a'&&c<='f')))
+        if(!IsReference(key))
             throw new InvalidDataException("BVH 动作引用需要有效的 SHA-256。");
         return "Motions/"+key.Substring(4)+".bvh";
     }

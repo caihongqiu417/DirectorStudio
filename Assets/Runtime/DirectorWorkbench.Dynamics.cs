@@ -36,9 +36,17 @@ public sealed partial class DirectorWorkbench
     static void Segment(Vector2 a,Vector2 b,float width,Color color)
     {
         if(Event.current.type!=EventType.Repaint)return;
-        var d=b-a;var transform=GUI.matrix;
-        GUI.matrix=transform*Matrix4x4.TRS(a,Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg),Vector3.one);
-        Fill(new Rect(0,-width*.5f,d.magnitude,width),color);GUI.matrix=transform;
+        // 保留当前滚动面板的裁切原点和系统 DPI。直接旋转 GUI.matrix 会把线移出属性面板。
+        var delta=b-a;
+        if(Mathf.Abs(delta.y)<.5f){Fill(new Rect(Mathf.Min(a.x,b.x),a.y-width*.5f,Mathf.Max(width,Mathf.Abs(delta.x)),width),color);return;}
+        if(Mathf.Abs(delta.x)<.5f){Fill(new Rect(a.x-width*.5f,Mathf.Min(a.y,b.y),width,Mathf.Max(width,Mathf.Abs(delta.y))),color);return;}
+        int steps=Mathf.CeilToInt(Mathf.Max(Mathf.Abs(delta.x),Mathf.Abs(delta.y))/2f);
+        var step=delta/steps;
+        for(int i=0;i<steps;i++){
+            var p=a+i*step;
+            Fill(new Rect(Mathf.Min(p.x,p.x+step.x)-width*.5f,Mathf.Min(p.y,p.y+step.y)-width*.5f,
+                Mathf.Abs(step.x)+width,Mathf.Abs(step.y)+width),color);
+        }
     }
     void MotionDisplay(DirectorDeskColumn c,CastActor actor)
     {

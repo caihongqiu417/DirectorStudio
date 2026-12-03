@@ -15,6 +15,7 @@ public sealed partial class DirectorWorkbench
     static string JointName(string id)=>PoseLabels.TryGetValue(id??"",out var name)?name:id;
     void SelectPose(CastActor actor,ActorPoseKey key)
     {
+        if(m_PoseId!=key.id)timingPoseId=null;
         Select(View.Cast,actor.id);m_Tab="姿势";m_PoseId=key.id;
         m_PoseJoint=key.joints!=null && key.joints.Count>0?key.joints[0].joint:"Spine";m_Drafts.Clear();
     }
@@ -37,6 +38,7 @@ public sealed partial class DirectorWorkbench
             }
         }
         var q=actor.poses.Find(x=>x.id==m_PoseId);if(q==null)return;
+        if(JointTimingInspector(c,q))return;
         Str(c,"poseName","姿势名",q.name);var r=c.Row(44);
         Int(Part(r,0,2),"poseStart","开始帧",q.start);Num(Part(r,1,2),"poseWeight","峰值权重 0–1",q.weight);
         r=c.Row(44);Int(Part(r,0,3),"poseIn","淡入帧",q.fadeIn);Int(Part(r,1,3),"poseHold","保持帧",q.hold);Int(Part(r,2,3),"poseOut","淡出帧",q.fadeOut);
@@ -48,7 +50,7 @@ public sealed partial class DirectorWorkbench
         Vector(c,"poseAngle","局部转角（度）",joint?.degrees??Vector3.zero);
         Apply(c,"应用姿势与关节",()=>{
             q.name=S("poseName",q.name);q.start=I("poseStart",q.start,0,Last);q.weight=F("poseWeight",q.weight,0,1);
-            int availableFrames=Last-q.start+1;
+            int availableFrames=Mathf.Max(1,Last-q.start+1-q.LastJointDelay);
             q.fadeIn=Mathf.Min(availableFrames-1,I("poseIn",q.fadeIn,0,Last));
             q.hold=Mathf.Min(availableFrames-q.fadeIn,I("poseHold",q.hold,1,Last+1));
             q.fadeOut=Mathf.Min(availableFrames-q.fadeIn-q.hold,I("poseOut",q.fadeOut,0,Last));

@@ -164,7 +164,12 @@ public sealed partial class DirectorWorkbench
                 if(B(c.Row(26),"位置缓入缓出　"+(k.ease?"已开":"已关"),k.ease))Commit("已切换插值",()=>k.ease=!k.ease);
                 if(B(c.Row(26),"移除所选路点"))Commit("已移除路点",()=>{a.path.Remove(k);m_Move=-1;});
             }
-        }else if(m_Tab=="表演")ActionInspector(c,a);else if(m_Tab=="姿势"){JointShapeInspector(c,a);SecondaryInspector(c,a);PoseInspector(c,a);}else if(m_Tab=="接触")ContactsInspector(c,a);else FaceInspector(c,a);
+        }else if(m_Tab=="表演")ActionInspector(c,a);
+        else if(m_Tab=="姿势"){
+            var timed=a.poses?.Find(p=>p.id==timingPoseId && p.id==m_PoseId);
+            if(timed!=null)JointTimingInspector(c,timed);
+            else{JointShapeInspector(c,a);SecondaryInspector(c,a);PoseInspector(c,a);}
+        }else if(m_Tab=="接触")ContactsInspector(c,a);else FaceInspector(c,a);
         if(B(c.Row(26),"移除演员")){Commit("已移除演员",()=>{P.actors.Remove(a);foreach(var s in P.shots)if(s.target==a.id)s.target="";
             foreach(var d in P.dialogue)if(d.actor==a.id)d.actor="";foreach(var other in P.actors)foreach(var f in other.face)if(f.lookAt==a.id)f.lookAt="";});Select(View.Project);}
     }
@@ -311,6 +316,8 @@ public sealed partial class DirectorWorkbench
     }
     void PropInspector(DirectorDeskColumn c,StageProp p)
     {
+        SurfaceGripInspector(c,p);
+        if(heldProp==p)return;
         PropVisibilityInspector(c,p);
         EnsembleInspector(c,p);
         WearInspector(c,p);

@@ -46,6 +46,7 @@ internal sealed class ImportedActorRig
 {
     readonly Dictionary<string,Transform> paths=new Dictionary<string,Transform>();
     readonly Dictionary<string,string> guesses=new Dictionary<string,string>();
+    readonly Dictionary<string,Transform> vrmBones;
     readonly ImportedActorSettings settings;
     internal readonly string[] bonePaths,shapeNames,clips;
     internal readonly List<string> faceControls=new List<string>();
@@ -53,7 +54,11 @@ internal sealed class ImportedActorRig
     internal ImportedActorRig(ImportedCastInstance item,ImportedActorSettings config)
     {
         settings=config;shapeNames=item.BlendShapeNames;clips=Array.ConvertAll(item.Clips,x=>x.name);
-        foreach(var bone in item.Bones){
+        vrmBones=item.humanDigits;
+        // VRM 用节点序号声明人体关节。某些父关节本身没有蒙皮权重，仍能驱动子关节。
+        IEnumerable<Transform> bones=item.Bones;
+        if(vrmBones!=null)bones=bones.Concat(vrmBones.Values).Distinct();
+        foreach(var bone in bones){
             string path=PathOf(item.Root.transform,bone);paths[path]=bone;
             string name=Normalize(bone.name);
             if(!guesses.ContainsKey(name))guesses.Add(name,path);else guesses[name]=null;
@@ -100,6 +105,10 @@ internal sealed class ImportedActorRig
     {
         string requested=ImportedActorSettings.Get(settings.joints,role);
         if(!string.IsNullOrEmpty(requested))return paths.TryGetValue(requested,out var explicitBone)?explicitBone:null;
+        // 手工绑定优先；缺少作者声明的节点时，再按常见节点名查找。
+        string vrmRole=role=="Pelvis"?"hips":role.Replace("Forearm","LowerArm").Replace("Thigh","UpperLeg").Replace("Shin","LowerLeg");
+        var declared=VrmBone(vrmRole);
+        if(declared!=null)return declared;
         var candidates=new List<string>{role};candidates.AddRange(aliases);
         if(role=="Pelvis")candidates.Add("hips");
         if(role=="Chest")candidates.Add("Spine1");
@@ -119,6 +128,7 @@ internal sealed class ImportedActorRig
         return null;
     }
     public string PathFor(Transform t)=>t==null?"":paths.FirstOrDefault(p=>p.Value==t).Key??"";
+    internal Transform VrmBone(string role)=>vrmBones!=null && vrmBones.TryGetValue(role,out var bone)?bone:null;
     public string Fallback(float speed){
         string selected=speed>2.3f?settings.run:speed>.04f?settings.walk:settings.idle;
         string[] tokens=speed>2.3f?new[]{"run","running"}:speed>.04f?new[]{"walk","walking"}:new[]{"idle","stand"};

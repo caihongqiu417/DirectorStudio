@@ -3,10 +3,20 @@ using System.Collections.Generic;
 using UnityEngine;
 
 [Serializable]
+public class PoseWeightPoint
+{
+    public float time,weight;
+    public bool linear;
+    public PoseWeightPoint(float time,float weight){this.time=time;this.weight=weight;}
+}
+
+[Serializable]
 public class JointOffset
 {
     public string joint="Spine";
     public Vector3 degrees;
+    public int delayFrames;
+    public List<PoseWeightPoint> curve;
 }
 
 [Serializable]
@@ -16,9 +26,45 @@ public class ActorPoseKey
     public int start,fadeIn=4,hold=12,fadeOut=5;
     public float weight=1;
     public List<JointOffset> joints=new List<JointOffset>();
-    public int Length => Mathf.Max(0,fadeIn)+Mathf.Max(1,hold)+Mathf.Max(0,fadeOut);
+    public int EnvelopeFrames => Mathf.Max(0,fadeIn)+Mathf.Max(1,hold)+Mathf.Max(0,fadeOut);
+    public int LastJointDelay {
+        get {
+            int delay=0;
+            if(joints!=null)foreach(var j in joints)delay=Mathf.Max(delay,j.delayFrames);
+            return delay;
+        }
+    }
+    public int Length => EnvelopeFrames+LastJointDelay;
     public float WeightAt(int frame)
         =>Envelope(frame-start,fadeIn,hold,fadeOut,weight);
+    public float JointWeight(JointOffset joint,int frame)
+    {
+        int local=frame-start-Mathf.Max(0,joint.delayFrames);
+        if(local<0 || local>=EnvelopeFrames)return 0;
+        if(joint.curve==null || joint.curve.Count==0)return Envelope(local,fadeIn,hold,fadeOut,weight);
+        float t=local/(float)Mathf.Max(1,EnvelopeFrames-1);
+        var previous=joint.curve[0];
+        foreach(var p in joint.curve){
+            if(t<=p.time){
+                float u=Mathf.InverseLerp(previous.time,p.time,t);
+                if(!p.linear)u=Mathf.SmoothStep(0,1,u);
+                return Mathf.Clamp01(weight)*Mathf.Lerp(previous.weight,p.weight,u);
+            }
+            previous=p;
+        }
+        return Mathf.Clamp01(weight)*previous.weight;
+    }
+    public List<PoseWeightPoint> CopyEnvelope()
+    {
+        var points=new List<PoseWeightPoint>();
+        void Add(int frame){
+            float time=frame/(float)Mathf.Max(1,EnvelopeFrames-1);
+            if(points.Count==0 || points[points.Count-1].time!=time)
+                points.Add(new PoseWeightPoint(time,Envelope(frame,fadeIn,hold,fadeOut,1)));
+        }
+        Add(0);Add(fadeIn);Add(fadeIn+hold-1);Add(EnvelopeFrames-1);
+        return points;
+    }
     public static float Envelope(int t,int fadeIn,int hold,int fadeOut,float weight)
     {
         int into=Mathf.Max(0,fadeIn),stay=Mathf.Max(1,hold);
@@ -72,7 +118,12 @@ public sealed partial class ActorPoseRig
             Map(s+"Shin",v+"LowerLeg","lowerleg."+k,"lowerleg01."+k);
             if(joints.TryGetValue(s+"UpperArm",out var upper) && joints.TryGetValue(s+"Forearm",out var lower) && joints.TryGetValue(s+"Hand",out var hand) &&
                 lower.bone!=upper.bone && hand.bone!=lower.bone && lower.bone.IsChildOf(upper.bone) && hand.bone.IsChildOf(lower.bone)){
-                Transform finger=null,index=null,little=null;
+                // 人工可以把手腕改绑到别处，掌面仅使用当前手腕下的指根。
+                Transform Proximal(string digit){
+                    var bone=imported?.VrmBone(s+digit+"Proximal");
+                    return bone!=null && bone.IsChildOf(hand.bone)?bone:null;
+                }
+                Transform finger=Proximal("Middle"),index=Proximal("Index"),little=Proximal("Little");
                 foreach(var b in hand.bone.GetComponentsInChildren<Transform>(true)){
                     var label=b.name.ToLowerInvariant();
                     if(finger==null && (label.Contains("middle1") || label.Contains("middleproximal") || label.StartsWith("finger3-1") || label.EndsWith("middle01")))finger=b;
@@ -95,9 +146,10 @@ public sealed partial class ActorPoseRig
         sampled=true;
         if(poses==null)return;
         foreach(var key in poses){
-            float weight=key.WeightAt(frame);
-            if(weight<=0 || key.joints==null)continue;
+            if(key.joints==null || frame<key.start || frame>=key.start+key.Length)continue;
             foreach(var offset in key.joints)if(joints.TryGetValue(offset.joint??"",out var j)){
+                float weight=key.JointWeight(offset,frame);
+                if(weight==0)continue;
                 var delta=Quaternion.SlerpUnclamped(Quaternion.identity,Quaternion.Euler(offset.degrees),weight);
                 j.bone.localRotation=j.bone.localRotation*j.axis*delta*Quaternion.Inverse(j.axis);
             }

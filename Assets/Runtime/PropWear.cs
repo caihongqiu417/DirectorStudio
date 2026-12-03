@@ -9,8 +9,16 @@ public sealed class PropWear
     public string id="",actor="",joint="Chest";
     public int start,end;
     public Vector3 offset,rotation;
+    // 只有导演显式创建表面持握时启用。点、外法线和切向取道具局部坐标。
+    public bool surfaceGrip;
+    public Vector3 gripPoint,gripNormal=Vector3.up,gripTangent=Vector3.forward;
+    public float palmGap=.002f,gripRoll,gripWeight=1;
+    public string gripPose="Keep";
 
     public bool Contains(int frame)=>frame>=start && frame<=end;
+    internal static bool Finite(float x)=>!float.IsNaN(x)&&!float.IsInfinity(x);
+    internal static bool ValidFrame(Vector3 normal,Vector3 tangent)=>Finite(normal.sqrMagnitude)&&Finite(tangent.sqrMagnitude)&&
+        normal.sqrMagnitude>1e-10f && tangent.sqrMagnitude>1e-10f && Vector3.Cross(normal.normalized,tangent.normalized).sqrMagnitude>1e-5f;
 
     internal static PropWear At(StageProp prop,int frame)
     {
@@ -38,11 +46,14 @@ public sealed partial class StagePlayback
 
     internal bool HandoffControls(string prop)=>activeTransfers.ContainsKey(prop);
 
-    void PlaceWearables(DirectorProject project,int frame,Func<string,Transform> roots)
+    void PlaceWearables(DirectorProject project,int frame,Func<string,Transform> roots,bool final=false)
     {
+        if(!final)BeginSurfaceWear(project,frame);
         foreach(var prop in project.props){
             var cue=PropWear.At(prop,frame);
-            if(cue==null || HandoffControls(prop.id) || !TryWearAnchor(cue.actor,cue.joint,out var anchor))continue;
+            if(cue==null)continue;
+            if(cue.surfaceGrip){PlaceSurfaceWear(prop,cue,roots(prop.id),frame,final);continue;}
+            if(HandoffControls(prop.id) || !TryWearAnchor(cue.actor,cue.joint,out var anchor))continue;
             var root=roots(prop.id);
             if(root!=null)root.SetPositionAndRotation(anchor.position+anchor.rotation*cue.offset,
                                                       anchor.rotation*Quaternion.Euler(cue.rotation));
