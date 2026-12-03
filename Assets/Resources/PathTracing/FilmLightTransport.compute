@@ -4,7 +4,7 @@
 // CPU 上传求值后的世界空间三角形。顶点和法线的 w 分量合起来是一组 UV。
 struct Tri { float4 a, b, c, na, nb, nc, meta; };
 struct Node { float3 lo; int left; float3 hi; int count; };
-struct Mat { float4 baseColor, emission, surface, maps, uv, extra, wrap; };
+struct Mat { float4 baseColor, emission, surface, maps, uv, extra, wrap, skin; };
 struct LightData { float4 posType, colorPower, dirRange; };
 
 StructuredBuffer<Tri> _Triangles;
@@ -412,35 +412,56 @@ float PowerWeight(float p,float other)
 
 //---------- 灯、天空和多次反弹 ----------
 
-float3 DirectLights(float3 p,Surface s,float3 v,inout uint rng)
+bool LampAt(LightData lamp,float3 p,float2 xi,out float3 l,out float limit,out float weight)
 {
-    float3 total=0;
-    [loop] for (int i=0;i<_LightCount;i++)
-    {
-        LightData lamp=_Lights[i];
-        float3 l; float limit=FAR_T, weight=1;
+        l=0;limit=FAR_T;weight=1;
         if (lamp.posType.w<.5)
         {
-            l=Cone(Next2(rng),normalize(lamp.dirRange.xyz),cos(clamp(lamp.dirRange.w,0.0,1.57)));
+            l=Cone(xi,normalize(lamp.dirRange.xyz),cos(clamp(lamp.dirRange.w,0.0,1.57)));
         }
         else
         {
             float3 toLamp=lamp.posType.xyz-p;
             float d2=dot(toLamp,toLamp);
-            if (d2<1e-8) continue;
+            if (d2<1e-8) return false;
             float distance=sqrt(d2), radius=clamp(lamp.dirRange.w,0.0,distance*.999);
             float k=radius*radius/d2;
             float cosLimit=sqrt(saturate(1-k));
-            l=Cone(Next2(rng),toLamp/distance,cosLimit);
+            l=Cone(xi,toLamp/distance,cosLimit);
             // 采样球灯张开的立体角。半径趋零时退化为强度 / 距离平方。
             weight=2/(d2*(1+cosLimit));
             float along=dot(l,toLamp);
             limit=along-sqrt(max(0.0,radius*radius-dot(cross(toLamp,l),cross(toLamp,l))))-OffsetDistance(p);
         }
-        float ignored;
-        float3 response=Evaluate(s,v,l,ignored);
-        if (any(response>0) && Visible(p,s.geometric,l,limit,rng))
-            total+=response*lamp.colorPower.rgb*(lamp.colorPower.w*weight);
+        return true;
+}
+
+#include "FilmSkinDiffusion.cginc"
+
+float3 DirectLights(float3 p,Surface s,float3 v,int material,inout uint rng)
+{
+    float3 total=0;float4 skin=_Materials[material].skin;
+    bool diffuseSkin=skin.w>0 && _LightCount>0;
+    SkinFootprint red,green,blue;
+    if(diffuseSkin){
+        float3 samples;samples.x=Next(rng);samples.y=Next(rng);samples.z=Next(rng);
+        red=SkinArea(p,s,material,skin.r,samples,rng);
+        green=SkinArea(p,s,material,skin.g,samples,rng);
+        blue=SkinArea(p,s,material,skin.b,samples,rng);
+    }
+    [loop] for(int i=0;i<_LightCount;i++){
+        LightData lamp=_Lights[i];float2 xi=Next2(rng);float3 l;float limit,weight;
+        if(!LampAt(lamp,p,xi,l,limit,weight))continue;
+        float ignored;float3 response=Evaluate(s,v,l,ignored);
+        bool lit=any(response>0) && Visible(p,s.geometric,l,limit,rng);
+        float3 direct=lit?response*weight:0;
+        if(diffuseSkin){
+            float3 incoming=float3(SkinLamp(red,lamp,xi,rng),SkinLamp(green,lamp,xi,rng),SkinLamp(blue,lamp,xi,rng));
+            float3 local=lit?DiffuseTerm(s,v,l)*weight:0;
+            float3 diffuse=(1-s.f0)*(1-s.metal)*s.color*incoming/PI;
+            direct=max(0,direct-local*skin.w)+diffuse*skin.w;
+        }
+        total+=direct*lamp.colorPower.rgb*lamp.colorPower.w;
     }
     return total;
 }
@@ -476,7 +497,7 @@ float3 Integrate(float3 ro,float3 rd,inout uint rng)
         float3 p=ro+rd*t,v=-rd;
         Surface s=ReadSurface(id,w,p,rd);
         if(((int)_Materials[(int)_Triangles[id].meta.x].surface.w & 64)!=0){radiance+=throughput*s.color;break;}
-        radiance+=throughput*(s.emission+DirectLights(p,s,v,rng));
+        radiance+=throughput*(s.emission+DirectLights(p,s,v,(int)_Triangles[id].meta.x,rng));
 
         float3 nextDir;
         if (s.water)

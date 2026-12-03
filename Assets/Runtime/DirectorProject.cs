@@ -79,10 +79,13 @@ public class CastActor
     public bool motionMatching;
     public List<MoveKey> path = new List<MoveKey>();
     public List<ActionCue> actions = new List<ActionCue>();
+    public List<ActorChannelBinding> lipMap=new List<ActorChannelBinding>();
     public List<FaceKey> face = new List<FaceKey>();
     public List<ActorPoseKey> poses = new List<ActorPoseKey>();
     public List<SecondaryChain> secondary=new List<SecondaryChain>();
     public ActorPortraitSettings portrait;
+    public string partSource;
+    public List<int> hiddenParts=new List<int>();
 }
 
 [Serializable]
@@ -139,6 +142,8 @@ public class CameraKey
 public class DialogueCue
 {
     public string id = "", actor = "", text = "", audio = "";
+    public DialogueLipTrack lips;
+    public string audioCredit="";
     public int start, length = 48;
 }
 
@@ -161,9 +166,12 @@ public class StageProp
     public Vector3 position, rotation, scale = Vector3.one;
     public bool terrainFollow;
     public List<PropFinish> finishes=new List<PropFinish>();
+    public List<PropSocket> sockets=new List<PropSocket>();
     public List<PropTransformKey> motion=new List<PropTransformKey>();
     public PropPhysicsSettings physics;
     public PropPhysicsBake bake;
+    public ClothSettings cloth;
+    public ClothBake clothBake;
 }
 
 [Serializable]

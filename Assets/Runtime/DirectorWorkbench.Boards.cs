@@ -60,16 +60,18 @@ public sealed partial class DirectorWorkbench
         else{Section(controls,"绑定机位");Text(controls.Row(100),"先在片场选好镜头与帧，再导入图像。单张图的尺度由机位、焦距与地面高度共同确定。",m_BoardWrap);}
         m_BoardControlH=controls.Y+10;GUI.EndScrollView();
     }
-    void DrawBoardPhoto(Rect area,ConceptBoard b)
+    void ReadBoardImage(ConceptBoard b)
     {
         if(m_BoardImageKey!=b.image){
             ClearBoardImage();m_BoardImageKey=b.image;
             try{
-                m_BoardImage=new Texture2D(2,2,TextureFormat.RGBA32,false);
-                if(!ImageConversion.LoadImage(m_BoardImage,File.ReadAllBytes(LookReferences.Resolve(b.image,m_App.ProjectPath)),true))
-                    throw new InvalidDataException("PNG 无法解码。");
+                m_BoardImage=Animatic.Read(b,m_App.ProjectPath);
             }catch(Exception e){if(m_BoardImage)Destroy(m_BoardImage);m_BoardImage=null;m_BoardNote=e.Message;}
         }
+    }
+    void DrawBoardPhoto(Rect area,ConceptBoard b)
+    {
+        ReadBoardImage(b);
         var gate=ConceptBoard.Fit(area,(float)b.canvasWidth/b.canvasHeight);
         var image=ConceptBoard.Fit(gate,(float)b.imageWidth/b.imageHeight);
         Fill(gate,Color.black);
@@ -114,6 +116,7 @@ public sealed partial class DirectorWorkbench
     }
     void BoardControls(DirectorDeskColumn c,ConceptBoard b)
     {
+        BoardTiming(c,b);
         Section(c,"拍摄标定");var shot=P.shots.Find(s=>s.id==b.shot);
         Small(c,(shot?.name??"已移除镜头")+"    /    "+b.frame+" f");
         Small(c,b.canvasWidth+" × "+b.canvasHeight+"    /    "+b.focal.ToString("0.#")+" mm");

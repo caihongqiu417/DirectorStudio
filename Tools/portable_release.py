@@ -41,7 +41,19 @@ with ZipFile(temporary) as archive:
                  'DirectorStudio_Data/StreamingAssets/ModelConversion/DirectorModel.exe',
                  'DirectorStudio_Data/StreamingAssets/Studio/Softboxes.hdr',
                  'DirectorStudio_Data/StreamingAssets/Examples/SoftboxTurntable.director',
-                 'DirectorStudio_Data/StreamingAssets/Examples/Previews/RidgeWalk.jpg']:
+                 'DirectorStudio_Data/StreamingAssets/Examples/Previews/RidgeWalk.jpg',
+                 'DirectorStudio_Data/StreamingAssets/Examples/ElliePerformance.director',
+                 'DirectorStudio_Data/StreamingAssets/Examples/Previews/ElliePerformance.jpg',
+                 'DirectorStudio_Data/StreamingAssets/Licenses/ElliePerformance.txt',
+                 'DirectorStudio_Data/StreamingAssets/Examples/MandarinLipStudy.director',
+                 'DirectorStudio_Data/StreamingAssets/Examples/Media/MandarinThanks.wav',
+                 'DirectorStudio_Data/StreamingAssets/Examples/Media/MandarinGoodbye.wav',
+                 'DirectorStudio_Data/StreamingAssets/Examples/Previews/MandarinLipStudy.jpg',
+                 'DirectorStudio_Data/StreamingAssets/Licenses/MandarinLipStudy.txt',
+                 'DirectorStudio_Data/StreamingAssets/Examples/ClothStudy.director',
+                 'DirectorStudio_Data/StreamingAssets/Examples/Previews/ClothStudy.jpg',
+                 'DirectorStudio_Data/StreamingAssets/LipSync/LICENSE.md',
+                 'DirectorStudio_Data/StreamingAssets/LipSync/rhubarb.exe']:
         archive.getinfo(path)
 os.replace(temporary,zipfile)
 print(zipfile,zipfile.stat().st_size,'sha256',hashlib.file_digest(zipfile.open('rb'),'sha256').hexdigest(),flush=True)

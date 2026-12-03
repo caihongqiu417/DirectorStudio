@@ -10,6 +10,10 @@ public sealed class ConceptBoard
 {
     public string id="",name="",image="",shot="";
     public int frame,imageWidth,imageHeight,canvasWidth,canvasHeight;
+    public bool separateCut;
+    public int cut;
+    public float zoomIn=1,zoomOut=1;
+    public Vector2 pan;
     public float groundY, focal;
     public Vector2 sensor, lower, upper;
     public string gateFit="";

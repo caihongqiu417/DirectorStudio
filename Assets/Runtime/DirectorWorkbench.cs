@@ -11,7 +11,7 @@ using UnityEngine;
 public sealed partial class DirectorWorkbench : MonoBehaviour
 {
     enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps }
-    enum Place { None, Move, Actor, Prop }
+    enum Place { None, Move, Actor, Prop, Socket }
     enum Modal { None, Cast, New, Clip, Examples }
     DirectorApp m_App;
     DirectorProject m_ShownProject;
@@ -52,7 +52,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     static void Fill(Rect r,Color color) => DirectorWorkbenchSkin.Fill(r,color);
 
     void Awake(){m_App=GetComponent<DirectorApp>();}
-    void OnDestroy(){CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
+    void OnDestroy(){ClearSilhouette();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
     void Remember(string message){m_Hint=message;m_HintUntil=Time.unscaledTime+5;}
     void Select(View v,string id="",bool clear=true)
     {
@@ -102,6 +102,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
                 (m_View==View.Dialogue&&Cue==null)||(m_View==View.Prop&&Prop==null))m_View=View.Project;
         }
         if(m_Skin==null)m_Skin=new DirectorWorkbenchSkin();
+        if(P.boards.Count==0)storyboardView=0;
         LayoutDesk();var original=GUI.matrix;
         GUI.matrix=Matrix4x4.Scale(new Vector3(m_UIScale,m_UIScale,1));
         try{
@@ -122,6 +123,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
                     if(m_ShowTrace&&Event.current.type==EventType.Repaint)GUI.DrawTexture(m_Film,m_App.TracePreview,ScaleMode.ScaleToFit,false);
                     if(B(new Rect(m_Width-242,12,108,30),m_ShowTrace?"查看实时":"查看校样",m_ShowTrace))m_ShowTrace=!m_ShowTrace;
                 }
+                if(storyboardView!=0)ShowAnimatic(m_Film);
                 if(B(new Rect(m_Width-126,12,112,30),"返回工作台"))m_Bare=false;
                 return;
             }
@@ -173,6 +175,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
                 Select(View.Cast,a.id);m_Tab="走位";m_Move=-1;m_Action=-1;m_Face=-1;}
             Section(c,"道具  "+P.props.Count);
             if(B(c.Row(28),"＋ 导入道具模型"))m_App.PickProp(p=>Select(View.Prop,p.id));
+            if(B(c.Row(28),"＋ 旗布")){AddProp("ClothFlag","旗布");m_ClothPanel=true;}
             var props=c.Row();if(B(Part(props,0,3),"＋ 木箱"))AddProp("Crate","木箱");
             if(B(Part(props,1,3),"灯笼"))AddProp("Lantern","灯笼");if(B(Part(props,2,3),"小船"))AddProp("Boat","小船");
             if(m_App.ImportingModel && B(c.Row(27),"取消读取模型"))m_App.CancelModelImport();
@@ -185,6 +188,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         }else{
             Section(c,"镜头  "+P.shots.Count);
             if(B(c.Row(),"＋ 新增机位",false,P.shots.Count==0))AddShot();
+            ConversationControls(c);
             foreach(var s in P.shots.OrderBy(s=>s.start).ToArray())if(B(c.Row(32),s.start+" f　"+s.name,m_View==View.Shot&&Shot==s)){
                 Select(View.Shot,s.id);m_CamKey=-1;m_App.Seek(s.start);}
             Small(c,"镜头从切点持续到下一镜。");
@@ -213,8 +217,11 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         Fill(new Rect(m_Center.x,m_Film.y,m_Film.x-m_Center.x,m_Film.height),Color.black);
         Fill(new Rect(m_Film.xMax,m_Film.y,m_Center.xMax-m_Film.xMax,m_Film.height),Color.black);
         string msg=m_Place==Place.None?(Time.unscaledTime<m_HintUntil?m_Hint:m_App.Status):"在画面中的地面点击放置　·　Esc 取消";
+        if(m_Place==Place.Socket)msg=(m_MissedProp?"未点中，请重新点选表面 · ":"请点选当前道具的表面 · ")+m_PlacingSocket.id+"　·　Esc 取消";
         if(string.IsNullOrEmpty(msg))msg=P.actors.Count==0?"从左侧添加演员，在下方时间线安排第一镜。":"拖动时间尺回看当前场次。";
-        TraceTools(top);ModuleOverlay();TrailOverlay();
+        TraceTools(top);
+        if(P.boards.Count>0&&B(new Rect(top.xMax-320,top.y+5,103,28),storyboardView==0?"看动态分镜":storyboardView==1?"并看分镜 / 3D":"回到 3D",storyboardView>0))storyboardView=(storyboardView+1)%3;
+        if(storyboardView==0){ModuleOverlay();SilhouetteOverlay();TrailOverlay();}else ShowAnimatic(m_Film);
         if(P.actors.Count==0&&P.props.Count==0&&P.shots.Count==0 && !m_App.ImportingModel && !m_App.Tracing && !m_ShowTrace && m_View==View.Project){
             var row=new Rect(m_Film.center.x-205,m_Film.yMax-56,410,34);
             if(B(Part(row,0,3),"排第一场戏",false,true)){m_CastFamily="全部";m_Modal=Modal.Cast;}
@@ -225,8 +232,11 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         else if(m_ShowTrace)msg="当前帧路径追踪校样　·　"+m_App.TraceStatus;
         Text(new Rect(foot.x+8,foot.y,foot.width-108,foot.height),msg,m_Skin.Detail);
         CameraGuides(foot);
-        if(m_ShowTrace)return;
-        ViewportTerrain();ViewportCamera();ViewportActors();
+        if(storyboardView==2)boardWipe=GUI.HorizontalSlider(new Rect(foot.center.x-60,foot.y+8,120,18),boardWipe,.04f,.96f);
+        if(m_ShowTrace||storyboardView!=0)return;
+        ViewportTerrain();ViewportCamera();
+        if(m_Place==Place.Socket){ViewportSocket();return;}
+        ViewportActors();
         if(!GUI.enabled||m_Place==Place.None||Event.current.type!=EventType.MouseDown||
            Event.current.button!=0||!m_Film.Contains(Event.current.mousePosition)||Cam==null)return;
         var mouse=Event.current.mousePosition;

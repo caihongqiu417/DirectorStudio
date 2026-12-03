@@ -1,0 +1,7 @@
+普通话对白 · 口型校对｜示例素材与署名
+作品「临别」使用两段单独的普通话真人录音。原文件的 SWAC_SPEAK_NAME 为 Wei Gao，语区为 Pekin。© 2006 Wei Gao、Vion Nicolas / The Shtooka Project。录音日期 2006-10-29。许可 Creative Commons Attribution 2.0 France (CC BY 2.0 FR)。
+《Zh-xièxie.ogg》“谢谢”  https://commons.wikimedia.org/wiki/File:Zh-xi%C3%A8xie.ogg
+《Zh-zàijiàn.ogg》“再见”  https://commons.wikimedia.org/wiki/File:Zh-z%C3%A0iji%C3%A0n.ogg
+许可与条款 https://creativecommons.org/licenses/by/2.0/fr/  https://creativecommons.org/licenses/by/2.0/fr/legalcode
+加工：使用 FFmpeg 将原始 Ogg Vorbis 解码为 24 kHz 单声道 16-bit PCM WAV，保留整段，置于两个可编辑的对白条。作者、来源链接与许可亦写入 .director 及 WAV 标签。声音无 AI 克隆或合成。影片、示例的编辑或发行者不代表原作者；重用这些人声时保留录音署名和许可链接。
+演员使用客户端内置 Sakurada，pixiv 的 VRoid 样例角色 Sakurada Fumiriya 为 CC0。作者说明 https://vroid.pixiv.help/hc/en-us/articles/360014788554-Sakurada-Fumiriya 。接入记录见便携包「素材和组件来源/CAST-SOURCES.md」。缩略图在 Windows Player 用示例机位对真实演员拍摄。工程中的镜头、对白、口型段与权重均可另存修改。发行示例不含 Microsoft 系统语音。

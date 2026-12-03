@@ -14,7 +14,7 @@ internal sealed partial class TraceScene : IDisposable
     [StructLayout(LayoutKind.Sequential)]
     struct Node { public Vector3 lo; public int left; public Vector3 hi; public int count; }
     [StructLayout(LayoutKind.Sequential)]
-    struct Surface { public Vector4 color,emission,surface,maps,uv,extra,wrap; }
+    struct Surface { public Vector4 color,emission,surface,maps,uv,extra,wrap,skin; }
     [StructLayout(LayoutKind.Sequential)]
     struct VertexColors {public Color a,b,c;}
     [StructLayout(LayoutKind.Sequential)]
@@ -24,6 +24,8 @@ internal sealed partial class TraceScene : IDisposable
         public Renderer renderer;
         public Mesh mesh, baked;
         public StageRain rain;
+        public ClothMeshView cloth;
+        public int clothRevision;
         public int rainRevision;
         public Matrix4x4 transform;
         public int start,colorStart=-1;
@@ -101,7 +103,8 @@ internal sealed partial class TraceScene : IDisposable
         bool eye=F(m,"_SurfaceRole",0)==2 && F(m,"_EyeLayer",0)>.5f;
         if(eye)flags|=16;
         bool alphaBlend=glb&&F(m,"_GltfBlend",0)>.5f;if(alphaBlend)flags|=32;
-        if(glb&&F(m,"_GltfUnlit",0)>.5f)flags|=64;
+        Vector4 profile=ActorPortrait.Profile(m);
+        if(glb&&F(m,"_GltfUnlit",0)>.5f && profile.w<=0)flags|=64;
         float cutoff=F(m,"_Cutoff",0);
         if((m.renderQueue>=2450 || m.IsKeywordEnabled("_ALPHATEST_ON") || (cutoff>0 && (m.shader.name.Contains("Grass") || m.shader.name.Contains("Cast")))) && !water && !alphaBlend) flags|=2;
         if(F(m,"_Cull",2)==0)flags|=4;
@@ -109,7 +112,7 @@ internal sealed partial class TraceScene : IDisposable
         string map=m.HasProperty("_BaseMap")?"_BaseMap":"_MainTex";
         if(m.HasProperty(map)){scale=m.GetTextureScale(map);offset=m.GetTextureOffset(map);}
         float strength=F(m,"_MapStrength",1);
-        var s=new Surface {color=tint.linear,emission=glow.linear,
+        var s=new Surface {color=tint.linear,emission=glow.linear,skin=profile,
             surface=new Vector4(water?.1f:F(m,"_Roughness",1-F(m,"_Glossiness",.45f)),F(m,"_Metal",F(m,"_Metallic",0)),(flags&2)!=0?Mathf.Clamp01(cutoff):0,flags),
             maps=new Vector4(Index(colors,primary),Index(normals,strength>0?normal:null),Index(roughness,strength>0?rough:null),F(m,"_NormalStrength",F(m,"_BumpScale",1))),
             uv=new Vector4(scale.x,scale.y,offset.x,offset.y),
@@ -154,6 +157,7 @@ internal sealed partial class TraceScene : IDisposable
                 for(int j=0;j<corners.Count;j+=3)meshColors.Add(new VertexColors{a=rgba[corners[j]],b=rgba[corners[j+1]],c=rgba[corners[j+2]]});
             }
             p.rain=renderer.GetComponent<StageRain>();
+            p.cloth=renderer.GetComponent<ClothMeshView>();
             if(p.rain!=null)capturedRain=p.rain;
             if(skin!=null)p.baked=new Mesh();
             parts.Add(p);total+=ids.Count;
@@ -180,11 +184,12 @@ internal sealed partial class TraceScene : IDisposable
     void RefreshPart(Part p)
     {
         Mesh m=p.mesh;
-        if(p.baked!=null){((SkinnedMeshRenderer)p.renderer).BakeMesh(p.baked,false);m=p.baked;}
+        if(p.baked!=null){((SkinnedMeshRenderer)p.renderer).BakeMesh(p.baked,true);m=p.baked;}
         var transform=p.renderer.localToWorldMatrix;
         var normalMatrix=transform.inverse.transpose;
         p.transform=transform;m.GetVertices(p.verts);m.GetNormals(p.normals);
         if(p.rain!=null)p.rainRevision=p.rain.Revision;
+        if(p.cloth!=null)p.clothRevision=p.cloth.Revision;
         for(int i=0;i<p.verts.Count;i++)p.verts[i]=transform.MultiplyPoint3x4(p.verts[i]);
         for(int i=0;i<p.normals.Count;i++)p.normals[i]=normalMatrix.MultiplyVector(p.normals[i]).normalized;
         bool hasNormals=p.normals.Count==p.verts.Count, hasUv=p.uv.Length==p.verts.Count;
@@ -249,8 +254,9 @@ internal sealed partial class TraceScene : IDisposable
         foreach(var p in parts)
         {
             if(p.renderer==null||!p.renderer.enabled||!p.renderer.gameObject.activeInHierarchy)return false;
+            if(p.baked==null && p.renderer.GetComponent<MeshFilter>().sharedMesh!=p.mesh)return false;
             if(p.baked==null && p.transform==p.renderer.localToWorldMatrix &&
-                (p.rain==null || p.rain.Revision==p.rainRevision))continue;
+                (p.rain==null || p.rain.Revision==p.rainRevision) && (p.cloth==null || p.cloth.Revision==p.clothRevision))continue;
             RefreshPart(p);geometry.SetData(triangles,p.start,p.start,p.material.Length);changed=true;
         }
         if(changed)UpdateBounds();
@@ -288,7 +294,7 @@ internal sealed partial class TraceScene : IDisposable
             if(!sun&&l.type!=LightType.Point&&l.type!=LightType.Spot)continue;
             Color tint=l.color.linear;
             var studio=l.GetComponent<StudioLightSize>();
-            lamps.Add(new Lamp{pos=Pack(l.transform.position,sun?0:1),color=new Vector4(tint.r,tint.g,tint.b,l.intensity*(sun?3f:4f)),dir=Pack(-l.transform.forward,sun?.012f:(studio!=null?studio.radius:.09f))});
+            lamps.Add(new Lamp{pos=Pack(l.transform.position,sun?0:1),color=new Vector4(tint.r,tint.g,tint.b,(studio!=null?studio.intensity:l.intensity)*(sun?3f:4f)),dir=Pack(-l.transform.forward,sun?.012f:(studio!=null?studio.radius:.09f))});
         }
         lampBuffer?.Release();lampBuffer=Buffer(lamps.ToArray());s.SetBuffer(k,"_Lights",lampBuffer);s.SetInt("_LightCount",lamps.Count);
     }

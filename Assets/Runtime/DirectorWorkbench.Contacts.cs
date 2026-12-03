@@ -20,15 +20,15 @@ public sealed partial class DirectorWorkbench
     {
         Tabs(c,new[]{"手部接触","道具交接"},m_ContactMode,v=>{m_ContactMode=v;m_Drafts.Clear();});
         if(m_ContactMode=="道具交接"){TransferInspector(c,actor);return;}
-        var targets=P.props.Where(p=>PropSockets.For(p.asset).Any(s=>!s.join)).ToArray();
+        var targets=P.props.Where(p=>PropSockets.For(p).Any(s=>!s.join)).ToArray();
         var others=P.actors.Where(a=>a.id!=actor.id).ToArray();
         if(B(c.Row(28),"＋ 在当前帧扶住目标",false,true)){
-            if(targets.Length==0 && others.Length==0){Remember("先放置带台面或窗台接点的道具，或添加第二位演员。");return;}
+            if(targets.Length==0 && others.Length==0){Remember("可在道具的接点与拼装中点选手扶位置，或添加第二位演员。");return;}
             var key=new HandContactKey{id=DirectorProject.Id(),actor=actor.id,fadeIn=Math.Min(5,Frame)};
             key.start=Frame-key.fadeIn;key.hold=Math.Min(18,Last-Frame+1);key.fadeOut=Math.Min(5,Last-Frame-key.hold+1);
             key.actorTarget=targets.Length==0;
             if(key.actorTarget)key.target=others[0].id;
-            else{key.target=targets[0].id;key.socket=PropSockets.For(targets[0].asset).First(s=>!s.join).id;}
+            else{key.target=targets[0].id;key.socket=PropSockets.For(targets[0]).First(s=>!s.join).id;}
             Commit("已添加手部接触",()=>{if(P.contacts==null)P.contacts=new List<HandContactKey>();P.contacts.Add(key);});m_ContactId=key.id;
         }
         if(P.contacts==null)return;
@@ -41,16 +41,16 @@ public sealed partial class DirectorWorkbench
         Choose(c,"接触手",v1.hand,HandSides,HandTitle,h=>Commit("切换接触手",()=>v1.hand=h));
         if(others.Length>0 && targets.Length>0 && B(c.Row(25),v1.actorTarget?"目标类型 · 演员的手":"目标类型 · 道具接点")){
             Commit("切换接触目标类型",()=>{v1.actorTarget=!v1.actorTarget;v1.target=v1.actorTarget?others[0].id:targets[0].id;
-                if(!v1.actorTarget)v1.socket=PropSockets.For(targets[0].asset).First(s=>!s.join).id;});
+                if(!v1.actorTarget)v1.socket=PropSockets.For(targets[0]).First(s=>!s.join).id;});
         }
         if(v1.actorTarget){
             Choose(c,"目标演员",v1.target,others.Select(x=>x.id).ToArray(),ContactActorName,x=>Commit("修改目标演员",()=>v1.target=x));
             Choose(c,"目标手",v1.targetHand,HandSides,HandTitle,x=>Commit("修改目标手",()=>v1.targetHand=x));
         }else{
             Choose(c,"固定道具",v1.target,targets.Select(x=>x.id).ToArray(),ContactPropName,id=>Commit("修改接触道具",()=>{
-                v1.target=id;v1.socket=PropSockets.For(P.props.Find(x=>x.id==id).asset).First(s=>!s.join).id;}));
+                v1.target=id;v1.socket=PropSockets.For(P.props.Find(x=>x.id==id)).First(s=>!s.join).id;}));
             var prop=P.props.Find(x=>x.id==v1.target);
-            if(prop!=null){var sockets=PropSockets.For(prop.asset).Where(s=>!s.join).ToArray();
+            if(prop!=null){var sockets=PropSockets.For(prop).Where(s=>!s.join).ToArray();
                 Choose(c,"接点",v1.socket,sockets.Select(s=>s.id).ToArray(),id=>sockets.Where(s=>s.id==id).Select(s=>s.label).FirstOrDefault()??id,
                     id=>Commit("修改道具接点",()=>v1.socket=id));}
             if(B(c.Row(25),"掌心贴向表面",v1.orientToSurface))Commit("修改手掌朝向",()=>v1.orientToSurface=!v1.orientToSurface);

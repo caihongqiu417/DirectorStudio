@@ -34,10 +34,23 @@ def click(x,y):
     time.sleep(.08)
     win32api.mouse_event(win32con.MOUSEEVENTF_LEFTUP,0,0,0,0)
     time.sleep(.14)
+def drag(x,y,to_x,to_y):
+    focus()
+    points=[win32gui.ClientToScreen(hwnd,(int(x+(to_x-x)*i/12),int(y+(to_y-y)*i/12))) for i in range(13)]
+    if any(win32gui.GetAncestor(win32gui.WindowFromPoint(p),win32con.GA_ROOT)!=hwnd for p in points):
+        raise RuntimeError('拖动路径超出测试工作台。')
+    win32api.SetCursorPos(points[0]);win32api.mouse_event(win32con.MOUSEEVENTF_LEFTDOWN,0,0)
+    try:
+        for point in points[1:]:
+            win32api.SetCursorPos(point);time.sleep(.035)
+    finally:win32api.mouse_event(win32con.MOUSEEVENTF_LEFTUP,0,0)
+    time.sleep(.2)
+
 if __name__=='__main__':
     args=sys.argv[2:]
     while args:
         what=args.pop(0)
         if what=='snap':snap(args.pop(0))
         elif what=='click':click(int(args.pop(0)),int(args.pop(0)))
+        elif what=='drag':drag(*(int(args.pop(0)) for _ in range(4)))
         elif what=='wait':time.sleep(float(args.pop(0)))

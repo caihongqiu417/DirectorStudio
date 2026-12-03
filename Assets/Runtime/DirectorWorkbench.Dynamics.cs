@@ -42,6 +42,7 @@ public sealed partial class DirectorWorkbench
     }
     void MotionDisplay(DirectorDeskColumn c,CastActor actor)
     {
+        SilhouetteControls(c,actor);
         var buttons=c.Row(27);
         if(B(Part(buttons,0,2),"采样关节轨迹"))
         {

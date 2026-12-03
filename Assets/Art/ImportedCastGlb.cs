@@ -59,7 +59,8 @@ public static class ImportedCastGlb
             var bones=new List<Transform>();var shapes=new List<string>();
             for(int i=0;i<cast.resources.PartCount;i++)AddPart(cast,data,i,bones,shapes);
             if(bones.Count==0 && shapes.Count==0 && CastAnimationCount(data)==0)throw new InvalidDataException("该模型没有蒙皮、形态键或源动画。请用道具入口导入静态网格。");
-            cast.Finish(bones.ToArray(),shapes.ToArray(),ReadAnimations(cast,data));return cast;
+            cast.Finish(bones.ToArray(),shapes.ToArray(),ReadAnimations(cast,data));
+            cast.lipPresets=VrmMouthPresets.Read(bytes,cast);return cast;
         }
         catch {if(root){root.SetActive(false);Free(root);}throw;}
         finally {if(data!=IntPtr.Zero)GlbClose(data);pin.Free();}

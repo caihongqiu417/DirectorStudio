@@ -80,6 +80,7 @@ internal static class ProjectFiles
         if(doc.rayBounces<1)doc.rayBounces=5;
         if(doc.canvasWidth>8192 || doc.canvasHeight>8192)throw new InvalidDataException("单边画幅超过 8192 像素。");
         if(doc.lamps==null)doc.lamps=new System.Collections.Generic.List<StudioLamp>();
+        PropStudioLights.RestorePreviewScale(doc);
         if(doc.look==null)doc.look=new FilmLook();
         if(doc.stageCues==null)doc.stageCues=new System.Collections.Generic.List<StageCue>();
         foreach (var actor in doc.actors)
@@ -92,8 +93,10 @@ internal static class ProjectFiles
             if(shot.overrideLook && shot.look==null || shot.overrideSceneLook && shot.sceneLook==null)
                 throw new InvalidDataException("镜头所指定的画风数据缺失。");
         }
-        foreach (var cue in doc.dialogue)
+        foreach (var cue in doc.dialogue){
             if (!string.IsNullOrEmpty(cue.audio)) ResolveMedia(cue.audio, path);
+            DialogueLips.Validate(cue.lips);
+        }
         LookReferences.CheckCubes(doc,path);
         EnvironmentMedia.Reopen(doc,path);
         PropGlb.CacheProject(doc,path);

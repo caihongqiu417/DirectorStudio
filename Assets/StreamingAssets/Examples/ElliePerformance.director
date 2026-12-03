@@ -1,0 +1,444 @@
+{
+  "version": 1,
+  "title": "开放电影演员 · Ellie 的表演研究",
+  "fps": 24,
+  "duration": 56,
+  "actors": [
+    {
+      "id": "ellie",
+      "name": "Ellie",
+      "asset": "castglb:e90de7996f7929ec4c75c89ecc112ed65580126cde941ea3cfb8ccf039fe8b31",
+      "position": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "yaw": 0,
+      "path": [],
+      "poses": [],
+      "actions": [
+        {
+          "start": 0,
+          "length": 36,
+          "blend": 0,
+          "clip": "Ponytail settle",
+          "speed": 1,
+          "sourceSeconds": 0,
+          "upperBody": false
+        }
+      ],
+      "face": [
+        {
+          "frame": 0,
+          "sourceShapes": [
+            {
+              "name": "eyemask_closed",
+              "weight": 0
+            },
+            {
+              "name": "Mouth_Aa",
+              "weight": 0
+            },
+            {
+              "name": "mouth_Oo",
+              "weight": 0
+            },
+            {
+              "name": "mouth_smileclosed",
+              "weight": 0
+            },
+            {
+              "name": "face_scared",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 7,
+          "sourceShapes": [
+            {
+              "name": "eyemask_closed",
+              "weight": 0
+            },
+            {
+              "name": "Mouth_Aa",
+              "weight": 0
+            },
+            {
+              "name": "mouth_Oo",
+              "weight": 0
+            },
+            {
+              "name": "mouth_smileclosed",
+              "weight": 0
+            },
+            {
+              "name": "face_scared",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 10,
+          "sourceShapes": [
+            {
+              "name": "eyemask_closed",
+              "weight": 1
+            },
+            {
+              "name": "Mouth_Aa",
+              "weight": 0
+            },
+            {
+              "name": "mouth_Oo",
+              "weight": 0
+            },
+            {
+              "name": "mouth_smileclosed",
+              "weight": 0
+            },
+            {
+              "name": "face_scared",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 13,
+          "sourceShapes": [
+            {
+              "name": "eyemask_closed",
+              "weight": 0.03
+            },
+            {
+              "name": "Mouth_Aa",
+              "weight": 0
+            },
+            {
+              "name": "mouth_Oo",
+              "weight": 0
+            },
+            {
+              "name": "mouth_smileclosed",
+              "weight": 0
+            },
+            {
+              "name": "face_scared",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 21,
+          "sourceShapes": [
+            {
+              "name": "eyemask_closed",
+              "weight": 0
+            },
+            {
+              "name": "Mouth_Aa",
+              "weight": 0.95
+            },
+            {
+              "name": "mouth_Oo",
+              "weight": 0
+            },
+            {
+              "name": "mouth_smileclosed",
+              "weight": 0
+            },
+            {
+              "name": "face_scared",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 31,
+          "sourceShapes": [
+            {
+              "name": "eyemask_closed",
+              "weight": 0
+            },
+            {
+              "name": "Mouth_Aa",
+              "weight": 0.07
+            },
+            {
+              "name": "mouth_Oo",
+              "weight": 0.9
+            },
+            {
+              "name": "mouth_smileclosed",
+              "weight": 0
+            },
+            {
+              "name": "face_scared",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 43,
+          "sourceShapes": [
+            {
+              "name": "eyemask_closed",
+              "weight": 0
+            },
+            {
+              "name": "Mouth_Aa",
+              "weight": 0
+            },
+            {
+              "name": "mouth_Oo",
+              "weight": 0
+            },
+            {
+              "name": "mouth_smileclosed",
+              "weight": 0.8
+            },
+            {
+              "name": "face_scared",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 55,
+          "sourceShapes": [
+            {
+              "name": "eyemask_closed",
+              "weight": 0
+            },
+            {
+              "name": "Mouth_Aa",
+              "weight": 0
+            },
+            {
+              "name": "mouth_Oo",
+              "weight": 0
+            },
+            {
+              "name": "mouth_smileclosed",
+              "weight": 0.16
+            },
+            {
+              "name": "face_scared",
+              "weight": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "importedCast": [
+    {
+      "asset": "castglb:e90de7996f7929ec4c75c89ecc112ed65580126cde941ea3cfb8ccf039fe8b31",
+      "name": "Ellie · Sprite Fright",
+      "sourceName": "Ellie · Blender Studio · CC BY 4.0",
+      "scale": 1,
+      "yaw": 0,
+      "idle": "(none)",
+      "walk": "(none)",
+      "run": "(none)",
+      "joints": [
+        {
+          "semantic": "Pelvis",
+          "source": "Ellie/DEF-Hip_Center"
+        },
+        {
+          "semantic": "Spine",
+          "source": "Ellie/DEF-Spine"
+        },
+        {
+          "semantic": "Chest",
+          "source": "Ellie/DEF-Chest"
+        },
+        {
+          "semantic": "Neck",
+          "source": "Ellie/DEF-Neck"
+        },
+        {
+          "semantic": "Head",
+          "source": "Ellie/DEF-Head"
+        },
+        {
+          "semantic": "LeftEye",
+          "source": "Ellie/DEF-Head_Top/DEF-Eye.L"
+        },
+        {
+          "semantic": "RightEye",
+          "source": "Ellie/DEF-Head_Top/DEF-Eye.R"
+        },
+        {
+          "semantic": "LeftShoulder",
+          "source": "Ellie/DEF-Shoulder.L"
+        },
+        {
+          "semantic": "LeftUpperArm",
+          "source": "Ellie/DEF-Shoulder.L/DEF-UpperArm1.L"
+        },
+        {
+          "semantic": "LeftForearm",
+          "source": "Ellie/DEF-Shoulder.L/DEF-Forearm1.L"
+        },
+        {
+          "semantic": "LeftThigh",
+          "source": "Ellie/DEF-Thigh1.L"
+        },
+        {
+          "semantic": "LeftFoot",
+          "source": "Ellie/DEF-Foot.L"
+        },
+        {
+          "semantic": "RightShoulder",
+          "source": "Ellie/DEF-Shoulder.R"
+        },
+        {
+          "semantic": "RightUpperArm",
+          "source": "Ellie/DEF-Shoulder.R/DEF-UpperArm1.R"
+        },
+        {
+          "semantic": "RightForearm",
+          "source": "Ellie/DEF-Shoulder.R/DEF-Forearm1.R"
+        },
+        {
+          "semantic": "RightThigh",
+          "source": "Ellie/DEF-Thigh1.R"
+        },
+        {
+          "semantic": "RightFoot",
+          "source": "Ellie/DEF-Foot.R"
+        }
+      ],
+      "faces": [
+        {
+          "semantic": "blink",
+          "source": "eyemask_closed"
+        },
+        {
+          "semantic": "mouth",
+          "source": "Mouth_Aa"
+        },
+        {
+          "semantic": "smile",
+          "source": "mouth_smileclosed"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "ellie-shot",
+      "name": "从眨眼到回应",
+      "start": 0,
+      "target": "",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.17,
+            "y": 1.32,
+            "z": 1.19
+          },
+          "aim": {
+            "x": 0.015,
+            "y": 1.13,
+            "z": 0
+          },
+          "focal": 53,
+          "focus": 1.2,
+          "aperture": 14,
+          "roll": 0,
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "hour": 15.6,
+    "intensity": 0.93,
+    "wind": 0,
+    "rain": 0,
+    "seed": 17
+  },
+  "stageCues": [],
+  "dialogue": [],
+  "props": [],
+  "canvasWidth": 960,
+  "canvasHeight": 540,
+  "pictureSamples": 48,
+  "movieSamples": 18,
+  "rayBounces": 5,
+  "textureDetail": 1024,
+  "lamps": [
+    {
+      "id": "ellie-key",
+      "name": "面部主光",
+      "position": {
+        "x": -0.72,
+        "y": 1.86,
+        "z": 1.23
+      },
+      "color": {
+        "r": 1,
+        "g": 0.87,
+        "b": 0.74,
+        "a": 1
+      },
+      "intensity": 3.7,
+      "previewPowerScale": 0.70,
+      "radius": 0.58,
+      "range": 10,
+      "enabled": true,
+      "start": 0,
+      "end": 0
+    },
+    {
+      "id": "ellie-fill",
+      "name": "冷色反光",
+      "position": {
+        "x": 0.88,
+        "y": 1.44,
+        "z": 1.2
+      },
+      "color": {
+        "r": 0.78,
+        "g": 0.87,
+        "b": 1,
+        "a": 1
+      },
+      "intensity": 1.43,
+      "previewPowerScale": 0.70,
+      "radius": 0.6,
+      "range": 10,
+      "enabled": true,
+      "start": 0,
+      "end": 0
+    },
+    {
+      "id": "ellie-rim",
+      "name": "发缘光",
+      "position": {
+        "x": 0.65,
+        "y": 1.85,
+        "z": -0.47
+      },
+      "color": {
+        "r": 1,
+        "g": 0.68,
+        "b": 0.38,
+        "a": 1
+      },
+      "intensity": 2.4,
+      "previewPowerScale": 0.70,
+      "radius": 0.33,
+      "range": 10,
+      "enabled": true,
+      "start": 0,
+      "end": 0
+    }
+  ]
+}

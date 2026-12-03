@@ -10,6 +10,7 @@ public sealed partial class SetDesigner : MonoBehaviour
     sealed class PropInstance
     {
         public string asset;
+        public StageProp descriptor;
         public Transform root;
         public List<Mesh> meshes = new List<Mesh>();
     }
@@ -165,6 +166,7 @@ public sealed partial class SetDesigner : MonoBehaviour
                 if(item!=null) Release(item.root,item.meshes);
                 item=new PropInstance {asset=prop.asset,root=Child(transform,prop.id)};props[prop.id]=item;
                 if(PropGlb.IsReference(prop.asset))PropGlb.Place(prop.asset,item.root);
+                else if(prop.asset=="ClothFlag")BuildClothFlag(item.root,item.meshes);
                 else if(prop.asset=="Lantern"){PrepareLantern();LanternAssembly(item.root,Vector3.zero,.78f,0);}
                 else if(prop.asset=="Grass"){PrepareGrass();ScanInstance(item.root,grassModel,grassScan,0,Vector3.zero,.8f,1,0);}
                 else if(prop.asset=="Rock"){PrepareStones();ScanInstance(item.root,stoneModel,rockSkin,1,Vector3.zero,1.20f,1,0);}
@@ -186,6 +188,7 @@ public sealed partial class SetDesigner : MonoBehaviour
                     if(!first){var col=item.root.gameObject.AddComponent<BoxCollider>();col.center=bounds.center;col.size=bounds.size;}
                 }
             }
+            item.descriptor=prop;
             PropAnimation.Sample(prop,frame,out var pos,out var rot,out var scale);
             StageTerrainGrid.Ground(stage,prop.terrainFollow,ref pos);
             item.root.SetLocalPositionAndRotation(pos,rot);item.root.localScale=scale;

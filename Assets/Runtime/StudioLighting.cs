@@ -9,6 +9,7 @@ public sealed class StudioLamp
     public Vector3 position=new Vector3(1.5f,2.4f,-1.6f);
     public Color color=Color.white;
     public float intensity=3,radius=.35f,range=12;
+    public float previewPowerScale;
     public bool enabled=true;
     public int start,end;
 }
@@ -36,8 +37,11 @@ public sealed class StudioLighting : MonoBehaviour
                 live.Add(source.id,light);
             }
             light.name=source.name;light.transform.position=source.position;light.color=source.color;
-            light.intensity=source.intensity;light.range=source.range;
-            light.GetComponent<StudioLightSize>().radius=source.radius;
+            // Built-in 的衰减按 range 归一化。等比摄影棚用独立标定保持实时预览的照度。
+            light.intensity=source.intensity*(source.previewPowerScale>0?source.previewPowerScale:1);
+            light.range=source.range;
+            var physical=light.GetComponent<StudioLightSize>();
+            physical.radius=source.radius;physical.intensity=source.intensity;
             light.enabled=source.enabled && frame>=source.start && (source.end<=0 || frame<source.end);
         }
         removed.Clear();

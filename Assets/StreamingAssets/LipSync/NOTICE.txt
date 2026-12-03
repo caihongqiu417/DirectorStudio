@@ -1,0 +1,6 @@
+Rhubarb Lip Sync 1.14.0 – official Windows distribution
+https://github.com/DanielSWolf/rhubarb-lip-sync/releases/tag/v1.14.0
+Downloaded archive SHA-256 62fa416a8d5e382a3828ee4bef358ce520d0b4cabdeaea75a7ac266d098d1fe3
+The executable, CMU Sphinx acoustic model and allphone model, pronunciation dictionary and LICENSE.md are copied verbatim. Only the phonetic recognizer is exposed. Upstream phonetic code uses a US-English phone model and does not use a dialog script. Manually check Chinese timing and articulation.
+https://github.com/DanielSWolf/rhubarb-lip-sync/blob/v1.14.0/rhubarb/src/recognition/PhoneticRecognizer.cpp
+The bundled LICENSE.md contains the complete upstream and dependency terms. Model-specific credits are in res/sphinx/acoustic-model/README.

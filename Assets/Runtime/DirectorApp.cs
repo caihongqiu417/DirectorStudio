@@ -7,6 +7,7 @@ public sealed partial class DirectorApp : MonoBehaviour
 {
     public DirectorProject Project { get; private set; }
     public int Frame { get; private set; }
+    public int Revision {get; private set;}
     public bool Playing { get; private set; }
     public StagePlayback Stage { get; private set; }
     public string Status { get; private set; } = "";
@@ -49,9 +50,10 @@ public sealed partial class DirectorApp : MonoBehaviour
             if (args[i].EndsWith(".director",StringComparison.OrdinalIgnoreCase) && File.Exists(args[i]))
             { OpenPath(args[i]); break; }
         }
+        if(TryCommandCloth(args))return;
         for (int i=1;i+2<args.Length;i++)
         {
-            if (args[i] != "--render" && args[i]!="--trace-movie" && args[i]!="--trace-still" && args[i]!="--exr-sequence") continue;
+            if (args[i] != "--render" && args[i]!="--trace-movie" && args[i]!="--trace-still" && args[i]!="--exr-sequence" && args[i]!="--animatic" && args[i]!="--pose-contours") continue;
             commandRender=true;
             string source=Path.GetFullPath(args[i+1]);
             if (!string.Equals(ProjectPath,source,StringComparison.OrdinalIgnoreCase))
@@ -72,9 +74,21 @@ public sealed partial class DirectorApp : MonoBehaviour
             int hi=Array.IndexOf(args,"--height");
             if(hi>=0 && hi+1<args.Length && int.TryParse(args[hi+1],out int h))
                 StillHeight=ExportHeight=Mathf.Clamp(h,64,8192)/2*2;
+            if(args[i]=="--pose-contours"){
+                int ai=Array.IndexOf(args,"--actor"),si=Array.IndexOf(args,"--spacing");
+                string actor=ai>=0&&ai+1<args.Length?args[ai+1]:Project.actors.Count>0?Project.actors[0].id:"";
+                int span=si>=0&&si+1<args.Length&&int.TryParse(args[si+1],out var gap)?Mathf.Clamp(gap,1,Project.fps):4;
+                try{
+                    var sheet=PoseContours(actor,span);
+                    try{SavePictureBytes(args[i+2],sheet.EncodeToPNG());}finally{Destroy(sheet);}
+                    Application.Quit(0);
+                }catch(Exception e){Debug.LogError(e.Message);Application.Quit(3);}
+                return;
+            }
             if(args[i]=="--trace-still"){commandStill=true;TraceStillTo(args[i+2],StillWidth,StillHeight);}
             else if(args[i]=="--trace-movie")ExportTracedPath(args[i+2]);
             else if(args[i]=="--exr-sequence")ExportMasterPath(args[i+2]);
+            else if(args[i]=="--animatic")ExportAnimatic(args[i+2]);
             else ExportPath(args[i+2]);
             if (!Exporting&&!Tracing) { Debug.LogError(Status); Application.Quit(3); }
             return;
@@ -164,6 +178,7 @@ public sealed partial class DirectorApp : MonoBehaviour
             string uri=ProjectFiles.ImportWav(file);
             var sound=DirectorAudio.ReadFile(file);
             Edit("配音", () => {
+                if(cue.audio!=uri)cue.audioCredit="";
                 cue.audio=uri;
                 cue.length=Math.Max(1,(int)Math.Ceiling(sound.Frames*(double)Project.fps/sound.rate));
                 Project.duration=Math.Max(Project.duration,cue.start+cue.length);
@@ -191,7 +206,7 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     public void PreviewDrag()
     {
-        if (beforeGesture != null) Evaluate();
+        if (beforeGesture != null){scenery.InvalidateCloth();Evaluate();}
     }
 
     public void EndDrag()
@@ -208,6 +223,7 @@ public sealed partial class DirectorApp : MonoBehaviour
         if (undo.Count>100) undo.RemoveAt(0);
         redo.Clear();
         UseProjectCanvas();
+        scenery.InvalidateCloth();
         Stage.Prepare(Project);
         Evaluate();
         MarkDirty(); Status=label;
@@ -225,6 +241,7 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     private void Restore(string snapshot)
     {
+        CancelCloth();
         CancelModelImport();
         Project=JsonUtility.FromJson<DirectorProject>(snapshot);
         UseProjectCanvas();
@@ -233,11 +250,12 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     private void SetProject(DirectorProject project,string path)
     {
+        CancelCloth();
         StopPlayback();
         InvalidateTrace(); CancelLookJob(); CancelModelImport(); referenceKey=null;
         audioPlayer.Clear(); undo.Clear(); redo.Clear();
         dirty=draftPending=false; beforeGesture=null;
-        Project=project; ProjectPath=path; Frame=0;
+        Project=project; ProjectPath=path; Frame=0;Revision++;
         UseProjectCanvas();
         filmStyle.UseProject(path);
         Stage.Prepare(Project);
@@ -247,7 +265,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void MarkDirty()
     {
         InvalidateTrace();
-        dirty=draftPending=true; draftTime=Time.realtimeSinceStartupAsDouble+1.5;
+        Revision++;dirty=draftPending=true; draftTime=Time.realtimeSinceStartupAsDouble+1.5;
     }
 
     private void ArchiveIfDirty()
@@ -288,6 +306,7 @@ public sealed partial class DirectorApp : MonoBehaviour
         EvaluateFinishes(doc);
         PropPhysics.Apply(doc,frame,scenery);
         Stage.Evaluate(doc,frame,scenery.PropTransform,scenery.TryGetContactAnchor);
+        scenery.ApplyCloth(doc,frame);
         studioLighting.Evaluate(doc,frame);
         filmStyle.SelectLook(doc.LookAt(frame));
     }
@@ -295,7 +314,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void Update()
     {
         if (picker.Open) Run(picker.Poll);
-        PollLook(); PollModel();
+        PollLook(); PollModel();PollCloth();
         if (Tracing) { Run(AdvanceTrace); return; }
         if (master!=null) { Run(AdvanceMaster); return; }
         if (Exporting) { Run(WriteOutputFrame); return; }
@@ -336,8 +355,8 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void WriteOutputFrame()
     {
         int f=output.NextFrame;
-        EvaluateScene(outputSnapshot,f);
-        output.Write(Stage.FilmCamera,outputSnapshot,ProjectPath,audioPlayer);
+        if(animaticOutput!=null)output.WriteImage(animaticOutput.Frame(outputSnapshot,ProjectPath,f),outputSnapshot,ProjectPath,audioPlayer);
+        else {EvaluateScene(outputSnapshot,f);output.Write(Stage.FilmCamera,outputSnapshot,ProjectPath,audioPlayer);}
         Status="正在导出　"+output.NextFrame+" / "+outputSnapshot.duration;
         if (output.NextFrame < outputSnapshot.duration) return;
         output.Finish(outputSnapshot);
@@ -356,6 +375,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void FinishOutput()
     {
         var old=output; output=null; outputSnapshot=null;
+        animaticOutput?.Dispose();animaticOutput=null;
         try { old?.Dispose(); }
         finally { Stage.Prepare(Project); Frame=outputReturnFrame; Evaluate(); }
     }
@@ -380,7 +400,9 @@ public sealed partial class DirectorApp : MonoBehaviour
     }
     private void OnApplicationQuit()
     {
-        picker.Dispose(); CancelModelImport(); CancelTrace(); CancelLookJob(); DirectorDenoiser.Release();
+        CancelCloth();
+        animaticOutput?.Dispose();animaticOutput=null;
+        picker.Dispose(); CancelLipAnalysis(); CancelModelImport(); CancelTrace(); CancelLookJob(); DirectorDenoiser.Release();
         if (output!=null) { output.Dispose(); output=null; }
         if (dirty) Run(() => ProjectFiles.Save(Project,ProjectFiles.Draft,ProjectPath));
     }

@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
-    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Contact, Prop }
+    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Face, Contact, Prop }
     sealed class Grip
     {
         internal Track type;
@@ -29,8 +29,10 @@ public sealed partial class DirectorWorkbench
         if(B(new Rect(top.xMax-82,top.y,82,top.height),"＋ 对白"))AddDialogue();
         int labelWidth=64;float ry=top.yMax+5;
         m_TrackArea=new Rect(m_Time.x+labelWidth,ry,m_Time.width-labelWidth-9,m_Time.yMax-ry-5);
-        int rowCount=m_Tab=="接触" || (P.contacts?.Count??0)>0 || (P.handoffs?.Count??0)>0?8:7;
-        int propRow=-1;
+        var a=Actor??P.actors.FirstOrDefault();
+        int rowCount=7,faceRow=-1,contactRow=-1,propRow=-1;
+        if(a!=null&&(a.face.Count>0||m_View==View.Cast&&m_Tab=="表情"))faceRow=rowCount++;
+        if(m_Tab=="接触"||(P.contacts?.Count??0)>0||(P.handoffs?.Count??0)>0)contactRow=rowCount++;
         if(m_View==View.Prop&&Prop!=null){propRow=rowCount;rowCount++;}
         float line=Mathf.Min(28,(m_TrackArea.height-21)/rowCount);
         m_TrackControl=GUIUtility.GetControlID(158814,FocusType.Passive);
@@ -41,15 +43,26 @@ public sealed partial class DirectorWorkbench
             Text(new Rect(x+3,ry-3,50,19),f.ToString(),m_Skin.Small);}
         Rect ruler=new Rect(m_TrackArea.x,ry,m_TrackArea.width,20);
         if(GUI.enabled&&Down(ruler)){m_Grip=new Grip{type=Track.Ruler};GUI.FocusControl(null);m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}
-        var shots=P.shots.OrderBy(s=>s.start).ToArray();var a=Actor??P.actors.FirstOrDefault();
+        var shots=P.shots.OrderBy(s=>s.start).ToArray();
         string[] names={"镜头","机位","走位","动作","对白","布景","姿势","接触"};
         for(int i=0;i<rowCount;i++){
             var lane=new Rect(m_TrackArea.x,ry+21+i*line,m_TrackArea.width,line-2);
             Fill(lane,i%2==0?DirectorWorkbenchSkin.Well:DirectorWorkbenchSkin.Background);
-            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==propRow?"物件动效":names[i],m_Skin.Small);
+            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==propRow?"物件动效":i==faceRow?"表情":i==contactRow?"接触":names[i],m_Skin.Small);
             if(i==propRow){PropMotionLane(lane,Prop);if(GUI.enabled&&Down(lane)){m_Grip=new Grip{type=Track.Ruler};m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}continue;}
             if(i==6)DrawPoseLane(lane,a);
-            if(i==7)DrawContactLane(lane,a);
+            if(i==contactRow)DrawContactLane(lane,a);
+            if(i==faceRow){
+                foreach(var key in a.face){
+                    bool selected=m_View==View.Cast&&m_Tab=="表情"&&a.face.IndexOf(key)==m_Face;
+                    var marker=Marker(lane,key.frame,VoiceColor,selected);
+                    if(GUI.enabled&&Down(marker)){
+                        Select(View.Cast,a.id);m_Tab="表情";m_Face=a.face.IndexOf(key);m_App.Seek(key.frame);
+                        SetGrip(Track.Face,key.frame,Previous(a.face.Select(k=>k.frame),key.frame,0),
+                            Next(a.face.Select(k=>k.frame),key.frame,Last),f=>key.frame=f);
+                    }
+                }
+            }
             if(i==0){for(int j=0;j<shots.Length;j++){var s=shots[j];int end=j+1<shots.Length?shots[j+1].start:P.duration;
                 var r=Bar(lane,s.start,end);Color col=m_View==View.Shot&&s==Shot?DirectorWorkbenchSkin.Active:ShotColor;
                 Segment(r,s.name,col);

@@ -1,0 +1,55 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Collections;
+using UnityEngine;
+
+// 外部测试点击正式的作品库按钮与第六张卡片。下面只在真正打开工程之后读界面和音频。
+public sealed class LipExampleProbe : MonoBehaviour
+{
+    [Serializable] class Result {
+        public string result,error,title,selectedCue;public int lines,firstSegments,secondSegments,activeFrame;
+        public bool cleanCache,sourcesReadable,normalized,editorOpened,secondUntouched,copyOffline,creditStored,normalizedSource,thumbnail;
+    }
+    Result r=new Result();DirectorApp app;string dir,signal;
+    void Check(bool ok,string s){if(!ok)throw new Exception(s+" / "+app.Status);}
+    IEnumerator Start(){
+        dir=Environment.GetEnvironmentVariable("DIRECTOR_LIP_EXAMPLE");signal=Environment.GetEnvironmentVariable("DIRECTOR_LIP_SIGNAL");
+        app=gameObject.AddComponent<DirectorApp>();var run=Verify();
+        while(true){bool next=false;try{next=run.MoveNext();}catch(Exception e){r.error=e.ToString();}if(!next)break;yield return run.Current;}
+        r.result=r.error==null?"PASS":"FAIL";File.WriteAllText(Path.Combine(dir,"gallery.json"),JsonUtility.ToJson(r,true));Application.Quit(r.error==null?0:1);
+    }
+    IEnumerator Verify()
+    {
+        var ui=app.GetComponent<DirectorWorkbench>();var flags=BindingFlags.NonPublic|BindingFlags.Instance;
+        object Field(string name)=>typeof(DirectorWorkbench).GetField(name,flags).GetValue(ui);
+        var ex=Path.Combine(Application.streamingAssetsPath,"Examples","MandarinLipStudy.director");var raw=JsonUtility.FromJson<DirectorProject>(File.ReadAllText(ex));
+        r.cleanCache=!Directory.Exists(ProjectFiles.MediaCache)||Directory.GetFiles(ProjectFiles.MediaCache,"*.wav").Length==0;
+        r.sourcesReadable=raw.dialogue.All(d=>File.Exists(ProjectFiles.ResolveMedia(d.audio,ex))&&Path.GetFileName(d.audio).StartsWith("Mandarin"));
+        while(!UnityEngine.Rendering.SplashScreen.isFinished)yield return null;yield return new WaitForSecondsRealtime(2);
+        var film=(Rect)Field("m_Film");float s=(float)Field("m_UIScale"),w=(float)Field("m_Width"),h=(float)Field("m_Height");
+        float width=Mathf.Min(800,w-60),card=(width-48)/3,photo=card*200/360,block=photo+34;
+        float left=(w-width)/2,top=(h-120-block*2)/2;
+        File.WriteAllText(signal,Mathf.RoundToInt((film.center.x+138)*s)+" "+Mathf.RoundToInt((film.yMax-39)*s)+" "+
+            Mathf.RoundToInt((left+16+2*(card+8)+card/2)*s)+" "+Mathf.RoundToInt((top+96+block+8+photo/2)*s));
+        float until=Time.realtimeSinceStartup+60;while(app.Project.title!=raw.title && Time.realtimeSinceStartup<until)yield return null;
+        Check(app.Project.title==raw.title,"未从实际示例卡进入");var doc=app.Project;var a=doc.dialogue[0];var b=doc.dialogue[1];
+        r.title=doc.title;r.lines=doc.dialogue.Count;r.firstSegments=a.lips.segments.Count;r.secondSegments=b.lips.segments.Count;
+        r.activeFrame=app.Frame;r.selectedCue=(string)Field("m_Cue");r.editorOpened=(bool)Field("showLips")&&Field("m_View").ToString()=="Dialogue"&&r.selectedCue==a.id;
+        r.normalized=doc.dialogue.All(d=>d.audio.Length==74&&File.Exists(ProjectFiles.ResolveMedia(d.audio,null)));r.normalizedSource=doc.dialogue.All(d=>d.lips.audio==d.audio);
+        r.creditStored=doc.dialogue.All(d=>d.audioCredit.Contains("Wei Gao")&&d.audioCredit.Contains("creativecommons.org"));
+        Check(r.editorOpened&&r.normalized&&r.normalizedSource&&r.creditStored,"入口、缓存引用或署名无效");
+        yield return null;yield return new WaitForEndOfFrame();var uiImage=ScreenCapture.CaptureScreenshotAsTexture();
+        File.WriteAllBytes(Path.Combine(dir,"从示例卡打开.png"),uiImage.EncodeToPNG());Destroy(uiImage);
+        var cam=app.Stage.FilmCamera;var old=cam.targetTexture;var rect=cam.rect;var active=RenderTexture.active;
+        var rt=RenderTexture.GetTemporary(480,270,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);var picture=new Texture2D(480,270,TextureFormat.RGB24,false);
+        try{cam.targetTexture=rt;cam.rect=new Rect(0,0,1,1);cam.Render();RenderTexture.active=rt;picture.ReadPixels(new Rect(0,0,480,270),0,0,false);picture.Apply();
+            r.thumbnail=picture.GetPixels32().Any(c=>c.r>75&&c.g>50);File.WriteAllBytes(Path.Combine(dir,"MandarinLipStudy.jpg"),picture.EncodeToJPG(90));}
+        finally{cam.targetTexture=old;cam.rect=rect;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);Destroy(picture);}
+        string other=JsonUtility.ToJson(b);app.GenerateLips(a);while(app.AnalysingLips)yield return null;r.secondUntouched=other==JsonUtility.ToJson(b);
+        var output=Path.Combine(dir,"另存","临别.director");app.SavePath(output);app.NewProject();app.OpenPath(output);
+        r.copyOffline=app.Project.dialogue.Count==2&&app.Project.dialogue.All(d=>File.Exists(Path.Combine(Path.GetDirectoryName(output),d.audio))&&d.audioCredit.Contains("Shtooka")&&d.lips.segments.Count>1);
+        Check(r.thumbnail&&r.secondUntouched&&r.copyOffline,"缩略图、再次生成或携带音频复开失败");
+    }
+}

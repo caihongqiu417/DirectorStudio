@@ -29,9 +29,9 @@ internal sealed partial class TraceScene
                 next();
                 foreach(var p in parts)
                 {
-                    if(p.rain!=null || p.renderer==null || (p.baked==null&&p.transform==p.renderer.localToWorldMatrix))continue;
+                    if(p.rain!=null || p.renderer==null || (p.baked==null && p.cloth==null && p.transform==p.renderer.localToWorldMatrix))continue;
                     Mesh mesh=p.mesh;
-                    if(p.baked!=null){((SkinnedMeshRenderer)p.renderer).BakeMesh(p.baked,false);mesh=p.baked;}
+                    if(p.baked!=null){((SkinnedMeshRenderer)p.renderer).BakeMesh(p.baked,true);mesh=p.baked;}
                     Matrix4x4 tr=p.renderer.localToWorldMatrix,normalMatrix=tr.inverse.transpose;
                     mesh.GetVertices(endVertices);mesh.GetNormals(endNormals);
                     for(int i=0;i<endVertices.Count;i++)endVertices[i]=tr.MultiplyPoint3x4(endVertices[i]);

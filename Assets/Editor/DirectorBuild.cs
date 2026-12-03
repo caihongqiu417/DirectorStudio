@@ -28,6 +28,6 @@ public static class DirectorBuild
         BuildReport report = BuildPipeline.BuildPlayer(new[] { "Assets/Director.unity" }, output,
             BuildTarget.StandaloneWindows64, BuildOptions.None);
         Debug.Log("DIRECTOR_BUILD " + report.summary.result + " errors=" + report.summary.totalErrors + " bytes=" + report.summary.totalSize);
-        if (report.summary.result != BuildResult.Succeeded) throw new Exception("Windows Player 构建失败");
+        if (report.summary.result != BuildResult.Succeeded || report.summary.totalErrors != 0) throw new Exception("Windows Player 构建失败");
     }
 }

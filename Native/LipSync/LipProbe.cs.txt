@@ -1,0 +1,100 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Collections;
+using UnityEngine;
+
+public sealed class LipProbe : MonoBehaviour
+{
+    [Serializable] class R {
+        public string result,error,device,mappedVowels,arkit,proxy,words;public int generatedSegments,distinctShapes;public float startShiftError,editedWeight,undoWeight,redoWeight,beforeSpeechJaw,expectedJaw,backwardError,restoredBlink;
+        public string vrm0Binding,vrm1Binding;public float vrm1Primary,vrm1Secondary,vrm1BinaryBelow,vrm1BinaryOn;public bool cancelledKeepsEdits,loadedTiming,overlapRejected,roundtrip,copiedWav,sourceCustom;
+    }
+    DirectorApp app;R r=new R();string dir;DialogueCue d=>app.Project.dialogue[0];
+    void Check(bool ok,string msg){if(!ok)throw new Exception(msg+" / "+app.Status);}
+    float Shape(string actor,string name)
+    {
+        var root=app.GetComponentsInChildren<Transform>(true).First(t=>t.gameObject.activeInHierarchy&&t.name==actor);
+        foreach(var skin in root.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
+            var m=skin.sharedMesh;if(!m)continue;
+            for(int i=0;i<m.blendShapeCount;i++)if(m.GetBlendShapeName(i).EndsWith(name,StringComparison.OrdinalIgnoreCase))return skin.GetBlendShapeWeight(i);
+        }throw new Exception("找不到网格形态 "+actor+"/"+name);
+    }
+    IEnumerator Start()
+    {
+        dir=Environment.GetEnvironmentVariable("DIRECTOR_LIP_QA");app=gameObject.AddComponent<DirectorApp>();
+        r.device=Application.unityVersion+" / "+SystemInfo.graphicsDeviceName;var verify=Verify();
+        while(true){bool next=false;try{next=verify.MoveNext();}catch(Exception e){r.error=e.ToString();Debug.LogException(e);}if(!next)break;yield return verify.Current;}
+        r.result=r.error==null?"PASS":"FAIL";File.WriteAllText(Path.Combine(dir,"player.json"),JsonUtility.ToJson(r,true));Application.Quit(r.error==null?0:1);
+    }
+    static float PickCenter(LipSegment s)=>(s.start+s.end)*.5f;
+    IEnumerator Verify()
+    {
+        string wav=Path.Combine(dir,"对白校对.wav");string uri=ProjectFiles.ImportWav(wav);
+        var sound=DirectorAudio.ReadFile(wav);var speaker=new CastActor{id="v",name="发音演员",asset="Sakurada"};
+        var voice=new DialogueCue{id="line",actor=speaker.id,text="妈妈问我，你要去哪里？我们下午一起出发。",audio=uri,start=12,length=Mathf.CeilToInt(sound.Frames*24f/sound.rate)};r.words=voice.text;
+        app.Edit("布置对白",()=>{app.Project.fps=24;app.Project.duration=223;app.Project.actors.Add(speaker);app.Project.dialogue.Add(voice);});
+        app.GenerateLips(d);while(app.AnalysingLips)yield return null;
+        Check(d.lips?.segments!=null,"本机语音未生成");r.generatedSegments=d.lips.segments.Count;r.distinctShapes=d.lips.segments.Select(s=>s.shape).Distinct().Count();Check(r.generatedSegments>8&&r.distinctShapes>=4,"草稿缺少发音差别");
+        File.WriteAllText(Path.Combine(dir,"本机识别.director.json"),JsonUtility.ToJson(d.lips,true));
+        r.mappedVowels=app.Stage.LipMapping(speaker.id,speaker,"F");Check(r.mappedVowels.Contains("MTH_U"),"VRoid 元音映射错误");
+        app.ImportLipTimes(d,Path.Combine(dir,"已知时标.json"));r.loadedTiming=d.lips.segments.Count==5;
+        app.Seek(12+26);Check(Shape(speaker.name,"Fcl_MTH_O")>80,"三维演员没有显示圆唇");
+        app.Seek(12+34);Check(Shape(speaker.name,"Fcl_MTH_U")>80&&Shape(speaker.name,"Fcl_MTH_O")<.3,"口型没有切换");
+        app.Seek(12+4);Check(Shape(speaker.name,"Fcl_MTH_U")<.3,"倒拖后残留");
+        string morph=PropGlb.Import(Path.Combine(dir,"自定义面部.glb"),true),simple=PropGlb.Import(Path.Combine(dir,"单张口.glb"),true);
+        var art=new CastActor{id="custom",name="手工演员",asset=morph};
+        art.face.Add(new FaceKey{frame=0,sourceShapes={new SourceShapeWeight{name="eyeBlinkLeft",weight=.39f},new SourceShapeWeight{name="jawOpen",weight=.20f}}});
+        var proxy=new CastActor{id="proxy",name="代理演员",asset=simple};
+        app.Edit("指定导入演员",()=>{
+            app.Project.importedCast.Add(new ImportedActorSettings{asset=morph,name="ARKit测试"});app.Project.importedCast.Add(new ImportedActorSettings{asset=simple,name="单开口"});
+            app.Project.actors.Add(art);app.Project.actors.Add(proxy);d.actor=art.id;
+        });
+        app.Seek(12+2);r.beforeSpeechJaw=Shape(art.name,"jawOpen");
+        app.Seek(12+12);r.expectedJaw=Shape(art.name,"jawOpen");r.restoredBlink=Shape(art.name,"eyeBlinkLeft");r.arkit=app.Stage.LipMapping(art.id,art,"D");
+        r.proxy=app.Stage.LipMapping(proxy.id,proxy,"E");Check(r.arkit.Contains("ARKit")&&r.proxy.Contains("单张口代理")&&Mathf.Abs(r.beforeSpeechJaw-20)<.01&&Mathf.Abs(r.expectedJaw-88)<.02&&Mathf.Abs(r.restoredBlink-39)<.01,"ARKit、单通道或手工表情被覆盖");
+        string segId=d.lips.segments[1].id;
+        void Edit()=>app.Edit("手工调整起点和权重",()=>{var s=d.lips.segments.Find(k=>k.id==segId);DialogueLips.Change(d.lips,s,.30f,.75f,.5f);});
+        Edit();app.Seek(12+12);r.editedWeight=Shape(art.name,"jawOpen");
+        app.Undo();app.Seek(12+12);r.undoWeight=Shape(art.name,"jawOpen");app.Redo();app.Seek(12+12);r.redoWeight=Shape(art.name,"jawOpen");
+        Check(Mathf.Abs(r.editedWeight-54)<.02&&Mathf.Abs(r.undoWeight-88)<.02&&Mathf.Abs(r.redoWeight-54)<.02,"逐段权重或撤销不符");
+        try{DialogueLips.Change(d.lips,d.lips.segments[1],.15f,.75f,.4f);}catch(InvalidDataException){r.overlapRejected=true;}
+        app.Edit("后移对白",()=>d.start+=10);app.Seek(22+12);r.startShiftError=Mathf.Abs(Shape(art.name,"jawOpen")-54);
+        app.Edit("将噘唇手选到源形态",()=>{var a=app.Project.actors.Find(x=>x.id==art.id);ImportedActorSettings.Set(a.lipMap,"F","MyLipFold");});
+        app.Seek(22+34);r.sourceCustom=Shape(art.name,"MyLipFold")>99;string prior=JsonUtility.ToJson(d.lips);app.GenerateLips(d);app.CancelLipAnalysis();while(app.AnalysingLips)yield return null;
+        r.cancelledKeepsEdits=prior==JsonUtility.ToJson(d.lips);Check(r.overlapRejected&&r.startShiftError<.01&&r.sourceCustom&&r.cancelledKeepsEdits,"移动、映射或取消丢失");
+        var output=Path.Combine(dir,"口型校对.director");app.SavePath(output);app.NewProject();app.OpenPath(output);r.roundtrip=prior==JsonUtility.ToJson(d.lips);r.copiedWav=File.Exists(Path.Combine(dir,d.audio));app.Seek(22+34);Check(Shape(art.name,"MyLipFold")>99,"自定义形态绑定重开失败");
+        foreach(int f in new[]{12,44,9,40,12}){app.Seek(d.start+f);if(f==12)r.backwardError=Mathf.Max(r.backwardError,Mathf.Abs(Shape(art.name,"jawOpen")-54));}
+        Check(r.roundtrip&&r.copiedWav&&r.backwardError<.01&&r.loadedTiming,"重开和倒拖不同");
+        string v0=PropGlb.Import(Environment.GetEnvironmentVariable("DIRECTOR_LIP_VRM0"),true),v1=PropGlb.Import(Path.Combine(dir,"VRM1元音绑定.glb"),true);
+        var orig=new CastActor{id="real-vrm",name="原始VRM",asset=v0};var one=new CastActor{id="fixture-vrm1",name="绑定演员",asset=v1};
+        app.Edit("导入VRM对照",()=>{foreach(var a in new[]{orig,one}){app.Project.importedCast.Add(new ImportedActorSettings{asset=a.asset,name=a.name});app.Project.actors.Add(a);}d.actor=orig.id;});
+        app.Seek(d.start+34);r.vrm0Binding=app.Stage.LipMapping(orig.id,orig,"F");Check(r.vrm0Binding.Contains("VRM 原始")&&Shape(orig.name,"Target 25")>80,"原作者VRM0绑定丢失");
+        app.Edit("切换到VRM1表达式",()=>d.actor=one.id);app.Seek(d.start+26);r.vrm1Binding=app.Stage.LipMapping(one.id,one,"E");
+        r.vrm1Primary=Shape(one.name,"MyLipFold");r.vrm1Secondary=Shape(one.name,"mouthPucker");
+        app.Seek(d.start+12);r.vrm1BinaryBelow=Shape(one.name,"MyLipFold");
+        app.Edit("二值通道阈值",()=>d.lips.segments.Find(k=>k.shape=="D").weight=.8f);app.Seek(d.start+12);r.vrm1BinaryOn=Shape(one.name,"MyLipFold");
+        Check(r.vrm1Binding.Contains("VRM 原始")&&Mathf.Abs(r.vrm1Primary-34)<.01&&Mathf.Abs(r.vrm1Secondary-17)<.01&&r.vrm1BinaryBelow==0&&Mathf.Abs(r.vrm1BinaryOn-60)<.01,"VRM1分项通道、权重或二值阈值错误");
+        var ui=app.GetComponent<DirectorWorkbench>();var flags=BindingFlags.NonPublic|BindingFlags.Instance;
+        app.Edit("口型观察机位",()=>{app.Project.actors.RemoveAll(a=>a.id!="v");d.actor="v";d.start=12;app.Project.actors[0].yaw=180;
+            app.Project.shots.Add(new FilmShot{id="close",name="口型观察",keys={new CameraKey{position=new Vector3(0,1.53f,-1.6f),aim=new Vector3(0,1.47f,0),focal=78,focus=1.6f,aperture=11}}});});
+        app.Stage.GetActorFacing("v",out var forward,out var eyes);
+        app.Edit("按演员眼位取近景",()=>{
+            d.lips=JsonUtility.FromJson<DialogueLipTrack>(File.ReadAllText(Path.Combine(dir,"本机识别.director.json")));
+            var cam=app.Project.shots[0].keys[0];cam.aim=eyes-Vector3.up*.07f;cam.position=cam.aim+forward*1.36f;cam.focal=59;
+            app.Project.title="普通话对白 · 口型校对";
+        });
+        app.SavePath(Path.Combine(dir,"演示","普通话对白.director"));
+        var selected=typeof(DirectorWorkbench).GetField("m_View",flags);selected.SetValue(ui,Enum.Parse(selected.FieldType,"Dialogue"));
+        typeof(DirectorWorkbench).GetField("m_Cue",flags).SetValue(ui,d.id);typeof(DirectorWorkbench).GetField("showLips",flags).SetValue(ui,true);
+        var round=d.lips.segments.Find(k=>k.shape=="E"&&k.end-k.start>.1f)??d.lips.segments.Find(k=>k.shape=="E");
+        typeof(DirectorWorkbench).GetField("selectedLip",flags).SetValue(ui,round.id);app.Seek(d.start+Mathf.CeilToInt(PickCenter(round)*24));
+        yield return new WaitForSecondsRealtime(4f);while(!UnityEngine.Rendering.SplashScreen.isFinished)yield return null;
+        for(int i=0;i<4;i++)yield return null;
+        typeof(DirectorWorkbench).GetField("m_RightScroll",flags).SetValue(ui,new Vector2(0,385));for(int i=0;i<4;i++)yield return null;
+        Texture2D capture=null;bool drawn=false;for(int tryFrame=0;tryFrame<80&&!drawn;tryFrame++){yield return new WaitForEndOfFrame();if(capture)Destroy(capture);capture=ScreenCapture.CaptureScreenshotAsTexture();var px=capture.GetPixels32();for(int i=1;i<px.Length;i+=487){if(px[i].r>18&&px[i].g>18){drawn=true;break;}}if(!drawn)yield return new WaitForSecondsRealtime(.12f);}Check(drawn,"客户端截图像素为空");
+        File.WriteAllBytes(Path.Combine(dir,"对白口型工作台.png"),capture.EncodeToPNG());Destroy(capture);
+    }
+}
+

@@ -111,15 +111,28 @@ public sealed partial class DirectorWorkbench
     void AddProp(string asset,string display)
     {
         int n=P.props.Count;var p=new StageProp{id=DirectorProject.Id(),name=display+" "+(n+1),asset=asset,position=new Vector3(1.7f+n,0,.7f)};
+        if(asset=="ClothFlag")p.cloth=new ClothSettings{mesh="旗面",edge="-X",start=Frame,end=Mathf.Min(Last,Frame+72)};
         Commit("已添加道具",()=>P.props.Add(p));Select(View.Prop,p.id);m_Place=Place.Prop;
     }
+    bool castMonitor,castSource;
     void CastInspector(DirectorDeskColumn c,CastActor a)
     {
-        Section(c,a.name);Small(c,"角色资源　"+AssetDisplayName(a.asset)+" / "+FamilyOf(a.asset));FramingButtons(c,a);MotionDisplay(c,a);
-        if(B(c.Row(27),"给演员取景"))FrameActor(a);
-        if(ImportedCastGlb.Has(a.asset) && B(c.Row(28),"素材通道与映射",m_Tab=="映射")){m_Tab="映射";m_Drafts.Clear();}
-        if(B(c.Row(26),"替换演员模型"))m_App.PickCast(current=>{Select(View.Cast,current.id);m_Tab="映射";m_Drafts.Clear();},a);
+        Section(c,a.name);
         Tabs(c,new[]{"走位","表演","姿势","表情","接触"},m_Tab,v=>{m_Tab=v;m_Drafts.Clear();});
+        var tools=c.Row(27);
+        if(B(Part(tools,0,2),"拍摄与监看",castMonitor))castMonitor=!castMonitor;
+        if(B(Part(tools,1,2),"演员素材",castSource||m_Tab=="映射"))castSource=!castSource;
+        if(castMonitor){
+            FramingButtons(c,a);
+            if(B(c.Row(27),"给演员取景"))FrameActor(a);
+            MotionDisplay(c,a);
+        }
+        if(castSource || m_Tab=="映射"){
+            Small(c,AssetDisplayName(a.asset)+" / "+FamilyOf(a.asset));
+            PartsInspector(c,a);
+            if(ImportedCastGlb.Has(a.asset) && B(c.Row(28),"素材通道与映射",m_Tab=="映射")){m_Tab="映射";m_Drafts.Clear();}
+            if(B(c.Row(26),"替换演员模型"))m_App.PickCast(current=>{Select(View.Cast,current.id);m_Tab="映射";m_Drafts.Clear();},a);
+        }
         if(m_Tab=="映射" && ImportedCastGlb.Has(a.asset))ActorBindingInspector(c,a);
         else if(m_Tab=="走位"){
             Str(c,"name","演员名",a.name);Vector(c,"origin","起点（米）",a.position);Num(c.Row(45),"yaw","起始朝向（度）",a.yaw);
@@ -175,7 +188,8 @@ public sealed partial class DirectorWorkbench
         for(int i=0;i<a.actions.Count;i++){var d=a.actions[i];if(B(c.Row(25,3),d.start+" f　"+ClipName(d.clip),m_Action==i)){m_Action=i;m_Drafts.Clear();m_App.Seek(d.start);}}
         if(m_Action<0||m_Action>=a.actions.Count)return;var q1=a.actions[m_Action];
         Small(c,"当前动作　"+ClipName(q1.clip));var quick=c.Row(28);
-        string[] usual={"Walking_A","Interact","Cheer"};for(int i=0;i<usual.Length;i++){string id=usual[i];if(B(Part(quick,i,3),ClipName(id),q1.clip==id)&&Array.IndexOf(clips,id)>=0)Commit("已换成"+ClipName(id),()=>q1.clip=id);}
+        var usual=new[]{"Walking_A","Interact","Cheer"}.Where(id=>Array.IndexOf(clips,id)>=0).Concat(clips).Distinct().Take(3).ToArray();
+        for(int i=0;i<usual.Length;i++){string id=usual[i];if(B(Part(quick,i,usual.Length),ClipName(id),q1.clip==id))Commit("已换成"+ClipName(id),()=>q1.clip=id);}
         if(B(c.Row(28),"浏览此演员的全部动作")){m_Modal=Modal.Clip;m_ClipScroll=Vector2.zero;}
         var r=c.Row(45);Int(Part(r,0,2),"as","起点（帧）",q1.start);Int(Part(r,1,2),"al","时长（帧）",q1.length);
         r=c.Row(45);Num(Part(r,0,2),"speed","速度（倍）",q1.speed);Int(Part(r,1,2),"blend","混合（帧）",q1.blend);
@@ -254,13 +268,16 @@ public sealed partial class DirectorWorkbench
     }
     void SpeechInspector(DirectorDeskColumn c,DialogueCue d)
     {
-        Section(c,"对白");Small(c,"字幕内容");string before=S("words",d.text);var r=c.Row(68);
+        Section(c,"对白");bool lipFirst=showLips;if(lipFirst)LipInspector(c,d);
+        Small(c,"字幕内容");string before=S("words",d.text);var r=c.Row(68);
         GUI.SetNextControlName("edit-words");var multiline=new GUIStyle(m_Skin.Field){wordWrap=true,alignment=TextAnchor.UpperLeft};
         string words=GUI.TextArea(r,before,multiline);if(words!=before)m_Drafts["words"]=words;
         var row=c.Row(45);Int(Part(row,0,2),"ds","起点（帧）",d.start);Int(Part(row,1,2),"dl","时长（帧）",d.length);
         Apply(c,"应用对白",()=>{d.text=S("words",d.text);d.start=I("ds",d.start,0,Last);d.length=I("dl",d.length,1,Last-d.start+1);});
         Choose(c,"说话者",d.actor,new[]{""}.Concat(P.actors.Select(a=>a.id)).ToArray(),v=>P.actors.Find(a=>a.id==v)?.name??"画外音",v=>Commit("已更新说话者",()=>d.actor=v));
         Small(c,string.IsNullOrEmpty(d.audio)?"尚未关联录音":System.IO.Path.GetFileName(d.audio));if(B(c.Row(),"导入对白 WAV"))m_App.AttachAudio(d);
+        if(!string.IsNullOrEmpty(d.audio))VoiceCredit(c,d);
+        if(!lipFirst)LipInspector(c,d);
         if(B(c.Row(26),"移除对白")){Commit("已移除对白",()=>P.dialogue.Remove(d));Select(View.Project);}
     }
     void StageInspector(DirectorDeskColumn c)
@@ -289,15 +306,17 @@ public sealed partial class DirectorWorkbench
     }
     void PropInspector(DirectorDeskColumn c,StageProp p)
     {
+        ClothInspector(c,p);
         Section(c,p.name);if(B(c.Row(29),"用摄影机对准模型"))FrameProp(p);
         if(B(c.Row(29),"按模型尺寸取景、布光"))FrameProp(p,true);
+        if(B(c.Row(29),"接点与拼装 · 标记模型表面",m_PropSocketPanel))m_PropSocketPanel=!m_PropSocketPanel;
+        if(m_PropSocketPanel)ModuleInspector(c,p);
         Str(c,"propname","道具名",p.name);Vector(c,"pp","位置（米）",p.position);Vector(c,"pr","旋转（度）",p.rotation);Vector(c,"ps","缩放（倍率）",p.scale);
         Apply(c,"更新道具",()=>{p.name=S("propname",p.name);p.position=ReadVector("pp",p.position);p.rotation=ReadVector("pr",p.rotation);p.scale=ReadVector("ps",p.scale);});
         PropMotionInspector(c,p);
         if(StageTerrainGrid.IsLand(P.StageAt(Frame)))GroundOption(c,p.terrainFollow,v=>p.terrainFollow=v);
         GLBMaterials(c,p);
         if(B(c.Row(),"在画面点位置",m_Place==Place.Prop))m_Place=Place.Prop;
-        ModuleInspector(c,p);
         PropPhysicsInspector(c,p);
         if(B(c.Row(26),"移除道具")){Commit("已移除道具",()=>P.props.Remove(p));Select(View.Project);}
     }

@@ -36,13 +36,22 @@ public sealed partial class DirectorWorkbench
     void FrameBounds(Bounds b,string title,bool selectShot,StageProp litSubject,string actorTarget="")
     {
         if(Cam==null)return;
+        var shot=LiveShot();var fresh=shot==null;
         var view=Cam.transform.forward;
         var right=Cam.transform.right;var up=Cam.transform.up;
+        // 新演员的首个镜头面向演员，已有镜头仍按导演选过的方向取景。
+        if(fresh&&!string.IsNullOrEmpty(actorTarget)&&m_App.Stage.GetActorFacing(actorTarget,out var facing,out _)){
+            facing=Vector3.ProjectOnPlane(facing,Vector3.up).normalized;
+            if(facing.sqrMagnitude>.01f){
+                view=-(Quaternion.AngleAxis(20,Vector3.up)*facing+Vector3.up*.09f).normalized;
+                var basis=Quaternion.LookRotation(view,Vector3.up);
+                right=basis*Vector3.right;up=basis*Vector3.up;
+            }
+        }
         float SizeAlong(Vector3 v)=>Mathf.Abs(v.x)*b.size.x+Mathf.Abs(v.y)*b.size.y+Mathf.Abs(v.z)*b.size.z;
         float h=Mathf.Min(Cam.sensorSize.y,Cam.sensorSize.x/P.Aspect);
         float f=Mathf.Max(35,Cam.focalLength);
         float dist=Mathf.Max(SizeAlong(up)*f/h,SizeAlong(right)*f/(h*P.Aspect))*1.20f+SizeAlong(view)*.5f;
-        var shot=LiveShot();var fresh=shot==null;
         if(fresh)shot=new FilmShot{id=DirectorProject.Id(),name=title,start=Frame,target=actorTarget};
         var old=shot.keys.Find(k=>k.frame==Frame);
         Commit(litSubject!=null?"按模型尺寸取景并布置三盏灯":"按主体外形取景",()=>{

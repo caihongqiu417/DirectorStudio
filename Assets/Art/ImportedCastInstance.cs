@@ -11,6 +11,7 @@ public sealed class ImportedCastInstance : MonoBehaviour
     public AnimationClip[] Clips {get;private set;}
 
     internal ImportedGlb resources;
+    internal VrmMouthPresets lipPresets;
     internal Transform[] nodes;
     internal List<SkinnedMeshRenderer>[] partsByNode;
     internal sealed class Take {internal string name;internal float duration;internal Track[] tracks;}

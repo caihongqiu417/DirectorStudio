@@ -11,7 +11,7 @@ def build(size):
     c=v(0,.45*size,0);sub=dict(id='check',asset='Crate',name='同一木箱',position=v(0,0,0),rotation=v(0,18,0),scale=v(size,size,size))
     s=dict(id='c',name='等比例机位',start=0,target='',keys=[dict(frame=0,position=v(0,1.0*size,2.75*size),aim=c,focal=38,focus=2.8*size,aperture=16)])
     l=dict(id='check/studio/key',name='等比例主光',position=v(.9*size,1.4*size,1.4*size),intensity=1.5*size*size,
-        radius=.3*size,range=6*size,enabled=True,color=rgb(1,.9,.78))
+        radius=.3*size,range=6*size,previewPowerScale=1/(size*size),enabled=True,color=rgb(1,.9,.78))
     return dict(version=1,title='等比例片场',duration=2,fps=24,canvasWidth=320,canvasHeight=240,props=[sub],actors=[],shots=[s],lamps=[l],
         dialogue=[],stageCues=[],stage=dict(set='Studio',intensity=0,hour=12,seed=17,weather='Clear',rain=0,wind=0),look=dict(nodes=[],name='原色'))
 facts={}
@@ -26,4 +26,5 @@ for size in [.5,2.]:
         pixels=np.asarray(Image.open(img).convert('RGB'),dtype=float)[94:146,130:190]
         facts[stem+kind]=float(pixels.mean())
 print(facts,flush=True)
+assert abs(facts['半米组追踪']-facts['两米组追踪'])<4 and abs(facts['半米组预览']-facts['两米组预览'])<4,facts
 (out/'尺寸实测.json').write_text(json.dumps(facts,ensure_ascii=False,indent=2),'utf8')

@@ -90,7 +90,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         foreach(var renderer in v.visible){
             if(!renderer.enabled || !renderer.gameObject.activeInHierarchy)continue;
             Mesh mesh;
-            if(renderer is SkinnedMeshRenderer skin){if(baked==null)baked=new Mesh();skin.BakeMesh(baked,false);mesh=baked;}
+            if(renderer is SkinnedMeshRenderer skin){if(baked==null)baked=new Mesh();skin.BakeMesh(baked,true);mesh=baked;}
             else{var filter=renderer.GetComponent<MeshFilter>();mesh=filter==null?null:filter.sharedMesh;}
             if(mesh==null)continue;
             if(!mesh.isReadable){if(found)bounds.Encapsulate(renderer.bounds);else{bounds=renderer.bounds;found=true;}continue;}
@@ -135,13 +135,15 @@ public sealed partial class StagePlayback : MonoBehaviour
                 if(!externalCatalog.TryGetValue(actor.asset,out var cfg))continue;
                 retained.Add(actor.id);
                 string signature=JsonUtility.ToJson(cfg);
-                if(actors.TryGetValue(actor.id,out var previous) && previous.mappingSignature==signature)continue;
+                if(actors.TryGetValue(actor.id,out var previous) && previous.mappingSignature==signature){
+                    previous.ApplyParts(actor);continue;
+                }
                 var dynamicEntry=ScriptableObject.CreateInstance<CastActorAsset>();dynamicEntry.actorKey=cfg.asset;
                 ActorView loadedView;
                 try {loadedView=new ActorView(dynamicEntry,transform,actor.name,cfg);}
                 catch {Destroy(dynamicEntry);throw;}
                 if(previous!=null)previous.Dispose();
-                actors[actor.id]=loadedView;continue;
+                loadedView.ApplyParts(actor);actors[actor.id]=loadedView;continue;
             }
             if (!library.TryGetValue(actor.asset ?? "", out var asset)) continue;
             retained.Add(actor.id);
@@ -159,6 +161,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         foreach (CastActor actor in project.actors)
         {
             if (!actors.TryGetValue(actor.id, out var view)) continue;
+            view.RestoreMouth();
             if(actor.secondary!=null && actor.secondary.Count>0)
                 view.Secondary.Ensure(project,actor,frame,f=>SampleBody(project,actor,view,f));
             SampleBody(project,actor,view,frame);
@@ -169,7 +172,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         gazeTargets[CameraGazeTarget]=FilmCamera.transform.position;
         foreach (CastActor actor in project.actors)
             if (actors.TryGetValue(actor.id, out var view)){
-                ApplyFace(actor, view, frame);view.secondary?.Apply(frame);
+                ApplyFace(actor, view, frame);ApplyLips(project,actor,view,frame);view.secondary?.Apply(frame);
             }
     }
     static void SampleBody(DirectorProject project,CastActor actor,ActorView view,int frame)
@@ -271,7 +274,7 @@ public sealed partial class StagePlayback : MonoBehaviour
     }
     void OnDestroy() { foreach(var actor in actors.Values) actor.Dispose(); }
 
-    sealed class ActorView
+    sealed partial class ActorView
     {
         public readonly CastActorAsset asset;
         public readonly GameObject root;
@@ -288,6 +291,13 @@ public sealed partial class StagePlayback : MonoBehaviour
         readonly DirectorLocomotion locomotion=new DirectorLocomotion();
         public readonly ActorPoseRig poseRig;
         public readonly ActorPortrait portrait;
+        public ActorMeshPart[] parts=Array.Empty<ActorMeshPart>();
+        public void ApplyParts(CastActor actor){
+            foreach(var part in parts){
+                bool on=actor.partSource!=actor.asset||actor.hiddenParts==null||!actor.hiddenParts.Contains(part.node);
+                foreach(var renderer in part.renderers)renderer.enabled=on;
+            }
+        }
         public bool measured;
         public Bounds measuredBounds;
         GameObject sourceModel;
@@ -322,6 +332,7 @@ public sealed partial class StagePlayback : MonoBehaviour
                 try{instance=ImportedCastGlb.Instantiate(imported.asset,alignment.transform);}
                 catch{UnityEngine.Object.Destroy(root);throw;}
                 model=instance.Root;bones=instance.Bones;entry.clips=instance.Clips;
+                parts=ActorMeshPart.From(instance);
                 mappingSignature=JsonUtility.ToJson(imported);externalRig=new ImportedActorRig(instance,imported);
                 poseRig=new ActorPoseRig(root.transform,bones,externalRig);
                 head=poseRig.Bone("Head");leftEye=externalRig.Resolve("LeftEye");rightEye=externalRig.Resolve("RightEye");
@@ -370,7 +381,7 @@ public sealed partial class StagePlayback : MonoBehaviour
                                     channels.Add(new FaceChannel{renderer=skin,shape=shape,channel=c});
                     if(head!=null && mesh.EndsWith("_head") && !entry.puppetFace){
                         // 只在角色入场时量一次头部实际网格，特写目标随头骨走。
-                        var baked=new Mesh();skin.BakeMesh(baked);var v=baked.vertices;
+                        var baked=new Mesh();skin.BakeMesh(baked,true);var v=baked.vertices;
                         if(v.Length>0){
                             var box=new Bounds(skin.transform.TransformPoint(v[0]),Vector3.zero);
                             foreach(var p in v)box.Encapsulate(skin.transform.TransformPoint(p));

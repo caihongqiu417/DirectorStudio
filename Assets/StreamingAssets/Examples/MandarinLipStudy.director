@@ -1,0 +1,364 @@
+{
+  "version": 1,
+  "title": "临别 · 普通话口型校对",
+  "fps": 24,
+  "duration": 84,
+  "shutterAngle": 0.0,
+  "textureDetail": 1024,
+  "canvasWidth": 1280,
+  "canvasHeight": 720,
+  "pictureSamples": 64,
+  "movieSamples": 64,
+  "rayBounces": 5,
+  "actors": [
+    {
+      "id": "v",
+      "name": "发音演员",
+      "asset": "Sakurada",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "yaw": 180.0,
+      "terrainFollow": false,
+      "motionMatching": false,
+      "path": [],
+      "actions": [],
+      "lipMap": [],
+      "face": [],
+      "poses": [],
+      "secondary": [],
+      "portrait": {
+        "eyeSurface": true,
+        "irisDepthMm": 1.2999999523162842,
+        "corneaRoughness": 0.1599999964237213,
+        "skinRelief": 1.0,
+        "skinDiffusion": false,
+        "diffusionWeight": 0.550000011920929,
+        "diffusionMm": {
+          "x": 1.7999999523162842,
+          "y": 0.75,
+          "z": 0.4000000059604645
+        },
+        "skinSlots": []
+      }
+    }
+  ],
+  "importedCast": [],
+  "shots": [
+    {
+      "id": "close",
+      "name": "口型观察",
+      "target": "",
+      "start": 0,
+      "beginsScene": false,
+      "overrideSceneLook": false,
+      "overrideLook": false,
+      "sceneLook": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "look": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.0015523353358730674,
+            "y": 1.6618660688400269,
+            "z": -1.392303228378296
+          },
+          "aim": {
+            "x": 0.0015524541959166527,
+            "y": 1.6618660688400269,
+            "z": -0.03230321407318115
+          },
+          "focal": 59.0,
+          "focus": 1.600000023841858,
+          "aperture": 11.0,
+          "roll": 0.0,
+          "bezierMove": false,
+          "outHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "inHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "targetOffset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "dialogue": [
+    {
+      "id": "MandarinThanks",
+      "actor": "v",
+      "text": "谢谢。",
+      "audio": "Media/MandarinThanks.wav",
+      "start": 7,
+      "length": 33,
+      "lips": {
+        "source": "Rhubarb 1.14 · phonetic",
+        "audio": "Media/MandarinThanks.wav",
+        "enabled": true,
+        "segments": [
+          {
+            "id": "01df7b6f699d587f93c33c48b0cea919",
+            "shape": "X",
+            "start": 0.0,
+            "end": 0.12,
+            "weight": 1
+          },
+          {
+            "id": "63aa140fa70b5acf8d268bf68d5812f9",
+            "shape": "B",
+            "start": 0.12,
+            "end": 0.3,
+            "weight": 1
+          },
+          {
+            "id": "c4226ff3c07a599ea788751df4186d91",
+            "shape": "X",
+            "start": 0.3,
+            "end": 0.43,
+            "weight": 1
+          },
+          {
+            "id": "c83b81211ea7574f89030dd754867241",
+            "shape": "B",
+            "start": 0.43,
+            "end": 0.49,
+            "weight": 1
+          },
+          {
+            "id": "5020c4587d1156b29e9704bf267369d0",
+            "shape": "G",
+            "start": 0.49,
+            "end": 0.62,
+            "weight": 1
+          },
+          {
+            "id": "77613af3063d5daa90a4b013ed1a3f12",
+            "shape": "B",
+            "start": 0.62,
+            "end": 0.69,
+            "weight": 1
+          },
+          {
+            "id": "89fae218feb25d27a6cfe83848a404ce",
+            "shape": "C",
+            "start": 0.69,
+            "end": 0.9,
+            "weight": 1
+          },
+          {
+            "id": "2e6cbf4490f955108c748e253ca87379",
+            "shape": "G",
+            "start": 0.9,
+            "end": 0.97,
+            "weight": 1
+          },
+          {
+            "id": "090403c34a6f5a3998d54cf5fce23b91",
+            "shape": "F",
+            "start": 0.97,
+            "end": 1.04,
+            "weight": 1
+          },
+          {
+            "id": "2b0e0afb35fb509e92fc4820f462bc45",
+            "shape": "E",
+            "start": 1.04,
+            "end": 1.18,
+            "weight": 1
+          },
+          {
+            "id": "8eee3589d3db587ebae2753c3b02e90f",
+            "shape": "X",
+            "start": 1.18,
+            "end": 1.35,
+            "weight": 1
+          }
+        ]
+      },
+      "audioCredit": "Zh-xièxie.ogg · © 2006 Wei Gao、Vion Nicolas / The Shtooka Project。朗读 Wei Gao，北京普通话。CC BY 2.0 France。已转为 24 kHz 单声道 PCM WAV。\nhttps://commons.wikimedia.org/wiki/File:Zh-xi%C3%A8xie.ogg\nhttps://creativecommons.org/licenses/by/2.0/fr/"
+    },
+    {
+      "id": "MandarinGoodbye",
+      "actor": "v",
+      "text": "再见。",
+      "audio": "Media/MandarinGoodbye.wav",
+      "start": 44,
+      "length": 26,
+      "lips": {
+        "source": "Rhubarb 1.14 · phonetic",
+        "audio": "Media/MandarinGoodbye.wav",
+        "enabled": true,
+        "segments": [
+          {
+            "id": "3e0231a11d5e5d66bfb11686bdc51c5b",
+            "shape": "X",
+            "start": 0.0,
+            "end": 0.17,
+            "weight": 1
+          },
+          {
+            "id": "93d23b2d34055eb6ab6bbf0dfc6a27c8",
+            "shape": "B",
+            "start": 0.17,
+            "end": 0.23,
+            "weight": 1
+          },
+          {
+            "id": "d9ba8cde8cba556b8de0400d572c959d",
+            "shape": "C",
+            "start": 0.23,
+            "end": 0.42,
+            "weight": 1
+          },
+          {
+            "id": "b5e1f09074c45858ac01857847c09900",
+            "shape": "B",
+            "start": 0.42,
+            "end": 0.84,
+            "weight": 1
+          },
+          {
+            "id": "e0b2b8acc82757d98b41eb8d20840f83",
+            "shape": "X",
+            "start": 0.84,
+            "end": 1.05,
+            "weight": 1
+          }
+        ]
+      },
+      "audioCredit": "Zh-zàijiàn.ogg · © 2006 Wei Gao、Vion Nicolas / The Shtooka Project。朗读 Wei Gao，北京普通话。CC BY 2.0 France。已转为 24 kHz 单声道 PCM WAV。\nhttps://commons.wikimedia.org/wiki/File:Zh-z%C3%A0iji%C3%A0n.ogg\nhttps://creativecommons.org/licenses/by/2.0/fr/"
+    }
+  ],
+  "boards": [],
+  "look": {
+    "name": "原色",
+    "reference": "",
+    "workflowJson": "",
+    "workflowName": "",
+    "referenceNote": "",
+    "shadow": {
+      "r": 0.23999999463558197,
+      "g": 0.4000000059604645,
+      "b": 0.5299999713897705,
+      "a": 1.0
+    },
+    "highlight": {
+      "r": 0.8799999952316284,
+      "g": 0.6100000143051147,
+      "b": 0.36000001430511475,
+      "a": 1.0
+    },
+    "protectSkin": 0.699999988079071,
+    "atmosphere": 0.0,
+    "airDensity": 0.00800000037997961,
+    "environmentEV": 0.0,
+    "airTint": {
+      "r": 0.550000011920929,
+      "g": 0.6399999856948853,
+      "b": 0.6899999976158142,
+      "a": 1.0
+    },
+    "nodes": []
+  },
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "terrain": {
+      "centerX": 0.0,
+      "centerZ": 10.0,
+      "width": 44.0,
+      "depth": 48.0,
+      "baseY": -0.11999999731779099,
+      "relief": 1.25,
+      "ridge": 3.799999952316284,
+      "seed": 17,
+      "strokes": [],
+      "revision": 0
+    },
+    "environment": "",
+    "environmentName": "",
+    "environmentYaw": 0.0,
+    "environmentEV": 0.0,
+    "weatherKeys": [],
+    "seed": 17,
+    "hour": 17.0,
+    "intensity": 1.0,
+    "rain": 0.0,
+    "wind": 0.30000001192092896
+  },
+  "stageCues": [],
+  "lamps": [],
+  "props": [],
+  "contacts": [],
+  "handoffs": []
+}

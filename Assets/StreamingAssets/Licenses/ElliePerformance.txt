@@ -1,0 +1,22 @@
+Ellie · 开放电影演员的表演研究
+
+Ellie from the open movie Sprite Fright © Blender Foundation / Blender Studio.
+Character rig published by Demeter Dzadik, 2 November 2021.
+角色原件、派生模型、源姿势均按 Creative Commons Attribution 4.0 International (CC BY 4.0) 使用及再分发。
+官方角色与授权 https://studio.blender.org/characters/ellie/v1/
+作者发布的原始 .blend https://studio.blender.org/download-source/files/01/01a02cb0fed8e700b38bdaf7b4ef75df/01a02cb0fed8e700b38bdaf7b4ef75df.blend
+原件 SHA-256　3dd235218725a9e68890073bbeacb4820f9b34db65d44f80c31bb88696a3c54c
+影片和作者 https://studio.blender.org/films/sprite-fright/
+许可 https://creativecommons.org/licenses/by/4.0/
+
+导演片场派生版本在 Blender 5.0.1 中从原件的蒙皮、作者姿势和修改器输出制作。保留 32 个网格、276 根参与权重的变形骨和模型的脸、眼、皮肤与徽章贴图。眼部程序色在原 UV 上烘焙。衣料按源材质的视口色转为可编辑 PBR，几何发型替代原渲染粒子毛发。没有移植 Blender 约束界面或完整 Cycles 材质。取原 pose_wave 的手臂姿势，原 eyemask_closed、Mouth_Aa、mouth_Oo、mouth_smileclosed、face_scared 烘为同名可调形态。Ponytail settle 是为导演片场制作的六骨马尾示范片段，原片角色造型与源表演姿势仍署名 Blender Studio。
+
+工程中的机位、三盏灯、表情时间线及马尾测试片段为本次适配新增。工程另存会把派生 GLB 放入 Models。对外分发该角色或含该角色的作品，请保留上述作者、来源、许可链接并标明自己的改动。
+
+从原件重新生成
+
+将上述作者原件下载到本地。从导演片场源码根目录，使用 Blender 5.0.1 和随附的 glTF 导出器 5.0.21 执行以下命令。将 blender 和输入、输出文件路径替换为本机路径。--report 是可选参数，记录各源姿势实际影响的几何、原材质名和变形骨名。
+
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python Tools/convert_ellie.py -- --source "D:/Assets/Ellie.blend" --output "D:/Exports/Ellie.glb" --report "D:/Exports/Ellie-source.json"
+
+发布包内派生 GLB 为 4,445,324 字节。SHA-256　e90de7996f7929ec4c75c89ecc112ed65580126cde941ea3cfb8ccf039fe8b31

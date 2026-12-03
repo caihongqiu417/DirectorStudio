@@ -62,8 +62,8 @@ public sealed partial class StagePlayback
             if(!found){contactsNow[cue.id]=Missing("目标或接点缺失");continue;}
             var desk=cue.actorTarget?null:project.props.Find(x=>x.id==cue.target);
             var sceneProp=desk==null?null:propRoot(desk.id);
-            if(cue.orientToSurface && sceneProp!=null && PropSockets.Find(desk.asset,cue.socket,out var socket))
-                arm.TouchSurface(p,sceneProp.TransformDirection(socket.forward),weight,Outside(cue.actor,cue.hand));
+            if(cue.orientToSurface && sceneProp!=null && PropSockets.Find(desk,cue.socket,out var socket))
+                arm.TouchSurface(p,PropSockets.WorldNormal(sceneProp.localToWorldMatrix,socket.forward),weight,Outside(cue.actor,cue.hand));
             else arm.Solve(p,weight,Outside(cue.actor,cue.hand));
             contactsNow[cue.id]=Measure(arm,p,weight,"手部接触","");
         }
