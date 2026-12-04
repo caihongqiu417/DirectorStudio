@@ -21,6 +21,7 @@ internal static class ProjectPackage
     {
         if(doc?.props==null||doc.actors==null||doc.shots==null||doc.dialogue==null||doc.stage==null)throw new InvalidDataException("作品包的工程字段不完整。");
         foreach(var key in PropGlb.References(doc))yield return "Models/"+PropGlb.Name(key);
+        foreach(var hash in FaceCaptureMedia.References(doc))yield return FaceCaptureMedia.Relative(hash);
         foreach(var key in MotionBvhMedia.References(doc))yield return MotionBvhMedia.Relative(key);
         foreach(var cue in doc.dialogue)if(!string.IsNullOrEmpty(cue.audio))yield return cue.audio;
         if(doc.boards!=null)foreach(var b in doc.boards)yield return b.image;
@@ -49,6 +50,7 @@ internal static class ProjectPackage
         switch(parts[0])
         {
             case "Models": allowed=ext==".glb"&&HashName(stem);break;
+            case "FaceCapture": allowed=ext==".csv"&&HashName(stem);break;
             case "Motions": allowed=ext==".bvh"&&HashName(stem);break;
             case "Media": allowed=ext==".wav";break;
             case "LookMedia": allowed=ext==".img"||ext==".png"||ext==".jpg"||ext==".jpeg"||ext==".cube"&&HashName(stem);break;

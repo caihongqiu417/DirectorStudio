@@ -4,6 +4,12 @@ using UnityEngine;
 
 public sealed partial class StagePlayback
 {
+    internal string DeclaredCaptureShape(string actorId,string sourceChannel)
+    {
+        if(!actors.TryGetValue(actorId,out var actor)||actor.externalRig==null)return "";
+        var cast=actor.externalRig.captureLids;
+        return cast.TryGetValue(sourceChannel,out var shape)?shape:"";
+    }
     public string[] PortraitSlots(string id)=>actors.TryGetValue(id,out var v)?v.portrait.sourceSlots:Array.Empty<string>();
     public string[] FiberSlots(string id)=>actors.TryGetValue(id,out var v)?v.portrait.fiberSlots:Array.Empty<string>();
     public Vector2 SourceFiber(string id,string slot)=>actors.TryGetValue(id,out var v)?v.portrait.SourceFiber(slot):Vector2.zero;

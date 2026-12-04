@@ -14,7 +14,7 @@ internal sealed class VrmMouthPresets
     [Serializable] sealed class Master {public Expr[] blendShapeGroups;}
     [Serializable] sealed class Modern {public VrmEyeLook.Modern lookAt;public Groups expressions;public VrmFingerBones.Modern humanoid;}
     [Serializable] sealed class Groups {public Preset preset;}
-    [Serializable] sealed class Preset {public Expr aa,ih,ou,ee,oh;}
+    [Serializable] sealed class Preset {public Expr aa,ih,ou,ee,oh,blinkLeft,blinkRight;}
     [Serializable] sealed class Expr {public string presetName;public bool isBinary;public Bind[] binds,morphTargetBinds;}
     [Serializable] sealed class Bind {public int mesh,node,index;public float weight;}
     internal sealed class Expression {
@@ -30,7 +30,7 @@ internal sealed class VrmMouthPresets
         var doc=JsonUtility.FromJson<Document>(Encoding.UTF8.GetString(bytes,20,length));var result=new VrmMouthPresets();
         cast.eyeLook=VrmEyeLook.FromSource(doc?.extensions?.VRM?.firstPerson,doc?.extensions?.VRMC_vrm?.lookAt);
         cast.humanDigits=VrmFingerBones.Read(doc?.extensions?.VRM?.humanoid,doc?.extensions?.VRMC_vrm?.humanoid,cast.nodes);
-        void Add(string vowel,Expr expr,bool modern){
+        void Add(string key,Expr expr,bool modern){
             if(expr==null)return;var dest=new Expression{binary=expr.isBinary};var binds=modern?expr.morphTargetBinds:expr.binds;
             if(binds==null)return;
             void NodeTarget(int node,Bind b){
@@ -43,13 +43,33 @@ internal sealed class VrmMouthPresets
                 if(modern)NodeTarget(b.node,b);
                 else if(doc.nodes!=null)for(int n=0;n<doc.nodes.Length;n++)if(doc.nodes[n]!=null&&doc.nodes[n].mesh==b.mesh)NodeTarget(n,b);
             }
-            if(dest.targets.Count>0)result.vowels[vowel]=dest;
+            if(dest.targets.Count==0)return;
+            if(key=="EyeBlinkLeft"||key=="EyeBlinkRight"){
+                // 一条原始形态按同名驱动所有子网格。只在它完全等价于作者的单眼绑定时推荐它。
+                // 复合、开关式或不同幅度的预设交由导演挑选，不把其中一个分量当作完整眨眼。
+                if(dest.binary)return;
+                var first=dest.targets[0];
+                string shape=first.skin.sharedMesh.GetBlendShapeName(first.index);
+                foreach(var target in dest.targets)
+                    if(!Mathf.Approximately(target.gain,1)||target.skin.sharedMesh.GetBlendShapeName(target.index)!=shape)return;
+                foreach(var parts in cast.partsByNode)if(parts!=null)foreach(var skin in parts){
+                    int index=skin.sharedMesh.GetBlendShapeIndex(shape);
+                    if(index>=0&&!dest.targets.Exists(t=>t.skin==skin&&t.index==index))return;
+                }
+                cast.captureLids[key]=shape;
+            }else result.vowels[key]=dest;
         }
         var old=doc?.extensions?.VRM?.blendShapeMaster?.blendShapeGroups;
         if(old!=null)foreach(var g in old)if(g!=null&&g.presetName!=null){
-            var key=g.presetName.ToLowerInvariant();if(key.Length==1&&"aiueo".Contains(key))Add(key,g,false);}
+            var key=g.presetName.ToLowerInvariant();
+            if(key=="blink_l")Add("EyeBlinkLeft",g,false);
+            else if(key=="blink_r")Add("EyeBlinkRight",g,false);
+            else if(key.Length==1&&"aiueo".Contains(key))Add(key,g,false);}
         var current=doc?.extensions?.VRMC_vrm?.expressions?.preset;
-        if(current!=null){Add("a",current.aa,true);Add("i",current.ih,true);Add("u",current.ou,true);Add("e",current.ee,true);Add("o",current.oh,true);}
+        if(current!=null){
+            Add("a",current.aa,true);Add("i",current.ih,true);Add("u",current.ou,true);Add("e",current.ee,true);Add("o",current.oh,true);
+            Add("EyeBlinkLeft",current.blinkLeft,true);Add("EyeBlinkRight",current.blinkRight,true);
+        }
         return result.vowels.Count>0?result:null;
     }
 }

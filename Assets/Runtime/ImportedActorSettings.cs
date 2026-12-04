@@ -48,13 +48,14 @@ internal sealed class ImportedActorRig
     readonly Dictionary<string,string> guesses=new Dictionary<string,string>();
     readonly Dictionary<string,Transform> vrmBones;
     readonly ImportedActorSettings settings;
+    internal readonly Dictionary<string,string> captureLids;
     internal readonly string[] bonePaths,shapeNames,clips;
     internal readonly List<string> faceControls=new List<string>();
     internal readonly Dictionary<string,int> shapeRoles=new Dictionary<string,int>();
     internal ImportedActorRig(ImportedCastInstance item,ImportedActorSettings config)
     {
         settings=config;shapeNames=item.BlendShapeNames;clips=Array.ConvertAll(item.Clips,x=>x.name);
-        vrmBones=item.humanDigits;
+        vrmBones=item.humanDigits;captureLids=item.captureLids;
         // VRM 用节点序号声明人体关节。某些父关节本身没有蒙皮权重，仍能驱动子关节。
         IEnumerable<Transform> bones=item.Bones;
         if(vrmBones!=null)bones=bones.Concat(vrmBones.Values).Distinct();

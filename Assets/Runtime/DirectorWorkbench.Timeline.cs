@@ -4,11 +4,11 @@ using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
-    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Face, Contact, Prop, Wear }
+    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Face, Contact, Prop, Wear, FaceCapture }
     sealed class Grip
     {
         internal Track type;
-        internal int origin, low, high, current;
+        internal int origin, low, high, current, scaleFrames;
         internal float mouse;
         internal bool editing;
         internal Action<int> write;
@@ -33,8 +33,9 @@ public sealed partial class DirectorWorkbench
         int labelWidth=64;float ry=top.yMax+5;
         m_TrackArea=new Rect(m_Time.x+labelWidth,ry,m_Time.width-labelWidth-9,m_Time.yMax-ry-5);
         var a=Actor??P.actors.FirstOrDefault();
-        int rowCount=7,faceRow=-1,contactRow=-1,propRow=-1,wearRow=-1;
+        int rowCount=7,faceRow=-1,contactRow=-1,propRow=-1,wearRow=-1,captureRow=-1;
         if(a!=null&&(a.face.Count>0||m_View==View.Cast&&m_Tab=="表情"))faceRow=rowCount++;
+        if(a?.faceCurves!=null&&a.faceCurves.Count>0)captureRow=rowCount++;
         if(m_Tab=="接触"||(P.contacts?.Count??0)>0||(P.handoffs?.Count??0)>0)contactRow=rowCount++;
         if(m_View==View.Prop&&Prop!=null){
             propRow=rowCount++;
@@ -54,7 +55,8 @@ public sealed partial class DirectorWorkbench
         for(int i=0;i<rowCount;i++){
             var lane=new Rect(m_TrackArea.x,ry+21+i*line,m_TrackArea.width,line-2);
             Fill(lane,i%2==0?DirectorWorkbenchSkin.Well:DirectorWorkbenchSkin.Background);
-            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==wearRow?"持握穿戴":i==propRow?"物件动效":i==faceRow?"表情":i==contactRow?"接触":names[i],m_Skin.Small);
+            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==wearRow?"持握穿戴":i==propRow?"物件动效":i==captureRow?"面捕":i==faceRow?"表情":i==contactRow?"接触":names[i],m_Skin.Small);
+            if(i==captureRow){FaceCaptureLane(lane,a);continue;}
             if(i==wearRow){WearLane(lane,Prop);continue;}
             if(i==propRow){PropMotionLane(lane,Prop);if(GUI.enabled&&Down(lane)){m_Grip=new Grip{type=Track.Ruler};m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}continue;}
             if(i==6)DrawPoseLane(lane,a);
@@ -152,7 +154,7 @@ public sealed partial class DirectorWorkbench
     }
     void SetGrip(Track type,int origin,int lo,int hi,Action<int> setter)
     {
-        m_Grip=new Grip{type=type,origin=origin,current=origin,low=lo,high=Mathf.Max(lo,hi),mouse=Event.current.mousePosition.x,write=setter};Capture();
+        m_Grip=new Grip{type=type,origin=origin,current=origin,low=lo,high=Mathf.Max(lo,hi),scaleFrames=P.duration,mouse=Event.current.mousePosition.x,write=setter};Capture();
     }
     void DragTime()
     {
@@ -160,7 +162,7 @@ public sealed partial class DirectorWorkbench
         if(e.type==EventType.MouseDrag){
             if(m_Grip.type==Track.Ruler)m_App.Seek(FrameAt(e.mousePosition.x));
             else{
-                int delta=Mathf.RoundToInt((e.mousePosition.x-m_Grip.mouse)/m_TrackArea.width*P.duration);
+                int delta=Mathf.RoundToInt((e.mousePosition.x-m_Grip.mouse)/m_TrackArea.width*m_Grip.scaleFrames);
                 int target=Mathf.Clamp(m_Grip.origin+delta,m_Grip.low,m_Grip.high);
                 if(target!=m_Grip.current){
                     if(!m_Grip.editing){m_App.BeginDrag("移动时间线片段或关键帧");m_Grip.editing=true;}

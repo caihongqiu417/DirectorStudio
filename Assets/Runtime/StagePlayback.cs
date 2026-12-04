@@ -167,8 +167,10 @@ public sealed partial class StagePlayback : MonoBehaviour
         foreach (CastActor actor in project.actors)
         {
             if (!actors.TryGetValue(actor.id, out var view)) continue;
+            view.RestoreCapturePreview();
             view.correctiveRig?.Restore();
             view.RestoreMouth();
+            view.RestoreCapture();
             if(actor.secondary!=null && actor.secondary.Count>0)
                 view.Secondary.Ensure(project,actor,frame,f=>SampleBody(project,actor,view,f));
             SampleBody(project,actor,view,frame);
@@ -179,7 +181,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         gazeTargets[CameraGazeTarget]=FilmCamera.transform.position;
         foreach (CastActor actor in project.actors)
             if (actors.TryGetValue(actor.id, out var view)){
-                ApplyFace(actor, view, frame);ApplyLips(project,actor,view,frame);view.secondary?.Apply(frame);
+                ApplyFace(actor, view, frame);view.ApplyCapture(actor.faceCurves,frame);ApplyLips(project,actor,view,frame);view.secondary?.Apply(frame);
             }
     }
     static void SampleBody(DirectorProject project,CastActor actor,ActorView view,int frame)

@@ -10,6 +10,7 @@ public sealed partial class DirectorWorkbench
     readonly List<Texture2D> jointProof=new List<Texture2D>();
     int[] jointProofFrames;
     int jointProofSpacing=2;
+    bool comparingFace;
 
     bool JointTimingInspector(DirectorDeskColumn c,ActorPoseKey pose)
     {
@@ -134,16 +135,18 @@ public sealed partial class DirectorWorkbench
     void SampleJointProof(ActorPoseKey pose)
     {
         ClearJointProof();
+        comparingFace=false;
         jointProofFrames=new[]{Mathf.Max(0,Frame-jointProofSpacing),Frame,Mathf.Min(Last,Frame+jointProofSpacing)};
         jointProof.AddRange(m_App.CaptureJointProof(Actor.id,pose.id,jointProofFrames));
     }
     void JointProofWindow()
     {
         Fill(new Rect(0,0,m_Width,m_Height),DirectorWorkbenchSkin.Background);
-        Text(new Rect(18,10,192,35),"三帧表演对照",m_Skin.Heading);
+        Text(new Rect(18,10,192,35),comparingFace?"三帧面部表演对照":"三帧表演对照",m_Skin.Heading);
         if(B(new Rect(204,10,142,32),"相隔 "+jointProofSpacing+" 帧")){
             jointProofSpacing=jointProofSpacing==1?2:jointProofSpacing==2?4:1;
-            SampleJointProof(Actor.poses.Find(p=>p.id==timingPoseId));
+            if(comparingFace)SampleFaceProof(Actor);
+            else SampleJointProof(Actor.poses.Find(p=>p.id==timingPoseId));
         }
         bool escape=Event.current.type==EventType.KeyDown && Event.current.keyCode==KeyCode.Escape;
         if(B(new Rect(m_Width-131,10,113,32),"返回曲线") || escape){
@@ -154,7 +157,8 @@ public sealed partial class DirectorWorkbench
         float w=(m_Width-52)/3f,space=(m_Height-68)/2;
         for(int row=0;row<2;row++){
             float top=55+row*space;
-            Text(new Rect(18,top,240,24),row==0?"同起同收":"导演设置的关节时间",m_Skin.Heading);
+            string label=comparingFace?(row==0?"进入本次改演时":"当前面部表演"):(row==0?"同起同收":"导演设置的关节时间");
+            Text(new Rect(18,top,240,24),label,m_Skin.Heading);
             for(int i=0;i<3;i++){
                 float x=18+i*(w+8);
                 var picture=new Rect(x,top+29,w,space-61);

@@ -92,6 +92,7 @@ public class CastActor
     public List<ActionCue> actions = new List<ActionCue>();
     public List<ActorChannelBinding> lipMap=new List<ActorChannelBinding>();
     public List<FaceKey> face = new List<FaceKey>();
+    public List<FaceCaptureCurve> faceCurves=new List<FaceCaptureCurve>();
     public List<ActorPoseKey> poses = new List<ActorPoseKey>();
     public List<JointShapeDriver> shapeDrivers=new List<JointShapeDriver>();
     public List<SecondaryChain> secondary=new List<SecondaryChain>();

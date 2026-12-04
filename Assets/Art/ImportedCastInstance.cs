@@ -12,6 +12,7 @@ public sealed class ImportedCastInstance : MonoBehaviour
 
     internal ImportedGlb resources;
     internal VrmMouthPresets lipPresets;
+    internal readonly Dictionary<string,string> captureLids=new Dictionary<string,string>(StringComparer.OrdinalIgnoreCase);
     internal Dictionary<string,Transform> humanDigits;
     internal VrmEyeLook eyeLook;
     internal Transform[] nodes;
