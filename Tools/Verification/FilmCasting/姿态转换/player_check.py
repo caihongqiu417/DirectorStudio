@@ -3,6 +3,7 @@ from pathlib import Path
 import argparse
 import hashlib
 import json
+import os
 import shutil
 import struct
 import subprocess
@@ -55,7 +56,8 @@ def verify(glb,recipe,output,exe):
     def count(a,b):return int((np.max(np.abs(images[a].astype(np.int16)-images[b]),axis=2)>16).sum())
     for a,b1 in [(0,12),(0,24),(0,36),(12,36),(24,36),(0,48)]:result["diffPixelsOver16"][f"{a}-{b1}"]=count(a,b1)
     assert min(result["diffPixelsOver16"][n] for n in ("0-12","0-24","12-36","24-36"))>50,result
-    sheet=Image.new("RGB",(840,616),"#192329");draw=ImageDraw.Draw(sheet);font=ImageFont.truetype("C:/Windows/Fonts/msyh.ttc",17)
+    sheet=Image.new("RGB",(840,616),"#192329");draw=ImageDraw.Draw(sheet)
+    font=ImageFont.truetype(str(Path(os.environ["WINDIR"])/"Fonts/msyh.ttc"),17)
     for i,(f,label) in enumerate([(0,"中立 0 / 0"),(12,targets[0]+"   1 / 0"),(24,targets[1]+"   0 / 1"),(36,"两形态同时   1 / 1")]):
         image=Image.fromarray(images[f]);image.save(output/(str(f)+".png"))
         x=i%2*420;y=i//2*308;sheet.paste(image.resize((420,280)),(x,y));draw.text((x+6,y+283),label,font=font,fill="white")
