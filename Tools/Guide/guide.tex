@@ -5,7 +5,7 @@
 \hypersetup{unicode,pdflang={zh-CN},colorlinks=true,urlcolor=teal,pdftitle={导演片场 · 玩家上手手册}}
 \pagecolor[HTML]{FAFAF7}\color{ink}
 \pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
-\fancyfoot[L]{\small\color{muted}导演片场\quad Windows 客户端\quad 08}
+\fancyfoot[L]{\small\color{muted}导演片场\quad Windows 客户端\quad 09}
 \fancyfoot[R]{\small\color{muted}玩家上手手册 \quad\thepage}
 \setlength{\footskip}{8mm}\setlength{\parindent}{2em}\setlength{\parskip}{2mm}
 \graphicspath{{figures/}}
@@ -40,6 +40,27 @@
 
 在时间线上添加对白，填字幕和说话者，导入 WAV。打开「对白口型轨 → 从 WAV 生成」，边听边校对口形种类、持续时间与强度。只有一个开口通道的演员能表现的口形较少。
 \par{\small\color{muted}Ellie © Blender Foundation / Blender Studio，CC BY 4.0。角色材质、毛发和源姿态经适配。完整署名和改动说明随包提供。\href{https://studio.blender.org/characters/ellie/v1/}{官方角色页}。}
+\end{minipage}\newpage
+\titleline{把 iPhone 录下的眨眼放进镜头}{面捕 CSV、时间码、演员形态}
+\noindent\guidepanel{face-import09.jpg}{这里的 288 行录了 9.57 秒。24 fps 的作品从第 0 帧写到第 230 帧，两端都能取到表情。}
+选中演员，在「表情」点「导入 iPhone 面捕 CSV」，选择 Live Link Face 录下的 ARKit 系数表。练习目录附有保留原时码的录制片段。在「录制时间码」填拍摄时的时间码基数。练习素材用 60 fps 记时，每秒实际约 30 行。在 24 fps 的作品里，同一秒仍占 24 帧。
+
+文件没有时间码、且每行等距时，选「按行等距」，填实际采样率，再点「按此帧率重读 CSV」。头部与眼球旋转另行设置。
+\end{minipage}\hfill\guidepanel{face-map09.jpg}{为志乃手选张口形态后，源表第 231 行的张口权重为 0.84。此时面部试演可见嘴唇分开。}
+在「通道对应」选张口，点「选择演员形态」，给志乃选 \texttt{Fcl\_MTH\_A}。点「只试这个通道」和「定位峰值」看嘴唇。再分别试两侧眨眼；正面看演员时，演员左眼在画面右边。演员只有双眼一起闭合的形态时，可忽略单眼通道，或手选全闭眼后检查效果。
+
+回到「时间与试演」，填源首行、末行和作品开始帧。首尾均计入。点「确认写入表情轨」后，所选形态只在该段接管演员。作品会按需要延长。保存或打包可编辑作品，会带上原始 CSV。
+\par{\small\color{muted}练习录制取自 Alexandre Donciu-Julin 的 \href{https://github.com/alexdjulin/LiveLinkFace-CSV-Retarget-For-Motionbuilder}{Live Link Face 动作样本}（MIT）。志乃模型来自 VRoid Project / pixiv（CC0）。}
+\end{minipage}\newpage
+\titleline{让左眼晚四帧闭合}{面捕时间线、单通道改演、同机位对照}
+\noindent\guidepanel{face-curve09.jpg}{修改第 69–117 帧的左眼。灰线是改演前，金线是当前曲线。横轴是作品帧，纵轴是闭眼权重。}
+从「打开作品包」选择「练习作品」里的「真人面捕·镜前练习」，也可以用刚录入的演员。点击时间线的「面捕」条，或从演员「表情」进入「局部改演」。选左眼通道，填写闭眼前后几帧，点「显示这段曲线」。拖住第 93 帧的曲线点，向右挪到第 97 帧，再向下收轻，闭眼就会晚些。图中改后权重为 0.283。需要逐帧微调时，可点「晚 1 帧」。
+
+要挪动整次录制，在底部拖面捕条。若只想推迟一条通道，把「拖面捕条」切到「仅此通道」。撤销可以回到上一次演法。
+\end{minipage}\hfill\guidepanel{face-compare09.jpg}{第 95、97、99 帧的同机位特写。上排是改演前，下排修改了演员左眼（画面右侧），另一眼仍按原录制。}
+点「对照取景」选「面部特写」，再点「实拍三帧 · 改演前后」。沿同一列看眼睑何时压下，换一列看它何时抬起。对照中的另一只眼和嘴可以帮你判断改动有没有抢走台词。
+
+切回「拍摄机位」再看一次。特写里清楚的细小变化，放回原镜头也许并不显眼。可调整本段幅度，或挑更合适的机位。
 \end{minipage}\newpage
 \titleline{在拍摄画面上排手势和对白}{手腕定姿、对白本}
 \noindent\guidepanel{wrist.jpg}{实际导入的 Sakurada Fumiriya（pixiv，CC0）。十字标记是腕点目标。}

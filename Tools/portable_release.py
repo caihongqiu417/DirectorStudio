@@ -6,6 +6,7 @@ import os
 import shutil
 import hashlib
 import json
+from io import BytesIO
 
 root=Path(__file__).resolve().parents[1]
 build=root/'Build'/'Windows'
@@ -41,6 +42,18 @@ with ZipFile(temporary) as archive:
         with archive.open('练习作品/'+project.name) as saved, project.open('rb') as source:
             if hashlib.file_digest(saved,'sha256').digest()!=hashlib.file_digest(source,'sha256').digest():
                 raise ValueError('练习作品打包后发生变化 '+project.name)
+        with ZipFile(BytesIO(archive.read('练习作品/'+project.name))) as bundle:
+            for line in bundle.read('package.sha256').decode('utf-8-sig').splitlines():
+                expected, path=line.split('  ',1)
+                with bundle.open(path) as member:
+                    if hashlib.file_digest(member,'sha256').hexdigest()!=expected:
+                        raise ValueError('练习作品附件与清单不符 '+path)
+            doc=json.loads(bundle.read('project.director').decode('utf-8-sig'))
+            for actor in doc.get('actors',[]):
+                for curve in actor.get('faceCurves',[]):
+                    for span in curve['spans']:
+                        if span.get('sourceHash'):
+                            bundle.getinfo('FaceCapture/'+span['sourceHash']+'.csv')
     base='DirectorStudio_Data/StreamingAssets/Examples/'
     for sample in sorted((root/'Assets/StreamingAssets/Examples').glob('*.director')):
         archive.getinfo(base+sample.name)

@@ -70,12 +70,13 @@ def fixture(out, source, i):
     return dict(fps=fps,start=start,delay=delay,into=into,hold=hold,fade=fade,span=span,points=points,roles=roles,rotations=rotations,actor=actor,frames=frames,clip=clip)
 
 
-def private_player(stock,work,unity):
+def private_player(stock,work,unity,probe_source=None):
     player=work/"sample";shutil.copytree(stock.parent,player)
     original=ROOT/"Assets/Runtime/DirectorApp.cs";modified=work/"DirectorApp.cs"
     needle="Application.runInBackground = true;"
     text=original.read_text("utf-8-sig");assert text.count(needle)==1
-    modified.write_text(text.replace(needle,"gameObject.AddComponent<PoseTimingProbe>(); "+needle),"utf-8")
+    probe_source=probe_source or TOOL/"PoseTimingProbe.cs"
+    modified.write_text(text.replace(needle,"gameObject.AddComponent<"+probe_source.stem+">(); "+needle),"utf-8")
     rsp=max((ROOT/"Library/Bee/artifacts").glob("*P.dag/Assembly-CSharp.rsp"),key=lambda k:k.stat().st_mtime)
     lines=[x for x in rsp.read_text("utf-8-sig").splitlines() if not x.startswith(("-out:","-refout:"))]
     lines[lines.index('"Assets/Runtime/DirectorApp.cs"')]='"'+modified.as_posix()+'"'
@@ -84,7 +85,7 @@ def private_player(stock,work,unity):
             arg='"'+p.relative_to(ROOT).as_posix()+'"'
             if p!=original and arg not in lines:lines.append(arg)
     assembly=player/"DirectorStudio_Data/Managed/Assembly-CSharp.dll"
-    lines+=['"'+(TOOL/"PoseTimingProbe.cs").as_posix()+'"','-out:"'+assembly.as_posix()+'"']
+    lines+=['"'+probe_source.as_posix()+'"','-out:"'+assembly.as_posix()+'"']
     response=work/"timing.rsp";response.write_text("\n".join(lines),"utf8")
     job=subprocess.run([str(unity/"NetCoreRuntime/dotnet.exe"),str(unity/"DotNetSdkRoslyn/csc.dll"),"@"+str(response)],cwd=ROOT,capture_output=True)
     if job.returncode:raise RuntimeError(job.stdout.decode(errors="replace")+job.stderr.decode(errors="replace"))

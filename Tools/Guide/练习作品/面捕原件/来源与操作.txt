@@ -1,0 +1,14 @@
+镜前练习 · 左右眼与开口
+
+在同级目录打开「真人面捕·镜前练习.directorpack」。第 42 帧演员右眼闭合，第 105 帧左眼闭合，第 186 帧开口。角色面向摄影机，所以演员右眼出现在画面左侧。
+
+若要自己从头录入，可选演员 Shino，在「表情」中打开「导入 iPhone 面捕 CSV」，选择本目录 alex_rom_4-eyes-and-mouth.csv。使用 60 帧时间码，源行选 0–287，作品从第 0 帧开始。两个单眼目标分别对应 EyeBlinkLeft 和 EyeBlinkRight。本练习另将 JawOpen 手动映射至 Fcl_MTH_A，将 BrowInnerUp 映射至 Fcl_BRW_Surprised，使用该模型原有的口形与眉形。
+
+此 CSV 原件来自 Alexandre Donciu-Julin 的 Live Link Face 测试录制 alex_rom_4.csv。节选采用原文件的数据行 2608–2895（第一行数据编号 0），完整保留原表头、61 个权重与姿态列，以及 16:57:18:37.738 至 16:57:28:11.659 的亚帧时间码。实际每秒约有 30 个采样。授权请见本目录附带的 MIT 许可原文。
+
+作者版本 https://github.com/alexdjulin/LiveLinkFace-CSV-Retarget-For-Motionbuilder/blob/6492a4a14721ed2c080ae739f453dc667d580f16/anim/alex_rom_4.csv
+测得的原始录制 SHA-256 985a5699f1384e41155480b32353d53a8851c9dc7598acf3c26187a8dadfb317
+本练习节选 SHA-256 5fc21cdcdf0534bf783a80279a6003f402d070ba2daeb94bcc98c1ad0d8dcb37
+
+Shino 造型由 pixiv / VRoid Project 作者按 CC0 发布。由同版本客户端提供已适配模型。
+角色出处 https://vroid.pixiv.help/hc/en-us/articles/360013482714-Sendagaya-Shino
