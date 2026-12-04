@@ -158,6 +158,7 @@ public sealed partial class StagePlayback : MonoBehaviour
     public void Evaluate(DirectorProject project, int frame)
     {
         EvaluateBodyAndFace(project,frame);
+        ApplyGazeDirections(project,frame,null);
         ApplyJointShapes(project);
     }
     void EvaluateBodyAndFace(DirectorProject project,int frame)
@@ -223,6 +224,8 @@ public sealed partial class StagePlayback : MonoBehaviour
         if(view.externalRig==null)view.Face(Mathf.Lerp(left.smile,right.smile,t),Mathf.Lerp(left.brow,right.brow,t),
             Mathf.Lerp(left.blink,right.blink,t),Mathf.Lerp(left.mouth,right.mouth,t));
         else view.SourceFace(actor.face,frame);
+        // 独立视线轨在持物定位之后求值。这一段保留旧工程存于表情键上的眼神。
+        if(actor.gaze!=null && actor.gaze.Count>0)return;
         Vector3? target=null;
         if(!string.IsNullOrEmpty(left.lookAt) && left.lookAt!=actor.id && gazeTargets.TryGetValue(left.lookAt,out var aim))
             target=aim;
@@ -508,18 +511,22 @@ public sealed partial class StagePlayback : MonoBehaviour
         }
         static void Turn(Transform joint,Quaternion toGaze,Vector3? target,float yaw,float pitch,float share,float maxYaw,float maxPitch,VrmEyeLook profile=null,bool left=false)
         {
-            // 模型骨骼轴各异。先转换到绑定姿势的脸朝向，以每只眼的位置计算收敛角。
             var basis=joint.rotation*toGaze;
+            var turn=LookRotation(joint.position,basis,target,yaw,pitch,share,maxYaw,maxPitch,profile,left);
+            joint.rotation=basis*turn*Quaternion.Inverse(toGaze);
+        }
+        static Quaternion LookRotation(Vector3 origin,Quaternion basis,Vector3? target,float yaw,float pitch,float share,float maxYaw,float maxPitch,VrmEyeLook profile,bool left)
+        {
+            // 目标先换到绑定姿势的脸朝向；每只眼用自己的起点与源模型角度曲线。
             if(target.HasValue){
-                var delta=Quaternion.Inverse(basis)*(target.Value-joint.position);
+                var delta=Quaternion.Inverse(basis)*(target.Value-origin);
                 if(delta.sqrMagnitude>.000001f){
                     yaw+=share*Mathf.Atan2(delta.x,delta.z)*Mathf.Rad2Deg;
                     pitch+=share*Mathf.Atan2(delta.y,new Vector2(delta.x,delta.z).magnitude)*Mathf.Rad2Deg;
                 }
             }
             var angles=profile!=null?profile.Map(left,yaw,pitch):new Vector2(Mathf.Clamp(yaw,-maxYaw,maxYaw),Mathf.Clamp(pitch,-maxPitch,maxPitch));
-            var turn=Quaternion.Euler(-angles.y,angles.x,0);
-            joint.rotation=basis*turn*Quaternion.Inverse(toGaze);
+            return Quaternion.Euler(-angles.y,angles.x,0);
         }
         public void Face(float smile,float brow,float blink,float mouth)
         {

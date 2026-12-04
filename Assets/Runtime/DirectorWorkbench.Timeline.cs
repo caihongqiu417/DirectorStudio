@@ -4,7 +4,7 @@ using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
-    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Face, Contact, Prop, Wear, FaceCapture }
+    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Face, Contact, Prop, Wear, FaceCapture, Gaze }
     sealed class Grip
     {
         internal Track type;
@@ -16,6 +16,8 @@ public sealed partial class DirectorWorkbench
     Grip m_Grip;
     int m_TrackControl;
     Rect m_TrackArea;
+    bool? m_ExpandedTracks;
+    bool ExpandedTracks=>m_ExpandedTracks??((Actor??P.actors.FirstOrDefault())?.gaze?.Count>0);
     float X(int f)=>m_TrackArea.x+m_TrackArea.width*f/Mathf.Max(1,P.duration);
     int FrameAt(float x)=>Mathf.Clamp(Mathf.FloorToInt((x-m_TrackArea.x)/m_TrackArea.width*P.duration),0,Last);
     void Timeline()
@@ -27,15 +29,18 @@ public sealed partial class DirectorWorkbench
         if(B(new Rect(top.x,top.y,42,top.height),"回首"))m_App.Seek(0);
         if(B(new Rect(top.x+47,top.y,62,top.height),m_App.Playing?"暂停":"播放",false,true))m_App.TogglePlay();
         Text(new Rect(top.x+117,top.y,179,top.height),Frame+" / "+Last+" f    "+P.fps+" fps",m_Skin.Label);
+        bool narrow=top.width<620;
+        if(B(new Rect(top.x+258,top.y,narrow?47:84,top.height),narrow?"轨道":ExpandedTracks?"收小轨道":"展开轨道",ExpandedTracks))m_ExpandedTracks=!ExpandedTracks;
         if(P.dialogue.Count>0&&B(new Rect(top.xMax-249,top.y,80,top.height),"试读字幕",showDialoguePreview))showDialoguePreview=!showDialoguePreview;
         if(B(new Rect(top.xMax-164,top.y,78,top.height),"＋ 镜头"))AddShot();
         if(B(new Rect(top.xMax-82,top.y,82,top.height),"＋ 对白"))AddDialogue();
         int labelWidth=64;float ry=top.yMax+5;
         m_TrackArea=new Rect(m_Time.x+labelWidth,ry,m_Time.width-labelWidth-9,m_Time.yMax-ry-5);
         var a=Actor??P.actors.FirstOrDefault();
-        int rowCount=7,faceRow=-1,contactRow=-1,propRow=-1,wearRow=-1,captureRow=-1;
+        int rowCount=7,faceRow=-1,contactRow=-1,propRow=-1,wearRow=-1,captureRow=-1,gazeRow=-1;
         if(a!=null&&(a.face.Count>0||m_View==View.Cast&&m_Tab=="表情"))faceRow=rowCount++;
         if(a?.faceCurves!=null&&a.faceCurves.Count>0)captureRow=rowCount++;
+        if(a!=null&&(a.gaze?.Count>0||m_View==View.Cast&&m_Tab=="表情"))gazeRow=rowCount++;
         if(m_Tab=="接触"||(P.contacts?.Count??0)>0||(P.handoffs?.Count??0)>0)contactRow=rowCount++;
         if(m_View==View.Prop&&Prop!=null){
             propRow=rowCount++;
@@ -55,7 +60,8 @@ public sealed partial class DirectorWorkbench
         for(int i=0;i<rowCount;i++){
             var lane=new Rect(m_TrackArea.x,ry+21+i*line,m_TrackArea.width,line-2);
             Fill(lane,i%2==0?DirectorWorkbenchSkin.Well:DirectorWorkbenchSkin.Background);
-            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==wearRow?"持握穿戴":i==propRow?"物件动效":i==captureRow?"面捕":i==faceRow?"表情":i==contactRow?"接触":names[i],m_Skin.Small);
+            Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==wearRow?"持握穿戴":i==propRow?"物件动效":i==captureRow?"面捕":i==gazeRow?"视线":i==faceRow?"表情":i==contactRow?"接触":names[i],m_Skin.Small);
+            if(i==gazeRow){DrawGazeLane(lane,a);continue;}
             if(i==captureRow){FaceCaptureLane(lane,a);continue;}
             if(i==wearRow){WearLane(lane,Prop);continue;}
             if(i==propRow){PropMotionLane(lane,Prop);if(GUI.enabled&&Down(lane)){m_Grip=new Grip{type=Track.Ruler};m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}continue;}
@@ -104,6 +110,36 @@ public sealed partial class DirectorWorkbench
         =>frames.Where(f=>f<at).Select(f=>f+1).DefaultIfEmpty(fallback).Max();
     static int Next(System.Collections.Generic.IEnumerable<int> frames,int at,int fallback)
         =>frames.Where(f=>f>at).Select(f=>f-1).DefaultIfEmpty(fallback).Min();
+
+    void DrawGazeLane(Rect lane,CastActor actor)
+    {
+        var cues=actor.gaze?.OrderBy(c=>c.frame).ToArray()??Array.Empty<GazeCue>();
+        for(int i=0;i<cues.Length;i++){
+            var cue=cues[i];
+            int end=i+1<cues.Length?cues[i+1].frame:P.duration;
+            var bar=Bar(lane,cue.frame,end);
+            string target=cue.target==StagePlayback.CameraGazeTarget?"摄影机":
+                string.IsNullOrEmpty(cue.target)?"面向前方":P.actors.Find(a=>a.id==cue.target)?.name??
+                P.props.Find(p=>p.id==cue.target)?.name??"目标已移除";
+            Segment(bar,target,GazeSelected(actor,cue)?DirectorWorkbenchSkin.Active:MoveColor);
+            Fill(new Rect(bar.x,bar.y,2,bar.height),DirectorWorkbenchSkin.Gold);
+            if(!GUI.enabled||!Down(bar))continue;
+            Select(View.Cast,actor.id);m_Tab="表情";OpenGaze(actor,cue);
+            int first=i==0?0:cues[i-1].frame+1;
+            int limit=cue.SettleFrames;
+            int last=i+1<cues.Length?cues[i+1].frame-1:86399-limit;
+            int duration=P.duration;
+            SetGrip(Track.Gaze,cue.frame,first,Mathf.Min(last,86399-limit),f=>{
+                cue.frame=f;
+                P.duration=Mathf.Max(duration,f+limit+1);
+            });
+        }
+        if(GUI.enabled&&Down(lane)){
+            m_App.Seek(FrameAt(Event.current.mousePosition.x));
+            Select(View.Cast,actor.id);m_Tab="表情";OpenGaze(actor,null);
+            Event.current.Use();
+        }
+    }
     Rect Bar(Rect lane,int start,int end)
     {
         float l=X(Mathf.Clamp(start,0,P.duration)),r=X(Mathf.Clamp(end,0,P.duration));

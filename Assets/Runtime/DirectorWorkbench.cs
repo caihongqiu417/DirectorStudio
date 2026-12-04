@@ -52,7 +52,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     static void Fill(Rect r,Color color) => DirectorWorkbenchSkin.Fill(r,color);
 
     void Awake(){m_App=GetComponent<DirectorApp>();}
-    void OnDestroy(){CloseCapture();CloseSurfaceGrip();ClearJointProof();ClearPropVisibility();EndWrist();CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
+    void OnDestroy(){CloseReactionMonitor();CloseGaze();CloseCapture();CloseSurfaceGrip();ClearJointProof();ClearPropVisibility();EndWrist();CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
     void Remember(string message){m_Hint=message;m_HintUntil=Time.unscaledTime+5;}
     void Select(View v,string id="",bool clear=true)
     {
@@ -78,8 +78,9 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         m_UIScale=Mathf.Min(Mathf.Max(.45f,fit),Mathf.Max(1,dpi));
         m_Width=Screen.width/m_UIScale;m_Height=Screen.height/m_UIScale;
         float left=Mathf.Clamp(m_Width*.17f,178,245),right=Mathf.Clamp(m_Width*.21f,244,320);
-        if(CaptureActive)right=Mathf.Clamp(m_Width*.32f,338,470);
+        if(CaptureActive||GazeActive)right=Mathf.Clamp(m_Width*.32f,338,470);
         float bottom=Mathf.Clamp(m_Height*.245f,164,212);
+        if(ExpandedTracks)bottom=Mathf.Min(m_Height*.45f,360);
         m_Left=new Rect(0,54,left,m_Height-54);
         m_Right=new Rect(m_Width-right,54,right,m_Height-54);
         m_Time=new Rect(left+1,m_Height-bottom,m_Width-left-right-2,bottom);
@@ -98,6 +99,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     void OnGUI()
     {
         if(m_App==null||m_App.Project==null)return;
+        if(gazeDraft!=null&&(!GazeActive||gazeRevision!=m_App.Revision||m_App.Playing||m_App.Exporting||m_App.Tracing))CloseGaze();
         if(captureActor!=null&&(!CaptureActive||m_App.Revision!=captureRevision||m_App.Playing||m_App.Tracing||m_App.Exporting))CloseCapture();
         if(heldDraft!=null&&(m_View!=View.Prop||heldProp!=Prop||m_App.Revision!=heldRevision||m_App.Playing||m_App.Exporting||m_App.Tracing))CloseSurfaceGrip();
         if(wristOpen&&(m_View!=View.Cast||m_Tab!="姿势"||wristDraft!=null&&(wristDraft.actor!=Actor||!m_App.CurrentWristPose(wristDraft))))EndWrist();
@@ -112,6 +114,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         LayoutDesk();var original=GUI.matrix;
         GUI.matrix=Matrix4x4.Scale(new Vector3(m_UIScale,m_UIScale,1));
         try{
+            if(reactionOpen){ReactionWindow();return;}
             if(jointProof.Count>0){JointProofWindow();return;}
             if(m_BoardOpen){BoardWindow();return;}
             if(m_LookOpen)
@@ -248,6 +251,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         CameraGuides(foot);
         if(storyboardView==2)boardWipe=GUI.HorizontalSlider(new Rect(foot.center.x-60,foot.y+8,120,18),boardWipe,.04f,.96f);
         if(m_ShowTrace||storyboardView!=0)return;
+        if(GazeViewport())return;
         if(SurfaceGripViewport())return;
         if(FaceCaptureViewport())return;
         if(WristViewport())return;
@@ -321,6 +325,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     void HandleKeys()
     {
         Event e=Event.current;if(e.type!=EventType.KeyDown)return;
+        if(e.keyCode==KeyCode.Escape&&GazeActive){if(gazePicking)gazePicking=false;else CloseGaze();e.Use();return;}
         if(e.keyCode==KeyCode.Escape&&CaptureActive){CloseCapture();m_RightScroll=Vector2.zero;e.Use();return;}
         if(e.keyCode==KeyCode.Escape&&heldDraft!=null){CloseSurfaceGrip();e.Use();return;}
         if(e.keyCode==KeyCode.Escape&&wristOpen){EndWrist();e.Use();return;}

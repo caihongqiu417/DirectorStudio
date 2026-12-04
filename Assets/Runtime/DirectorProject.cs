@@ -92,6 +92,7 @@ public class CastActor
     public List<ActionCue> actions = new List<ActionCue>();
     public List<ActorChannelBinding> lipMap=new List<ActorChannelBinding>();
     public List<FaceKey> face = new List<FaceKey>();
+    public List<GazeCue> gaze=new List<GazeCue>();
     public List<FaceCaptureCurve> faceCurves=new List<FaceCaptureCurve>();
     public List<ActorPoseKey> poses = new List<ActorPoseKey>();
     public List<JointShapeDriver> shapeDrivers=new List<JointShapeDriver>();
@@ -103,6 +104,18 @@ public class CastActor
 
 [Serializable]
 public class MoveKey { public int frame; public Vector3 position; public float yaw; public bool ease; }
+
+/* frame 为起拍的作品绝对帧。演员和道具引用实例 id，道具瞄点保存在模型根局部空间。 */
+[Serializable]
+public sealed class GazeCue
+{
+    public string id="",target="";
+    public Vector3 localPoint;
+    public int frame,shiftFrames=4,headDelayFrames=3,headFrames=8;
+    public bool eyesOnly;
+    // 切成仅眼时，头仍需回到身体动作中的姿势。
+    public int SettleFrames=>Math.Max(shiftFrames,headDelayFrames+headFrames);
+}
 
 [Serializable]
 public class ActionCue

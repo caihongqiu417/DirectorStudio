@@ -86,6 +86,7 @@ public sealed partial class DirectorWorkbench
             P.fps=I("fps",P.fps,1,120);int last=0;
             foreach(var a in P.actors){foreach(var k in a.path)last=Mathf.Max(last,k.frame);foreach(var k in a.face)last=Mathf.Max(last,k.frame);foreach(var v in a.actions)last=Mathf.Max(last,v.start+v.length-1);}
             foreach(var a in P.actors)if(a.faceCurves!=null)foreach(var curve in a.faceCurves)foreach(var span in curve.spans)last=Mathf.Max(last,span.end);
+            foreach(var a in P.actors)if(a.gaze!=null)foreach(var cue in a.gaze)last=Mathf.Max(last,cue.frame+cue.SettleFrames);
             foreach(var a in P.actors)if(a.poses!=null)foreach(var pose in a.poses)last=Mathf.Max(last,pose.start+pose.Length-1);
             foreach(var p in P.props)if(p.motion!=null)foreach(var key in p.motion)last=Mathf.Max(last,key.frame);
             foreach(var s in P.shots){last=Mathf.Max(last,s.start);foreach(var k in s.keys)last=Mathf.Max(last,k.frame);}
@@ -211,8 +212,10 @@ public sealed partial class DirectorWorkbench
     }
     void FaceInspector(DirectorDeskColumn c,CastActor a)
     {
+        if(GazeActive){GazeInspector(c,a);return;}
         if(FaceCaptureControls(c,a))return;
         if(FaceRetakeInspector(c,a))return;
+        if(B(c.Row(30),"排视线")){OpenGaze(a,a.gaze?.Find(k=>k.frame==Frame));return;}
         if(m_App.Stage.HasPortraitControls(a.id))PortraitInspector(c,a);
         string[] available=m_App.Stage==null?new string[0]:m_App.Stage.FaceChannelsFor(a.asset);
         Small(c,available.Length==0?"此模型没有已映射的形变通道。":"模型通道　"+string.Join(" · ",available));
