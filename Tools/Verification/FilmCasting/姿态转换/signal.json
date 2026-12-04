@@ -1,0 +1,9 @@
+{
+  "rig": "Sign mechanism",
+  "meshes": ["Signal plates"],
+  "poses": [{"name":"Upper mark","action":"Slide upper","frame":1},{"name":"Lower mark","action":"Slide lower","frame":1}],
+  "materials": {"Paint":{"color":[0.05,0.32,0.48]}},
+  "credit": "Original two-plate test geometry and poses, created for this verification.",
+  "title": "双板动作独立性检查",
+  "camera": {"position":[0.02,0.64,2.07],"aim":[-0.04,0.64,0.03],"focus":2,"focal":49}
+}

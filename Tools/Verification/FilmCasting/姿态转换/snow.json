@@ -1,0 +1,21 @@
+{
+  "credit": "Snow Rig © Blender Foundation | studio.blender.org\nSnow Rig (CC) Blender Foundation | studio.blender.org\nSnow v4, Blender Studio. https://studio.blender.org/characters/snow/v4/\nCreative Commons Attribution 4.0 International (CC BY 4.0). https://creativecommons.org/licenses/by/4.0/",
+  "notice": "本试镜从 Snow v4 的原始绑定求值 11 个网格部件。将 Eyemask Closed 和 Mouth Oo 在中立姿势上烘为两个可分别编辑的形态键，整理了相机、灯和 5 个表情关键帧。眼睛和头发底色采用随原件发布的贴图，皮肤与服装使用简化材质。作品包只含静态部件及两种形态。源绑定、完整身体动作、原版皮肤与头发着色器可从上述 Blender Studio 角色页取得。\n操作：选时间线上的表情键，在右侧「原始形态键」选择作者通道，填写权重，按「记录此源通道」。",
+  "title": "Snow · 作者表情几何验证",
+  "camera":{"position":[0.07,1.61,1.00],"aim":[0,1.54,0.04],"focal":67,"focus":0.97},
+  "rig": "RIG-Snow",
+  "meshes": ["GEO-snow-head","GEO-snow-eyebrows","GEO-snow-eyes","GEO-snow-hair_base","GEO-snow-gums_upper","GEO-snow-gums_lower","GEO-snow-teeth_upper","GEO-snow-teeth_lower","GEO-snow-tongue","GEO-snow-body","GEO-snow-shirt"],
+  "poses": [{"name":"Eyemask Closed","action":"Eyemask Closed","frame":1},{"name":"Mouth Oo","action":"Mouth Oo","frame":1}],
+  "materials": {
+    "snow.skin": {"color":[0.49,0.285,0.18]},
+    "snow.skin_darker": {"color":[0.41,0.20,0.13]},
+    "snow.skin_upper_lip": {"color":[0.31,0.13,0.104]},
+    "snow.skin_lower_lip": {"color":[0.44,0.20,0.15]},
+    "snow.eyes": {"image":"../Snow/Snow/textures/eyes_diffuse.png","roughness":0.3},
+    "snow.hair": {"image":"../Snow/Snow/textures/hair_diffuse.png"},
+    "snow.shirt": {"color":[0.11,0.17,0.2]},
+    "snow.teeth": {"color":[0.77,0.70,0.60]},
+    "snow.gums": {"color":[0.30,0.08,0.07]},
+    "snow.tongue": {"color":[0.38,0.095,0.10]}
+  }
+}

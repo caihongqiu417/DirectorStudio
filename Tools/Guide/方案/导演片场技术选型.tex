@@ -1,0 +1,120 @@
+% 在本文件目录中运行两次 xelatex -halt-on-error 导演片场技术选型.tex
+\documentclass[UTF8,scheme=plain,fontset=fandol,11pt]{ctexart}
+\usepackage[a4paper,left=17mm,right=17mm,top=16mm,bottom=18mm]{geometry}
+\usepackage{tikz,graphicx,tabularx,array,booktabs,hyperref,fancyhdr,indentfirst}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds}
+\definecolor{ink}{HTML}{172E31}\definecolor{green}{HTML}{096850}
+\definecolor{muted}{HTML}{486260}\definecolor{pale}{HTML}{E8F2ED}\definecolor{blue}{HTML}{315F77}
+\hypersetup{unicode,pdflang={zh-CN},pdftitle={导演片场：玩家剧情创作与宿主选型},pdfauthor={导演片场},colorlinks=true,urlcolor=green}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{muted}导演片场\quad|\quad 项目组试用讨论稿 · Windows 09}
+\fancyfoot[R]{\small\color{muted}\thepage\ /\ \pageref*{pitch-last}}
+\setlength{\footskip}{8mm}\setlength{\parindent}{2em}\setlength{\parskip}{1.45mm}
+\linespread{1.10}\color{ink}\raggedbottom
+\newcommand{\heading}[2]{\pdfbookmark[1]{#2}{p\thepage}%
+  \noindent{\sffamily\small\bfseries\color{green}#1}\par\vspace{1mm}%
+  \noindent{\sffamily\bfseries\fontsize{24}{31}\selectfont #2}\par\vspace{2mm}}
+\newcommand{\sub}[1]{\par\vspace{1mm}\noindent{\sffamily\bfseries\fontsize{14}{18}\selectfont\color{green}#1}\par\nopagebreak}
+\newcommand{\refline}[1]{\par\noindent{\fontsize{10.5}{14.5}\selectfont\color{muted}#1}\par}
+\newcommand{\file}[1]{\texttt{\small #1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\begin{document}
+\fontsize{13}{19.5}\selectfont
+\heading{产品讨论\quad／\quad 给中台与《王者荣耀》项目组的现场试用题}{从一场可以返工的戏开始}
+建议先带独立 Windows 客户端和一份可改的作品包去谈。请项目组带一段可用于试演的对白、一位带绑定的角色和一件有辨识度的道具。让第一次使用的人排一版，让动画师在同一工程按导演意见改第二版。两人都只需打开「导演片场」。
+
+\sub{一场戏怎样从空工程拍出来}
+\textbf{先决定观众看见什么。} 新建工程，加两位演员。导入分镜 PNG，给两人的脚底标点，在俯视图核对站位再写入。将分镜按帧排列，试看画格停留与推拉。粘贴双人对白本，逐句调整停顿。台词说到一半是否该切反应镜头，现在就能试。
+
+\textbf{再改人物为什么要动。} 让递物者向前半步，接物者先看人，再用眼神角度键把视线移向道具。选已有动作，另加局部腕姿、眼神与接触段。有步态库的演员可沿路径匹配动作。先用双人镜建立两人的位置，再用同侧正反打看回应。到切点前后比较手的位置、视线和道具是否被挡。
+
+\textbf{最后交接画面和源工程。} 按场次把暮色海港切到雨夜木屋，调整灯向、焦距和项目或单镜画风。交付静帧或视频，同时导出可编辑包。接收者可将托盘换成自己的杯子、重设掌心握点、重拍同一帧。素材复用与局部返工是这套 UGC 工作流可当场检验的价值。
+
+\begin{center}\includegraphics[width=\linewidth]{09眼睑同帧校样.jpg}\end{center}
+\refline{09 正式客户端，第 97 帧。将演员左眼闭合推迟 4 帧并收轻，画面右侧的眼睛睁开。两版保持机位、灯光和曝光一致。每幅原图为 1200×800，128 次采样／像素、最多 6 次反弹。上图并排缩放。}
+\refline{演员取自 \href{https://vroid.pixiv.help/hc/en-us/articles/360013482714-Sendagaya-Shino}{pixiv／VRoid Project 的 Shino（CC0）}。面捕取自 \href{https://github.com/alexdjulin/LiveLinkFace-CSV-Retarget-For-Motionbuilder/tree/6492a4a14721ed2c080ae739f453dc667d580f16/anim}{Alexandre Donciu-Julin 的真人录制（MIT）}，操作与成片均出自本项目。}
+
+\newpage
+\heading{导演工作流\quad／\quad 已经在 09 客户端实现}{把导演意见写回同一份作品}
+玩家看见的操作是选人、点地、试镜和确认。摄影与动画人员可以再展开每段的源采样、骨骼映射、作用帧、曲线和焦距。以「手晚两帧到」为例，导演可以先改手臂起势，保留两人的对白和镜头，然后在同一帧开关前后版本。
+
+\begin{center}
+\begin{tikzpicture}[x=1mm,y=1mm,
+  block/.style={draw=green!70,fill=pale,rounded corners=2pt,align=center,text width=34mm,minimum height=15mm,inner sep=2mm,font=\small},
+  tech/.style={block,draw=blue!65,fill=blue!5},
+  flow/.style={-{Stealth[length=2.2mm]},line width=.8pt,draw=muted}]
+  \draw[rounded corners=3pt,draw=muted!50,fill=white] (-3,-47) rectangle (169,10);
+  \node[anchor=west,font=\small\bfseries,text=muted] at (0,5){独立客户端 · 本地工程与按帧求值};
+  \node[block] (user) at (20,-15){玩家／动画师\\工作台确认修改};
+  \node[block] (doc) at (70,-15){工程与资源引用\\\texttt{DirectorProject}};
+  \node[tech] (live) at (144,-7){实时视口\\演员、道具与机位};
+  \node[tech] (final) at (144,-32){路径追踪定稿\\静帧／连续帧};
+  \node[block,minimum height=8mm,text width=52mm] (pack) at (68,-38){保存工程／收集依赖／作品包};
+  \draw[flow] (user) -- (doc);
+  \draw[flow] (doc.east) -- ++(12,0) |- (live.west);
+  \draw[flow] (doc.east) -- ++(12,0) |- (final.west);
+  \draw[flow] (doc) -- (pack);
+  \node[font=\scriptsize,text=muted] at (108,1){同一作品帧};
+\end{tikzpicture}
+\end{center}
+\refline{\file{DirectorApp.Edit} 记录撤销点，\file{EvaluateScene} 按帧求布景、道具和演员状态。定稿入口见 \file{TraceScene.cs} 及 \file{FilmLightTransport.compute}。保存时 \file{ProjectFiles.Save} 收集依赖，再由 \file{ProjectPackage.Pack} 写出 ZIP。}
+
+\sub{动画部门该看哪些细节}
+\textbf{造型。} 暂停在动作最明确的一帧，只看外轮廓与手臂、躯干之间的负形。再分别沿脊柱、两臂、两腿看动线，比较肩带与骨盆倾角。臂肘被躯干吞没时，可先换侧机位复看，再决定改姿势还是改构图。
+
+\textbf{时间。} 逐帧看腕点运动弧和相邻帧间距，找出起动、快段、停顿与回收。时间曲线的横轴是作品帧，纵向的姿势倍数形成动作权重包络。允许胸先迎上、腕稍迟、越过后再落稳。同机位三帧对照，再以原速确认观众能否读懂。
+
+\textbf{支撑、接触与体积。} 先看支撑脚相对地面是否滑，再看交接时掌面、指腹和实物表面。近景检查肘弯收缩后是否塌陷、衣摆在停步后跟随多久。关节驱动修形依靠作者预制形态，旗布与发链也需要相应网格或骨链。肌肉仿真与复杂服装的质量须另案验证。
+
+\refline{\href{https://juejin.cn/post/7042185682063720479}{腾讯游戏学堂 TGDC《目标》主讲实录}以蔡文姬献花的方向和步伐说明性格如何在表演中成立。Erica Pinto 在 \href{https://www.gdcvault.com/play/1026025/Keyframes-and-Cardboard-Props-The}{GDC《God of War》的预演与电影制作流程}中介绍从预演到成片的迭代。\href{https://www.sourcefilmmaker.com/faq/}{Valve 的 Source Filmmaker}也将游戏场景中的表演、镜头与声音放在同一制作环境。}
+
+\newpage
+\heading{宿主与成本\quad／\quad 当前推荐及改选条件}{保持 Unity 客户端，按项目需求决定移植}
+当前推荐 Unity 6000.2.6f2 Player。已交付的自定义导演界面、时间线、素材导入、撤销、作品包与 GPU 路径追踪都在这里运行。下表比较复用能力和需承担的工程工作。跨引擎的画质、端到端工时和运行速度尚无同机同场对照。
+
+\begingroup\fontsize{11.8}{16.5}\selectfont\renewcommand{\arraystretch}{1.36}
+\noindent\begin{tabularx}{\linewidth}{@{}p{27mm}YY@{}}
+\toprule\textbf{宿主} & \textbf{能直接借用什么} & \textbf{额外成本与改选条件}\\\midrule
+Unity Player\newline 现行方案 & 演员使用手动推进的 PlayableGraph。导演轨道保存在独立工程中。拍摄视口、正反打与定稿已能从客户端操作。 &
+团队维护自研编辑器、材质映射、路径追踪与资源兼容。项目组提供授权样片与资产后，可在现有工程逐镜验收。\\\midrule
+UE 原版\newline 加项目插件 &
+Sequencer 的轨道、绑定和机位切换成熟，运行时构建也能用 Movie Render Queue 输出。已有 UE 角色、光照或关卡的团队可直接复用原生资产。 &
+玩家端仍需自己的易用界面、运行时编辑、撤销、资源搬运及工程转换。若原生项目材质或镜头交付是硬条件，先试一个插件和一镜互换。\\\midrule
+UE 源码分支 &
+引擎层改动可以深入序列求值、渲染与资源管线。 &
+每次引擎升级都要同步分支、再测着色器和发行包。只有插件接口确有阻塞，且由团队认领长期维护时再分支。\\\midrule
+Redflag 自研 &
+Forge 已有动作转场草稿与覆盖，运动匹配由模型动作与 \file{.motion.yaml} 建库。团队掌握渲染与 SDK 接口。 &
+需移植并逐项验证导演工程、打包、动作及镜头编辑、离线成片。如果目标变为统一自研 SDK，可先导入站位、演员与机位三条轨做互通。\\\midrule
+Three.js &
+浏览器可分发交互看样，AnimationMixer 可按时间播放或采样对象的动作。适合概念图标点、分镜评注或短路径原型。 &
+完整迁移还涉及动作语义、撤销、媒体文件与最终渲染。若试用者普遍只能点网页链接，可先测网页审片再决定作者端范围。\\\bottomrule
+\end{tabularx}\endgroup
+
+\sub{怎样判断值得换宿主}
+用项目组的一件复杂道具和一段含脸、手、布料的对话做同机位试验。记下从导入到可改首镜的人工步骤、缺失材质与修复时间、交接成功率、目标机器显存与总出图时间。中台可负责工程格式、通用工具与交付，项目组提供可授权资产、角色规范和评片人。手机编辑与游戏内嵌分别受操作空间、内存与散热约束，待目标明确后再测。
+
+\refline{Unity 文档说明了 \href{https://docs.unity3d.com/6000.0/Documentation/ScriptReference/Playables.PlayableGraph.html}{PlayableGraph} 的接口。Epic 文档介绍了\href{https://dev.epicgames.com/documentation/en-us/unreal-engine/how-to-make-movies-in-unreal-engine}{Sequencer}、\href{https://dev.epicgames.com/documentation/en-us/unreal-engine/movie-render-queue-in-runtime-in-unreal-engine}{运行时 MRQ}与\href{https://dev.epicgames.com/documentation/unreal-engine/updating-to-the-latest-changes-from-epic-in-unreal-engine}{源码分支更新}。Three.js 的动画播放接口见 \href{https://threejs.org/docs/pages/AnimationMixer.html}{AnimationMixer}。Redflag 源码入口为 \file{MotionDatabase::Build}（\file{MotionMatching.h}）与 \file{AnimationTransitionPanel.h}。}
+
+\newpage
+\heading{AI Native\quad／\quad 提案与共同验收}{让生成服务交回可编辑的场景草稿}
+09 可将 PNG 分镜绑定镜头、标记已选演员脚点。按给定相机与地面平面求交，导演在顶视图确认后，\file{ConceptBoard.WriteKeys} 将结果写回普通走位键。单张图缺少尺度和遮挡后的深度。台阶、悬空角色与透视画错处仍需作者校准。09 也已能向配置的 ComfyUI 服务提交工作流，采用后参考图可随工程离线保存。下面是扩展提案。
+
+\sub{从一句戏到第一版布置}
+\textbf{剧本与标注。} 输入「他犹豫片刻才递出杯子」、两张概念图、人物编号、脚点和相对朝向。LLM 提议三拍和两套镜头，给出角色 ID、动作意图、起止帧、目标物、机位。预览每条改动，允许导演只收下站位，留下已经调过的表演。
+
+\textbf{落地与补资产。} 先检索已授权的房间、桌椅和演员。用门宽或人物身高标定尺度，设置近远层与遮挡关系，反投影到两张参考图检查。有歧义时提供两个深度候选。需要新道具时让 \href{https://github.com/Tencent-Hunyuan/Hunyuan3D-2}{混元 Hunyuan3D 2.0}生成网格与纹理，或由后台 \href{https://github.com/ahujasid/mcp-for-blender}{社区 Blender MCP} 驱动 Blender 整理轴向、尺寸并导出 GLB。回到客户端核对材质和接点。目标对象与服装、脸部绑定须分别验收。
+
+\textbf{画风与结果入库。} 在已有参考图工作流上，增加同机位的深度或线稿作为生成条件。保存模型版本、种子与输入图，让导演选一张作为全片或单镜参照。生成结果可作为参考图或材质候选，相机、走位、灯光与实际角色 ID 保存在三维工程。服务断开时可继续编辑上一次确认的版本。
+
+\textbf{分步交付。} 第一轮只实现「剧本与标点→草稿→逐项确认／撤销」，实测另一张参考图与换演员。第二轮才比较后台生成的物件与现有资产在三个连续镜头中的一致性。模型推理位置、商用范围、延迟与失败重试均按选定版本及实际素材验证。
+
+\sub{现场怎样判断产品成立}
+\textbf{第一次创作的人} 从空项目排双人戏，请他自行加一句对白、让手晚一点到，再把可编辑包交给第二人换一件道具。现场记录独立完成率、求助点和用时。已有窗口自动化验证操作和保存。玩家首用数据需由试用取得。
+
+\textbf{动画、摄影与导演} 用同一动作和授权素材观看两版，先匿名判断「谁先犹豫、谁先回应」，再逐帧标注出戏的动作、支撑、穿插、眼神、切点与材质。评审结果保留具体帧与改动理由。手机适配、项目内回写或电影项目级画质分别决定是否立项。
+
+\refline{\href{https://openaccess.thecvf.com/content/CVPR2024/html/Yang_Holodeck_Language_Guided_Generation_of_3D_Embodied_AI_Environments_CVPR_2024_paper.html}{Yang 等，Holodeck（CVPR 2024）}研究语言约束与室内物体摆放。\href{https://arxiv.org/abs/2302.05543}{Zhang 等，ControlNet}研究深度、轮廓或姿态条件下的二维生成。\href{https://docs.comfy.org/development/comfyui-server/comms_routes}{ComfyUI 服务接口}提供工作流入队与历史查询。}
+\input{research-appendix}
+\label{pitch-last}
+\end{document}

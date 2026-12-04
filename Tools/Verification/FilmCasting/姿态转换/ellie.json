@@ -1,0 +1,18 @@
+{
+  "title":"Ellie · 两种作者姿态",
+  "credit":"Ellie from Sprite Fright © Blender Foundation / Blender Studio. https://studio.blender.org/characters/ellie/v1/ CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "notice":"使用作者眼睑和 Aa 口形，选取静态头部及上半身的部件作交叉验证，材质精简为底色。",
+  "rig":"RIG-Ellie",
+  "meshes":["GEO-ellie_head","GEO-ellie_eye.L","GEO-ellie_eye.R","GEO-ellie_eyebrows","GEO-ellie_eyelashes","GEO-ellie_hair","GEO-ellie_teeth_btm","GEO-ellie_teeth_top","GEO-ellie_tongue","GEO-ellie_body","GEO-ellie_jacket"],
+  "poses":[{"name":"eyemask_closed","action":"eyemask_closed","frame":1},{"name":"Mouth_Aa","action":"Mouth_Aa","frame":1}],
+  "camera":{"position":[0.17,1.32,1.19],"aim":[0.015,1.13,0],"focal":53,"focus":1.2},
+  "materials":{
+    "ellie.head":{"color":[0.61,0.41,0.31]},"ellie.skin":{"color":[0.61,0.41,0.31]},
+    "ellie.head_lips":{"color":[0.43,0.2,0.16]},"ellie.mouth_inner":{"color":[0.12,0.025,0.023]},
+    "ellie.eyes":{"color":[0.74,0.72,0.66]},"ellie.eyes_pupils":{"color":[0.06,0.04,0.04]},
+    "ellie.head_hair":{"color":[0.05,0.035,0.04]},"ellie.hair_mesh":{"color":[0.04,0.025,0.019]},
+    "ellie.eyebrows":{"color":[0.04,0.025,0.025]},"ellie.eyelashes":{"color":[0.03,0.022,0.024]},
+    "ellie.denim":{"color":[0.09,0.24,0.42]},"ellie.teeth":{"color":[0.8,0.75,0.68]},
+    "ellie.gums":{"color":[0.37,0.11,0.1]},"ellie.tongue":{"color":[0.4,0.12,0.1]}
+  }
+}

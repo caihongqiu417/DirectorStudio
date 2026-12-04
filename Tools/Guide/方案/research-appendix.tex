@@ -1,0 +1,54 @@
+\clearpage
+\begingroup
+\section*{技术资料与复验入口}
+\subsection*{从分镜到布景}
+\noindent\textbf{让导演在预演时就能改剧本。}
+《目标》制作团队把动态分镜和临时配音放在剧本阶段反复评审。玩家可以先用两位演员、三个机位和临时对白读通一场戏，再去制作脸部和布景。Valve 的 Source Filmmaker 将同一片场里的录制、表演和摄影放进一个工具。片场借鉴的是随时换机位、回到动作继续改的操作关系。送审时应带上可编辑作品，让另一人现场改停顿、镜头或交接时机。
+\href{https://juejin.cn/post/7042185682063720479}{腾讯游戏学堂 TGDC《目标》制作分享}，
+\href{https://www.sourcefilmmaker.com/faq/}{Valve 的 Source Filmmaker 说明}。
+
+\medskip
+\noindent\textbf{把画上标记变成可以修正的位置。}
+09 的 \texttt{ConceptBoard.GroundPoint} 按原图脚点、片门和机位发出一条射线，与指定高度的平面相交。\texttt{DirectorApp.ApplyBoard} 把导演确认的结果写成演员走位键。单帧里的远近与尺度需要约束。人物在楼梯和不同高度的平台上时，要分别指定承重点，并到第二个机位检查。建议让未来的 AI 先给出带来源的几种布置，让玩家拖动白模，再按锚点替换正式模型。Holodeck 论文中的物体检索、空间关系和约束优化值得借鉴，其作者验证的主要场景是室内可交互环境。
+\href{https://openaccess.thecvf.com/content/CVPR2024/html/Yang_Holodeck_Language_Guided_Generation_of_3D_Embodied_AI_Environments_CVPR_2024_paper.html}{Yang 等，CVPR 2024}。
+
+\medskip
+\noindent\textbf{可塑地形和模块套件先服务取景。}
+先立一个有真实尺寸的演员，定近景遮挡、中景的行动位置、远处的天际线。近、中、远机位都要看，雨雾或景深变化后还要能辨认主体。已有地形种子、手工雕刻、按接点摆放的模块与可编辑道具。后续应让白模换模型后沿用尺寸、接点和场景编号，允许逐件覆盖。跨制作软件的强需求出现后再考虑 USD 的引用和变体，剪辑系统同步可单独评估 OpenTimelineIO。前者描述场景组合，后者交流剪辑结构。09 当前交接格式为带原件及清单的导演作品包。
+\href{https://openusd.org/release/intro.html}{OpenUSD 场景组合}，
+\href{https://opentimelineio.readthedocs.io/en/latest/}{OpenTimelineIO 文档}。
+
+\medskip
+\noindent\textbf{分清走到哪里与用什么姿态走。}
+路线草案确定位置和到达帧。已有步态库的演员可以用\texttt{DirectorLocomotion.At}沿路径匹配候选动作帧，考虑未来位移、方向、当前双脚姿态与接触。作者调好的上身动作、端点姿势和道具握点需要单独保留。用转弯、急停、一步够到与多一步才够到四种片段验收，记录脚底的世界位移、骨盆和手部在画面里的时刻。新骨架需要对应动作数据，再判断是否引入学习式检索。
+\href{https://media.gdcvault.com/gdc2016/Presentations/Clavet_Simon_MotionMatching.pdf}{Clavet，GDC 2016 课件}，
+\href{https://github.com/orangeduck/Motion-Matching}{Holden 的开放实现}。
+
+\clearpage
+\section*{近景表演、画风与离线成片}
+\noindent\textbf{把动画师设计的形态留下来。}
+全身观察外轮廓、负形、脊柱和肩胯方向。近景观察眼睑对眼球的包裹、口角与颊部联动及表情极值。对照基础动作、局部叠加和原速连播，可以找出是哪次关节越过目标、哪一帧脸部体积塌下去。动作权重的时间包络描述幅度如何随时间变化，模型形变和肌肉解剖另需绑定提供。glTF 可携带骨架与形态目标，VRM 表情还可同时涉及多个目标和权重。09 支持选择实际形态，单通道可改演。复杂多控件角色先核对中立、闭眼、开口、两者叠加四种真实变形，再推广自动适配。
+\href{https://www.disneyanimation.com/process/animation/}{Disney Animation 角色表演工序}，
+\href{https://github.com/KhronosGroup/glTF/blob/main/specification/2.0/Specification.adoc}{Khronos glTF 2.0}，
+\href{https://vrm.dev/en/vrm1/expression/}{VRM 表情绑定}，
+\href{https://studio.blender.org/blog/introducing-snow/}{Blender Studio 的 Snow 制作说明}。
+
+\medskip
+\noindent\textbf{让画风跨镜头保持一致。}
+09 可在整片、场次和单镜间继承或覆盖画风，固定参考帧并比较切点前后曝光、肤色、天空及阴影。现有 \texttt{ComfyLookService} 向配置的 ComfyUI 服务提交工作流，导演采用后保存候选参考图。未来可将机位深度、姿势或轮廓作为 ControlNet 的条件，将项目色彩与材质参考图送给图像提示模型。几何、角色身份、屏幕方向与眼神仍由片场维护。验收要在两镜正反打和一段连续运镜中观察时间稳定性，单张图或相同种子不足以验证整场。
+\href{https://docs.comfy.org/development/comfyui-server/comms_routes}{ComfyUI 接口}，
+\href{https://arxiv.org/abs/2302.05543}{Zhang 等，ControlNet}，
+\href{https://ip-adapter.github.io/}{Ye 等，IP-Adapter}。
+
+\medskip
+\noindent\textbf{把 AI 结果交回玩家。}
+建议先试静态道具。例如混元从概念图生成几何及 PBR 贴图，后台 Blender 工具检查比例、朝向和材质通道，再沿用现有导入入口生成可替换资产。试表演时，LLM 可按已有角色绑定给出一段有时间范围的候选改动，玩家试听、对照，确认后一次撤销。实际测一次生成期间人已经改过同一镜头的情况，保留手工修改。此为接入设计。服务、模型权重、署名和商用条件需按取得的版本评估。社区 Blender MCP 可作后台适配原型。
+\href{https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1}{腾讯混元 3D 2.1 官方仓库}，
+\href{https://github.com/ahujasid/mcp-for-blender}{Blender MCP 社区实现}。
+
+\medskip
+\noindent\textbf{让最终渲染经得起逐帧复查。}
+路径追踪负责光线传播和采样。皮肤散射、眼睛分层、发片透明、布料厚度与灯位各有独立输入。09 发行程序在相同的第 97 帧，以 1200×800、每像素 128 个样本、6 次反弹输出改演前后两张图。这项对照检验时间线改动确实进入离线成片。对高精模型还需记录显存峰值、材质分辨率、建树时间、每帧耗时和运动中的噪点。上限取决于实际资产与设备。降噪后要复看暗部发丝、睫毛和运动连续性。
+\href{https://www.pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer}{PBRT 第四版，第 13 章}，
+\href{https://www.openimagedenoise.org/}{Intel Open Image Denoise}。
+\endgroup
