@@ -1,0 +1,37 @@
+{
+  "paired": {
+    "actor": "Sintel · 旅行装 2",
+    "keys": 17,
+    "delta": [
+      0.74,
+      0,
+      0.04
+    ],
+    "wholeProjectUndo": true,
+    "wholeProjectReopen": true,
+    "clickedAtFrame": 40,
+    "clickedPixel": [
+      689,
+      475
+    ],
+    "singleKeyAtSamePixel": [
+      0.6458879709243774,
+      0.0,
+      0.03731536865234375
+    ],
+    "actualGround": [
+      0.6458879709243774,
+      0.0,
+      0.03731538852055868
+    ]
+  },
+  "empty": {
+    "keys": 0,
+    "delta": [
+      0.42,
+      0.13,
+      -0.18
+    ],
+    "singleUndo": true
+  }
+}

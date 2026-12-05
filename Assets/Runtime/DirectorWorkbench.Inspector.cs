@@ -153,7 +153,9 @@ public sealed partial class DirectorWorkbench
             if(B(c.Row(30),"为这个角色选演员",false,true))OpenCastLibrary(a);
             if(P.actors.Any(other=>other!=a && !string.IsNullOrEmpty(other.asset)) && B(c.Row(29),"同机位换角试镜"))OpenCastComparison(a);
         }
-        Tabs(c,new[]{"走位","表演","姿势","表情","接触"},m_Tab,v=>{m_Tab=v;m_Drafts.Clear();});
+        Tabs(c,new[]{"走位","表演","姿势","表情","接触"},m_Tab,v=>{
+            m_Tab=v;m_Drafts.Clear();if(m_Place==Place.WholeRoute)m_Place=Place.None;
+        });
         var tools=c.Row(27);
         if(B(Part(tools,0,2),"拍摄与监看",castMonitor))castMonitor=!castMonitor;
         if(B(Part(tools,1,2),"演员素材",castSource||m_Tab=="映射"))castSource=!castSource;
@@ -172,6 +174,7 @@ public sealed partial class DirectorWorkbench
         if(m_Tab=="映射" && ImportedCastGlb.Has(a.asset))ActorBindingInspector(c,a);
         else if(m_Tab=="走位"){
             RouteInspector(c,a);if(routeOpen)return;
+            WholeRouteInspector(c,a);if(wholeRouteOpen)return;
             Str(c,"name","演员名",a.name);Vector(c,"origin","起点（米）",a.position);Num(c.Row(45),"yaw","起始朝向（度）",a.yaw);
             Apply(c,"更新演员",()=>{
                 a.name=S("name",a.name);var position=ReadVector("origin",a.position);float yaw=F("yaw",a.yaw,-360,360);

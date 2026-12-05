@@ -11,7 +11,7 @@ using UnityEngine;
 public sealed partial class DirectorWorkbench : MonoBehaviour
 {
     enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps, Combat }
-    enum Place { None, Move, Actor, Prop, Socket, RouteGoal, Handoff }
+    enum Place { None, Move, Actor, Prop, Socket, RouteGoal, Handoff, WholeRoute }
     enum Modal { None, Cast, New, Clip, Examples, Angles, DialogueScript, Motion, BodyReview, CastComparison, Handoff }
     DirectorApp m_App;
     DirectorProject m_ShownProject;
@@ -270,6 +270,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         string msg=m_Place==Place.None?(Time.unscaledTime<m_HintUntil?m_Hint:m_App.Status):"在画面中的地面点击放置　·　Esc 取消";
         if(m_Place==Place.Socket)msg=(m_MissedProp?"未点中，请重新点选表面 · ":"请点选当前道具的表面 · ")+m_PlacingSocket.id+"　·　Esc 取消";
         if(m_Place==Place.Handoff)msg="点画面定交接位置 · 保持标记到摄影机的深度 · Esc 取消";
+        if(m_Place==Place.WholeRoute)msg="点地面水平移动此帧的演员，保留整条走位的高度　·　Esc 取消";
         if(string.IsNullOrEmpty(msg))msg=P.actors.Count==0?"从左侧添加演员，在下方时间线安排第一镜。":"拖动时间尺回看当前场次。";
         TraceTools(top);
         if(P.boards.Count>0&&B(new Rect(top.xMax-320,top.y+5,103,28),storyboardView==0?"看动态分镜":storyboardView==1?"并看分镜 / 3D":"回到 3D",storyboardView>0))storyboardView=(storyboardView+1)%3;
@@ -313,6 +314,10 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         else if(!groundHit){Remember(land?"请点选可塑外景边界内的地面。":"请选择画面中较近的地面。");return;}
         pos.y=0;
         if(m_Place==Place.RouteGoal && Actor!=null)SetRouteGoal(pos);
+        if(m_Place==Place.WholeRoute && Actor!=null){
+            StagePlayback.Route(Actor,Frame,out var current,out _);
+            ShiftWholeRoute(Actor,new Vector3(pos.x-current.x,0,pos.z-current.z));
+        }
         if(m_Place==Place.Move&&Actor!=null)WriteMove(Actor,pos,land || module);
         if(m_Place==Place.Actor&&Actor!=null){var a=Actor;Commit("已移动演员起点",()=>{if(land || module)a.terrainFollow=true;a.position=pos;var first=a.path.Find(k=>k.frame==0);if(first!=null)first.position=pos;});}
         if(m_Place==Place.Prop&&Prop!=null){var p=Prop;Commit("已摆放道具",()=>{if(land)p.terrainFollow=true;p.position=pos;});}

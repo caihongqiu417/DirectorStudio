@@ -5,6 +5,37 @@ using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
+    bool wholeRouteOpen;
+
+    void WholeRouteInspector(DirectorDeskColumn c,CastActor actor)
+    {
+        if(B(c.Row(29),"平移整条走位",wholeRouteOpen)){
+            wholeRouteOpen=!wholeRouteOpen;m_Drafts.Clear();m_Place=Place.None;
+        }
+        if(!wholeRouteOpen)return;
+
+        Small(c,"演员起点与 "+actor.path.Count+" 个路点一起移动");
+        if(B(c.Row(30),"在地面点此帧的新位置",m_Place==Place.WholeRoute)){
+            m_App.Seek(Frame);m_ShowTrace=false;storyboardView=0;m_Place=Place.WholeRoute;
+        }
+        Vector(c,"routeShift","沿世界坐标轴平移（米）",Vector3.zero);
+        if(B(c.Row(30),"应用整条走位偏移",false,true)){
+            if(m_Invalid.Count>0){Remember("请检查数值："+m_Invalid[0]);return;}
+            m_Place=Place.None;ShiftWholeRoute(actor,ReadVector("routeShift",Vector3.zero));
+        }
+    }
+
+    void ShiftWholeRoute(CastActor actor,Vector3 delta)
+    {
+        if(delta==Vector3.zero){Remember("演员已在这个位置。");return;}
+        Commit("已平移 "+actor.name+" 的整条走位",()=>{
+            // 早于首个路点的帧读演员起点，两处须一起移，才能保留首段表演。
+            actor.position+=delta;
+            foreach(var key in actor.path)key.position+=delta;
+        });
+        GUI.FocusControl(null);
+    }
+
     CastActor routeActor;ActorRouteSettings routeCfg;
     bool routeOpen,showBlockers;int routeEnd;Vector2 routeGoal;
     string routeMessage="";DirectorApp.RouteDraft routeDraft;CancellationTokenSource routeCancel;
@@ -20,6 +51,7 @@ public sealed partial class DirectorWorkbench
     }
     void OpenRoute(CastActor actor)
     {
+        wholeRouteOpen=false;if(m_Place==Place.WholeRoute)m_Place=Place.None;
         CancelRoute();routeActor=actor;routeOpen=true;showBlockers=false;routeMessage="";
         routeCfg=actor.routePlanning!=null&&actor.routePlanning.configured?
             JsonUtility.FromJson<ActorRouteSettings>(JsonUtility.ToJson(actor.routePlanning)):new ActorRouteSettings();
