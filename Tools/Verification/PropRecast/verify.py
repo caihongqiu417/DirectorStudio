@@ -87,12 +87,12 @@ def paired_films(stock,out):
     return [out/(name+"-"+angle+".mp4") for name in ("罗盘","青釉杯") for angle in ("全身","反打")]
 
 
-def compare(out, recordings, frames):
+def compare(out, recordings, frames, labels=None, title="换道具双机位-原速"):
     captures=[cv2.VideoCapture(str(movie)) for movie in recordings]
     assert all(int(c.get(cv2.CAP_PROP_FRAME_COUNT))==frames and abs(c.get(cv2.CAP_PROP_FPS)-24)<.001
                for c in captures), "有机位未导出完整 24 fps 片段"
     size=(1536,924)
-    target=out / "换道具双机位-原速.mp4"
+    target=out / (title+".mp4")
     enc=subprocess.Popen(["ffmpeg","-v","error","-y","-f","rawvideo","-pix_fmt","rgb24",
                           "-video_size","1536x924","-framerate","24","-i","-","-an","-c:v","libx264",
                           "-preset","fast","-crf","17","-pix_fmt","yuv420p","-movflags","+faststart",str(target)],
@@ -110,20 +110,21 @@ def compare(out, recordings, frames):
             image=cv2.cvtColor(image,cv2.COLOR_BGR2RGB)
             current.append(image)
             x,y=i%2*768,i//2*462
-            draw.text((x+12,y+3),movie.stem.replace("-","  /  "),font=font,fill="#e3e8eb")
+            label=labels[i] if labels else movie.stem.replace("-","  /  ")
+            draw.text((x+12,y+3),label,font=font,fill="#e3e8eb")
             draw.text((x+560,y+3),f"{frame:02} / {frames-1}    24 fps",font=font,fill="#c0d0da")
             sheet.paste(Image.fromarray(image),(x,y+30))
             if previous is not None:
                 differences[frame-1,i]=cv2.absdiff(image,previous[i]).mean()
         enc.stdin.write(sheet.tobytes())
-        if frame==24:
+        if frame==24 and labels is None:
             sheet.save(out/"交接帧.jpg",quality=94)
         previous=current
     for cap in captures:
         cap.release()
     enc.stdin.close()
     assert enc.wait()==0
-    write(out/"解码逐帧.json",dict(frames=frames,fps=24,meanAbsoluteRGBChange=differences.round(4).tolist()))
+    write(out/(title+"-逐帧差.json"),dict(frames=frames,fps=24,meanAbsoluteRGBChange=differences.round(4).tolist()))
 
 
 def movement(take):
@@ -146,8 +147,12 @@ def release_check(stock,out):
     target=out/"收手对照.json"
     with tempfile.TemporaryDirectory(prefix="DirectorRelease-") as temp:
         exe=qa["private_player"](stock,Path(temp),Path("D:/ProgramFiles/Unity6.2/Editor/Data"),tool/"ReleaseProbe.cs")
-        subprocess.run([exe,"-batchmode","-nographics","-logFile",out/"收手对照.log",out/"青釉杯.director"],
-                       cwd=exe.parent,env=dict(os.environ,PROP_RELEASE_DATA=str(target)),check=True,timeout=1500)
+        checks=[("收手对照",{"PROP_RELEASE_DATA":str(target)}),
+                ("递出者躯干",{"PROP_GIVER_CHECK":str(out/"递出者躯干.json")}),
+                ("作品包冷开",{"PROP_RECAST_PACKS":str(tool),"PROP_RECAST_TEST_DOCS":str(Path(temp)/"作品")})]
+        for name,env in checks:
+            subprocess.run([exe,"-batchmode","-nographics","-logFile",out/(name+".log"),out/"青釉杯.director"],
+                           cwd=exe.parent,env=dict(os.environ,**env),check=True,timeout=1500)
     return release_motion(out)
 
 
@@ -178,9 +183,16 @@ def main():
     parser.add_argument("--probe-only",action="store_true")
     parser.add_argument("--paired",action="store_true",help="一次求值后用同一渲染器导出两机位，供同时审片")
     parser.add_argument("--release-only",action="store_true",help="比较原素材、原交接和延长收手的掌腕轨迹")
+    parser.add_argument("--compare-before",type=Path,help="对比指定目录已录的原版和本目录已录的新版青釉杯")
     args=parser.parse_args()
     exe=args.player.resolve();out=args.out.resolve()
     out.mkdir(parents=True,exist_ok=True)
+    if args.compare_before:
+        movies=[folder/("青釉杯-"+angle+".mp4") for folder in (args.compare_before.resolve(),out)
+                for angle in ("全身","反打")]
+        labels=[name+"  /  "+angle for name in ("正式收手","单层缓动候选") for angle in ("全身","反打")]
+        compare(out,movies,load(out/"青釉杯.director")["duration"],labels,title="青釉杯-正式与淘汰候选-原速")
+        return
     if args.release_only:
         print(release_check(exe,out))
         return

@@ -55,12 +55,17 @@ def main():
     parser.add_argument("--out",type=Path,default=tool.parents[2]/"Evidence/PropRecast")
     parser.add_argument("--frames",type=int,nargs="+",default=[15,21,22,23,24,25,26,29,30,31,32,33,34,36,44])
     parser.add_argument("--read-poses",action="store_true",help="读取此目录已录的四手网格")
+    parser.add_argument("--all-frames",action="store_true",help="逐帧检查两条完整表演")
+    parser.add_argument("--revision",help="使用该 Git 版本的 Runtime 和 Art 代码构建测量程序")
     args=parser.parse_args();out=args.out.resolve()
+    if args.all_frames:
+        doc=json.loads((out/"罗盘.director").read_text("utf-8-sig"))
+        args.frames=list(range(doc["duration"]))
     result={}
     with tempfile.TemporaryDirectory(prefix="PropRecastSkin-") as temp:
         work=Path(temp)
         if not args.read_poses:
-            exe,sources=skin.build_probe(work,None,None)
+            exe,sources=skin.build_probe(work,args.revision,None)
             (out/"蒙皮源码散列.json").write_text(json.dumps(sources),"utf8")
         sources=json.loads((out/"蒙皮源码散列.json").read_text("utf8"))
         for name in ("罗盘","青釉杯"):

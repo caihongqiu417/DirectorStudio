@@ -1,0 +1,5908 @@
+{
+  "fps": 24,
+  "frames": 52,
+  "transferFrame": 24,
+  "formal": {
+    "sources": {
+      "StagePlayback.Contact.cs": "d1eb680c312bec961368a125a25062bf00eef3dfe14848abd6eb420a079b06a5",
+      "ActorHandGrip.Surface.cs": "1de6ef1e2067c4bfd26852de3e4c706a4a7a74fbebc9ca60b7ca0a8b2e6f788c",
+      "ActorHandGrip.PartnerSurface.cs": "6bdf12e0d4331b5ab99a59c393cf52219c90135e0ea4504db8406f266a7be81b",
+      "ActorHandGrip.cs": "fa00eb7744cf82f0f9f2c187d53cb96cf135bb94f7fd8a9c364a3b9ee6aa9bd8",
+      "PalmSurface.cs": "e8a702421480af246995323c8078fe551ddf7678c2b168c97b328e052631c6cd",
+      "PropMeshSurface.cs": "0de1cef3571004951ec61c394d30df9a95211c8b961f5667d32fae38e8625c2e"
+    },
+    "takes": {
+      "罗盘": {
+        "motion": {
+          "prop": "罗盘",
+          "dimensionsMm": {
+            "x": 120.0,
+            "y": 138.0,
+            "z": 20.75
+          },
+          "transferFrame": 24,
+          "owner": "Sintel",
+          "exchangeTravelMm": 0.05,
+          "exchangeTurnDegrees": 0.83,
+          "largestStepMm": 125.9,
+          "stepEndFrame": 33,
+          "largestTurnDegrees": 26.79,
+          "turnEndFrame": 32,
+          "rewindMm": 0.0,
+          "rewindDegrees": 0.0
+        },
+        "performingHandCrossingFrames": [
+          19,
+          20,
+          21,
+          31
+        ],
+        "anyHandObjectCrossingFrames": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          19,
+          20,
+          28,
+          30,
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "order": [
+          "Einar R",
+          "Einar L",
+          "Sintel R",
+          "Sintel L"
+        ],
+        "frames": [
+          {
+            "frame": 0,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.516
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 707.226
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1046.871
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 679.615
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 681.895
+            }
+          },
+          {
+            "frame": 1,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.286
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 710.217
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1021.907
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 647.779
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 646.809
+            }
+          },
+          {
+            "frame": 2,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.047
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 708.308
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 999.524
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 623.249
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 613.277
+            }
+          },
+          {
+            "frame": 3,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 12,
+                "gapUpperBoundMm": 0.084
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 700.655
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 980.763
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 607.664
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 587.458
+            }
+          },
+          {
+            "frame": 4,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 19,
+                "gapUpperBoundMm": 0.091
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 685.338
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 964.882
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 600.599
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 570.249
+            }
+          },
+          {
+            "frame": 5,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 35,
+                "gapUpperBoundMm": 0.217
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 664.862
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 953.064
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 600.963
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 560.263
+            }
+          },
+          {
+            "frame": 6,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 38,
+                "gapUpperBoundMm": 0.067
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 640.659
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 945.983
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 601.705
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 552.814
+            }
+          },
+          {
+            "frame": 7,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 36,
+                "gapUpperBoundMm": 0.081
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 636.053
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 946.13
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 588.148
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 540.753
+            }
+          },
+          {
+            "frame": 8,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 33,
+                "gapUpperBoundMm": 0.087
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 633.257
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 943.615
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 561.356
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 515.663
+            }
+          },
+          {
+            "frame": 9,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.432
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 633.631
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 936.025
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 519.163
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 474.047
+            }
+          },
+          {
+            "frame": 10,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 2.16
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 637.075
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 922.653
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 462.259
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 416.794
+            }
+          },
+          {
+            "frame": 11,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 3.451
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 644.184
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 904.017
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 392.505
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 347.138
+            }
+          },
+          {
+            "frame": 12,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 4.177
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 655.806
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 884.665
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 312.938
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 273.397
+            }
+          },
+          {
+            "frame": 13,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.676
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 671.738
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 868.901
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 235.168
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 207.33
+            }
+          },
+          {
+            "frame": 14,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 691.959
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 848.288
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 164.261
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 157.661
+            }
+          },
+          {
+            "frame": 15,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 709.878
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 801.876
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 96.997
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 103.248
+            }
+          },
+          {
+            "frame": 16,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.535
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 722.616
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 739.267
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 39.715
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 41.916
+            }
+          },
+          {
+            "frame": 17,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.535
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 730.718
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 717.688
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.117
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 28.775
+            }
+          },
+          {
+            "frame": 18,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.535
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 736.778
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 704.365
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.488
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 39.941
+            }
+          },
+          {
+            "frame": 19,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 744.24
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 692.632
+              },
+              {
+                "trianglePairs": 180,
+                "gapUpperBoundMm": 0.018
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 144,
+              "gapUpperBoundMm": 0.015
+            }
+          },
+          {
+            "frame": 20,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 753.114
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 684.442
+              },
+              {
+                "trianglePairs": 68,
+                "gapUpperBoundMm": 0.007
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 410,
+              "gapUpperBoundMm": 0.0
+            }
+          },
+          {
+            "frame": 21,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.535
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 760.722
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 679.475
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.404
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 96,
+              "gapUpperBoundMm": 0.001
+            }
+          },
+          {
+            "frame": 22,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 766.86
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 677.368
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.185
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 2.307
+            }
+          },
+          {
+            "frame": 23,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 771.245
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 677.677
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.115
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 9.937
+            }
+          },
+          {
+            "frame": 24,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 773.885
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 677.959
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 13.208
+            }
+          },
+          {
+            "frame": 25,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.509
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 774.244
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 678.121
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 11.502
+            }
+          },
+          {
+            "frame": 26,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.497
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 773.459
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 678.563
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 7.739
+            }
+          },
+          {
+            "frame": 27,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.399
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 771.971
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 679.218
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 4.057
+            }
+          },
+          {
+            "frame": 28,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 6,
+                "gapUpperBoundMm": 0.092
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 770.019
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 680.315
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 3.716
+            }
+          },
+          {
+            "frame": 29,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.327
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 768.219
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 688.64
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 4.246
+            }
+          },
+          {
+            "frame": 30,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.091
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 770.787
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 706.086
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 0.155
+            }
+          },
+          {
+            "frame": 31,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 3.776
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 786.83
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 743.891
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 1001,
+              "gapUpperBoundMm": 0.003
+            }
+          },
+          {
+            "frame": 32,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 81.576
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 811.176
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 770.83
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 29.181
+            }
+          },
+          {
+            "frame": 33,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 219.266
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 850.286
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 737.224
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 168.901
+            }
+          },
+          {
+            "frame": 34,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 334.698
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 906.154
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 683.719
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.117
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 281.892
+            }
+          },
+          {
+            "frame": 35,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 422.058
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 961.413
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 636.038
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 372.49
+            }
+          },
+          {
+            "frame": 36,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 484.476
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1007.163
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 602.413
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 437.051
+            }
+          },
+          {
+            "frame": 37,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 525.705
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1040.289
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 583.586
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 479.012
+            }
+          },
+          {
+            "frame": 38,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 550.756
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1061.466
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 575.51
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 504.963
+            }
+          },
+          {
+            "frame": 39,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 562.393
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1072.606
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.435
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.041
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 517.395
+            }
+          },
+          {
+            "frame": 40,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 565.372
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1076.246
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 520.671
+            }
+          },
+          {
+            "frame": 41,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 564.845
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1076.609
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 520.176
+            }
+          },
+          {
+            "frame": 42,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 564.396
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1076.934
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.757
+            }
+          },
+          {
+            "frame": 43,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 564.04
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.205
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.427
+            }
+          },
+          {
+            "frame": 44,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 563.794
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.416
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.202
+            }
+          },
+          {
+            "frame": 45,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 563.69
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.542
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.113
+            }
+          },
+          {
+            "frame": 46,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 563.7
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.599
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.132
+            }
+          },
+          {
+            "frame": 47,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 563.7
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.599
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.132
+            }
+          },
+          {
+            "frame": 48,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 493.318
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1083.46
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 447.143
+            }
+          },
+          {
+            "frame": 49,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 467.309
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1093.308
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 418.594
+            }
+          },
+          {
+            "frame": 50,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 493.508
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1106.66
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 440.009
+            }
+          },
+          {
+            "frame": 51,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 569.782
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1121.912
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 515.784
+            }
+          }
+        ]
+      },
+      "青釉杯": {
+        "motion": {
+          "prop": "青釉杯",
+          "dimensionsMm": {
+            "x": 111.0,
+            "y": 100.0,
+            "z": 80.0
+          },
+          "transferFrame": 24,
+          "owner": "Sintel",
+          "exchangeTravelMm": 0.56,
+          "exchangeTurnDegrees": 0.64,
+          "largestStepMm": 109.11,
+          "stepEndFrame": 33,
+          "largestTurnDegrees": 26.78,
+          "turnEndFrame": 32,
+          "rewindMm": 0.0,
+          "rewindDegrees": 0.0
+        },
+        "performingHandCrossingFrames": [
+          20,
+          21,
+          22,
+          23,
+          30
+        ],
+        "anyHandObjectCrossingFrames": [
+          6,
+          7,
+          20,
+          21,
+          29,
+          30
+        ],
+        "order": [
+          "Einar R",
+          "Einar L",
+          "Sintel R",
+          "Sintel L"
+        ],
+        "frames": [
+          {
+            "frame": 0,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.42
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 712.242
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1039.685
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 698.341
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 681.895
+            }
+          },
+          {
+            "frame": 1,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.181
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 715.409
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1012.981
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 664.903
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 646.809
+            }
+          },
+          {
+            "frame": 2,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.934
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 713.679
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 989.2
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 632.85
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 613.277
+            }
+          },
+          {
+            "frame": 3,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.677
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 706.303
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 968.899
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 608.099
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 587.458
+            }
+          },
+          {
+            "frame": 4,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.406
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 693.263
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 952.408
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 592.147
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 570.249
+            }
+          },
+          {
+            "frame": 5,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.115
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 675.055
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 939.56
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 584.291
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 560.263
+            }
+          },
+          {
+            "frame": 6,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 12,
+                "gapUpperBoundMm": 0.076
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 651.276
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 930.91
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 578.826
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 552.905
+            }
+          },
+          {
+            "frame": 7,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 12,
+                "gapUpperBoundMm": 0.025
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 646.677
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 931.046
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 567.03
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 541.117
+            }
+          },
+          {
+            "frame": 8,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.228
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 643.358
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 929.015
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 541.495
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 516.411
+            }
+          },
+          {
+            "frame": 9,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.103
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 642.308
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 923.116
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 497.986
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 475.224
+            }
+          },
+          {
+            "frame": 10,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 2.496
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 643.094
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 912.483
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 437.9
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 418.938
+            }
+          },
+          {
+            "frame": 11,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 4.013
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 646.825
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 898.739
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 365.466
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 349.074
+            }
+          },
+          {
+            "frame": 12,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 4.798
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 654.599
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 886.161
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 288.037
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 273.804
+            }
+          },
+          {
+            "frame": 13,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 2.84
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 667.231
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 870.971
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 219.949
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 203.588
+            }
+          },
+          {
+            "frame": 14,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.552
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 681.772
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 844.357
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 147.647
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 143.079
+            }
+          },
+          {
+            "frame": 15,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.549
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 698.324
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 791.482
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 72.824
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 91.804
+            }
+          },
+          {
+            "frame": 16,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.551
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 711.773
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 722.074
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 13.835
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 34.939
+            }
+          },
+          {
+            "frame": 17,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.555
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 721.851
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 699.454
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.462
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 46.173
+            }
+          },
+          {
+            "frame": 18,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.56
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 729.843
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 683.642
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.483
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 14.072
+            }
+          },
+          {
+            "frame": 19,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.562
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 737.97
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 670.664
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.328
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 18.269
+            }
+          },
+          {
+            "frame": 20,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.567
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 746.804
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 661.883
+              },
+              {
+                "trianglePairs": 77,
+                "gapUpperBoundMm": 0.006
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 555,
+              "gapUpperBoundMm": 0.004
+            }
+          },
+          {
+            "frame": 21,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.569
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 754.421
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 656.432
+              },
+              {
+                "trianglePairs": 51,
+                "gapUpperBoundMm": 0.015
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 512,
+              "gapUpperBoundMm": 0.001
+            }
+          },
+          {
+            "frame": 22,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.565
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 760.53
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 653.93
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.371
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 155,
+              "gapUpperBoundMm": 0.002
+            }
+          },
+          {
+            "frame": 23,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.557
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 764.779
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 654.008
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.924
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 59,
+              "gapUpperBoundMm": 0.006
+            }
+          },
+          {
+            "frame": 24,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.554
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 767.251
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 654.169
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.036
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 1.836
+            }
+          },
+          {
+            "frame": 25,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.571
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 767.537
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 654.343
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.037
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 2.159
+            }
+          },
+          {
+            "frame": 26,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.513
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 766.589
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 654.821
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.04
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 3.72
+            }
+          },
+          {
+            "frame": 27,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.475
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 764.844
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 655.528
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.044
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 5.865
+            }
+          },
+          {
+            "frame": 28,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.422
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 762.598
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 656.713
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.05
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 7.778
+            }
+          },
+          {
+            "frame": 29,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 6,
+                "gapUpperBoundMm": 0.02
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 760.678
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 665.118
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.084
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 1.633
+            }
+          },
+          {
+            "frame": 30,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 47,
+                "gapUpperBoundMm": 0.036
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 763.734
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 683.404
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.166
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 313,
+              "gapUpperBoundMm": 0.001
+            }
+          },
+          {
+            "frame": 31,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.245
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 781.956
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 722.294
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.236
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 20.396
+            }
+          },
+          {
+            "frame": 32,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 60.272
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 810.751
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 760.529
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.006
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 32.687
+            }
+          },
+          {
+            "frame": 33,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 191.856
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 849.681
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 738.683
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.781
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 161.543
+            }
+          },
+          {
+            "frame": 34,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 317.485
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 900.946
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 688.831
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.599
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 273.916
+            }
+          },
+          {
+            "frame": 35,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 403.418
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 951.158
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 644.329
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.44
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 367.718
+            }
+          },
+          {
+            "frame": 36,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 463.209
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 993.087
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 612.538
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.366
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 433.752
+            }
+          },
+          {
+            "frame": 37,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 504.458
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1024.191
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 592.756
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.33
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 476.85
+            }
+          },
+          {
+            "frame": 38,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 529.998
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1044.65
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 584.311
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.317
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 503.6
+            }
+          },
+          {
+            "frame": 39,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 541.91
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1055.726
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 582.15
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.127
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 516.369
+            }
+          },
+          {
+            "frame": 40,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 544.959
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1059.408
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.749
+            }
+          },
+          {
+            "frame": 41,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 544.433
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1059.752
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.256
+            }
+          },
+          {
+            "frame": 42,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.984
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.058
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.838
+            }
+          },
+          {
+            "frame": 43,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.63
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.315
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.51
+            }
+          },
+          {
+            "frame": 44,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.384
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.515
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.286
+            }
+          },
+          {
+            "frame": 45,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.28
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.636
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.197
+            }
+          },
+          {
+            "frame": 46,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.291
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.691
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.217
+            }
+          },
+          {
+            "frame": 47,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.291
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.691
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.217
+            }
+          },
+          {
+            "frame": 48,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 473.043
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1066.951
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 446.168
+            }
+          },
+          {
+            "frame": 49,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 450.913
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.095
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 417.606
+            }
+          },
+          {
+            "frame": 50,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 480.158
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1090.62
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 439.072
+            }
+          },
+          {
+            "frame": 51,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 550.71
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1105.816
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 514.961
+            }
+          }
+        ]
+      }
+    }
+  },
+  "candidate": {
+    "sources": {
+      "StagePlayback.Contact.cs": "ba8831fc99716d00f61bdfb502aeae6b5a74bbcffe39a1e2548066247cd7293f",
+      "ActorHandGrip.Surface.cs": "9078c4de937081e247a59b601cb6373c80fa2701c14c0e4d45c9b23923f7dcc2",
+      "ActorHandGrip.PartnerSurface.cs": "e031864955b1c762b9701abcff1b9d035bb501597d62a4199c63a5f1ee4f3616",
+      "ActorHandGrip.cs": "6088dcdbf106d14927598015a7ad06a564ea731fd382f23323de50de628b7361",
+      "PalmSurface.cs": "9dd65213c88c872cf038d66dc9a07c15cc9f5ed9eda4d8bbb86371f819d425a8",
+      "PropMeshSurface.cs": "eab072a993dc97292da782cd84e41a162fe7434e4892bfb5474bc4ecd3da0bc5"
+    },
+    "takes": {
+      "罗盘": {
+        "motion": {
+          "prop": "罗盘",
+          "dimensionsMm": {
+            "x": 120.0,
+            "y": 138.0,
+            "z": 20.75
+          },
+          "transferFrame": 24,
+          "owner": "Sintel",
+          "exchangeTravelMm": 0.05,
+          "exchangeTurnDegrees": 0.83,
+          "largestStepMm": 98.51,
+          "stepEndFrame": 32,
+          "largestTurnDegrees": 16.86,
+          "turnEndFrame": 32,
+          "rewindMm": 0.0,
+          "rewindDegrees": 0.0
+        },
+        "performingHandCrossingFrames": [
+          19,
+          20,
+          21,
+          27,
+          28,
+          29,
+          30
+        ],
+        "anyHandObjectCrossingFrames": [
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          19,
+          20,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          50,
+          51
+        ],
+        "order": [
+          "Einar R",
+          "Einar L",
+          "Sintel R",
+          "Sintel L"
+        ],
+        "frames": [
+          {
+            "frame": 0,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.516
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 707.226
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1046.871
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 679.615
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 681.895
+            }
+          },
+          {
+            "frame": 1,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.286
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 710.217
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1021.907
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 647.779
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 646.809
+            }
+          },
+          {
+            "frame": 2,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.047
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 708.308
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 999.524
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 623.249
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 613.277
+            }
+          },
+          {
+            "frame": 3,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 12,
+                "gapUpperBoundMm": 0.084
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 700.655
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 980.763
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 607.664
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 587.458
+            }
+          },
+          {
+            "frame": 4,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 19,
+                "gapUpperBoundMm": 0.091
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 685.338
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 964.882
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 600.599
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 570.249
+            }
+          },
+          {
+            "frame": 5,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 35,
+                "gapUpperBoundMm": 0.217
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 664.862
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 953.064
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 600.963
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 560.263
+            }
+          },
+          {
+            "frame": 6,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 38,
+                "gapUpperBoundMm": 0.067
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 640.659
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 945.983
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 601.705
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 552.814
+            }
+          },
+          {
+            "frame": 7,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 36,
+                "gapUpperBoundMm": 0.081
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 636.053
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 946.13
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 588.148
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 540.753
+            }
+          },
+          {
+            "frame": 8,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 33,
+                "gapUpperBoundMm": 0.087
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 633.257
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 943.615
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 561.356
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 515.663
+            }
+          },
+          {
+            "frame": 9,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.432
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 633.631
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 936.025
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 519.163
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 474.047
+            }
+          },
+          {
+            "frame": 10,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 2.16
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 637.075
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 922.653
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 462.259
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 416.794
+            }
+          },
+          {
+            "frame": 11,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 3.451
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 644.184
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 904.017
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 392.505
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 347.138
+            }
+          },
+          {
+            "frame": 12,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 4.177
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 655.806
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 884.665
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 312.938
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 273.397
+            }
+          },
+          {
+            "frame": 13,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.676
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 671.738
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 868.901
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 235.168
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 207.33
+            }
+          },
+          {
+            "frame": 14,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 691.959
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 848.288
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 164.261
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 157.661
+            }
+          },
+          {
+            "frame": 15,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 709.878
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 801.876
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 96.997
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 103.248
+            }
+          },
+          {
+            "frame": 16,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.535
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 722.616
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 739.267
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 39.715
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 41.916
+            }
+          },
+          {
+            "frame": 17,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.535
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 730.718
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 717.688
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.117
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 28.775
+            }
+          },
+          {
+            "frame": 18,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.535
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 736.778
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 704.365
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.488
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 39.941
+            }
+          },
+          {
+            "frame": 19,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 744.24
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 692.632
+              },
+              {
+                "trianglePairs": 180,
+                "gapUpperBoundMm": 0.018
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 144,
+              "gapUpperBoundMm": 0.015
+            }
+          },
+          {
+            "frame": 20,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 753.114
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 684.442
+              },
+              {
+                "trianglePairs": 68,
+                "gapUpperBoundMm": 0.007
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 410,
+              "gapUpperBoundMm": 0.0
+            }
+          },
+          {
+            "frame": 21,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.535
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 760.722
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 679.475
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.404
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 96,
+              "gapUpperBoundMm": 0.001
+            }
+          },
+          {
+            "frame": 22,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 766.86
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 677.368
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.185
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 2.307
+            }
+          },
+          {
+            "frame": 23,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 771.245
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 677.677
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.115
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 9.937
+            }
+          },
+          {
+            "frame": 24,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.534
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 773.885
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 677.959
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 13.208
+            }
+          },
+          {
+            "frame": 25,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.497
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 773.14
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 679.249
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 9.701
+            }
+          },
+          {
+            "frame": 26,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.497
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 769.824
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 682.596
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 1.666
+            }
+          },
+          {
+            "frame": 27,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.377
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 766.262
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 687.003
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 76,
+              "gapUpperBoundMm": 0.005
+            }
+          },
+          {
+            "frame": 28,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.295
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 764.968
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 691.432
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.117
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 38,
+              "gapUpperBoundMm": 0.007
+            }
+          },
+          {
+            "frame": 29,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 5.975
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 772.198
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 698.112
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 608,
+              "gapUpperBoundMm": 0.001
+            }
+          },
+          {
+            "frame": 30,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.266
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 790.994
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 705.09
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 209,
+              "gapUpperBoundMm": 0.004
+            }
+          },
+          {
+            "frame": 31,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 78.077
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 816.978
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 724.431
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 24.678
+            }
+          },
+          {
+            "frame": 32,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 177.388
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 837.554
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 738.369
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.117
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 126.307
+            }
+          },
+          {
+            "frame": 33,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 262.689
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 865.84
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 717.051
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 210.076
+            }
+          },
+          {
+            "frame": 34,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 333.338
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 905.491
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 684.506
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.117
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 280.49
+            }
+          },
+          {
+            "frame": 35,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 396.606
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 946.491
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 653.223
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 346.429
+            }
+          },
+          {
+            "frame": 36,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 452.986
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 985.835
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 625.085
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.112
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 404.721
+            }
+          },
+          {
+            "frame": 37,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 500.039
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1021.079
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 602.472
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 453.348
+            }
+          },
+          {
+            "frame": 38,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 536.299
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1049.828
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 586.352
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.117
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 490.367
+            }
+          },
+          {
+            "frame": 39,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 558.185
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1069.099
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 576.583
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.118
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 513.063
+            }
+          },
+          {
+            "frame": 40,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 565.372
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1076.246
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 520.671
+            }
+          },
+          {
+            "frame": 41,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 564.845
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1076.609
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 520.176
+            }
+          },
+          {
+            "frame": 42,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 564.396
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1076.934
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.757
+            }
+          },
+          {
+            "frame": 43,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 564.04
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.205
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.427
+            }
+          },
+          {
+            "frame": 44,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 563.794
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.416
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.202
+            }
+          },
+          {
+            "frame": 45,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 563.69
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.542
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.113
+            }
+          },
+          {
+            "frame": 46,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 563.7
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.599
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.132
+            }
+          },
+          {
+            "frame": 47,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 563.7
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.599
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.132
+            }
+          },
+          {
+            "frame": 48,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 493.318
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1083.46
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 447.143
+            }
+          },
+          {
+            "frame": 49,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 467.309
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1093.308
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 418.594
+            }
+          },
+          {
+            "frame": 50,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 493.508
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1106.66
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 440.009
+            }
+          },
+          {
+            "frame": 51,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 569.782
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1121.912
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 573.282
+              },
+              {
+                "trianglePairs": 10,
+                "gapUpperBoundMm": 0.061
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 515.784
+            }
+          }
+        ]
+      },
+      "青釉杯": {
+        "motion": {
+          "prop": "青釉杯",
+          "dimensionsMm": {
+            "x": 111.0,
+            "y": 100.0,
+            "z": 80.0
+          },
+          "transferFrame": 24,
+          "owner": "Sintel",
+          "exchangeTravelMm": 0.56,
+          "exchangeTurnDegrees": 0.64,
+          "largestStepMm": 91.66,
+          "stepEndFrame": 32,
+          "largestTurnDegrees": 16.76,
+          "turnEndFrame": 32,
+          "rewindMm": 0.0,
+          "rewindDegrees": 0.0
+        },
+        "performingHandCrossingFrames": [
+          20,
+          21,
+          22,
+          23,
+          28,
+          29,
+          30
+        ],
+        "anyHandObjectCrossingFrames": [
+          6,
+          7,
+          20,
+          21,
+          28
+        ],
+        "order": [
+          "Einar R",
+          "Einar L",
+          "Sintel R",
+          "Sintel L"
+        ],
+        "frames": [
+          {
+            "frame": 0,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.42
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 712.242
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1039.685
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 698.341
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 681.895
+            }
+          },
+          {
+            "frame": 1,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.181
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 715.409
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1012.981
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 664.903
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 646.809
+            }
+          },
+          {
+            "frame": 2,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.934
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 713.679
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 989.2
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 632.85
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 613.277
+            }
+          },
+          {
+            "frame": 3,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.677
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 706.303
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 968.899
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 608.099
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 587.458
+            }
+          },
+          {
+            "frame": 4,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.406
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 693.263
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 952.408
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 592.147
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 570.249
+            }
+          },
+          {
+            "frame": 5,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.115
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 675.055
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 939.56
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 584.291
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 560.263
+            }
+          },
+          {
+            "frame": 6,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 12,
+                "gapUpperBoundMm": 0.076
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 651.276
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 930.91
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 578.826
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 552.905
+            }
+          },
+          {
+            "frame": 7,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 12,
+                "gapUpperBoundMm": 0.025
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 646.677
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 931.046
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 567.03
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 541.117
+            }
+          },
+          {
+            "frame": 8,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.228
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 643.358
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 929.015
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 541.495
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 516.411
+            }
+          },
+          {
+            "frame": 9,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.103
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 642.308
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 923.116
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 497.986
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 475.224
+            }
+          },
+          {
+            "frame": 10,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 2.496
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 643.094
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 912.483
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 437.9
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 418.938
+            }
+          },
+          {
+            "frame": 11,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 4.013
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 646.825
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 898.739
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 365.466
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 349.074
+            }
+          },
+          {
+            "frame": 12,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 4.798
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 654.599
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 886.161
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 288.037
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 273.804
+            }
+          },
+          {
+            "frame": 13,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 2.84
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 667.231
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 870.971
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 219.949
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 203.588
+            }
+          },
+          {
+            "frame": 14,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.552
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 681.772
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 844.357
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 147.647
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 143.079
+            }
+          },
+          {
+            "frame": 15,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.549
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 698.324
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 791.482
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 72.824
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 91.804
+            }
+          },
+          {
+            "frame": 16,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.551
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 711.773
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 722.074
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 13.835
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 34.939
+            }
+          },
+          {
+            "frame": 17,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.555
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 721.851
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 699.454
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.462
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 46.173
+            }
+          },
+          {
+            "frame": 18,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.56
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 729.843
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 683.642
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.483
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 14.072
+            }
+          },
+          {
+            "frame": 19,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.562
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 737.97
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 670.664
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.328
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 18.269
+            }
+          },
+          {
+            "frame": 20,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.567
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 746.804
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 661.883
+              },
+              {
+                "trianglePairs": 77,
+                "gapUpperBoundMm": 0.006
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 555,
+              "gapUpperBoundMm": 0.004
+            }
+          },
+          {
+            "frame": 21,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.569
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 754.421
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 656.432
+              },
+              {
+                "trianglePairs": 51,
+                "gapUpperBoundMm": 0.015
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 512,
+              "gapUpperBoundMm": 0.001
+            }
+          },
+          {
+            "frame": 22,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.565
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 760.53
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 653.93
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.371
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 155,
+              "gapUpperBoundMm": 0.002
+            }
+          },
+          {
+            "frame": 23,
+            "owner": "Einar",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.557
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 764.779
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 654.008
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.924
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 59,
+              "gapUpperBoundMm": 0.006
+            }
+          },
+          {
+            "frame": 24,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.554
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 767.251
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 654.169
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.036
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 1.836
+            }
+          },
+          {
+            "frame": 25,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.546
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 766.584
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 655.401
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.041
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 2.623
+            }
+          },
+          {
+            "frame": 26,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.466
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 763.328
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 658.768
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.058
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 4.033
+            }
+          },
+          {
+            "frame": 27,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.29
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 759.807
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 663.653
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.089
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 4.548
+            }
+          },
+          {
+            "frame": 28,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 33,
+                "gapUpperBoundMm": 0.001
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 758.768
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 669.539
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.14
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 111,
+              "gapUpperBoundMm": 0.014
+            }
+          },
+          {
+            "frame": 29,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.467
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 766.038
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 678.101
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.214
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 531,
+              "gapUpperBoundMm": 0.01
+            }
+          },
+          {
+            "frame": 30,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 11.221
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 784.823
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 689.085
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.277
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 1016,
+              "gapUpperBoundMm": 0.002
+            }
+          },
+          {
+            "frame": 31,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 52.021
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 812.394
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 712.791
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1.211
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 25.751
+            }
+          },
+          {
+            "frame": 32,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 149.064
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 835.977
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 736.462
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.915
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 120.022
+            }
+          },
+          {
+            "frame": 33,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 236.385
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 863.624
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 720.288
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.72
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 201.2
+            }
+          },
+          {
+            "frame": 34,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 315.902
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 900.368
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 689.586
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.602
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 272.524
+            }
+          },
+          {
+            "frame": 35,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 380.795
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 938.25
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 660.173
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.482
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 341.775
+            }
+          },
+          {
+            "frame": 36,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 433.517
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 974.689
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 634.299
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.407
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 401.472
+            }
+          },
+          {
+            "frame": 37,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 479.342
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1007.438
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 612.634
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.364
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 451.263
+            }
+          },
+          {
+            "frame": 38,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 515.509
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1034.424
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 595.7
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.334
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 488.999
+            }
+          },
+          {
+            "frame": 39,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 537.653
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1052.613
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 585.434
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.319
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 512.081
+            }
+          },
+          {
+            "frame": 40,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 544.959
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1059.408
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.749
+            }
+          },
+          {
+            "frame": 41,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 544.433
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1059.752
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 519.256
+            }
+          },
+          {
+            "frame": 42,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.984
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.058
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.838
+            }
+          },
+          {
+            "frame": 43,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.63
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.315
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.51
+            }
+          },
+          {
+            "frame": 44,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.384
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.515
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.286
+            }
+          },
+          {
+            "frame": 45,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.28
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.636
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.197
+            }
+          },
+          {
+            "frame": 46,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.291
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.691
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.217
+            }
+          },
+          {
+            "frame": 47,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 543.291
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1060.691
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 518.217
+            }
+          },
+          {
+            "frame": 48,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 473.043
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1066.951
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 446.168
+            }
+          },
+          {
+            "frame": 49,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 450.913
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1077.095
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 417.606
+            }
+          },
+          {
+            "frame": 50,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 480.158
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1090.62
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 439.072
+            }
+          },
+          {
+            "frame": 51,
+            "owner": "Sintel",
+            "handObject": [
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 550.71
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 1105.816
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 581.992
+              },
+              {
+                "trianglePairs": 0,
+                "gapUpperBoundMm": 0.159
+              }
+            ],
+            "performingHands": {
+              "trianglePairs": 0,
+              "gapUpperBoundMm": 514.961
+            }
+          }
+        ]
+      }
+    }
+  },
+  "sourceControls": [
+    {
+      "mode": "演员原表演",
+      "palm": {
+        "peak": 0.0,
+        "endFrame": 23
+      },
+      "wrist": {
+        "peak": 0.0,
+        "endFrame": 23
+      },
+      "elbow": {
+        "peak": 0.0,
+        "endFrame": 23
+      },
+      "shoulder": {
+        "peak": 0.0,
+        "endFrame": 23
+      },
+      "prop": {
+        "peak": 0.0,
+        "endFrame": 23
+      },
+      "wristRotation": {
+        "peak": 0.0,
+        "endFrame": 23
+      },
+      "elbowRotation": {
+        "peak": 0.0,
+        "endFrame": 23
+      },
+      "propRotation": {
+        "peak": 0.0,
+        "endFrame": 23
+      }
+    },
+    {
+      "mode": "原交接",
+      "palm": {
+        "peak": 98.328,
+        "endFrame": 33
+      },
+      "wrist": {
+        "peak": 87.72,
+        "endFrame": 33
+      },
+      "elbow": {
+        "peak": 72.502,
+        "endFrame": 32
+      },
+      "shoulder": {
+        "peak": 86.038,
+        "endFrame": 32
+      },
+      "prop": {
+        "peak": 109.107,
+        "endFrame": 33
+      },
+      "wristRotation": {
+        "peak": 26.782,
+        "endFrame": 32
+      },
+      "elbowRotation": {
+        "peak": 30.067,
+        "endFrame": 32
+      },
+      "propRotation": {
+        "peak": 26.782,
+        "endFrame": 32
+      }
+    },
+    {
+      "mode": "延长收手",
+      "palm": {
+        "peak": 57.908,
+        "endFrame": 39
+      },
+      "wrist": {
+        "peak": 52.218,
+        "endFrame": 39
+      },
+      "elbow": {
+        "peak": 44.707,
+        "endFrame": 37
+      },
+      "shoulder": {
+        "peak": 54.666,
+        "endFrame": 37
+      },
+      "prop": {
+        "peak": 64.735,
+        "endFrame": 39
+      },
+      "wristRotation": {
+        "peak": 15.701,
+        "endFrame": 38
+      },
+      "elbowRotation": {
+        "peak": 18.994,
+        "endFrame": 37
+      },
+      "propRotation": {
+        "peak": 15.701,
+        "endFrame": 38
+      }
+    }
+  ],
+  "candidateRelease": {
+    "mode": "候选交接",
+    "palm": {
+      "peak": 83.362,
+      "endFrame": 32
+    },
+    "wrist": {
+      "peak": 78.866,
+      "endFrame": 32
+    },
+    "elbow": {
+      "peak": 71.542,
+      "endFrame": 32
+    },
+    "shoulder": {
+      "peak": 86.038,
+      "endFrame": 32
+    },
+    "prop": {
+      "peak": 91.656,
+      "endFrame": 32
+    },
+    "wristRotation": {
+      "peak": 16.759,
+      "endFrame": 32
+    },
+    "elbowRotation": {
+      "peak": 21.89,
+      "endFrame": 32
+    },
+    "propRotation": {
+      "peak": 16.759,
+      "endFrame": 32
+    }
+  },
+  "giverTorso": {
+    "rows": [
+      {
+        "frame": 0,
+        "mode": "原交接",
+        "forwardDegrees": 0.5295864939689636
+      },
+      {
+        "frame": 16,
+        "mode": "原交接",
+        "forwardDegrees": -24.222671508789062
+      },
+      {
+        "frame": 24,
+        "mode": "原交接",
+        "forwardDegrees": -20.795364379882812
+      },
+      {
+        "frame": 31,
+        "mode": "原交接",
+        "forwardDegrees": -23.065275192260742
+      },
+      {
+        "frame": 40,
+        "mode": "原交接",
+        "forwardDegrees": -28.08424186706543
+      },
+      {
+        "frame": 44,
+        "mode": "原交接",
+        "forwardDegrees": -28.055477142333984
+      },
+      {
+        "frame": 48,
+        "mode": "原交接",
+        "forwardDegrees": -23.320899963378906
+      },
+      {
+        "frame": 51,
+        "mode": "原交接",
+        "forwardDegrees": -8.944535255432129
+      },
+      {
+        "frame": 0,
+        "mode": "原动作",
+        "forwardDegrees": 0.5295864939689636
+      },
+      {
+        "frame": 16,
+        "mode": "原动作",
+        "forwardDegrees": -29.530384063720703
+      },
+      {
+        "frame": 24,
+        "mode": "原动作",
+        "forwardDegrees": -27.8428897857666
+      },
+      {
+        "frame": 31,
+        "mode": "原动作",
+        "forwardDegrees": -28.156761169433594
+      },
+      {
+        "frame": 40,
+        "mode": "原动作",
+        "forwardDegrees": -28.08424186706543
+      },
+      {
+        "frame": 44,
+        "mode": "原动作",
+        "forwardDegrees": -28.055477142333984
+      },
+      {
+        "frame": 48,
+        "mode": "原动作",
+        "forwardDegrees": -23.320899963378906
+      },
+      {
+        "frame": 51,
+        "mode": "原动作",
+        "forwardDegrees": -8.944535255432129
+      },
+      {
+        "frame": 0,
+        "mode": "片库站姿",
+        "forwardDegrees": 0.5295864939689636
+      },
+      {
+        "frame": 16,
+        "mode": "片库站姿",
+        "forwardDegrees": 0.5295864939689636
+      },
+      {
+        "frame": 24,
+        "mode": "片库站姿",
+        "forwardDegrees": 0.5295864939689636
+      },
+      {
+        "frame": 31,
+        "mode": "片库站姿",
+        "forwardDegrees": 0.5295864939689636
+      },
+      {
+        "frame": 40,
+        "mode": "片库站姿",
+        "forwardDegrees": 0.5295864939689636
+      },
+      {
+        "frame": 44,
+        "mode": "片库站姿",
+        "forwardDegrees": 0.5295864939689636
+      },
+      {
+        "frame": 48,
+        "mode": "片库站姿",
+        "forwardDegrees": 0.5295864939689636
+      },
+      {
+        "frame": 51,
+        "mode": "片库站姿",
+        "forwardDegrees": 0.5295864939689636
+      }
+    ]
+  }
+}
