@@ -9,3 +9,5 @@
 复核扶手、牵引与交接时，在作品同一帧分别量掌垫距离和两位演员最终蒙皮的最小间隙、相交面。手套、露出的手指和动作结束时的松手也要看。修正后用原速和反面机位复看肘弯、腕转和握持是否连贯。
 
 整段审片先看脚何时承重、骨盆与肩带何时跟上，再看接触前后的惯性和余势。视口掉帧时，先缓存每个作品帧，再按作品帧率播放。检查牵引时把两个人的四只手都放进观察范围。在出现折腕的帧，量肘到腕与腕到中指根两条方向的夹角，连同前后帧和原动捕对照。十指都碰到皮肤的姿势也可能折腕。渲染遮挡存疑时再抓该帧，对应绘制事件和深度，修完回到原速看整段。[动画师 David Tart 的审片方法](https://content.animationmentor.com/pdfs/AnimationMentor_TipsTricks_EveryAnimator.pdf#page=45) · [Maya Playblast](https://help.autodesk.com/cloudhelp/2024/ENU/Maya-Animation/files/GUID-1C6EDC8D-DA67-490E-81F1-1205336DEBD9.htm) · [Epic 动画回放调试](https://dev.epicgames.com/documentation/en-us/unreal-engine/animation-rewind-debugger-in-unreal-engine)
+
+手背还可能绕前臂突然翻面，单看腕部弯折角会漏掉。把相邻帧的腕部世界转角、相对前臂的转角与同机位的原始表演一起看，再决定应改肩肘、握面朝向还是松手时刻。
