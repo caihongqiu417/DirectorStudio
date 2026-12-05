@@ -1,0 +1,59 @@
+{
+  "playerSha256": "e991e9a65d6f38e70cb190fec87f2401b8578a29db7bf0c2d60131665dac1d7d",
+  "assemblySha256": "a3af45fea2dd2d19db335b38c07a2d1f10cd37f5599bf5bf20f285193f51fb56",
+  "projectPackSha256": "0696ba8213c1c763969fd660bb770eb28c806e5df99059232270cf95ec8f09fd",
+  "fps": 24,
+  "frames": 40,
+  "outputs": [
+    {
+      "case": "正面-前伸迎招",
+      "sha256": "471d9667b3149183b8e523fb55dc452e00f2a0acc3185700f98c039ee3a881e6",
+      "sourceSha256": "a238387f1844e459a67b7792429907e42b6ffa47e4b2e57e57e7639c377a2d44",
+      "stream": {
+        "width": 960,
+        "height": 540,
+        "avg_frame_rate": "24/1",
+        "duration": "1.666625",
+        "nb_read_frames": "40"
+      }
+    },
+    {
+      "case": "正面-错位落空",
+      "sha256": "c6fa021ad877a1982b9adfc4727fde4acab067ca6195ad4d8402ea2f76a34c4e",
+      "sourceSha256": "15632b3c847cee79bf81791e43bac63dcd0d26a3bc783d08e3c11dd1db265e0a",
+      "stream": {
+        "width": 960,
+        "height": 540,
+        "avg_frame_rate": "24/1",
+        "duration": "1.666625",
+        "nb_read_frames": "40"
+      }
+    },
+    {
+      "case": "反侧-前伸迎招",
+      "sha256": "cbcfe202e377f211395ec11c5938bce00ad0b51c3af3dc8ab3697f9fc20cd0e2",
+      "sourceSha256": "150e19f6a383e2183ad6792ff1663aa9a68b2e8c10c2bafdeb98609acf03bf30",
+      "stream": {
+        "width": 960,
+        "height": 540,
+        "avg_frame_rate": "24/1",
+        "duration": "1.666625",
+        "nb_read_frames": "40"
+      }
+    },
+    {
+      "case": "反侧-错位落空",
+      "sha256": "8a103f77a1254736e2878bbc3ac57374ed95dd8b49e64cf89773f6937cd21ade",
+      "sourceSha256": "ecc7efc85d4b06a56006492efd9ff487ff2b4be59a620cb28ea3a156863492fa",
+      "stream": {
+        "width": 960,
+        "height": 540,
+        "avg_frame_rate": "24/1",
+        "duration": "1.666625",
+        "nb_read_frames": "40"
+      }
+    }
+  ],
+  "gridSha256": "9deaf68f97f8171e34ab8a2fef24628d98c15ff006d75ef68418e4f9a0c76ac6",
+  "missPackSha256": "70e943fc5e9288d6aa007f379dfba125737eff05b97ab19d8957a9ebf48d253a"
+}

@@ -1,0 +1,11 @@
+{
+  "sourceCommit": "8c7b523df8e9b031b97aa046f6fd71c116dbd131",
+  "assemblySHA256": "a3af45fea2dd2d19db335b38c07a2d1f10cd37f5599bf5bf20f285193f51fb56",
+  "packSHA256": "0696ba8213c1c763969fd660bb770eb28c806e5df99059232270cf95ec8f09fd",
+  "media": {
+    "width": 768,
+    "height": 432,
+    "r_frame_rate": "24/1",
+    "nb_read_frames": "40"
+  }
+}

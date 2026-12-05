@@ -1,0 +1,838 @@
+{
+  "sourceCommit": "8c7b523",
+  "fps": 24,
+  "duration": 40,
+  "sourceSamples": {
+    "motion": "CMU 13_17",
+    "fps": 120,
+    "in": 215,
+    "out": 365
+  },
+  "stance": "Sintel X=-0.55 Z=0 yaw=90°, Einar original X=0.55 Z=0 yaw=270°, ready guard Z=+0.30m, near miss X=0.80 Z=0. Both characters have one pose origin key at F4.",
+  "window": {
+    "launch": 7,
+    "latest": 10,
+    "attackRecover": 34,
+    "mode": "Physical hand contact",
+    "source": "RightHand",
+    "guard": "LeftHand"
+  },
+  "contact": {
+    "continuous": {
+      "frame": 9,
+      "pointM": [
+        0.22866,
+        1.20713,
+        0.09439
+      ]
+    },
+    "sampledSurfaces": "wrist/finger descendants at >=0.5 combined skin weight on all three triangle vertices; actual final world-space deformed mesh. Foot height is the lowest captured triangle vertex above the stage plane y=0, in centimetres. Ordered Sintel L/R then Einar L/R. Original author meshes can contribute intersecting triangles at one frame."
+  },
+  "frames": [
+    {
+      "frame": 0,
+      "sourceSample": 215,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.0,
+      "forwardSpeedMS": 0.0
+    },
+    {
+      "frame": 1,
+      "sourceSample": 215,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.0,
+      "forwardSpeedMS": 0.0
+    },
+    {
+      "frame": 2,
+      "sourceSample": 215,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.0,
+      "forwardSpeedMS": 0.0
+    },
+    {
+      "frame": 3,
+      "sourceSample": 215,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.0,
+      "forwardSpeedMS": 0.0
+    },
+    {
+      "frame": 4,
+      "sourceSample": 215,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.0,
+      "forwardSpeedMS": 0.0
+    },
+    {
+      "frame": 5,
+      "sourceSample": 220,
+      "bootCm": [
+        [
+          -0.257,
+          -0.278
+        ],
+        [
+          -2.137,
+          -2.13
+        ]
+      ],
+      "shoulderToWristCm": 41.681,
+      "wristSpeedMS": 0.995,
+      "forwardSpeedMS": 0.74,
+      "handDistanceCM": 92.282,
+      "overlap": false,
+      "sourceTri": {
+        "renderer": "Mesh 6",
+        "mesh": "body",
+        "triangle": 68886
+      },
+      "targetTri": {
+        "renderer": "Mesh 289",
+        "mesh": "thumb.3",
+        "triangle": 445
+      }
+    },
+    {
+      "frame": 6,
+      "sourceSample": 225,
+      "bootCm": [
+        [
+          -0.676,
+          -0.486
+        ],
+        [
+          -1.357,
+          -1.381
+        ]
+      ],
+      "shoulderToWristCm": 39.48,
+      "wristSpeedMS": 4.014,
+      "forwardSpeedMS": 2.948,
+      "handDistanceCM": 76.7,
+      "overlap": false,
+      "sourceTri": {
+        "renderer": "Mesh 6",
+        "mesh": "body",
+        "triangle": 71066
+      },
+      "targetTri": {
+        "renderer": "Mesh 191",
+        "mesh": "index.3",
+        "triangle": 4304
+      }
+    },
+    {
+      "frame": 7,
+      "sourceSample": 230,
+      "bootCm": [
+        [
+          0.326,
+          1.675
+        ],
+        [
+          -0.663,
+          -0.835
+        ]
+      ],
+      "shoulderToWristCm": 37.024,
+      "wristSpeedMS": 7.234,
+      "forwardSpeedMS": 5.78,
+      "handDistanceCM": 54.029,
+      "overlap": false,
+      "sourceTri": {
+        "renderer": "Mesh 6",
+        "mesh": "body",
+        "triangle": 71450
+      },
+      "targetTri": {
+        "renderer": "Mesh 190",
+        "mesh": "index.2",
+        "triangle": 54
+      }
+    },
+    {
+      "frame": 8,
+      "sourceSample": 235,
+      "bootCm": [
+        [
+          1.192,
+          4.776
+        ],
+        [
+          -0.26,
+          -0.456
+        ]
+      ],
+      "shoulderToWristCm": 40.651,
+      "wristSpeedMS": 7.476,
+      "forwardSpeedMS": 6.152,
+      "handDistanceCM": 25.833,
+      "overlap": false,
+      "sourceTri": {
+        "renderer": "Mesh 6",
+        "mesh": "body",
+        "triangle": 71182
+      },
+      "targetTri": {
+        "renderer": "Mesh 254",
+        "mesh": "plate_index",
+        "triangle": 137
+      }
+    },
+    {
+      "frame": 9,
+      "sourceSample": 240,
+      "bootCm": [
+        [
+          0.863,
+          6.587
+        ],
+        [
+          -0.132,
+          -0.258
+        ]
+      ],
+      "shoulderToWristCm": 41.754,
+      "wristSpeedMS": 7.136,
+      "forwardSpeedMS": 2.972,
+      "handDistanceCM": 0,
+      "overlap": true,
+      "contactM": [
+        0.209399,
+        1.215154,
+        0.109618
+      ],
+      "sourceTri": {
+        "renderer": "Mesh 6",
+        "mesh": "body",
+        "triangle": 32647
+      },
+      "targetTri": {
+        "renderer": "Mesh 257",
+        "mesh": "plate_thumb",
+        "triangle": 760
+      }
+    },
+    {
+      "frame": 10,
+      "sourceSample": 245,
+      "bootCm": [
+        [
+          0.711,
+          8.305
+        ],
+        [
+          -0.122,
+          -0.233
+        ]
+      ],
+      "shoulderToWristCm": 39.699,
+      "wristSpeedMS": 4.431,
+      "forwardSpeedMS": -0.607,
+      "handDistanceCM": 3.592,
+      "overlap": false,
+      "sourceTri": {
+        "renderer": "Mesh 32",
+        "mesh": "gloves",
+        "triangle": 7068
+      },
+      "targetTri": {
+        "renderer": "Mesh 287",
+        "mesh": "thumb.3",
+        "triangle": 262
+      }
+    },
+    {
+      "frame": 11,
+      "sourceSample": 250,
+      "bootCm": [
+        [
+          1.184,
+          7.527
+        ],
+        [
+          -0.167,
+          -0.224
+        ]
+      ],
+      "shoulderToWristCm": 37.395,
+      "wristSpeedMS": 1.435,
+      "forwardSpeedMS": -0.918,
+      "handDistanceCM": 11.447,
+      "overlap": false,
+      "sourceTri": {
+        "renderer": "Mesh 32",
+        "mesh": "gloves",
+        "triangle": 19224
+      },
+      "targetTri": {
+        "renderer": "Mesh 209",
+        "mesh": "middle.2",
+        "triangle": 104
+      }
+    },
+    {
+      "frame": 12,
+      "sourceSample": 255,
+      "bootCm": [
+        [
+          0.602,
+          4.241
+        ],
+        [
+          -0.127,
+          -0.217
+        ]
+      ],
+      "shoulderToWristCm": 34.57,
+      "wristSpeedMS": 1.916,
+      "forwardSpeedMS": -1.403,
+      "handDistanceCM": 14.121,
+      "overlap": false,
+      "sourceTri": {
+        "renderer": "Mesh 32",
+        "mesh": "gloves",
+        "triangle": 19192
+      },
+      "targetTri": {
+        "renderer": "Mesh 251",
+        "mesh": "pinkie.3",
+        "triangle": 552
+      }
+    },
+    {
+      "frame": 13,
+      "sourceSample": 260,
+      "bootCm": [
+        [
+          1.524,
+          6.133
+        ],
+        [
+          -0.129,
+          -0.201
+        ]
+      ],
+      "shoulderToWristCm": 30.802,
+      "wristSpeedMS": 2.345,
+      "forwardSpeedMS": -1.849,
+      "handDistanceCM": 14.22,
+      "overlap": false,
+      "sourceTri": {
+        "renderer": "Mesh 32",
+        "mesh": "gloves",
+        "triangle": 703
+      },
+      "targetTri": {
+        "renderer": "Mesh 251",
+        "mesh": "pinkie.3",
+        "triangle": 578
+      }
+    },
+    {
+      "frame": 14,
+      "sourceSample": 265,
+      "bootCm": [
+        [
+          0.654,
+          4.805
+        ],
+        [
+          -0.094,
+          -0.196
+        ]
+      ],
+      "shoulderToWristCm": 26.179,
+      "wristSpeedMS": 2.423,
+      "forwardSpeedMS": -1.885,
+      "handDistanceCM": 15.613,
+      "overlap": false,
+      "sourceTri": {
+        "renderer": "Mesh 6",
+        "mesh": "body",
+        "triangle": 25110
+      },
+      "targetTri": {
+        "renderer": "Mesh 246",
+        "mesh": "pinkie.2",
+        "triangle": 80
+      }
+    },
+    {
+      "frame": 15,
+      "sourceSample": 270,
+      "bootCm": [
+        [
+          1.065,
+          4.326
+        ],
+        [
+          -0.1,
+          -0.185
+        ]
+      ],
+      "shoulderToWristCm": 22.895,
+      "wristSpeedMS": 2.449,
+      "forwardSpeedMS": -1.576
+    },
+    {
+      "frame": 16,
+      "sourceSample": 275,
+      "bootCm": [
+        [
+          0.0,
+          2.134
+        ],
+        [
+          -0.089,
+          -0.197
+        ]
+      ],
+      "shoulderToWristCm": 20.947,
+      "wristSpeedMS": 2.137,
+      "forwardSpeedMS": -1.264
+    },
+    {
+      "frame": 17,
+      "sourceSample": 280,
+      "bootCm": [
+        [
+          2.719,
+          11.383
+        ],
+        [
+          -0.077,
+          -0.191
+        ]
+      ],
+      "shoulderToWristCm": 19.007,
+      "wristSpeedMS": 2.709,
+      "forwardSpeedMS": -1.115
+    },
+    {
+      "frame": 18,
+      "sourceSample": 285,
+      "bootCm": [
+        [
+          2.221,
+          11.217
+        ],
+        [
+          -0.041,
+          -0.187
+        ]
+      ],
+      "shoulderToWristCm": 16.999,
+      "wristSpeedMS": 1.676,
+      "forwardSpeedMS": -1.149
+    },
+    {
+      "frame": 19,
+      "sourceSample": 290,
+      "bootCm": [
+        [
+          2.421,
+          11.19
+        ],
+        [
+          -0.005,
+          -0.194
+        ]
+      ],
+      "shoulderToWristCm": 15.717,
+      "wristSpeedMS": 1.382,
+      "forwardSpeedMS": -1.224
+    },
+    {
+      "frame": 20,
+      "sourceSample": 295,
+      "bootCm": [
+        [
+          2.509,
+          12.066
+        ],
+        [
+          0.0,
+          -0.214
+        ]
+      ],
+      "shoulderToWristCm": 15.123,
+      "wristSpeedMS": 0.999,
+      "forwardSpeedMS": -0.88
+    },
+    {
+      "frame": 21,
+      "sourceSample": 300,
+      "bootCm": [
+        [
+          0.751,
+          6.596
+        ],
+        [
+          0.0,
+          -0.213
+        ]
+      ],
+      "shoulderToWristCm": 15.07,
+      "wristSpeedMS": 1.302,
+      "forwardSpeedMS": -0.448
+    },
+    {
+      "frame": 22,
+      "sourceSample": 305,
+      "bootCm": [
+        [
+          1.727,
+          7.094
+        ],
+        [
+          -0.002,
+          -0.221
+        ]
+      ],
+      "shoulderToWristCm": 15.288,
+      "wristSpeedMS": 0.557,
+      "forwardSpeedMS": -0.105
+    },
+    {
+      "frame": 23,
+      "sourceSample": 310,
+      "bootCm": [
+        [
+          1.143,
+          6.424
+        ],
+        [
+          -0.001,
+          -0.153
+        ]
+      ],
+      "shoulderToWristCm": 15.528,
+      "wristSpeedMS": 0.968,
+      "forwardSpeedMS": 0.128
+    },
+    {
+      "frame": 24,
+      "sourceSample": 315,
+      "bootCm": [
+        [
+          2.107,
+          3.463
+        ],
+        [
+          -0.013,
+          -0.158
+        ]
+      ],
+      "shoulderToWristCm": 15.131,
+      "wristSpeedMS": 0.742,
+      "forwardSpeedMS": -0.128
+    },
+    {
+      "frame": 25,
+      "sourceSample": 320,
+      "bootCm": [
+        [
+          0.729,
+          0.846
+        ],
+        [
+          -0.035,
+          -0.153
+        ]
+      ],
+      "shoulderToWristCm": 14.971,
+      "wristSpeedMS": 0.474,
+      "forwardSpeedMS": -0.346
+    },
+    {
+      "frame": 26,
+      "sourceSample": 325,
+      "bootCm": [
+        [
+          4.818,
+          4.011
+        ],
+        [
+          -0.037,
+          -0.172
+        ]
+      ],
+      "shoulderToWristCm": 14.697,
+      "wristSpeedMS": 1.373,
+      "forwardSpeedMS": -0.524
+    },
+    {
+      "frame": 27,
+      "sourceSample": 330,
+      "bootCm": [
+        [
+          4.497,
+          9.552
+        ],
+        [
+          -0.048,
+          -0.114
+        ]
+      ],
+      "shoulderToWristCm": 14.189,
+      "wristSpeedMS": 0.516,
+      "forwardSpeedMS": -0.415
+    },
+    {
+      "frame": 28,
+      "sourceSample": 335,
+      "bootCm": [
+        [
+          4.107,
+          9.153
+        ],
+        [
+          -0.059,
+          -0.076
+        ]
+      ],
+      "shoulderToWristCm": 14.088,
+      "wristSpeedMS": 0.711,
+      "forwardSpeedMS": -0.575
+    },
+    {
+      "frame": 29,
+      "sourceSample": 340,
+      "bootCm": [
+        [
+          2.25,
+          5.248
+        ],
+        [
+          -0.013,
+          -0.16
+        ]
+      ],
+      "shoulderToWristCm": 14.844,
+      "wristSpeedMS": 1.011,
+      "forwardSpeedMS": -0.454
+    },
+    {
+      "frame": 30,
+      "sourceSample": 345,
+      "bootCm": [
+        [
+          3.153,
+          9.8
+        ],
+        [
+          -0.129,
+          -0.138
+        ]
+      ],
+      "shoulderToWristCm": 19.331,
+      "wristSpeedMS": 0.251,
+      "forwardSpeedMS": 0.072
+    },
+    {
+      "frame": 31,
+      "sourceSample": 350,
+      "bootCm": [
+        [
+          0.558,
+          8.34
+        ],
+        [
+          -0.657,
+          -0.29
+        ]
+      ],
+      "shoulderToWristCm": 28.014,
+      "wristSpeedMS": 1.78,
+      "forwardSpeedMS": 0.204
+    },
+    {
+      "frame": 32,
+      "sourceSample": 355,
+      "bootCm": [
+        [
+          -0.461,
+          5.77
+        ],
+        [
+          -2.261,
+          -1.154
+        ]
+      ],
+      "shoulderToWristCm": 35.974,
+      "wristSpeedMS": 1.924,
+      "forwardSpeedMS": -0.613
+    },
+    {
+      "frame": 33,
+      "sourceSample": 360,
+      "bootCm": [
+        [
+          -0.565,
+          0.803
+        ],
+        [
+          -3.473,
+          -2.123
+        ]
+      ],
+      "shoulderToWristCm": 40.277,
+      "wristSpeedMS": 1.986,
+      "forwardSpeedMS": -0.678
+    },
+    {
+      "frame": 34,
+      "sourceSample": 365,
+      "bootCm": [
+        [
+          -0.353,
+          -0.275
+        ],
+        [
+          -2.957,
+          -2.488
+        ]
+      ],
+      "shoulderToWristCm": 41.762,
+      "wristSpeedMS": 1.762,
+      "forwardSpeedMS": -0.483
+    },
+    {
+      "frame": 35,
+      "sourceSample": 365,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.78,
+      "forwardSpeedMS": -0.357
+    },
+    {
+      "frame": 36,
+      "sourceSample": 365,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.0,
+      "forwardSpeedMS": 0.0
+    },
+    {
+      "frame": 37,
+      "sourceSample": 365,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.0,
+      "forwardSpeedMS": 0.0
+    },
+    {
+      "frame": 38,
+      "sourceSample": 365,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.0,
+      "forwardSpeedMS": 0.0
+    },
+    {
+      "frame": 39,
+      "sourceSample": 365,
+      "bootCm": [
+        [
+          0.02,
+          0.02
+        ],
+        [
+          -2.525,
+          -2.525
+        ]
+      ],
+      "shoulderToWristCm": 42.047,
+      "wristSpeedMS": 0.0,
+      "forwardSpeedMS": 0.0
+    }
+  ]
+}

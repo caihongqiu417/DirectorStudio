@@ -49,7 +49,8 @@ def main():
                             break
                         except (PermissionError, json.JSONDecodeError):
                             continue
-                raise RuntimeError("保存后未出现预期记录 " + field)
+                win.capture(out / ("未保存-" + field + ".png"))
+                raise RuntimeError(f"保存后 {field} 预期 {count} 项，实际 {len(read(source).get(field, []))} 项")
 
             def pick(index, count):
                 with Image.open(out / "01-空片场.png") as workspace:
@@ -65,7 +66,13 @@ def main():
                         break
                     time.sleep(.25)
                 assert len(bar) >= 18, "未打开角色库"
-                click(win, 620, max(bar) + 24 + 34*index)
+                # 冷启动载入两名演员时实机可能慢于输入。只在同一个选角窗仍可见时重试选角。
+                for _ in range(4):
+                    click(win, 620, max(bar) + 24 + 34*index)
+                    time.sleep(1.3)
+                    check=out/"选角响应.png";win.capture(check)
+                    with Image.open(check) as image:
+                        if image.getpixel((473,min(bar)+4))!=fill:break
                 saved("actors", count)
 
             pick(0, 1)
