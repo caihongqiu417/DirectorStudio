@@ -30,6 +30,7 @@ public sealed partial class DirectorWorkbench
     }
     void MotionButtons(DirectorDeskColumn c,CastActor actor)
     {
+        PairedMotionControls(c,actor);
         if(m_App.ImportingBvh)
         {
             if(B(c.Row(28),"正在读取动作 · 取消"))m_App.CancelBvh();
@@ -154,7 +155,9 @@ public sealed partial class DirectorWorkbench
         motionCredit=GUI.TextArea(c.Row(76),motionCredit,new GUIStyle(m_Skin.Field){wordWrap=true,alignment=TextAnchor.UpperLeft});
         if(!string.IsNullOrWhiteSpace(motionName)&&B(c.Row(28),"保存素材说明"))
             Commit("更新动作来源",()=>{item.name=motionName.Trim();item.credit=motionCredit;});
-        bool inUse=P.actors.Any(a=>a.actions.Any(d=>d.clip==item.asset));
+        bool inUse=P.actors.Any(a=>a.actions.Any(d=>d.clip==item.asset)) ||
+            P.combatCues.Any(q=>q.sourceClip==item.asset||q.reactionClip==item.asset) ||
+            P.bodyTakes.Any(t=>t.actions.Any(q=>q.clip==item.asset));
         if(!inUse&&B(c.Row(27),"从本工程移除此动作"))
         {
             Commit("移除动作素材",()=>P.importedMotions.Remove(item));MotionBvhMedia.Retain(P);

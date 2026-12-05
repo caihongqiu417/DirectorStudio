@@ -38,7 +38,7 @@ with ZipFile(temporary,'w',ZIP_DEFLATED,compresslevel=2,allowZip64=True) as arch
 with ZipFile(temporary) as archive:
     failed=archive.testzip()
     if failed:raise OSError('校验出错 '+failed)
-    for project in practice.glob('*.directorpack'):
+    for project in sorted([*practice.glob('*.directorpack'),*practice.glob('*.directorskill')]):
         with archive.open('练习作品/'+project.name) as saved, project.open('rb') as source:
             if hashlib.file_digest(saved,'sha256').digest()!=hashlib.file_digest(source,'sha256').digest():
                 raise ValueError('练习作品打包后发生变化 '+project.name)
@@ -49,6 +49,11 @@ with ZipFile(temporary) as archive:
                     if hashlib.file_digest(member,'sha256').hexdigest()!=expected:
                         raise ValueError('练习作品附件与清单不符 '+path)
             doc=json.loads(bundle.read('project.director').decode('utf-8-sig'))
+            if project.suffix=='.directorskill':
+                assert len(doc['combatCues'])==1 and not doc['actors']
+            for cue in doc.get('combatCues',[]):
+                for key in (cue['sourceClip'],cue['reactionClip']):
+                    if key.startswith('bvh:'):bundle.getinfo('Motions/'+key[4:]+'.bvh')
             for actor in doc.get('actors',[]):
                 for curve in actor.get('faceCurves',[]):
                     for span in curve['spans']:
@@ -59,24 +64,34 @@ with ZipFile(temporary) as archive:
     library=streaming+'Locomotion/'
     catalog=json.loads(archive.read(library+'catalog.json'))
     installed={row['asset']:library+row['file'] for row in catalog['motions']}
+    for recording in json.loads(archive.read(base+'Motions/paired.json'))['takes']:
+        for role in ('a','b'):
+            key=recording[role]['asset']
+            installed[key]=base+'Motions/'+key.removeprefix('bvh:')+'.bvh'
     archive.getinfo(library+'LICENSE.txt')
+    for entry in json.loads(archive.read(base+'Motions/combat.json'))['moves']:
+        key=entry['motion']['asset']
+        installed[key]=base+'Motions/'+key.removeprefix('bvh:')+'.bvh'
     for key,path in installed.items():
         with archive.open(path) as raw:
             if 'bvh:'+hashlib.file_digest(raw,'sha256').hexdigest()!=key:raise ValueError('安装动捕与清单不符 '+path)
     checked_cast=set()
+    for casting in (root/'Assets/StreamingAssets/Casting').iterdir():
+        if not casting.is_dir():continue
+        name=casting.name
+        prefix=streaming+'Casting/'+name+'/'+name
+        cfg=json.loads(archive.read(prefix+'.json'))
+        with archive.open(prefix+'.glb') as raw:
+            if 'castglb:'+hashlib.file_digest(raw,'sha256').hexdigest()!=cfg['asset']:raise ValueError('演员原件与映射不符 '+name)
+        archive.getinfo(streaming+'Licenses/'+name+'.txt')
+        checked_cast.add('casting:'+name)
     for sample in sorted((root/'Assets/StreamingAssets/Examples').glob('*.director')):
         archive.getinfo(base+sample.name)
         archive.getinfo(base+'Previews/'+sample.stem+'.jpg')
         doc=json.loads(archive.read(base+sample.name).decode('utf-8-sig'))
         for actor in doc['actors']:
             model=actor.get('asset','')
-            if not model.startswith('casting:') or model in checked_cast:continue
-            name=model.removeprefix('casting:')
-            prefix=streaming+'Casting/'+name+'/'+name
-            cfg=json.loads(archive.read(prefix+'.json'))
-            with archive.open(prefix+'.glb') as raw:
-                if 'castglb:'+hashlib.file_digest(raw,'sha256').hexdigest()!=cfg['asset']:raise ValueError('演员原件与映射不符 '+name)
-            checked_cast.add(model)
+            if model.startswith('casting:') and model not in checked_cast:raise ValueError('工程引用了未安装的演员 '+model)
         for motion in doc.get('importedMotions',[]):
             key=motion['asset'].removeprefix('bvh:')
             if motion['asset'] in installed:continue

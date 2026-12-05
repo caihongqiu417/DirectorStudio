@@ -138,6 +138,8 @@ internal sealed partial class ActorHandGrip
             }
         }
     }
+    internal Vector3 TipPoint(int digit)=>fingers[digit].Tip;
+
     internal bool Tips(out Vector3 thumb,out Vector3 index)
     {
         thumb=index=Vector3.zero;

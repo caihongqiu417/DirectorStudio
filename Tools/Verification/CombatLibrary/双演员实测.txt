@@ -1,0 +1,22 @@
+Einar | 挥击 | 33 帧 | 相邻采样最大腕位移 597.2 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Einar | 施放 · 发射 | 29 帧 | 相邻采样最大腕位移 254.1 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Einar | 格挡 | 33 帧 | 相邻采样最大腕位移 68.0 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Einar | 格挡后受力 | 33 帧 | 相邻采样最大腕位移 115.3 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Einar | 侧闪 | 13 帧 | 相邻采样最大腕位移 46.5 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Einar | 受击 · 收肩 | 21 帧 | 相邻采样最大腕位移 81.5 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Einar | 受击 · 大幅后仰 | 27 帧 | 相邻采样最大腕位移 250.9 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Einar | 反击 · 回身挥动 | 73 帧 | 相邻采样最大腕位移 963.6 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Einar | 施放 · 蓄力 | 77 帧 | 相邻采样最大腕位移 302.3 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Einar | 戏剧动作 · 舞台挥舞 | 2252 帧 | 相邻采样最大腕位移 929.7 mm | 可驱动 19 / 19 个身体关节。
+Einar | 躲避 · 真人动捕 | 1083 帧 | 相邻采样最大腕位移 1062.2 mm | 可驱动 19 / 19 个身体关节。
+Sintel | 挥击 | 33 帧 | 相邻采样最大腕位移 487.3 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Sintel | 施放 · 发射 | 29 帧 | 相邻采样最大腕位移 209.8 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Sintel | 格挡 | 33 帧 | 相邻采样最大腕位移 63.4 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Sintel | 格挡后受力 | 33 帧 | 相邻采样最大腕位移 114.5 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Sintel | 侧闪 | 13 帧 | 相邻采样最大腕位移 33.0 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Sintel | 受击 · 收肩 | 21 帧 | 相邻采样最大腕位移 78.4 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Sintel | 受击 · 大幅后仰 | 27 帧 | 相邻采样最大腕位移 213.0 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Sintel | 反击 · 回身挥动 | 73 帧 | 相邻采样最大腕位移 815.5 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Sintel | 施放 · 蓄力 | 77 帧 | 相邻采样最大腕位移 234.2 mm | 可驱动 16 / 19 个身体关节。未对应：Neck、LeftShoulder、RightShoulder。
+Sintel | 戏剧动作 · 舞台挥舞 | 2252 帧 | 相邻采样最大腕位移 736.4 mm | 可驱动 19 / 19 个身体关节。
+Sintel | 躲避 · 真人动捕 | 1083 帧 | 相邻采样最大腕位移 799.3 mm | 可驱动 19 / 19 个身体关节。

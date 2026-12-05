@@ -7,9 +7,10 @@ public sealed partial class StagePlayback
     struct Exchange
     {
         public Vector3 point,receiverPoint;
+        public Vector3 giverNormal,receiverNormal,giverGuide,receiverGuide;
         public Quaternion orientation;
         public Quaternion giverWrist,receiverWrist;
-        public float gap;
+        public float gap,stepDistance;
         public bool valid;
         public string failure;
     }
@@ -36,6 +37,13 @@ public sealed partial class StagePlayback
     // 该重载供工作台、实时渲染和导出共同调用。布景先恢复该帧的作者/物理位置。
     public void Evaluate(DirectorProject project,int frame,Func<string,Transform> propRoot,ContactAnchorResolver anchor)
     {
+        EvaluateCombat(project,frame,propRoot,anchor);
+        EvaluateContacts(project,frame,propRoot,anchor);
+    }
+
+    // 同一套穿戴、交接和 IK 同时用于最终画面与战斗中的持物采样。此处不会再次求弹道。
+    void EvaluateContacts(DirectorProject project,int frame,Func<string,Transform> propRoot,ContactAnchorResolver anchor)
+    {
         contactsNow.Clear();fingerContacts.Clear();exchanges.Clear();activeTransfers.Clear();propOwners.Clear();approaching.Clear();orderedTransfers.Clear();
         if(project.handoffs!=null)orderedTransfers.AddRange(project.handoffs);
         orderedTransfers.Sort((a,b)=>{int diff=a.frame.CompareTo(b.frame);return diff!=0?diff:String.CompareOrdinal(a.id,b.id);});
@@ -51,7 +59,7 @@ public sealed partial class StagePlayback
             propOwners[item.prop]=frame>=item.frame && exchange.valid?item.receiver:item.giver;
             if(frame<item.frame)approaching.Add(item.prop);
         }
-        EvaluateBodyAndFace(project,frame);
+        EvaluateBodyAndFace(project,frame,true);
         // 手的接触目标也可以在演员身上，例如另一名演员佩戴的胸牌。
         PlaceWearables(project,frame,propRoot);
         sampledHands.Clear();
@@ -107,20 +115,111 @@ public sealed partial class StagePlayback
         // 交接时的两握点间距来自保存的道具姿态。接收人可以握住盒子的另一边。
         var orientation=authored==null?Quaternion.identity:Quaternion.Euler(authored.rotation);
         if(authored!=null && PropPhysics.TryPose(authored,cue.carryStart,out var baked))orientation=baked.rotation;
+        TransferSurfacePoint(cue,true,authored,out var givingPoint,out var givingNormal);
+        TransferSurfacePoint(cue,false,authored,out var takingPoint,out var takingNormal);
         Vector3 separation=Vector3.zero;
-        if(cue.separateGrips && authored!=null)separation=orientation*Vector3.Scale(cue.receiverGripLocal-cue.gripLocal,authored.scale);
+        if(cue.separateGrips && authored!=null)separation=orientation*Vector3.Scale(takingPoint-givingPoint,authored.scale);
         var point=cue.fixedPoint?cue.worldPoint:(giver.Palm+receiver.Palm-separation)*.5f;
+        var exchange=new Exchange{orientation=orientation};
+        if(authored!=null){
+            var normals=Matrix4x4.TRS(Vector3.zero,orientation,authored.scale).inverse.transpose;
+            exchange.giverNormal=normals.MultiplyVector(givingNormal).normalized;
+            exchange.receiverNormal=normals.MultiplyVector(takingNormal).normalized;
+        }
+        if(cue.bodyWeight>0){
+            // 手臂自然垂下的演员也能在身体前方递物。固定握点仍由导演决定高度。
+            if(!cue.fixedPoint){
+                float level=(giver.shoulder.position.y+receiver.shoulder.position.y)*.5f-
+                    .48f*Mathf.Min(giver.Reach,receiver.Reach)-separation.y*.5f;
+                point.y=Mathf.Lerp(point.y,level,Mathf.Clamp01(cue.bodyWeight));
+            }
+            if(cue.stepToReach){
+                float shortfall=cue.fixedPoint?Vector3.Distance(receiver.shoulder.position,point+separation)-receiver.Reach*.82f:
+                    Vector3.Distance(giver.shoulder.position+separation,receiver.shoulder.position)-(giver.Reach+receiver.Reach)*.82f;
+                exchange.stepDistance=Mathf.Max(0,shortfall)*Mathf.Clamp01(cue.bodyWeight);
+            }
+            exchange.giverGuide=point;exchange.receiverGuide=point+separation;
+            ApplyExchangeBody(cue,exchange,true,actors[a.id],cue.frame,project);
+            ApplyExchangeBody(cue,exchange,false,actors[b.id],cue.frame,project);
+        }
         for(int i=0;!cue.fixedPoint && i<8;i++){
-            point=giver.shoulder.position+Vector3.ClampMagnitude(point-giver.shoulder.position,giver.Reach*.998f);
-            point=receiver.shoulder.position-separation+Vector3.ClampMagnitude(point+separation-receiver.shoulder.position,receiver.Reach*.998f);
+            point=ProjectTransferPalm(giver,point,exchange.giverNormal,Outside(a.id,cue.giverHand));
+            point=ProjectTransferPalm(receiver,point+separation,exchange.receiverNormal,Outside(b.id,cue.receiverHand))-separation;
         }
         var receiverPoint=point+separation;
-        bool range=giver.CanReach(point) && receiver.CanReach(receiverPoint);
-        giver.Solve(point,1,Outside(a.id,cue.giverHand));receiver.Solve(receiverPoint,1,Outside(b.id,cue.receiverHand));
+        bool range=(exchange.giverNormal.sqrMagnitude>.5f || giver.CanReach(point)) &&
+                   (exchange.receiverNormal.sqrMagnitude>.5f || receiver.CanReach(receiverPoint));
+        if(cue.missOnPurpose)receiverPoint=Vector3.MoveTowards(receiverPoint,receiver.shoulder.position,receiver.Reach*.22f);
+        TransferPalm(giver,point,exchange.giverNormal,1,Outside(a.id,cue.giverHand));
+        TransferPalm(receiver,receiverPoint,exchange.receiverNormal,1,Outside(b.id,cue.receiverHand));
         float gap=Vector3.Distance(giver.Palm+separation,receiver.Palm);
-        if(cue.fixedPoint)gap=Mathf.Max(gap,Mathf.Max(Vector3.Distance(giver.Palm,point),Vector3.Distance(receiver.Palm,receiverPoint)));
-        return new Exchange{point=point,receiverPoint=receiverPoint,orientation=orientation,giverWrist=giver.hand.rotation,receiverWrist=receiver.hand.rotation,gap=gap,valid=range && gap<=Mathf.Max(.001f,cue.tolerance),
-            failure=range?"交接误差超过容差":"超过手臂可达范围"};
+        if(cue.fixedPoint || exchange.giverNormal.sqrMagnitude>.5f || exchange.receiverNormal.sqrMagnitude>.5f)
+            gap=Mathf.Max(gap,Mathf.Max(Vector3.Distance(giver.Palm,point),Vector3.Distance(receiver.Palm,receiverPoint)));
+        exchange.point=point;exchange.receiverPoint=receiverPoint;
+        exchange.giverWrist=giver.hand.rotation;exchange.receiverWrist=receiver.hand.rotation;exchange.gap=gap;
+        exchange.valid=!cue.missOnPurpose && range && gap<=Mathf.Max(.001f,cue.tolerance);
+        exchange.failure=cue.missOnPurpose?"按导演安排错过":range?"交接误差超过容差":"超过手臂可达范围";
+        return exchange;
+    }
+    static Vector3 ProjectTransferPalm(ContactArm arm,Vector3 point,Vector3 normal,Vector3 outside)
+    {
+        var center=arm.shoulder.position;float reach=arm.Reach;
+        if(normal.sqrMagnitude>.5f){
+            arm.TransferWrist(point,normal,outside,out var offset);
+            center+=offset;
+            reach=Vector3.Distance(arm.shoulder.position,arm.elbow.position)+Vector3.Distance(arm.elbow.position,arm.hand.position);
+        }
+        return center+Vector3.ClampMagnitude(point-center,reach*.998f);
+    }
+    static void TransferPalm(ContactArm arm,Vector3 point,Vector3 normal,float weight,Vector3 outside)
+    {
+        if(normal.sqrMagnitude<.5f){arm.Solve(point,weight,outside);return;}
+        var start=arm.hand.rotation;
+        var wrist=arm.TransferWrist(point,normal,outside,out var offset);
+        TwoBoneIK.Solve(arm.shoulder,arm.elbow,arm.hand,Vector3.zero,point-offset,outside,weight);
+        arm.hand.rotation=Quaternion.Slerp(start,wrist,weight);
+    }
+    void ApplyActiveExchangeBodies(DirectorProject project,CastActor actor,ActorView view,int frame)
+    {
+        foreach(var cue in activeTransfers.Values){
+            if(cue.bodyWeight<=0 || (cue.giver!=actor.id && cue.receiver!=actor.id))continue;
+            if(!Arm(cue.giver,cue.giverHand,out _) || !Arm(cue.receiver,cue.receiverHand,out _) || cue.giver==cue.receiver)continue;
+            ApplyExchangeBody(cue,exchanges[cue],cue.giver==actor.id,view,frame,project);
+        }
+    }
+    void ApplyExchangeBody(PropHandoff cue,Exchange exchange,bool giving,ActorView view,int frame,DirectorProject project)
+    {
+        int offset=frame-cue.frame;
+        int start=Mathf.Max(cue.carryStart,cue.frame-Mathf.Max(0,cue.approach));
+        int end=cue.frame+Mathf.Max(0,cue.release);
+        if(cue.carryEnd>=0)end=Mathf.Min(end,cue.carryEnd);
+        if(frame<start || frame>end)return;
+        float phase=offset==0?1:offset<0?Mathf.InverseLerp(start,cue.frame,frame):Mathf.InverseLerp(end,cue.frame,frame);
+        if(phase<=0)return;
+
+        var rig=view.poseRig;
+        string side=giving?cue.giverHand:cue.receiverHand;
+        var actor=view.root.transform;
+        var upper=rig.arms[side].shoulder;
+        var target=giving?exchange.giverGuide:exchange.receiverGuide;
+        var direction=Vector3.ProjectOnPlane(target-upper.position,Vector3.up).normalized;
+        if(direction.sqrMagnitude<.5f)direction=actor.forward;
+        float weight=Mathf.Clamp01(cue.bodyWeight);
+        // 给方先移重心，接方在接稳之后较迟回身。脚先迈出，手到达时已经落定。
+        float load=Mathf.SmoothStep(0,1,Mathf.Clamp01(phase*(giving || offset>0?1.32f:1.12f)))*weight;
+        float stride=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.08f,.78f,phase));
+        var ground=!giving && exchange.stepDistance>0?new StageWalkGround(project.StageAt(frame),groundSet,frame):default;
+        view.terrainFeet.TransferSupport(direction,side=="Right",load,giving?0:exchange.stepDistance,stride,ground);
+
+        var spine=rig.Bone("Spine");var chest=rig.Bone("Chest");
+        var leanAxis=Vector3.Cross(Vector3.up,direction);
+        float turn=Mathf.Clamp(Vector3.SignedAngle(actor.forward,direction,Vector3.up),-36f,36f);
+        float chestWeight=Mathf.SmoothStep(0,1,Mathf.InverseLerp(giving?.09f:.16f,1,phase))*weight;
+        // 胸廓向目标倾斜并把持物侧肩略微送出。旋转均在世界坐标求取，适配不同的骨骼轴。
+        if(spine!=null)spine.rotation=Quaternion.AngleAxis(5f*load,leanAxis)*spine.rotation;
+        var thorax=chest!=null?chest:spine;
+        if(thorax!=null)thorax.rotation=Quaternion.AngleAxis((turn*.38f+(side=="Right"?-6f:6f))*chestWeight,Vector3.up)*
+            Quaternion.AngleAxis(6f*chestWeight,leanAxis)*thorax.rotation;
     }
     void Carry(int frame,PropHandoff cue,Exchange exchange,Transform prop,StageProp authored)
     {
@@ -136,15 +235,19 @@ public sealed partial class StagePlayback
         float blend=t==0?1:t<0?(cue.approach<=0?0:Mathf.SmoothStep(0,1,1+t/(float)cue.approach)):
             (cue.release<=0?0:1-Mathf.SmoothStep(0,1,t/(float)cue.release));
         if(blend>0){
-            giver.Solve(exchange.point,blend,Outside(cue.giver,cue.giverHand));
-            receiver.Solve(exchange.receiverPoint,blend,Outside(cue.receiver,cue.receiverHand));
+            float effort=Mathf.Clamp01(cue.bodyWeight);
+            float giving=Mathf.Lerp(blend,t<0?Mathf.SmoothStep(0,1,blend*1.22f):blend,effort);
+            float receiving=Mathf.Lerp(blend,t<0?blend*blend:Mathf.SmoothStep(0,1,blend*1.18f),effort);
+            TransferPalm(giver,exchange.point,exchange.giverNormal,giving,Outside(cue.giver,cue.giverHand));
+            TransferPalm(receiver,exchange.receiverPoint,exchange.receiverNormal,receiving,Outside(cue.receiver,cue.receiverHand));
         }
         bool passed=t>=0 && exchange.valid;var holder=passed?receiver:giver;
         ApplyTransferGrips(cue,frame,blend,exchange.valid);
         // 开始持有时保留当时的作者或烘焙旋转。区间结束后布景重新控制位置和旋转。
         // 交换帧以导演设置的道具朝向为基准。当前持有手相对那一帧转了多少，道具和表面接点就跟着转多少。
         prop.rotation=cue.followHolderRotation?holder.hand.rotation*Quaternion.Inverse(passed?exchange.receiverWrist:exchange.giverWrist)*exchange.orientation:exchange.orientation;
-        prop.position=holder.Palm-prop.TransformVector(cue.separateGrips && passed?cue.receiverGripLocal:cue.gripLocal);
+        TransferSurfacePoint(cue,!cue.separateGrips || !passed,authored,out var gripPoint,out _);
+        prop.position=holder.Palm-prop.TransformVector(gripPoint);
         FitTransferFingers(cue,frame,blend,exchange.valid,authored,prop);
         var state=Measure(holder,exchange.point,blend,t<0?"交接前":passed?"已交接":exchange.failure,passed?cue.receiver:cue.giver);
         state.reachable=exchange.valid;state.error=exchange.gap;contactsNow[cue.id]=state;

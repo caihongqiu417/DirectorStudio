@@ -1,0 +1,23 @@
+using System;
+using UnityEngine;
+
+// 四个时间点使用绝对作品帧。射程、横向偏移、弧高和触碰半径均以米计。
+[Serializable]
+public sealed partial class CombatCue
+{
+    public string id="",attacker="",defender="",sourceJoint="RightHand",targetJoint="Chest",guardJoint="LeftHand";
+    public string sourceClip="",reactionClip="";
+    public int start,launch=10,impact=18,recover=34;
+    public float reach=1.1f,radius=.13f,arcHeight,strength=1;
+    public Vector3 aimOffset;
+    public bool block,projectile;
+}
+
+public struct CombatResult
+{
+    public string kind,surface,other;
+    public int impact;
+    public Vector3 origin,end,tip,point,normal;
+    public float reactionWeight;
+    public bool resolved;
+}

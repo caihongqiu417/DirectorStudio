@@ -8,9 +8,14 @@ public sealed partial class StagePlayback
 {
     internal void InvalidateWalkingRoutes()
     {
+        combatPaths.Clear();
         foreach(var view in actors.Values)view.terrainMocap.InvalidateRoute();
     }
     public static string[] BvhRoles=>ActorMotionRetarget.Roles;
+    internal ActorMotionRetarget.Binding BindRehearsal(CastActor actor,ProjectMotion motion)
+    {
+        return new ActorMotionRetarget.Binding(actors[actor.id].retarget,MotionBvhMedia.Get(motion.asset),motion.joints);
+    }
     public string[] BvhSourcePaths(string key)=>ActorMotionRetarget.Paths(MotionBvhMedia.Get(key));
     public bool CanUseBvh(string actorId,string key,out string summary)
     {
@@ -41,10 +46,11 @@ public sealed partial class StagePlayback
             bool terrainBase=false;
             if(externalRig!=null){
                 motionState=default;
-                if(actor.motionMatching)terrainBase=terrainMocap.Select(actor,retarget,frame,fps,out motionState);
+                if(actor.motionMatching)terrainBase=terrainMocap.Select(actor,retarget,frame,fps,terrainFeet.FootSupportRadius,out motionState);
             }
-            for(int i=0;i<actor.actions.Count;i++){
-                var cue=actor.actions[i];int elapsed=frame-cue.start;float weight=cue.Weight*CueWeight(cue,elapsed);
+            for(int i=0;i<actor.actions.Count+combatActions.Count;i++){
+                var cue=i<actor.actions.Count?actor.actions[i]:combatActions[i-actor.actions.Count];
+                int elapsed=frame-cue.start;float weight=cue.Weight*CueWeight(cue,elapsed);
                 if(weight<=0 || !Supports(cue.Region))continue;
                 var sample=new WeightedAction{cue=cue,weight=weight,order=i,time=(float)ActionTiming.Seconds(cue,elapsed,fps)};
                 if(MotionBvhMedia.IsReference(cue.clip)){
@@ -71,7 +77,7 @@ public sealed partial class StagePlayback
             retarget.Begin();
             if(terrainBase)terrainMocap.Apply();
             foreach(var sample in orderedSources){
-                if(sample.external!=null)sample.external.Blend(sample.time,sample.weight,sample.cue.Region);
+                if(sample.external!=null)sample.external.Blend(sample.time,sample.weight,sample.cue.Region,sample.cue.sourceYawDegrees);
                 else if(SampleSingleNative(sample.cue.clip,sample.time))retarget.BlendNative(sample.weight,sample.cue.Region);
             }
             // 单独采样原生片段会触及脸、手指和服装。恢复完整的原生合成后，仅覆盖有 BVH 映射的身体骨。

@@ -1,0 +1,701 @@
+{
+  "旧罗盘": [
+    {
+      "frame": 49,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 215,
+          "openCrossingTriangles": 4,
+          "insideAreaCm2": 66.0023,
+          "deepestSampleMm": 7.0,
+          "gapUpperBoundMm": 0.012
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 374.126
+        }
+      ]
+    },
+    {
+      "frame": 58,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 215,
+          "openCrossingTriangles": 4,
+          "insideAreaCm2": 65.925,
+          "deepestSampleMm": 7.0,
+          "gapUpperBoundMm": 0.014
+        },
+        {
+          "closedCrossingTriangles": 19,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 1.8097,
+          "deepestSampleMm": 2.034,
+          "gapUpperBoundMm": 0.026
+        }
+      ]
+    },
+    {
+      "frame": 61,
+      "owner": "giver",
+      "handCrossings": 394,
+      "hands": [
+        {
+          "closedCrossingTriangles": 215,
+          "openCrossingTriangles": 4,
+          "insideAreaCm2": 65.9408,
+          "deepestSampleMm": 6.999,
+          "gapUpperBoundMm": 0.014
+        },
+        {
+          "closedCrossingTriangles": 193,
+          "openCrossingTriangles": 12,
+          "insideAreaCm2": 58.2056,
+          "deepestSampleMm": 7.0,
+          "gapUpperBoundMm": 0.001
+        }
+      ]
+    },
+    {
+      "frame": 62,
+      "owner": "giver",
+      "handCrossings": 354,
+      "hands": [
+        {
+          "closedCrossingTriangles": 215,
+          "openCrossingTriangles": 4,
+          "insideAreaCm2": 65.9525,
+          "deepestSampleMm": 6.999,
+          "gapUpperBoundMm": 0.016
+        },
+        {
+          "closedCrossingTriangles": 220,
+          "openCrossingTriangles": 16,
+          "insideAreaCm2": 60.9199,
+          "deepestSampleMm": 7.0,
+          "gapUpperBoundMm": 0.005
+        }
+      ]
+    },
+    {
+      "frame": 63,
+      "owner": "receiver",
+      "handCrossings": 333,
+      "hands": [
+        {
+          "closedCrossingTriangles": 215,
+          "openCrossingTriangles": 4,
+          "insideAreaCm2": 65.9524,
+          "deepestSampleMm": 6.998,
+          "gapUpperBoundMm": 0.016
+        },
+        {
+          "closedCrossingTriangles": 225,
+          "openCrossingTriangles": 16,
+          "insideAreaCm2": 58.0098,
+          "deepestSampleMm": 7.0,
+          "gapUpperBoundMm": 0.022
+        }
+      ]
+    },
+    {
+      "frame": 64,
+      "owner": "receiver",
+      "handCrossings": 380,
+      "hands": [
+        {
+          "closedCrossingTriangles": 232,
+          "openCrossingTriangles": 4,
+          "insideAreaCm2": 66.7297,
+          "deepestSampleMm": 6.999,
+          "gapUpperBoundMm": 0.002
+        },
+        {
+          "closedCrossingTriangles": 225,
+          "openCrossingTriangles": 16,
+          "insideAreaCm2": 58.0742,
+          "deepestSampleMm": 7.0,
+          "gapUpperBoundMm": 0.004
+        }
+      ]
+    },
+    {
+      "frame": 65,
+      "owner": "receiver",
+      "handCrossings": 443,
+      "hands": [
+        {
+          "closedCrossingTriangles": 235,
+          "openCrossingTriangles": 7,
+          "insideAreaCm2": 72.832,
+          "deepestSampleMm": 6.999,
+          "gapUpperBoundMm": 0.02
+        },
+        {
+          "closedCrossingTriangles": 225,
+          "openCrossingTriangles": 16,
+          "insideAreaCm2": 58.0013,
+          "deepestSampleMm": 6.999,
+          "gapUpperBoundMm": 0.014
+        }
+      ]
+    },
+    {
+      "frame": 68,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 14.898
+        },
+        {
+          "closedCrossingTriangles": 225,
+          "openCrossingTriangles": 16,
+          "insideAreaCm2": 57.967,
+          "deepestSampleMm": 6.998,
+          "gapUpperBoundMm": 0.031
+        }
+      ]
+    },
+    {
+      "frame": 72,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 203.694
+        },
+        {
+          "closedCrossingTriangles": 225,
+          "openCrossingTriangles": 16,
+          "insideAreaCm2": 57.9013,
+          "deepestSampleMm": 6.998,
+          "gapUpperBoundMm": 0.024
+        }
+      ]
+    },
+    {
+      "frame": 76,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 348.296
+        },
+        {
+          "closedCrossingTriangles": 225,
+          "openCrossingTriangles": 16,
+          "insideAreaCm2": 57.9382,
+          "deepestSampleMm": 7.0,
+          "gapUpperBoundMm": 0.018
+        }
+      ]
+    },
+    {
+      "frame": 82,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 356.252
+        },
+        {
+          "closedCrossingTriangles": 225,
+          "openCrossingTriangles": 16,
+          "insideAreaCm2": 57.8941,
+          "deepestSampleMm": 7.0,
+          "gapUpperBoundMm": 0.025
+        }
+      ]
+    }
+  ],
+  "罗盘": [
+    {
+      "frame": 49,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.496
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 426.122
+        }
+      ]
+    },
+    {
+      "frame": 58,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.488
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.804
+        }
+      ]
+    },
+    {
+      "frame": 61,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.489
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.52
+        }
+      ]
+    },
+    {
+      "frame": 62,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.49
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.534
+        }
+      ]
+    },
+    {
+      "frame": 63,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.489
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.509
+        }
+      ]
+    },
+    {
+      "frame": 64,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.558
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.509
+        }
+      ]
+    },
+    {
+      "frame": 65,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.591
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.514
+        }
+      ]
+    },
+    {
+      "frame": 68,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 2.635
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.527
+        }
+      ]
+    },
+    {
+      "frame": 72,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 114.978
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.532
+        }
+      ]
+    },
+    {
+      "frame": 76,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 368.547
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.531
+        }
+      ]
+    },
+    {
+      "frame": 82,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 383.51
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": 0.0,
+          "deepestSampleMm": 0.0,
+          "gapUpperBoundMm": 0.531
+        }
+      ]
+    }
+  ],
+  "青釉杯": [
+    {
+      "frame": 49,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.478
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 409.96
+        }
+      ]
+    },
+    {
+      "frame": 58,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.535
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.366
+        }
+      ]
+    },
+    {
+      "frame": 61,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.475
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.494
+        }
+      ]
+    },
+    {
+      "frame": 62,
+      "owner": "giver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.477
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.494
+        }
+      ]
+    },
+    {
+      "frame": 63,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.477
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.494
+        }
+      ]
+    },
+    {
+      "frame": 64,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.457
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.493
+        }
+      ]
+    },
+    {
+      "frame": 65,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.507
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.493
+        }
+      ]
+    },
+    {
+      "frame": 68,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 18.674
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.494
+        }
+      ]
+    },
+    {
+      "frame": 72,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 132.2
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.583
+        }
+      ]
+    },
+    {
+      "frame": 76,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 346.618
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.801
+        }
+      ]
+    },
+    {
+      "frame": 82,
+      "owner": "receiver",
+      "handCrossings": 0,
+      "hands": [
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 360.221
+        },
+        {
+          "closedCrossingTriangles": 0,
+          "openCrossingTriangles": 0,
+          "insideAreaCm2": null,
+          "deepestSampleMm": null,
+          "gapUpperBoundMm": 0.808
+        }
+      ]
+    }
+  ]
+}

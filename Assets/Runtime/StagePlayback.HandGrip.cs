@@ -29,22 +29,70 @@ public sealed partial class StagePlayback
         if(actors.TryGetValue(q.receiver,out var b)&&b.grips.TryGetValue(q.receiverHand,out var receiver))
             receiver.Apply(q.receiverGripPose,success?q.receiverGripWeight*(received?1:envelope):0);
     }
+    static void TransferSurfacePoint(PropHandoff cue,bool giving,StageProp source,out Vector3 point,out Vector3 normal)
+    {
+        point=giving || !cue.separateGrips?cue.gripLocal:cue.receiverGripLocal;
+        normal=giving?cue.giverGripNormal:cue.receiverGripNormal;
+        string socket=giving?cue.giverPalmSocket:cue.receiverPalmSocket;
+        if(!string.IsNullOrEmpty(socket) && source!=null && PropSockets.Find(source,socket,out var hit)){
+            point=hit.position;normal=hit.forward;
+        }
+    }
     void FitTransferFingers(PropHandoff q,int frame,float envelope,bool success,StageProp source,Transform prop)
     {
         bool received=success && frame>=q.frame;
-        void Fit(bool giving,int digit,string socket){
+        FitTransferHand(q,true,received?envelope:1,source,prop);
+        FitTransferHand(q,false,success?(received?1:envelope):0,source,prop);
+    }
+    void FitTransferHand(PropHandoff q,bool giving,float weight,StageProp source,Transform prop)
+    {
+        string id=giving?q.giver:q.receiver,side=giving?q.giverHand:q.receiverHand;
+        var actor=actors[id];actor.grips.TryGetValue(side,out var grip);
+        var arm=actor.poseRig.arms[side];
+        TransferSurfacePoint(q,giving,source,out var point,out var normal);
+        bool surfaceContact=weight>0 && normal.sqrMagnitude>1e-8f;
+        var palm=surfaceContact?actor.Surface(side+"Hand"):null;
+        if(palm!=null && palm.Calibrated){
+            palm.Read(out var pad,out _,out _);
+            // 手骨在皮肤内部。以实际掌垫补上这段距离，保留导演指定的腕部朝向。
+            ShiftWrist(prop.TransformPoint(point)-pad,weight);
+        }
+        FitDigit(0,giving?q.giverThumbSocket:q.receiverThumbSocket);
+        FitDigit(1,giving?q.giverIndexSocket:q.receiverIndexSocket);
+
+        if(!surfaceContact || grip==null)return;
+        grip.StopAtSurface(prop);
+        var outward=prop.worldToLocalMatrix.transpose.MultiplyVector(normal).normalized;
+        float lift=grip.OuterClearance(prop,outward);
+        // 给蒙皮和解析 IK 留半毫米浮点余量。
+        if(lift>0)ShiftWrist((lift+.0005f)*outward,1);
+
+        for(int digit=0;digit<2;digit++){
+            var key=(q.id,giving,digit);
+            if(!fingerContacts.TryGetValue(key,out var result) || !result.found)continue;
+            result.tip=grip.TipPoint(digit);
+            result.error=Vector3.Distance(result.target,result.tip);
+            fingerContacts[key]=result;
+        }
+
+        void ShiftWrist(Vector3 delta,float blend)
+        {
+            var rotation=arm.hand.rotation;
+            TwoBoneIK.Solve(arm.shoulder,arm.elbow,arm.hand,Vector3.zero,arm.hand.position+delta,Outside(id,side),blend);
+            arm.hand.rotation=rotation;
+        }
+        void FitDigit(int digit,string socket)
+        {
             if(string.IsNullOrEmpty(socket))return;
-            float w=giving?(received?envelope:1):success?(received?1:envelope):0;
-            var result=new GripSurfaceContact{weight=w};
-            if(source==null || !PropSockets.Find(source,socket,out var point))result.problem="道具缺少选定接点";
-            else if(!actors.TryGetValue(giving?q.giver:q.receiver,out var actor)||!actor.grips.TryGetValue(giving?q.giverHand:q.receiverHand,out var hand))result.problem="演员缺手骨";
+            var result=new GripSurfaceContact{weight=weight};
+            if(source==null || !PropSockets.Find(source,socket,out var target))result.problem="道具缺少选定接点";
+            else if(grip==null)result.problem="演员缺手骨";
             else{
-                result.target=prop.TransformPoint(point.position);result.found=hand.Fit(digit,result.target,w,out result.tip);
+                result.target=prop.TransformPoint(target.position);result.found=grip.Fit(digit,result.target,weight,out result.tip);
                 if(result.found)result.error=Vector3.Distance(result.target,result.tip);else result.problem="演员缺少这根手指的可驱动关节";
             }
             fingerContacts[(q.id,giving,digit)]=result;
         }
-        Fit(true,0,q.giverThumbSocket);Fit(true,1,q.giverIndexSocket);Fit(false,0,q.receiverThumbSocket);Fit(false,1,q.receiverIndexSocket);
     }
     sealed partial class ActorView
     {

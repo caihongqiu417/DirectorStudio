@@ -23,13 +23,20 @@ public class PropHandoff
     public Vector3 gripLocal;
     public bool separateGrips;
     public Vector3 receiverGripLocal;
+    // 道具局部坐标的外法向；没有选取表面时沿用演员的手腕姿势。
+    public Vector3 giverGripNormal,receiverGripNormal;
     // 导演指定的给出手握点（世界米）。接收手再叠加道具两个局部握点的间隔。
     public bool fixedPoint;
     public Vector3 worldPoint;
     public string giverGripPose="Keep",receiverGripPose="Keep";
     public float giverGripWeight=1,receiverGripWeight=1;
+    // 可选的道具掌面接点。换演员后用该演员的蒙皮掌垫对齐。
+    public string giverPalmSocket="",receiverPalmSocket="";
     public string giverThumbSocket="",giverIndexSocket="",receiverThumbSocket="",receiverIndexSocket="";
     public bool followHolderRotation;
+    // 0 沿用原身体动作；1 让两人用全幅重心转移完成这次交接。
+    public float bodyWeight;
+    public bool stepToReach,missOnPurpose;
 }
 
 public struct ContactReport
@@ -67,6 +74,17 @@ public sealed class ContactArm
         return d<=a+b+.0005f && d>=Mathf.Abs(a-b)-.0005f;
     }
     public void Solve(Vector3 target,float weight,Vector3 outside)=>TwoBoneIK.Solve(shoulder,elbow,hand,localPalm,target,outside,weight);
+    // 先让腕随伸出的前臂抬起来，再把掌面贴向物体。直接旋转垂臂时的掌向会把手腕折下去。
+    public Quaternion TransferWrist(Vector3 target,Vector3 normal,Vector3 outside,out Vector3 palmOffset)
+    {
+        var upper=shoulder.localRotation;var lower=elbow.localRotation;
+        Solve(target,1,outside);
+        var align=Quaternion.FromToRotation(PalmNormal,-normal);
+        var rotation=align*hand.rotation;
+        palmOffset=align*(Palm-hand.position);
+        shoulder.localRotation=upper;elbow.localRotation=lower;
+        return rotation;
+    }
     public void TouchSurface(Vector3 target,Vector3 surfaceNormal,float weight,Vector3 outside)
     {
         if(weight<=0)return;

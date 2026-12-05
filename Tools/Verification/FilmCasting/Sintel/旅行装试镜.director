@@ -243,7 +243,7 @@
     {
       "id": "Sintel",
       "name": "Sintel",
-      "asset": "castglb:cd60de78f4cc2cd8965201968e976a17e125f3535dcbc6c2ccae5bd36d247a3d",
+      "asset": "castglb:87b119831269f3e841832ae37358843955160050810b9070b71aa0ab429a33ea",
       "position": {
         "x": -0.42,
         "y": 0,
@@ -594,7 +594,7 @@
     },
     {
       "name": "Sintel · 旅行装",
-      "asset": "castglb:cd60de78f4cc2cd8965201968e976a17e125f3535dcbc6c2ccae5bd36d247a3d",
+      "asset": "castglb:87b119831269f3e841832ae37358843955160050810b9070b71aa0ab429a33ea",
       "sourceName": "sintel.blend",
       "yaw": 0,
       "scale": 1,

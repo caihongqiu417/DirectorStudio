@@ -88,13 +88,17 @@ public sealed partial class DirectorWorkbench
     void TimingGraph(DirectorDeskColumn c,ActionCue cue)
     {
         Section(c,"动作动感");
+        TimingCurveControls(c,cue.timing,keys=>cue.timing=keys,cue.start,cue.length);
+    }
+    void TimingCurveControls(DirectorDeskColumn c,List<ActionTimingPoint> saved,Action<List<ActionTimingPoint>> write,int start,int length)
+    {
         var first=c.Row(28);
-        if(B(Part(first,0,3),"匀速"))Commit("恢复匀速",()=>cue.timing=new List<ActionTimingPoint>());
-        if(B(Part(first,1,3),"蓄力"))Commit("调整蓄力与释放",()=>cue.timing=new List<ActionTimingPoint>{
-            new ActionTimingPoint(.39f,.17f),new ActionTimingPoint(.54f,.18f),new ActionTimingPoint(.74f,.83f)});
-        if(B(Part(first,2,3),"缓停"))Commit("动作渐停",()=>cue.timing=new List<ActionTimingPoint>{new ActionTimingPoint(.34f,.62f),new ActionTimingPoint(.72f,.92f)});
+        if(B(Part(first,0,3),"匀速"))Commit("恢复匀速",()=>write(new List<ActionTimingPoint>()));
+        if(B(Part(first,1,3),"蓄力"))Commit("调整蓄力与释放",()=>write(new List<ActionTimingPoint>{
+            new ActionTimingPoint(.39f,.17f),new ActionTimingPoint(.54f,.18f),new ActionTimingPoint(.74f,.83f)}));
+        if(B(Part(first,2,3),"缓停"))Commit("动作渐停",()=>write(new List<ActionTimingPoint>{new ActionTimingPoint(.34f,.62f),new ActionTimingPoint(.72f,.92f)}));
 
-        var keys=cue.timing??new List<ActionTimingPoint>();var graph=c.Row(103);Fill(graph,DirectorWorkbenchSkin.Well);
+        var keys=saved??new List<ActionTimingPoint>();var graph=c.Row(103);Fill(graph,DirectorWorkbenchSkin.Well);
         Vector2 ScreenPoint(float x,float y)=>new Vector2(graph.x+5+(graph.width-10)*x,graph.yMax-5-(graph.height-10)*y);
         var prev=ScreenPoint(0,0);
         for(int i=1;i<=32;i++){float t=i/32f;var p=ScreenPoint(t,ActionTiming.SourceProgress(keys,t));Segment(prev,p,1.7f,DirectorWorkbenchSkin.Accent);prev=p;}
@@ -121,10 +125,10 @@ public sealed partial class DirectorWorkbench
         var controls=c.Row(26);
         if(B(Part(controls,0,2),"在播放头加点"))
         {
-            float t=Mathf.Clamp01((Frame-cue.start)/(float)Mathf.Max(1,cue.length-1));
+            float t=Mathf.Clamp01((Frame-start)/(float)Mathf.Max(1,length-1));
             if(t<=.001f||t>=.999f||keys.Exists(k=>Mathf.Abs(k.time-t)<.003f)){Remember("请在动作内部未设点的帧添加。");return;}
             var node=new ActionTimingPoint(t,ActionTiming.SourceProgress(keys,t));
-            Commit("加动作时间控制点",()=>{cue.timing=keys;keys.Add(node);keys.Sort((a,b)=>a.time.CompareTo(b.time));});m_TimingPoint=keys.IndexOf(node);
+            Commit("加动作时间控制点",()=>{write(keys);keys.Add(node);keys.Sort((a,b)=>a.time.CompareTo(b.time));});m_TimingPoint=keys.IndexOf(node);
         }
         if(B(Part(controls,1,2),"移除所选点")&&m_TimingPoint>=0&&m_TimingPoint<keys.Count){Commit("移除动作时间点",()=>keys.RemoveAt(m_TimingPoint));m_TimingPoint=-1;}
     }

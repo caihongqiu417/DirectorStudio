@@ -1,0 +1,58 @@
+{
+  "takes": [
+    {
+      "name": "交谈 · 解释与倾听",
+      "a": {
+        "asset": "bvh:b57e6ba15cf2bde4e6e4233da53425dde6d91952fb2bff17a89c5fce18a1a0ce",
+        "name": "交谈 · 解释与倾听 · A",
+        "credit": "Carnegie Mellon University Graphics Lab Motion Capture Database, 18_08, simultaneous two-person recording. The database was created with funding from NSF EIA-0196217. https://mocap.cs.cmu.edu/search.php?subjectnumber=18 . BVH conversion: Bruce Hahne / cgspeed. Source: https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/018/18_08.bvh . CMU permits inclusion in products, including commercial use, but forbids direct resale of capture data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "b": {
+        "asset": "bvh:ec71249b3b3315325a57268e3d26b8b06fc895007573d60b78a9805e3295b845",
+        "name": "交谈 · 解释与倾听 · B",
+        "credit": "Carnegie Mellon University Graphics Lab Motion Capture Database, 19_08, simultaneous two-person recording. The database was created with funding from NSF EIA-0196217. https://mocap.cs.cmu.edu/search.php?subjectnumber=19 . BVH conversion: Bruce Hahne / cgspeed. Source: https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/019/19_08.bvh . CMU permits inclusion in products, including commercial use, but forbids direct resale of capture data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "firstA": 1,
+      "firstB": 1
+    },
+    {
+      "name": "迈步 · 握手致意",
+      "a": {
+        "asset": "bvh:08a783b18cb63314cefe5ea1d953377d0f02de718de4148067a8febd756bdabf",
+        "name": "迈步 · 握手致意 · A",
+        "credit": "Carnegie Mellon University Graphics Lab Motion Capture Database, 18_01, simultaneous two-person recording. The database was created with funding from NSF EIA-0196217. https://mocap.cs.cmu.edu/search.php?subjectnumber=18 . BVH conversion: Bruce Hahne / cgspeed. Source: https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/018/18_01.bvh . CMU permits inclusion in products, including commercial use, but forbids direct resale of capture data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "b": {
+        "asset": "bvh:24770906878edfc86d17417360fa9e22edbf2aa1bc926f19dde1848f0c130304",
+        "name": "迈步 · 握手致意 · B",
+        "credit": "Carnegie Mellon University Graphics Lab Motion Capture Database, 19_01, simultaneous two-person recording. The database was created with funding from NSF EIA-0196217. https://mocap.cs.cmu.edu/search.php?subjectnumber=19 . BVH conversion: Bruce Hahne / cgspeed. Source: https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/019/19_01.bvh . CMU permits inclusion in products, including commercial use, but forbids direct resale of capture data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "firstA": 1,
+      "firstB": 1
+    }
+  ]
+}

@@ -11,6 +11,7 @@ public sealed partial class SetDesigner : MonoBehaviour
     {
         public string asset;
         public StageProp descriptor;
+        public WalkSurface walk;
         public Transform root;
         public List<Mesh> meshes = new List<Mesh>();
     }
@@ -158,7 +159,7 @@ public sealed partial class SetDesigner : MonoBehaviour
 
     void SyncProps(List<StageProp> descriptors,int frame,StageSettings stage)
     {
-        alive.Clear();
+        alive.Clear();walkingProps.Clear();
         if(descriptors!=null) foreach(StageProp prop in descriptors)
         {
             if(prop==null || string.IsNullOrEmpty(prop.id)) continue;
@@ -191,6 +192,10 @@ public sealed partial class SetDesigner : MonoBehaviour
                 }
             }
             item.descriptor=prop;
+            if(prop.walkSurface){
+                if(item.walk==null)item.walk=new WalkSurface(item.root);
+                item.walk.Prepare(prop);walkingProps.Add(item);
+            }
             PropAnimation.Sample(prop,frame,out var pos,out var rot,out var scale);
             StageTerrainGrid.Ground(stage,prop.terrainFollow,ref pos);
             item.root.SetLocalPositionAndRotation(pos,rot);item.root.localScale=scale;

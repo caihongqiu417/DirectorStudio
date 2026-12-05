@@ -107,6 +107,10 @@ def parent(n):
             ("shin.S.02", "shin.S.01"),
             ("foot.S", "shin.S.02"),
             ("eye.S", "neck.03"),
+            # These eyelid chains were driven by the film control rig. Both follow the skull
+            # after conversion; gaze rotates the eyeball, while blinks use the baked face shape.
+            ("eyelid.01.S", "neck.03"),
+            ("eyelid.05.S", "neck.03"),
         ]:
             special["DEF-" + a.replace(".S", "." + s)] = "DEF-" + b.replace(
                 ".S", "." + s

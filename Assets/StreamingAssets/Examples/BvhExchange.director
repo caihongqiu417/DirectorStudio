@@ -532,8 +532,8 @@
           "id": "giveThumb",
           "label": "给方拇指",
           "position": {
-            "x": 0.03968574,
-            "y": 0.00262892,
+            "x": -0.053,
+            "y": -0.017,
             "z": -0.007
           },
           "forward": {
@@ -547,9 +547,9 @@
           "id": "giveIndex",
           "label": "给方食指",
           "position": {
-            "x": 0.05386894,
-            "y": -0.01859128,
-            "z": 0.0115
+            "x": -0.053,
+            "y": -0.017,
+            "z": 0.0088
           },
           "forward": {
             "x": 0,
@@ -562,8 +562,8 @@
           "id": "takeThumb",
           "label": "收方拇指",
           "position": {
-            "x": -0.01981675,
-            "y": 0.056633,
+            "x": 0.053,
+            "y": -0.017,
             "z": -0.007
           },
           "forward": {
@@ -577,14 +577,44 @@
           "id": "takeIndex",
           "label": "收方食指",
           "position": {
-            "x": -0.05504795,
-            "y": -0.01449883,
-            "z": 0.0115
+            "x": 0.053,
+            "y": -0.017,
+            "z": 0.0088
           },
           "forward": {
             "x": 0,
             "y": 0,
             "z": 1
+          },
+          "join": false
+        },
+        {
+          "id": "givePalm",
+          "label": "给方掌垫 · 左缘",
+          "position": {
+            "x": -0.06,
+            "y": 0,
+            "z": 0
+          },
+          "forward": {
+            "x": -1,
+            "y": 0,
+            "z": 0
+          },
+          "join": false
+        },
+        {
+          "id": "takePalm",
+          "label": "收方掌垫 · 右缘",
+          "position": {
+            "x": 0.06,
+            "y": 0,
+            "z": 0
+          },
+          "forward": {
+            "x": 1,
+            "y": 0,
+            "z": 0
           },
           "join": false
         }
@@ -623,13 +653,13 @@
       "release": 14,
       "tolerance": 0.014999999664723873,
       "gripLocal": {
-        "x": -0.045,
+        "x": -0.06,
         "y": 0,
         "z": 0
       },
       "separateGrips": true,
       "receiverGripLocal": {
-        "x": 0.045,
+        "x": 0.06,
         "y": 0,
         "z": 0
       },
@@ -637,17 +667,29 @@
       "worldPoint": {
         "x": -0.01,
         "y": 1.23,
-        "z": -0.18
+        "z": -0.09
       },
       "giverGripPose": "Hold",
-      "giverGripWeight": 0.52,
-      "receiverGripPose": "Pinch",
-      "receiverGripWeight": 0.62,
+      "giverGripWeight": 0.57,
+      "receiverGripPose": "Hold",
+      "receiverGripWeight": 0.57,
       "giverThumbSocket": "giveThumb",
       "giverIndexSocket": "giveIndex",
       "receiverThumbSocket": "takeThumb",
       "receiverIndexSocket": "takeIndex",
-      "followHolderRotation": true
+      "followHolderRotation": true,
+      "giverGripNormal": {
+        "x": -1,
+        "y": 0,
+        "z": 0
+      },
+      "receiverGripNormal": {
+        "x": 1,
+        "y": 0,
+        "z": 0
+      },
+      "giverPalmSocket": "givePalm",
+      "receiverPalmSocket": "takePalm"
     }
   ],
   "canvasWidth": 1280,

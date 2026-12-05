@@ -27,7 +27,7 @@ public sealed partial class DirectorWorkbench
             if(m_App.Stage.GetActorBounds(actor.id,out var bounds)){
                 routeCfg.height=Mathf.Clamp(bounds.size.y,.35f,5);routeCfg.radius=Mathf.Clamp(routeCfg.height*.18f,.09f,1);
                 routeCfg.step=Mathf.Min(routeCfg.step,routeCfg.height*.22f);}
-            foreach(var prop in P.props)if(prop.asset!="FloorTile")routeCfg.blockers.Add(prop.id);
+            foreach(var prop in P.props)if(!prop.walkSurface && prop.asset!="FloorTile")routeCfg.blockers.Add(prop.id);
         }
         routeCfg.blockers.RemoveAll(id=>!P.props.Exists(p=>p.id==id));routeCfg.configured=true;
         StagePlayback.Route(actor,Frame,out var start,out _);routeGoal=new Vector2(start.x,start.z+3);

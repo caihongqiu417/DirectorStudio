@@ -32,7 +32,7 @@ internal static class PropEnsemble
             var copy = new StageProp {
                 id = DirectorProject.Id(), name = name, asset = source.asset,
                 position = Place(firstPosition), rotation = firstAngles + angleOffset, scale = firstScale,
-                terrainFollow = source.terrainFollow
+                terrainFollow = source.terrainFollow, walkSurface = source.walkSurface
             };
             if (source.sockets != null) copy.sockets.AddRange(source.sockets);
             if (source.finishes != null)

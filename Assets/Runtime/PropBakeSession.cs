@@ -86,6 +86,7 @@ internal sealed class PropBakeSession : IDisposable
         else{var hull=obj.AddComponent<BoxCollider>();hull.center=box.center;hull.size=box.size;}
         contacts=obj.AddComponent<PropBakeContacts>();contacts.bake=Result;
         dynamicBody=obj.AddComponent<Rigidbody>();dynamicBody.mass=s.mass;dynamicBody.linearVelocity=s.velocity;
+        dynamicBody.angularVelocity=s.angularVelocity;
         dynamicBody.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
         Result.poses[0]=Pose();
     }

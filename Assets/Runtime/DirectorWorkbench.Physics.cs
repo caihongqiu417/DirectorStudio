@@ -17,6 +17,11 @@ public sealed partial class DirectorWorkbench
             });
             return;
         }
+        PropHandoff release=null;
+        foreach(var h in P.handoffs)if(h.prop==p.id && h.carryEnd>=2 &&
+                (release==null || Mathf.Abs(Frame-h.carryEnd)<Mathf.Abs(Frame-release.carryEnd)))release=h;
+        if(release!=null && B(c.Row(28),"从交接第 "+release.carryEnd+" 帧取松手姿态"))
+            m_App.TakeHandoffRelease(p,release);
         var shape=c.Row();if(B(Part(shape,0,2),"箱形",!s.sphere)&&s.sphere)Commit("使用箱形碰撞",()=>s.sphere=false);
         if(B(Part(shape,1,2),"球形",s.sphere)&&!s.sphere)Commit("使用球形碰撞",()=>s.sphere=true);
         if(m_App.PropGuide(p,out var bounds,out _))

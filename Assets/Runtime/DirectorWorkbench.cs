@@ -10,9 +10,9 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed partial class DirectorWorkbench : MonoBehaviour
 {
-    enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps }
+    enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps, Combat }
     enum Place { None, Move, Actor, Prop, Socket, RouteGoal, Handoff }
-    enum Modal { None, Cast, New, Clip, Examples, Angles, DialogueScript, Motion, BodyReview, CastComparison }
+    enum Modal { None, Cast, New, Clip, Examples, Angles, DialogueScript, Motion, BodyReview, CastComparison, Handoff }
     DirectorApp m_App;
     DirectorProject m_ShownProject;
     DirectorWorkbenchSkin m_Skin;
@@ -55,10 +55,11 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     static void Fill(Rect r,Color color) => DirectorWorkbenchSkin.Fill(r,color);
 
     void Awake(){m_App=GetComponent<DirectorApp>();}
-    void OnDestroy(){CloseCastComparison();CloseBodyReview();CloseReactionMonitor();CloseGaze();CloseCapture();CloseSurfaceGrip();ClearJointProof();ClearPropVisibility();EndLimb();CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
+    void OnDestroy(){CloseRetake();CloseHandoffDraft();CloseCastComparison();CloseBodyReview();CloseReactionMonitor();CloseGaze();CloseCapture();CloseSurfaceGrip();ClearJointProof();ClearPropVisibility();EndLimb();CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
     void Remember(string message){m_Hint=message;m_HintUntil=Time.unscaledTime+5;}
     void Select(View v,string id="",bool clear=true)
     {
+        if(v!=View.Combat && m_App.InCombatRehearsal)m_App.EndCombatRehearsal();
         if(routeOpen&&(v!=View.Cast||routeActor?.id!=id)){CancelRoute();routeOpen=false;}
         m_View=v;
         if(v==View.Cast)m_Actor=id;
@@ -107,6 +108,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(heldDraft!=null&&(m_View!=View.Prop||heldProp!=Prop||m_App.Revision!=heldRevision||m_App.Playing||m_App.Exporting||m_App.Tracing))CloseSurfaceGrip();
         if(limbOpen&&(m_View!=View.Cast||m_Tab!="姿势"||limbDraft!=null&&(limbDraft.actor!=Actor||!m_App.CurrentLimbPose(limbDraft))))EndLimb();
         if(m_ShownProject!=P){
+            CloseRetake();
             if(m_Modal==Modal.CastComparison && !P.actors.Contains(auditionRole))CancelCastComparison();
             m_ShownProject=P;m_Trails=null;m_Drafts.Clear();m_Place=Place.None;m_StageCue=-1;
             if(routeOpen&&routeActor!=Actor){CancelRoute();routeOpen=false;}
@@ -141,6 +143,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
                     if(B(new Rect(m_Width-242,12,108,30),m_ShowTrace?"查看实时":"查看校样",m_ShowTrace))m_ShowTrace=!m_ShowTrace;
                 }
                 if(storyboardView!=0)ShowAnimatic(m_Film);
+                DrawCombatRehearsal();
                 DrawDialoguePreview();
                 if(B(new Rect(m_Width-126,12,112,30),"返回工作台"))m_Bare=false;
                 return;
@@ -187,10 +190,16 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
             Section(c,"场景");if(B(c.Row(),"布景 · 灯光 · 天气",m_View==View.Stage))Select(View.Stage);
             if(B(c.Row(),"分镜图 · 脚点走位"))OpenBoards();
             if(B(c.Row(),"片场灯光 · 摆灯",m_View==View.Lamps))Select(View.Lamps);
+            if(B(c.Row(),"双人战斗 · 技能",m_View==View.Combat))Select(View.Combat);
             Section(c,"演员  "+P.actors.Count);
             if(B(c.Row(),"＋ 添加演员",false,P.actors.Count==0))OpenCastLibrary();
-            foreach(var a in P.actors.ToArray())if(B(c.Row(28,3),string.IsNullOrEmpty(a.asset)?a.name+" · 待选角":a.name,m_View==View.Cast&&a==Actor)){
-                Select(View.Cast,a.id);m_Tab="走位";m_Move=-1;m_Action=-1;m_Face=-1;}
+            foreach(var a in P.actors.ToArray()){
+                var row=c.Row(28,3);
+                if(GUI.enabled && draggedProp!=null && Event.current.type==EventType.MouseUp && row.Contains(Event.current.mousePosition))
+                    DropPropOnActor(a);
+                if(B(row,string.IsNullOrEmpty(a.asset)?a.name+" · 待选角":a.name,m_View==View.Cast&&a==Actor)){
+                    Select(View.Cast,a.id);m_Tab="走位";m_Move=-1;m_Action=-1;m_Face=-1;}
+            }
             Section(c,"道具  "+P.props.Count);
             if(B(c.Row(28),"＋ 导入道具模型"))m_App.PickProp(p=>Select(View.Prop,p.id));
             if(B(c.Row(28),"＋ 旗布")){AddProp("ClothFlag","旗布");m_ClothPanel=true;}
@@ -198,7 +207,12 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
             if(B(Part(props,1,3),"灯笼"))AddProp("Lantern","灯笼");if(B(Part(props,2,3),"小船"))AddProp("Boat","小船");
             if(m_App.ImportingModel && B(c.Row(27),"取消读取模型"))m_App.CancelModelImport();
             ModulePalette(c);
-            foreach(var p in P.props.ToArray())if(B(c.Row(27,3),p.name,m_View==View.Prop&&p==Prop))Select(View.Prop,p.id);
+            foreach(var p in P.props.ToArray()){
+                var row=c.Row(27,3);
+                if(GUI.enabled && Event.current.type==EventType.MouseDown && Event.current.button==0 && row.Contains(Event.current.mousePosition))
+                    draggedProp=p;
+                if(B(row,p.name,m_View==View.Prop&&p==Prop,false,"拖给演员可预演递物"))Select(View.Prop,p.id);
+            }
             Section(c,"对白  "+P.dialogue.Count);
             if(B(c.Row(),"＋ 写对白"))AddDialogue();
             if(B(c.Row(),"粘贴双人对白本"))OpenDialogueScript();
@@ -213,6 +227,17 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
             Small(c,"镜头从切点持续到下一镜。");
         }
         m_LeftHeight=c.Y+8;GUI.EndScrollView();
+        if(draggedProp!=null && Event.current.rawType==EventType.MouseUp){
+            if(GUI.enabled && m_Film.Contains(Event.current.mousePosition) && !m_ShowTrace && storyboardView==0){
+                var mouse=Event.current.mousePosition;
+                var uv=new Vector2((mouse.x-m_Film.x)/m_Film.width,(m_Film.yMax-mouse.y)/m_Film.height);
+                if(m_App.TryPickGazeTarget("",uv,out var id,out _)){
+                    var actor=P.actors.Find(a=>a.id==id);
+                    if(actor!=null)DropPropOnActor(actor);
+                }
+            }
+            draggedProp=null;
+        }
     }
     DirectorDeskColumn StartScroll(Rect area,ref Vector2 scroll,float contentHeight)
     {
@@ -229,7 +254,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         var foot=new Rect(m_Center.x,m_Center.yMax-27,m_Center.width,27);
         Fill(top,DirectorWorkbenchSkin.Well);Fill(foot,DirectorWorkbenchSkin.Well);
         var live=LiveShot();
-        Text(new Rect(top.x+12,top.y,top.width-317,38),live==null?"片场视口 · 排练机位":"拍摄视口  /  "+live.name,m_Skin.Heading);
+        Text(new Rect(top.x+12,top.y,top.width-317,38),m_App.InCombatRehearsal?"全身素排 · 固定机位":live==null?"片场视口 · 排练机位":"拍摄视口  /  "+live.name,m_Skin.Heading);
         if(B(new Rect(top.xMax-94,top.y+5,83,28),"全屏预览"))m_Bare=true;
         Fill(new Rect(m_Center.x,top.yMax,m_Center.width,m_Film.y-top.yMax),Color.black);
         Fill(new Rect(m_Center.x,m_Film.yMax,m_Center.width,foot.y-m_Film.yMax),Color.black);
@@ -242,6 +267,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         TraceTools(top);
         if(P.boards.Count>0&&B(new Rect(top.xMax-320,top.y+5,103,28),storyboardView==0?"看动态分镜":storyboardView==1?"并看分镜 / 3D":"回到 3D",storyboardView>0))storyboardView=(storyboardView+1)%3;
         if(storyboardView==0){ModuleOverlay();EnsembleOverlay();SilhouetteOverlay();TrailOverlay();}else ShowAnimatic(m_Film);
+        DrawCombatRehearsal();
         DrawDialoguePreview();
         if(P.actors.Count==0&&P.props.Count==0&&P.shots.Count==0 && !m_App.ImportingModel && !m_App.Tracing && !m_ShowTrace && m_View==View.Project){
             var row=new Rect(m_Film.center.x-205,m_Film.yMax-56,410,34);
@@ -254,7 +280,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         Text(new Rect(foot.x+8,foot.y,foot.width-108,foot.height),msg,m_Skin.Detail);
         CameraGuides(foot);
         if(storyboardView==2)boardWipe=GUI.HorizontalSlider(new Rect(foot.center.x-60,foot.y+8,120,18),boardWipe,.04f,.96f);
-        if(m_ShowTrace||storyboardView!=0)return;
+        if(m_ShowTrace||storyboardView!=0||m_App.InCombatRehearsal)return;
         if(GazeViewport())return;
         if(SurfaceGripViewport())return;
         if(FaceCaptureViewport())return;
@@ -270,13 +296,18 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         var ray=Cam.ViewportPointToRay(new Vector3((mouse.x-m_Film.x)/m_Film.width,1-(mouse.y-m_Film.y)/m_Film.height,0));
         var ground=new Plane(Vector3.up,Vector3.zero);
         Event.current.Use();
-        bool land=StageTerrainGrid.IsLand(P.StageAt(Frame));Vector3 pos;
-        if(land){if(!m_App.TerrainHit(ray,out pos)){Remember("请点选可塑外景边界内的地面。");return;}}
-        else {if(!ground.Raycast(ray,out float distance)||distance>220){Remember("请选择画面中较近的地面。");return;}pos=ray.GetPoint(distance);}
+        bool land=StageTerrainGrid.IsLand(P.StageAt(Frame));
+        Vector3 floor=default,pos;
+        bool module=m_Place!=Place.Prop && m_App.WalkSurfaceHit(ray,out floor);
+        bool groundHit;
+        if(land)groundHit=m_App.TerrainHit(ray,out pos);
+        else {groundHit=ground.Raycast(ray,out float distance) && distance<=220;pos=ray.GetPoint(distance);}
+        if(module && (!groundHit || (floor-ray.origin).sqrMagnitude<(pos-ray.origin).sqrMagnitude))pos=floor;
+        else if(!groundHit){Remember(land?"请点选可塑外景边界内的地面。":"请选择画面中较近的地面。");return;}
         pos.y=0;
         if(m_Place==Place.RouteGoal && Actor!=null)SetRouteGoal(pos);
-        if(m_Place==Place.Move&&Actor!=null)WriteMove(Actor,pos,land);
-        if(m_Place==Place.Actor&&Actor!=null){var a=Actor;Commit("已移动演员起点",()=>{if(land)a.terrainFollow=true;a.position=pos;var first=a.path.Find(k=>k.frame==0);if(first!=null)first.position=pos;});}
+        if(m_Place==Place.Move&&Actor!=null)WriteMove(Actor,pos,land || module);
+        if(m_Place==Place.Actor&&Actor!=null){var a=Actor;Commit("已移动演员起点",()=>{if(land || module)a.terrainFollow=true;a.position=pos;var first=a.path.Find(k=>k.frame==0);if(first!=null)first.position=pos;});}
         if(m_Place==Place.Prop&&Prop!=null){var p=Prop;Commit("已摆放道具",()=>{if(land)p.terrainFollow=true;p.position=pos;});}
         m_Place=Place.None;
     }
@@ -287,6 +318,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(m_Modal==Modal.Angles){AngleDialog();return;}
         if(m_Modal==Modal.BodyReview){BodyReviewDialog();return;}
         if(m_Modal==Modal.CastComparison){CastComparisonDialog();return;}
+        if(m_Modal==Modal.Handoff){HandoffDialog();return;}
         if(m_Modal==Modal.DialogueScript){DialogueScriptDialog();return;}
         if(m_Modal==Modal.Motion){MotionDialog();return;}
         var assets=m_App.Stage==null?new string[0]:m_App.Stage.ActorAssets().OrderBy(a=>a=="Knight"||a=="Mage"||a=="Puppet"?1:0).ToArray();
@@ -344,6 +376,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         Event e=Event.current;if(e.type!=EventType.KeyDown)return;
         if(e.keyCode==KeyCode.Escape && m_Modal!=Modal.None){
             if(m_Modal==Modal.CastComparison)CloseCastComparison();
+            else if(m_Modal==Modal.Handoff)CloseHandoffDraft();
             else if(m_Modal==Modal.Angles)ClearAngles();
             else if(m_Modal==Modal.BodyReview)CloseBodyReview();
             m_Modal=Modal.None;e.Use();return;

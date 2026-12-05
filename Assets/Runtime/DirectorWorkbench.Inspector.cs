@@ -19,6 +19,7 @@ public sealed partial class DirectorWorkbench
             case View.Prop: if(Prop!=null)PropInspector(c,Prop);else ProjectInspector(c);break;
             case View.Stage: StageInspector(c);break;
             case View.Lamps: LampInspector(c);break;
+            case View.Combat: CombatInspector(c);break;
             case View.Picture: PictureSettings(c);break;
             default: ProjectInspector(c);break;
         }
@@ -92,6 +93,7 @@ public sealed partial class DirectorWorkbench
             foreach(var s in P.shots){last=Mathf.Max(last,s.start);foreach(var k in s.keys)last=Mathf.Max(last,k.frame);}
             foreach(var d in P.dialogue)last=Mathf.Max(last,d.start+d.length-1);
             foreach(var k in P.stageCues)last=Mathf.Max(last,k.frame);
+            foreach(var exchange in P.combatCues)last=Mathf.Max(last,exchange.recover);
             P.duration=Mathf.Max(last+1,I("duration",P.duration,2,86400));});
         if(B(c.Row(29),"画幅与静帧输出"))Select(View.Picture);
         Section(c,"分镜与布景");
@@ -139,7 +141,7 @@ public sealed partial class DirectorWorkbench
     }
     void AddProp(string asset,string display)
     {
-        int n=P.props.Count;var p=new StageProp{id=DirectorProject.Id(),name=display+" "+(n+1),asset=asset,position=new Vector3(1.7f+n,0,.7f)};
+        int n=P.props.Count;var p=new StageProp{id=DirectorProject.Id(),name=display+" "+(n+1),asset=asset,walkSurface=asset=="FloorTile",position=new Vector3(1.7f+n,0,.7f)};
         if(asset=="ClothFlag")p.cloth=new ClothSettings{mesh="旗面",edge="-X",start=Frame,end=Mathf.Min(Last,Frame+72)};
         Commit("已添加道具",()=>P.props.Add(p));Select(View.Prop,p.id);m_Place=Place.Prop;
     }
@@ -177,7 +179,7 @@ public sealed partial class DirectorWorkbench
                 if(start!=null&&position!=a.position)start.position=position;
                 if(start!=null&&yaw!=a.yaw)start.yaw=yaw;
                 a.position=position;a.yaw=yaw;});
-            if(StageTerrainGrid.IsLand(P.StageAt(Frame))){
+            if(StageTerrainGrid.IsLand(P.StageAt(Frame)) || a.terrainFollow || P.props.Any(p=>p.walkSurface)){
                 GroundOption(c,a.terrainFollow,v=>a.terrainFollow=v);
                 if(a.terrainFollow && m_App.Stage.HasTerrainLegs(a.id) && B(c.Row(27),"双脚贴合坡面",!a.keepSourceFeet))
                     Commit("切换脚底地形校正",()=>a.keepSourceFeet=!a.keepSourceFeet);
@@ -210,7 +212,9 @@ public sealed partial class DirectorWorkbench
             if(timed!=null)JointTimingInspector(c,timed);
             else{JointShapeInspector(c,a);SecondaryInspector(c,a);PoseInspector(c,a);}
         }else if(m_Tab=="接触")ContactsInspector(c,a);else FaceInspector(c,a);
-        if(B(c.Row(26),"移除演员")){Commit("已移除演员",()=>{P.actors.Remove(a);foreach(var s in P.shots)if(s.target==a.id)s.target="";
+        if(B(c.Row(26),"移除演员")){Commit("已移除演员",()=>{P.actors.Remove(a);
+            P.combatCues.RemoveAll(cue=>cue.attacker==a.id||cue.defender==a.id);
+            foreach(var s in P.shots)if(s.target==a.id)s.target="";
             foreach(var d in P.dialogue)if(d.actor==a.id)d.actor="";foreach(var other in P.actors)foreach(var f in other.face)if(f.lookAt==a.id)f.lookAt="";});Select(View.Project);}
     }
     static int NearestFree(int desired,IEnumerable<int> used,int low,int high)
@@ -229,6 +233,7 @@ public sealed partial class DirectorWorkbench
     void ActionInspector(DirectorDeskColumn c,CastActor a)
     {
         MotionButtons(c,a);
+        CombatMotionControls(c,a);
         var clips=m_App.Stage==null?new string[0]:m_App.Stage.ClipsFor(a.asset);
         if(B(c.Row(),"＋ 在当前帧加动作")){
             int f=Frame;string clip=clips.FirstOrDefault(v=>string.Equals(v,"Idle",StringComparison.OrdinalIgnoreCase))??clips.FirstOrDefault();
@@ -266,6 +271,7 @@ public sealed partial class DirectorWorkbench
             }
         }
         TimingGraph(c,q1);
+        RetakeInspector(c,a,q1,null,null);
         if(B(c.Row(26),"移除所选动作"))Commit("已移除动作",()=>{a.actions.Remove(q1);m_Action=-1;});
     }
     static string RegionName(ActionRegion region)
@@ -309,6 +315,7 @@ public sealed partial class DirectorWorkbench
         Apply(c,"应用眼神角度",()=>{f.eyeYaw=F("eyeYaw",f.eyeYaw,-30,30);f.eyePitch=F("eyePitch",f.eyePitch,-20,20);});
         }else Small(c,"此素材通过头骨看向目标。");
         }
+        RetakeInspector(c,a,null,f,null,available);
         if(B(c.Row(26),"移除所选表情"))Commit("已移除表情",()=>{a.face.Remove(f);m_Face=-1;});
     }
     void AddShot()
@@ -393,6 +400,9 @@ public sealed partial class DirectorWorkbench
     {
         SurfaceGripInspector(c,p);
         if(heldProp==p)return;
+        if(B(c.Row(30),"交给…"))OpenHandoffDraft(p,null);
+        if(B(c.Row(28),"可行走表面",p.walkSurface))Commit("切换道具行走表面",()=>p.walkSurface=!p.walkSurface);
+        if(p.walkSurface)Small(c,"开启地表跟随的演员可踩上模型。");
         PropVisibilityInspector(c,p);
         EnsembleInspector(c,p);
         WearInspector(c,p);

@@ -9,9 +9,7 @@ public sealed partial class DirectorApp
     Task<MotionBvhMedia.Loaded[]> bvhRead;
     CancellationTokenSource bvhCancel;
     DirectorProject bvhOwner;
-    Action<ProjectMotion> bvhAdded;
-    LocomotionLibrary.Entry[] bvhEntries;
-    CastActor bvhWalker;
+    Action<MotionBvhMedia.Loaded[]> bvhReady;
     internal bool ImportingBvh=>bvhRead!=null;
 
     internal void PickBvh(Action<ProjectMotion> added)
@@ -23,7 +21,16 @@ public sealed partial class DirectorApp
         }));
     }
     internal void ImportBvhPath(string file,Action<ProjectMotion> added=null)
-        =>ReadBvhFiles(new[]{file},null,null,added);
+    {
+        ReadBvhFiles(new[]{file},"正在读取 BVH 动作　"+Path.GetFileName(file),files=>{
+            var first=files[0];
+            MotionBvhMedia.Accept(first);
+            if(MotionBvhMedia.Settings(Project,first.key)==null)
+                Edit("导入动作 "+first.name,()=>Project.importedMotions.Add(new ProjectMotion{asset=first.key,name=first.name}));
+            else Status="已选中库内的相同动作　"+first.name;
+            added?.Invoke(MotionBvhMedia.Settings(Project,first.key));
+        });
+    }
 
     internal void OpenLibraryMotion(LocomotionLibrary.Entry entry,Action<ProjectMotion> added)
     {
@@ -32,7 +39,7 @@ public sealed partial class DirectorApp
             Edit("选用片库动捕",()=>LocomotionLibrary.Installed.Register(Project,entry,entry.asset));
             added(previous);return;
         }
-        ReadBvhFiles(new[]{Path.Combine(LocomotionLibrary.Folder,entry.file)},new[]{entry},null,added);
+        ReadLibraryMotions(new[]{entry},null,added);
     }
 
     internal void EnableTerrainMocap(CastActor actor)
@@ -41,49 +48,48 @@ public sealed partial class DirectorApp
         if(Array.TrueForAll(entries,e=>MotionBvhMedia.Settings(Project,e.asset)?.locomotion==e.locomotion)){
             Edit("启用地形动捕",()=>actor.motionMatching=true);return;
         }
-        ReadBvhFiles(Array.ConvertAll(entries,e=>Path.Combine(LocomotionLibrary.Folder,e.file)),entries,actor,null);
+        ReadLibraryMotions(entries,actor,null);
     }
 
-    void ReadBvhFiles(string[] files,LocomotionLibrary.Entry[] entries,CastActor walker,Action<ProjectMotion> added)
+    void ReadLibraryMotions(LocomotionLibrary.Entry[] entries,CastActor walker,Action<ProjectMotion> added)
+    {
+        string label=walker!=null?"启用地形动捕":"导入动作 "+entries[0].name;
+        ReadBvhFiles(Array.ConvertAll(entries,e=>Path.Combine(LocomotionLibrary.Folder,e.file)),"正在读取片库动捕",files=>{
+            if(walker!=null && !Project.actors.Contains(walker))return;
+            for(int i=0;i<files.Length;i++){
+                if(entries[i].asset!=files[i].key)throw new InvalidDataException("安装动作的校验值不匹配："+entries[i].name);
+                MotionBvhMedia.Accept(files[i]);
+            }
+            Edit(label,()=>{
+                for(int i=0;i<files.Length;i++)LocomotionLibrary.Installed.Register(Project,entries[i],files[i].key);
+                if(walker!=null)walker.motionMatching=true;
+            });
+            added?.Invoke(MotionBvhMedia.Settings(Project,files[0].key));
+        });
+    }
+
+    void ReadBvhFiles(string[] files,string label,Action<MotionBvhMedia.Loaded[]> ready)
     {
         if(ImportingBvh||Tracing||Exporting)return;
-        bvhOwner=Project;bvhAdded=added;
-        bvhEntries=entries;bvhWalker=walker;
+        bvhOwner=Project;bvhReady=ready;
         bvhCancel=new CancellationTokenSource();
         var token=bvhCancel.Token;
         bvhRead=Task.Run(()=>Array.ConvertAll(files,file=>MotionBvhMedia.Read(file,token)),token);
-        Status=walker!=null?"正在读取地形动捕":"正在读取 BVH 动作　"+Path.GetFileName(files[0]);
+        Status=label;
     }
     void PollBvh()
     {
         if(bvhRead==null||!bvhRead.IsCompleted||Tracing||Exporting)return;
-        var task=bvhRead;var owner=bvhOwner;var added=bvhAdded;var entries=bvhEntries;var walker=bvhWalker;
+        var task=bvhRead;var owner=bvhOwner;var ready=bvhReady;
         bvhCancel.Dispose();bvhCancel=null;
-        bvhRead=null;bvhOwner=null;bvhAdded=null;bvhEntries=null;bvhWalker=null;
+        bvhRead=null;bvhOwner=null;bvhReady=null;
         if(owner!=Project){var ignored=task.Exception;return;}
-        Run(()=>{
-            if(walker!=null && !Project.actors.Contains(walker))return;
-            var files=task.GetAwaiter().GetResult();
-            for(int i=0;i<files.Length;i++){
-                if(entries!=null && entries[i].asset!=files[i].key)throw new InvalidDataException("安装动作的校验值不匹配："+entries[i].name);
-                MotionBvhMedia.Accept(files[i]);
-            }
-            var first=files[0];
-            if(entries!=null){
-                Edit(walker!=null?"启用地形动捕":"导入动作 "+entries[0].name,()=>{
-                    for(int i=0;i<files.Length;i++)LocomotionLibrary.Installed.Register(Project,entries[i],files[i].key);
-                    if(walker!=null)walker.motionMatching=true;
-                });
-            }else if(MotionBvhMedia.Settings(Project,first.key)==null){
-                Edit("导入动作 "+first.name,()=>Project.importedMotions.Add(new ProjectMotion{asset=first.key,name=first.name}));
-            }else Status="已选中库内的相同动作　"+first.name;
-            added?.Invoke(MotionBvhMedia.Settings(Project,first.key));
-        });
+        Run(()=>ready(task.GetAwaiter().GetResult()));
     }
     internal void CancelBvh()
     {
         if(bvhRead==null)return;
-        var task=bvhRead;bvhRead=null;bvhOwner=null;bvhAdded=null;bvhEntries=null;bvhWalker=null;
+        var task=bvhRead;bvhRead=null;bvhOwner=null;bvhReady=null;
         // 已选另一份文件时，让上一份解码在帧块之间结束，结果也不进入持久缓存。
         bvhCancel.Cancel();bvhCancel.Dispose();bvhCancel=null;
         task.ContinueWith(t=>{var error=t.Exception;},TaskScheduler.Default);

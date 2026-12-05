@@ -115,6 +115,10 @@ internal static class MotionBvhMedia
         }
         foreach(var a in p.actors)foreach(var cue in a.actions)
             if(IsReference(cue.clip))keys.Add(cue.clip);
+        if(p.combatCues!=null)foreach(var cue in p.combatCues){
+            if(IsReference(cue.sourceClip))keys.Add(cue.sourceClip);
+            if(IsReference(cue.reactionClip))keys.Add(cue.reactionClip);
+        }
         if(p.bodyTakes!=null)foreach(var take in p.bodyTakes)foreach(var cue in take.actions)
             if(IsReference(cue.clip))keys.Add(cue.clip);
         return keys;

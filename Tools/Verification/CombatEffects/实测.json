@@ -1,0 +1,66 @@
+[
+  {
+    "name": "命中",
+    "kind": "Hit",
+    "surface": "Actor",
+    "flightFrame": 20,
+    "impactFrame": 30,
+    "flightStrokes": 6,
+    "impactStrokes": 24,
+    "rewindMm": 0.0,
+    "rasterPixels": 846,
+    "pathPixels": 1735
+  },
+  {
+    "name": "格挡",
+    "kind": "Block",
+    "surface": "Actor",
+    "flightFrame": 20,
+    "impactFrame": 30,
+    "flightStrokes": 6,
+    "impactStrokes": 48,
+    "rewindMm": 0.0,
+    "rasterPixels": 1846,
+    "pathPixels": 3470
+  },
+  {
+    "name": "落地",
+    "kind": "Environment",
+    "surface": "Ground",
+    "flightFrame": 13,
+    "impactFrame": 17,
+    "flightStrokes": 6,
+    "impactStrokes": 24,
+    "rewindMm": 0.0,
+    "rasterPixels": 895,
+    "pathPixels": 1139
+  },
+  {
+    "name": "落水",
+    "kind": "Environment",
+    "surface": "Water",
+    "flightFrame": 15,
+    "impactFrame": 21,
+    "flightStrokes": 6,
+    "impactStrokes": 48,
+    "rewindMm": 0.0,
+    "rasterPixels": 2101,
+    "pathPixels": 2914
+  },
+  {
+    "name": "掠过",
+    "kind": "Miss",
+    "surface": "",
+    "flightFrame": 21,
+    "impactFrame": 32,
+    "flightStrokes": 6,
+    "impactStrokes": 0,
+    "rewindMm": 0.0
+  },
+  {
+    "name": "飞行",
+    "rasterPixels": 620,
+    "pathPixels": 735,
+    "frame": 20
+  }
+]

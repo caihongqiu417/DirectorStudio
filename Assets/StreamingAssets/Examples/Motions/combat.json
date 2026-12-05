@@ -1,0 +1,698 @@
+{
+  "moves": [
+    {
+      "role": "strike",
+      "motion": {
+        "asset": "bvh:418e6ea20d0c56693708957b0f4169b8245a2c540bc23f9188539e06349b6fd4",
+        "name": "挥击",
+        "credit": "Kay Lousberg, KayKit Adventurers 1.0 (CC0 1.0). 1H_Melee_Attack_Slice_Horizontal. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47 . Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.",
+        "joints": [
+          {
+            "semantic": "Pelvis",
+            "source": "Pelvis"
+          },
+          {
+            "semantic": "Spine",
+            "source": "Pelvis/Spine"
+          },
+          {
+            "semantic": "Chest",
+            "source": "Pelvis/Spine/Chest"
+          },
+          {
+            "semantic": "Head",
+            "source": "Pelvis/Spine/Chest/Head"
+          },
+          {
+            "semantic": "LeftUpperArm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm"
+          },
+          {
+            "semantic": "LeftForearm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm"
+          },
+          {
+            "semantic": "LeftHand",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm/LeftHand"
+          },
+          {
+            "semantic": "RightUpperArm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm"
+          },
+          {
+            "semantic": "RightForearm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm"
+          },
+          {
+            "semantic": "RightHand",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm/RightHand"
+          },
+          {
+            "semantic": "LeftThigh",
+            "source": "Pelvis/LeftThigh"
+          },
+          {
+            "semantic": "LeftShin",
+            "source": "Pelvis/LeftThigh/LeftShin"
+          },
+          {
+            "semantic": "LeftFoot",
+            "source": "Pelvis/LeftThigh/LeftShin/LeftFoot"
+          },
+          {
+            "semantic": "RightThigh",
+            "source": "Pelvis/RightThigh"
+          },
+          {
+            "semantic": "RightShin",
+            "source": "Pelvis/RightThigh/RightShin"
+          },
+          {
+            "semantic": "RightFoot",
+            "source": "Pelvis/RightThigh/RightShin/RightFoot"
+          }
+        ]
+      }
+    },
+    {
+      "role": "cast",
+      "motion": {
+        "asset": "bvh:5d0a3181d714321d817a2ea1f75f5c933e69af3dc088874341fa66bd2590e8e2",
+        "name": "施放 · 发射",
+        "credit": "Kay Lousberg, KayKit Adventurers 1.0 (CC0 1.0). Spellcast_Shoot. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47 . Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.",
+        "joints": [
+          {
+            "semantic": "Pelvis",
+            "source": "Pelvis"
+          },
+          {
+            "semantic": "Spine",
+            "source": "Pelvis/Spine"
+          },
+          {
+            "semantic": "Chest",
+            "source": "Pelvis/Spine/Chest"
+          },
+          {
+            "semantic": "Head",
+            "source": "Pelvis/Spine/Chest/Head"
+          },
+          {
+            "semantic": "LeftUpperArm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm"
+          },
+          {
+            "semantic": "LeftForearm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm"
+          },
+          {
+            "semantic": "LeftHand",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm/LeftHand"
+          },
+          {
+            "semantic": "RightUpperArm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm"
+          },
+          {
+            "semantic": "RightForearm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm"
+          },
+          {
+            "semantic": "RightHand",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm/RightHand"
+          },
+          {
+            "semantic": "LeftThigh",
+            "source": "Pelvis/LeftThigh"
+          },
+          {
+            "semantic": "LeftShin",
+            "source": "Pelvis/LeftThigh/LeftShin"
+          },
+          {
+            "semantic": "LeftFoot",
+            "source": "Pelvis/LeftThigh/LeftShin/LeftFoot"
+          },
+          {
+            "semantic": "RightThigh",
+            "source": "Pelvis/RightThigh"
+          },
+          {
+            "semantic": "RightShin",
+            "source": "Pelvis/RightThigh/RightShin"
+          },
+          {
+            "semantic": "RightFoot",
+            "source": "Pelvis/RightThigh/RightShin/RightFoot"
+          }
+        ]
+      }
+    },
+    {
+      "role": "block",
+      "motion": {
+        "asset": "bvh:0650bacf603c249dd2a890d4ae370585e410fff696fbe8fba1512146f1356efb",
+        "name": "格挡",
+        "credit": "Kay Lousberg, KayKit Adventurers 1.0 (CC0 1.0). Block. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47 . Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.",
+        "joints": [
+          {
+            "semantic": "Pelvis",
+            "source": "Pelvis"
+          },
+          {
+            "semantic": "Spine",
+            "source": "Pelvis/Spine"
+          },
+          {
+            "semantic": "Chest",
+            "source": "Pelvis/Spine/Chest"
+          },
+          {
+            "semantic": "Head",
+            "source": "Pelvis/Spine/Chest/Head"
+          },
+          {
+            "semantic": "LeftUpperArm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm"
+          },
+          {
+            "semantic": "LeftForearm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm"
+          },
+          {
+            "semantic": "LeftHand",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm/LeftHand"
+          },
+          {
+            "semantic": "RightUpperArm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm"
+          },
+          {
+            "semantic": "RightForearm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm"
+          },
+          {
+            "semantic": "RightHand",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm/RightHand"
+          },
+          {
+            "semantic": "LeftThigh",
+            "source": "Pelvis/LeftThigh"
+          },
+          {
+            "semantic": "LeftShin",
+            "source": "Pelvis/LeftThigh/LeftShin"
+          },
+          {
+            "semantic": "LeftFoot",
+            "source": "Pelvis/LeftThigh/LeftShin/LeftFoot"
+          },
+          {
+            "semantic": "RightThigh",
+            "source": "Pelvis/RightThigh"
+          },
+          {
+            "semantic": "RightShin",
+            "source": "Pelvis/RightThigh/RightShin"
+          },
+          {
+            "semantic": "RightFoot",
+            "source": "Pelvis/RightThigh/RightShin/RightFoot"
+          }
+        ]
+      }
+    },
+    {
+      "role": "blockHit",
+      "motion": {
+        "asset": "bvh:eebdabad9f876cbdc8e913d06bd3d1ca042956f92b8f022de4e2f66bc9104473",
+        "name": "格挡后受力",
+        "credit": "Kay Lousberg, KayKit Adventurers 1.0 (CC0 1.0). Block_Hit. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47 . Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.",
+        "joints": [
+          {
+            "semantic": "Pelvis",
+            "source": "Pelvis"
+          },
+          {
+            "semantic": "Spine",
+            "source": "Pelvis/Spine"
+          },
+          {
+            "semantic": "Chest",
+            "source": "Pelvis/Spine/Chest"
+          },
+          {
+            "semantic": "Head",
+            "source": "Pelvis/Spine/Chest/Head"
+          },
+          {
+            "semantic": "LeftUpperArm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm"
+          },
+          {
+            "semantic": "LeftForearm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm"
+          },
+          {
+            "semantic": "LeftHand",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm/LeftHand"
+          },
+          {
+            "semantic": "RightUpperArm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm"
+          },
+          {
+            "semantic": "RightForearm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm"
+          },
+          {
+            "semantic": "RightHand",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm/RightHand"
+          },
+          {
+            "semantic": "LeftThigh",
+            "source": "Pelvis/LeftThigh"
+          },
+          {
+            "semantic": "LeftShin",
+            "source": "Pelvis/LeftThigh/LeftShin"
+          },
+          {
+            "semantic": "LeftFoot",
+            "source": "Pelvis/LeftThigh/LeftShin/LeftFoot"
+          },
+          {
+            "semantic": "RightThigh",
+            "source": "Pelvis/RightThigh"
+          },
+          {
+            "semantic": "RightShin",
+            "source": "Pelvis/RightThigh/RightShin"
+          },
+          {
+            "semantic": "RightFoot",
+            "source": "Pelvis/RightThigh/RightShin/RightFoot"
+          }
+        ]
+      }
+    },
+    {
+      "role": "dodge",
+      "motion": {
+        "asset": "bvh:54d7d7218c45a0e71266a43c59e8527e7c62b2f0253c5c41728b81687ceb9f69",
+        "name": "侧闪",
+        "credit": "Kay Lousberg, KayKit Adventurers 1.0 (CC0 1.0). Dodge_Left. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47 . Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.",
+        "joints": [
+          {
+            "semantic": "Pelvis",
+            "source": "Pelvis"
+          },
+          {
+            "semantic": "Spine",
+            "source": "Pelvis/Spine"
+          },
+          {
+            "semantic": "Chest",
+            "source": "Pelvis/Spine/Chest"
+          },
+          {
+            "semantic": "Head",
+            "source": "Pelvis/Spine/Chest/Head"
+          },
+          {
+            "semantic": "LeftUpperArm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm"
+          },
+          {
+            "semantic": "LeftForearm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm"
+          },
+          {
+            "semantic": "LeftHand",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm/LeftHand"
+          },
+          {
+            "semantic": "RightUpperArm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm"
+          },
+          {
+            "semantic": "RightForearm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm"
+          },
+          {
+            "semantic": "RightHand",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm/RightHand"
+          },
+          {
+            "semantic": "LeftThigh",
+            "source": "Pelvis/LeftThigh"
+          },
+          {
+            "semantic": "LeftShin",
+            "source": "Pelvis/LeftThigh/LeftShin"
+          },
+          {
+            "semantic": "LeftFoot",
+            "source": "Pelvis/LeftThigh/LeftShin/LeftFoot"
+          },
+          {
+            "semantic": "RightThigh",
+            "source": "Pelvis/RightThigh"
+          },
+          {
+            "semantic": "RightShin",
+            "source": "Pelvis/RightThigh/RightShin"
+          },
+          {
+            "semantic": "RightFoot",
+            "source": "Pelvis/RightThigh/RightShin/RightFoot"
+          }
+        ]
+      }
+    },
+    {
+      "role": "hit",
+      "motion": {
+        "asset": "bvh:50c9853eff3a73c2e05522d81d89d29a12cf3bd9efc2f5bad580ca6bd45f8e80",
+        "name": "受击 · 收肩",
+        "credit": "Kay Lousberg, KayKit Adventurers 1.0 (CC0 1.0). Hit_A. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47 . Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.",
+        "joints": [
+          {
+            "semantic": "Pelvis",
+            "source": "Pelvis"
+          },
+          {
+            "semantic": "Spine",
+            "source": "Pelvis/Spine"
+          },
+          {
+            "semantic": "Chest",
+            "source": "Pelvis/Spine/Chest"
+          },
+          {
+            "semantic": "Head",
+            "source": "Pelvis/Spine/Chest/Head"
+          },
+          {
+            "semantic": "LeftUpperArm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm"
+          },
+          {
+            "semantic": "LeftForearm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm"
+          },
+          {
+            "semantic": "LeftHand",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm/LeftHand"
+          },
+          {
+            "semantic": "RightUpperArm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm"
+          },
+          {
+            "semantic": "RightForearm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm"
+          },
+          {
+            "semantic": "RightHand",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm/RightHand"
+          },
+          {
+            "semantic": "LeftThigh",
+            "source": "Pelvis/LeftThigh"
+          },
+          {
+            "semantic": "LeftShin",
+            "source": "Pelvis/LeftThigh/LeftShin"
+          },
+          {
+            "semantic": "LeftFoot",
+            "source": "Pelvis/LeftThigh/LeftShin/LeftFoot"
+          },
+          {
+            "semantic": "RightThigh",
+            "source": "Pelvis/RightThigh"
+          },
+          {
+            "semantic": "RightShin",
+            "source": "Pelvis/RightThigh/RightShin"
+          },
+          {
+            "semantic": "RightFoot",
+            "source": "Pelvis/RightThigh/RightShin/RightFoot"
+          }
+        ]
+      }
+    },
+    {
+      "role": "hitHeavy",
+      "motion": {
+        "asset": "bvh:2a7de52dd1a6564a3174cad8cef2658837a0e13a8f209295fa176151e22d441f",
+        "name": "受击 · 大幅后仰",
+        "credit": "Kay Lousberg, KayKit Adventurers 1.0 (CC0 1.0). Hit_B. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47 . Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.",
+        "joints": [
+          {
+            "semantic": "Pelvis",
+            "source": "Pelvis"
+          },
+          {
+            "semantic": "Spine",
+            "source": "Pelvis/Spine"
+          },
+          {
+            "semantic": "Chest",
+            "source": "Pelvis/Spine/Chest"
+          },
+          {
+            "semantic": "Head",
+            "source": "Pelvis/Spine/Chest/Head"
+          },
+          {
+            "semantic": "LeftUpperArm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm"
+          },
+          {
+            "semantic": "LeftForearm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm"
+          },
+          {
+            "semantic": "LeftHand",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm/LeftHand"
+          },
+          {
+            "semantic": "RightUpperArm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm"
+          },
+          {
+            "semantic": "RightForearm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm"
+          },
+          {
+            "semantic": "RightHand",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm/RightHand"
+          },
+          {
+            "semantic": "LeftThigh",
+            "source": "Pelvis/LeftThigh"
+          },
+          {
+            "semantic": "LeftShin",
+            "source": "Pelvis/LeftThigh/LeftShin"
+          },
+          {
+            "semantic": "LeftFoot",
+            "source": "Pelvis/LeftThigh/LeftShin/LeftFoot"
+          },
+          {
+            "semantic": "RightThigh",
+            "source": "Pelvis/RightThigh"
+          },
+          {
+            "semantic": "RightShin",
+            "source": "Pelvis/RightThigh/RightShin"
+          },
+          {
+            "semantic": "RightFoot",
+            "source": "Pelvis/RightThigh/RightShin/RightFoot"
+          }
+        ]
+      }
+    },
+    {
+      "role": "counter",
+      "motion": {
+        "asset": "bvh:03f9d19b46bdd405eee8aae2b898bf6651a51bfde4d72e86de8225e0ff47eba1",
+        "name": "反击 · 回身挥动",
+        "credit": "Kay Lousberg, KayKit Adventurers 1.0 (CC0 1.0). 2H_Melee_Attack_Spin. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47 . Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.",
+        "joints": [
+          {
+            "semantic": "Pelvis",
+            "source": "Pelvis"
+          },
+          {
+            "semantic": "Spine",
+            "source": "Pelvis/Spine"
+          },
+          {
+            "semantic": "Chest",
+            "source": "Pelvis/Spine/Chest"
+          },
+          {
+            "semantic": "Head",
+            "source": "Pelvis/Spine/Chest/Head"
+          },
+          {
+            "semantic": "LeftUpperArm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm"
+          },
+          {
+            "semantic": "LeftForearm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm"
+          },
+          {
+            "semantic": "LeftHand",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm/LeftHand"
+          },
+          {
+            "semantic": "RightUpperArm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm"
+          },
+          {
+            "semantic": "RightForearm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm"
+          },
+          {
+            "semantic": "RightHand",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm/RightHand"
+          },
+          {
+            "semantic": "LeftThigh",
+            "source": "Pelvis/LeftThigh"
+          },
+          {
+            "semantic": "LeftShin",
+            "source": "Pelvis/LeftThigh/LeftShin"
+          },
+          {
+            "semantic": "LeftFoot",
+            "source": "Pelvis/LeftThigh/LeftShin/LeftFoot"
+          },
+          {
+            "semantic": "RightThigh",
+            "source": "Pelvis/RightThigh"
+          },
+          {
+            "semantic": "RightShin",
+            "source": "Pelvis/RightThigh/RightShin"
+          },
+          {
+            "semantic": "RightFoot",
+            "source": "Pelvis/RightThigh/RightShin/RightFoot"
+          }
+        ]
+      }
+    },
+    {
+      "role": "chant",
+      "motion": {
+        "asset": "bvh:cbb814bc4d82c8a309fcf247630e9d3826517dbd725e2a353a03b3389191cfb2",
+        "name": "施放 · 蓄力",
+        "credit": "Kay Lousberg, KayKit Adventurers 1.0 (CC0 1.0). Spellcast_Long. https://github.com/KayKit-Game-Assets/KayKit-Character-Pack-Adventures-1.0/tree/672074b73ba276876a19e8816ecdc5241817ab47 . Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.",
+        "joints": [
+          {
+            "semantic": "Pelvis",
+            "source": "Pelvis"
+          },
+          {
+            "semantic": "Spine",
+            "source": "Pelvis/Spine"
+          },
+          {
+            "semantic": "Chest",
+            "source": "Pelvis/Spine/Chest"
+          },
+          {
+            "semantic": "Head",
+            "source": "Pelvis/Spine/Chest/Head"
+          },
+          {
+            "semantic": "LeftUpperArm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm"
+          },
+          {
+            "semantic": "LeftForearm",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm"
+          },
+          {
+            "semantic": "LeftHand",
+            "source": "Pelvis/Spine/Chest/LeftUpperArm/LeftForearm/LeftHand"
+          },
+          {
+            "semantic": "RightUpperArm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm"
+          },
+          {
+            "semantic": "RightForearm",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm"
+          },
+          {
+            "semantic": "RightHand",
+            "source": "Pelvis/Spine/Chest/RightUpperArm/RightForearm/RightHand"
+          },
+          {
+            "semantic": "LeftThigh",
+            "source": "Pelvis/LeftThigh"
+          },
+          {
+            "semantic": "LeftShin",
+            "source": "Pelvis/LeftThigh/LeftShin"
+          },
+          {
+            "semantic": "LeftFoot",
+            "source": "Pelvis/LeftThigh/LeftShin/LeftFoot"
+          },
+          {
+            "semantic": "RightThigh",
+            "source": "Pelvis/RightThigh"
+          },
+          {
+            "semantic": "RightShin",
+            "source": "Pelvis/RightThigh/RightShin"
+          },
+          {
+            "semantic": "RightFoot",
+            "source": "Pelvis/RightThigh/RightShin/RightFoot"
+          }
+        ]
+      }
+    },
+    {
+      "role": "cmuCast",
+      "motion": {
+        "name": "戏剧动作 · 舞台挥舞",
+        "asset": "bvh:40999e80d85823b2a10f0d1175065d86543d22cd115bad759d3c10ddf712c6de",
+        "credit": "CMU Graphics Lab Motion Capture Database, 02_07, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/002/02_07.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      }
+    },
+    {
+      "role": "cmuDodge",
+      "motion": {
+        "name": "躲避 · 真人动捕",
+        "asset": "bvh:ee3c4f559ad2fde91b40b77b076d149c2269e33da4acd6c87bfa03d596f1104a",
+        "credit": "CMU Graphics Lab Motion Capture Database, 76_03, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/076/76_03.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      }
+    }
+  ]
+}

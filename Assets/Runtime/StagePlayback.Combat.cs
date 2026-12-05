@@ -1,0 +1,230 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+public sealed partial class StagePlayback
+{
+    sealed class CombatPath
+    {
+        public CombatResult result;
+        public Vector3[] tips;
+    }
+    sealed partial class ActorView
+    {
+        internal readonly List<ActionCue> combatActions=new List<ActionCue>();
+    }
+    DirectorProject combatProject;
+    readonly Dictionary<CombatCue,CombatPath> combatPaths=new Dictionary<CombatCue,CombatPath>();
+    readonly Dictionary<string,CombatResult> combatNow=new Dictionary<string,CombatResult>();
+    readonly List<CombatCue> combatOrder=new List<CombatCue>();
+    internal void InvalidateCombat()=>combatPaths.Clear();
+    public bool TryGetCombat(string id,out CombatResult state)=>combatNow.TryGetValue(id??"",out state);
+    public bool TryAimCombat(DirectorProject project,CombatCue cue,out Vector3 localOffset)
+    {
+        localOffset=Vector3.zero;
+        var a=project.actors.Find(x=>x.id==cue.attacker);var b=project.actors.Find(x=>x.id==cue.defender);
+        if(a==null || b==null || !actors.TryGetValue(a.id,out var attacker) || !actors.TryGetValue(b.id,out var defender))return false;
+        var hand=attacker.poseRig.Bone(cue.sourceJoint);var body=defender.poseRig.Bone(cue.targetJoint);
+        if(hand==null || body==null)return false;
+        int f=cue.projectile?cue.launch:cue.impact;
+        SampleBody(project,a,attacker,f);ApplyCombatPose(project,a,attacker,f,false);
+        SampleBody(project,b,defender,cue.launch);ApplyCombatPose(project,b,defender,cue.launch,false);
+        var delta=attacker.root.transform.InverseTransformDirection(body.position-hand.position);
+        // 沿用户设定的射程瞄准；瞄准不改变射程或替导演延长近身触碰距离。
+        localOffset=delta.normalized*cue.reach-Vector3.forward*cue.reach;
+        return true;
+    }
+
+    internal static Vector3 FlightPoint(Vector3 origin,Vector3 end,float arcHeight,float t)
+    {
+        t=Mathf.Clamp01(t);
+        return Vector3.Lerp(origin,end,t)+Vector3.up*(4*arcHeight*t*(1-t));
+    }
+    void SetCombatActions(DirectorProject project,CastActor actor,ActorView view,int frame)
+    {
+        var clips=view.combatActions;clips.Clear();
+        if(project.combatCues==null)return;
+        foreach(var cue in project.combatCues){
+            if(frame<cue.start || frame>cue.recover)continue;
+            string clip="";int begin=cue.start;
+            if(cue.attacker==actor.id)clip=cue.sourceClip;
+            else if(cue.defender==actor.id && combatPaths.TryGetValue(cue,out var path) &&
+                    (path.result.kind=="Hit" || path.result.kind=="Block")){
+                begin=path.result.impact;clip=cue.reactionClip;
+            }
+            if(string.IsNullOrEmpty(clip) || frame<begin)continue;
+            float duration=CombatClipDuration(view,clip);
+            if(duration<=0)continue;
+            var timing=actor.id==cue.attacker?cue.attackTiming:cue.reactionTiming;
+            if(timing!=null && timing.enabled){
+                PerformTimedTake(clips,actor,timing,clip,begin,cue.recover,frame,project.fps,duration);
+                continue;
+            }
+            int available=cue.recover-begin+1;
+            if(MotionBvhMedia.IsReference(clip))available=Mathf.Min(available,Mathf.Max(1,Mathf.RoundToInt(duration*project.fps)));
+            if(frame>=begin+available)continue;
+            int fade=Mathf.Min(3,available/2);
+            clips.Add(new ActionCue{clip=clip,start=begin,length=available-fade,blend=fade});
+        }
+    }
+    static bool Left(string joint)=>joint!=null && joint.StartsWith("Left",StringComparison.Ordinal);
+    static void SwingBody(ActorView view,string joint,Vector3 direction,float load,float twist)
+    {
+        float w=Mathf.Abs(load);
+        if(w<.0001f)return;
+        direction=Vector3.ProjectOnPlane(direction,Vector3.up).normalized;
+        if(direction.sqrMagnitude<.5f)return;
+        var rig=view.poseRig;var chest=rig.Bone("Chest")??rig.Bone("Spine");
+        view.terrainFeet.TransferSupport(direction,!Left(joint),w,0,0,default);
+        if(chest!=null)chest.rotation=Quaternion.AngleAxis(twist,Vector3.up)*
+            Quaternion.AngleAxis(9*load,Vector3.Cross(Vector3.up,direction))*chest.rotation;
+    }
+    void ApplyCombatPose(DirectorProject project,CastActor actor,ActorView view,int frame,bool reactions)
+    {
+        if(project.combatCues==null)return;
+        var root=view.root.transform;var rig=view.poseRig;
+        foreach(var cue in project.combatCues){
+            if(frame<cue.start || frame>cue.recover)continue;
+            float strength=Mathf.Clamp01(cue.strength);
+            if(cue.attacker==actor.id && CombatClipDuration(view,cue.sourceClip)<=0){
+                int key=cue.projectile?cue.launch:cue.impact;
+                float prep=CombatPerformance.Progress(cue.attackTiming,Mathf.InverseLerp(cue.start,key,frame));
+                float follow=frame<=key?1:1-Mathf.SmoothStep(0,1,CombatPerformance.Progress(cue.attackTiming,Mathf.InverseLerp(key,cue.recover,frame)));
+                float coil=Mathf.Sin(Mathf.PI*Mathf.Clamp01(prep/.70f));
+                float extend=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.48f,1,prep))*follow;
+                float side=Left(cue.sourceJoint)?-1:1;
+                SwingBody(view,cue.sourceJoint,root.forward,(extend-.5f*coil)*strength,side*(19*coil-15*extend)*strength);
+                if(rig.arms.TryGetValue(side<0?"Left":"Right",out var arm)){
+                    var target=arm.shoulder.position+(root.forward*(.18f+.68f*extend)-root.right*(.22f*side*coil)-Vector3.up*(.30f-.22f*extend))*arm.Reach;
+                    arm.Solve(target,Mathf.Clamp01(coil+extend)*strength,Outside(actor.id,side<0?"Left":"Right"));
+                }
+            }
+            if(cue.defender!=actor.id)continue;
+            if(cue.block){
+                float ready=Mathf.SmoothStep(0,1,CombatPerformance.Progress(cue.reactionTiming,Mathf.InverseLerp(cue.start,cue.launch,frame)));
+                float release=frame<=cue.impact?1:1-Mathf.SmoothStep(0,1,CombatPerformance.Progress(cue.reactionTiming,Mathf.InverseLerp(cue.impact,cue.recover,frame)));
+                string side=Left(cue.guardJoint)?"Left":"Right";
+                if(rig.arms.TryGetValue(side,out var guard)){
+                    var chest=rig.Bone(cue.targetJoint)??guard.shoulder;
+                    guard.Solve(chest.position+root.forward*(guard.Reach*.56f)+Vector3.up*(guard.Reach*.10f),
+                        ready*release,Outside(actor.id,side));
+                }
+            }
+            if(!reactions || !combatPaths.TryGetValue(cue,out var solved) || frame<solved.result.impact)continue;
+            var hit=solved.result;
+            if(hit.kind!="Hit" && hit.kind!="Block" || (hit.kind=="Hit"&&CombatClipDuration(view,cue.reactionClip)>0))continue;
+            var force=-Vector3.ProjectOnPlane(hit.normal,Vector3.up);
+            float reaction=Reaction(cue,hit,frame);
+            SwingBody(view,cue.guardJoint,force,reaction,(Left(cue.guardJoint)?1:-1)*reaction*11);
+        }
+    }
+    static float Reaction(CombatCue cue,CombatResult hit,int frame)
+    {
+        if(frame<hit.impact || frame>cue.recover || (hit.kind!="Hit" && hit.kind!="Block"))return 0;
+        float t=CombatPerformance.Progress(cue.reactionTiming,Mathf.InverseLerp(hit.impact,cue.recover,frame));
+        return Mathf.Clamp01(cue.strength)*(hit.kind=="Block"?.38f:1)*Mathf.SmoothStep(0,1,Mathf.Clamp01((t+.04f)/.22f))*
+            (1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.22f,1,t)));
+    }
+    void EvaluateCombat(DirectorProject project,int frame,Func<string,Transform> props,ContactAnchorResolver anchor)
+    {
+        combatNow.Clear();combatOrder.Clear();
+        if(combatProject!=project){combatPaths.Clear();combatProject=project;}
+        if(project.combatCues==null)return;
+        foreach(var c in project.combatCues)
+            if(c.start<=frame && c.launch>=c.start && c.impact>c.launch && c.recover>=c.impact && c.attacker!=c.defender)combatOrder.Add(c);
+        combatOrder.Sort((a,b)=>a.launch!=b.launch?a.launch.CompareTo(b.launch):string.CompareOrdinal(a.id,b.id));
+        foreach(var c in combatOrder){
+            if(!combatPaths.TryGetValue(c,out var path)){
+                path=SolveCombat(project,c,props,anchor);
+                if(path==null)continue;
+                combatPaths.Add(c,path);
+            }
+            var state=path.result;state.resolved=frame>=state.impact;
+            state.tip=path.tips[Mathf.Clamp(frame-c.launch,0,state.impact-c.launch)];
+            state.reactionWeight=Reaction(c,state,frame);
+            combatNow[c.id]=state;
+        }
+    }
+    CombatPath SolveCombat(DirectorProject project,CombatCue c,Func<string,Transform> props,ContactAnchorResolver anchor)
+    {
+        var a=project.actors.Find(x=>x.id==c.attacker);var b=project.actors.Find(x=>x.id==c.defender);
+        if(a==null || b==null || !actors.TryGetValue(a.id,out var attacker) || !actors.TryGetValue(b.id,out var defender))return null;
+        var hand=attacker.poseRig.Bone(c.sourceJoint);var body=defender.poseRig.Bone(c.targetJoint);
+        if(hand==null || body==null)return null;
+        var guard=defender.poseRig.Bone(c.guardJoint);
+        void Sample(CastActor role,ActorView view,int f){
+            SampleBody(project,role,view,f);
+            ApplyCombatPose(project,role,view,f,true);
+        }
+        Sample(a,attacker,c.launch);
+        var root=attacker.root.transform;
+        Vector3 origin=hand.position,end=origin+root.rotation*(c.aimOffset+Vector3.forward*Mathf.Max(0,c.reach));
+        int duration=c.impact-c.launch;
+        var path=new CombatPath{tips=new Vector3[duration+1]};
+        var state=new CombatResult{kind="Miss",surface="",other="",origin=origin,end=end,point=end,normal=-root.forward,impact=c.impact};
+        Vector3 last=origin,previousChest=Vector3.zero,previousGuard=Vector3.zero;
+        using var obstacles=new CombatProps(this,project,props,anchor);
+        for(int i=0;i<=duration;i++){
+            int f=c.launch+i;float t=i/(float)duration;
+            Vector3 tip;
+            if(c.projectile)tip=FlightPoint(origin,end,c.arcHeight,t);
+            else{
+                Sample(a,attacker,f);
+                tip=hand.position+root.rotation*(c.aimOffset+Vector3.forward*Mathf.Max(0,c.reach))*t;
+            }
+            path.tips[i]=tip;Sample(b,defender,f);
+            float nearest=2;string kind="",surface="",other="";Vector3 normal=Vector3.up;
+            void Register(float distance,string result,string material,string id,Vector3 n){
+                if(distance>=nearest)return;
+                nearest=distance;kind=result;surface=material;other=id;normal=n;
+            }
+            var neck=defender.poseRig.Bone("Neck");
+            float size=neck?Mathf.Clamp(Vector3.Distance(neck.position,defender.root.transform.position)*.11f,.09f,.27f):.16f;
+            // 在角色移动的参照系中扫过这一帧，能捕捉到从弹道一侧跨向另一侧的目标。
+            void CharacterSphere(Vector3 before,Vector3 center,float radius,string result){
+                if(SegmentSphere(last-before,tip-center,Vector3.zero,radius+Mathf.Max(0,c.radius),out float k)){
+                    var n=Vector3.Lerp(last,tip,k)-Vector3.Lerp(before,center,k);
+                    Register(k,result,"Actor",b.id,n.sqrMagnitude>1e-8f?n.normalized:-root.forward);
+                }
+            }
+            if(c.block && guard!=null){
+                CharacterSphere(i==0?guard.position:previousGuard,guard.position,size*.81f,"Block");
+                previousGuard=guard.position;
+            }
+            CharacterSphere(i==0?body.position:previousChest,body.position,size,"Hit");
+            previousChest=body.position;
+            if(obstacles.Sweep(f,last,tip,c.radius,out var obstacle,out var propNormal,out float at))
+                Register(at,"Environment","Prop",obstacle,propNormal);
+            var stage=project.StageAt(f);bool sea=stage.set=="Harbor" || stage.set=="Cabin";
+            float y=sea?-.64f:0;var terrain=StageTerrainGrid.Read(stage);var groundNormal=Vector3.up;
+            if(terrain!=null && terrain.Sample(tip.x,tip.z,out y)){
+                const float h=.04f;
+                if(terrain.Sample(tip.x+h,tip.z,out float right)&&terrain.Sample(tip.x,tip.z+h,out float forward))
+                    groundNormal=new Vector3(y-right,h,y-forward).normalized;
+            }else if(sea && GetComponent<SetDesigner>() is SetDesigner scenery &&
+                scenery.TrySandSurface(stage,tip,out float sand,out var sandNormal) && sand>=y){
+                y=sand;groundNormal=sandNormal;sea=false;
+            }
+            if(tip.y-c.radius<=y){
+                float k=last.y<=y+c.radius?0:Mathf.InverseLerp(last.y,tip.y,y+c.radius);
+                Register(k,"Environment",sea?"Water":"Ground","",groundNormal);
+            }
+            if(nearest<=1){
+                state.kind=kind;state.surface=surface;state.other=other;state.impact=f;
+                path.tips[i]=Vector3.Lerp(last,tip,nearest);state.normal=normal;
+                state.point=path.tips[i]-normal*c.radius;break;
+            }
+            last=tip;state.point=tip;
+        }
+        path.result=state;return path;
+    }
+    static bool SegmentSphere(Vector3 start,Vector3 end,Vector3 center,float radius,out float t)
+    {
+        var delta=end-start;var from=start-center;
+        float c=from.sqrMagnitude-radius*radius;t=0;
+        if(c<=0)return true;
+        float a=delta.sqrMagnitude,b=Vector3.Dot(from,delta),disc=b*b-a*c;
+        if(a<1e-10f||b>=0||disc<0)return false;
+        t=(-b-Mathf.Sqrt(disc))/a;return t>=0 && t<=1;
+    }
+}

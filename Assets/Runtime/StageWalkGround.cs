@@ -1,0 +1,175 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/* 同一帧的路点、步态预测和双脚都在这里查询演员脚下的面。路点 Y 始终是导演给的离地高度。 */
+internal readonly struct StageWalkGround
+{
+    readonly StageSettings stage;
+    readonly StageTerrainGrid terrain;
+    readonly SetDesigner scenery;
+    readonly int frame;
+    internal StageWalkGround(StageSettings stage,SetDesigner scenery,int frame)
+    {
+        this.stage=stage;terrain=StageTerrainGrid.Read(stage);this.scenery=scenery;this.frame=frame;
+    }
+    internal bool HasModules=>scenery!=null && scenery.HasWalkSurfaces;
+    internal bool Active=>terrain!=null || HasModules;
+    internal bool TerrainSample(float x,float z,out float y)
+    {
+        y=0;return terrain!=null && terrain.Sample(x,z,out y);
+    }
+    internal bool Sample(float x,float z,out float y,out Vector3 moduleNormal)
+    {
+        y=0;moduleNormal=Vector3.zero;
+        bool found=terrain!=null?terrain.Sample(x,z,out y):stage!=null && !StageTerrainGrid.IsLand(stage);
+        if(scenery!=null && scenery.HasWalkSurfaces &&
+                scenery.ModuleHeight(stage,frame,x,z,out float height,out var normal) && (!found || height>=y)){
+            y=height;moduleNormal=normal;return true;
+        }
+        return found;
+    }
+    // 鞋底覆盖板缝时，旁边的真实踏面仍能支撑整只脚。宽洞内没有命中时继续取下层。
+    internal bool Support(float x,float z,float radius,out float y,out Vector3 normal)
+    {
+        bool found=Sample(x,z,out y,out normal);
+        if(scenery==null || !scenery.HasWalkSurfaces)return found;
+        float highest=y;var hitNormal=normal;var provider=scenery;var land=stage;int f=frame;
+        void Edge(float dx,float dz){
+            if(!provider.ModuleHeight(land,f,x+dx,z+dz,out float h,out var n))return;
+            // 把边缘踏面的斜率换回脚掌中央，避免在整块斜面上因为采样宽度而悬空。
+            if(n.y>.01f)h+=(n.x*dx+n.z*dz)/n.y;
+            if(!found || h>highest){highest=h;hitNormal=n;found=true;}
+        }
+        Edge(radius,0);Edge(-radius,0);Edge(0,radius);Edge(0,-radius);
+        y=highest;normal=hitNormal;return found;
+    }
+    internal float RootHeight(CastActor actor,int fps,Vector3 position,float radius,out bool onModule)
+    {
+        onModule=false;
+        if(!actor.terrainFollow || !Active || !Support(position.x,position.z,radius,out float center,out var normal))return 0;
+        onModule=normal!=Vector3.zero;
+        if(scenery==null || !scenery.HasWalkSurfaces || actor.path.Count==0)return center;
+
+        // 穿过台阶边缘时，演员的走位根约用六分之一秒上升；鞋底继续读取它此刻实际踩到的面。
+        // 都在当前时刻的模型上量，演员站在升降台时仍会随平台立即升降。
+        int span=Mathf.Max(1,Mathf.RoundToInt(fps/12f));
+        float sum=center,forwardSum=center;int samples=1,forwardCount=1;
+        for(int offset=-span;offset<=span*2;offset++){
+            if(offset==0)continue;
+            StagePlayback.Route(actor,Mathf.Max(0,frame+offset),out var neighbor,out _);
+            float y=center;
+            if(neighbor.x!=position.x || neighbor.z!=position.z){
+                if(!Support(neighbor.x,neighbor.z,radius,out y,out var neighborNormal))continue;
+                onModule|=neighborNormal!=Vector3.zero;
+            }
+            if(offset<=span){sum+=y;samples++;}
+            if(offset>0){forwardSum+=y;forwardCount++;}
+        }
+        // 下阶先屈膝，把重心送低，再让支撑脚离开上一级踏面。
+        return onModule?Mathf.Min(sum/samples,forwardSum/forwardCount):center;
+    }
+}
+
+public sealed partial class DirectorApp
+{
+    internal bool WalkSurfaceHit(Ray ray,out Vector3 point)=>scenery.WalkSurfaceHit(Project.StageAt(Frame),Frame,ray,out point);
+}
+
+public sealed partial class SetDesigner
+{
+    readonly List<PropInstance> walkingProps=new List<PropInstance>();
+    internal bool HasWalkSurfaces=>walkingProps.Count>0;
+
+    sealed class WalkSurface
+    {
+        sealed class Part
+        {
+            internal PropMeshSurface mesh;
+            internal Bounds localBounds,bounds;
+            internal Matrix4x4 relative,local;
+        }
+        readonly List<Part> parts=new List<Part>();
+        Matrix4x4 previous;
+        bool initialized,fixedInWorld;
+        StageSettings sampledStage;int sampledFrame;
+        internal void Prepare(StageProp prop)
+        {
+            sampledStage=null;
+            fixedInWorld=!prop.terrainFollow && (prop.motion==null || prop.motion.Count==0) && (prop.physics==null || !prop.physics.enabled);
+            if(fixedInWorld)SetPose(Matrix4x4.TRS(prop.position,Quaternion.Euler(prop.rotation),prop.scale));
+        }
+        internal WalkSurface(Transform root)
+        {
+            foreach(var f in root.GetComponentsInChildren<MeshFilter>()){
+                var mesh=f.sharedMesh;var r=f.GetComponent<MeshRenderer>();
+                if(mesh==null || !mesh.isReadable || r==null || !r.enabled)continue;
+                parts.Add(new Part{mesh=PropMeshSurface.Read(mesh),localBounds=mesh.bounds,
+                    relative=root.worldToLocalMatrix*f.transform.localToWorldMatrix});
+            }
+        }
+        void SetPose(Matrix4x4 world)
+        {
+            if(initialized && previous.Equals(world))return;
+            previous=world;initialized=true;
+            foreach(var part in parts){
+                var m=world*part.relative;part.local=m.inverse;
+                Vector3 e=part.localBounds.extents;
+                // 只用世界包围盒剔除射线。台阶、斜坡和木板间的空隙由真实三角面决定。
+                var extents=new Vector3(
+                    Mathf.Abs(m.m00)*e.x+Mathf.Abs(m.m01)*e.y+Mathf.Abs(m.m02)*e.z,
+                    Mathf.Abs(m.m10)*e.x+Mathf.Abs(m.m11)*e.y+Mathf.Abs(m.m12)*e.z,
+                    Mathf.Abs(m.m20)*e.x+Mathf.Abs(m.m21)*e.y+Mathf.Abs(m.m22)*e.z);
+                part.bounds=new Bounds(m.MultiplyPoint3x4(part.localBounds.center),extents*2);
+            }
+        }
+        void UpdatePose(StageProp prop,StageSettings stage,int frame)
+        {
+            if(fixedInWorld || (sampledStage==stage && sampledFrame==frame))return;
+            sampledFrame=frame;sampledStage=stage;
+            PropAnimation.Sample(prop,frame,out var p,out var r,out var scale);
+            if(PropPhysics.TryPose(prop,frame,out var baked)){
+                p=baked.position;r=baked.rotation;
+                if(prop.bake.fixedScale)scale=prop.bake.startScale;
+            }else StageTerrainGrid.Ground(stage,prop.terrainFollow,ref p);
+            SetPose(Matrix4x4.TRS(p,r,scale));
+        }
+        internal void RayHit(StageProp prop,StageSettings stage,int frame,Ray ray,ref float distance)
+        {
+            UpdatePose(prop,stage,frame);
+            foreach(var part in parts){
+                if(!part.bounds.IntersectRay(ray,out float near) || near>distance)continue;
+                float t=part.mesh.Hit(part.local.MultiplyPoint3x4(ray.origin),part.local.MultiplyVector(ray.direction*distance));
+                if(t<=1)distance*=t;
+            }
+        }
+        internal void Sample(StageProp prop,StageSettings stage,int frame,float x,float z,ref float top,ref Vector3 normal)
+        {
+            UpdatePose(prop,stage,frame);
+            foreach(var part in parts){
+                var lo=part.bounds.min;var hi=part.bounds.max;
+                if(x<lo.x || x>hi.x || z<lo.z || z>hi.z || hi.y<top)continue;
+                // 从网格上方一毫米向下穿过网格，确保零厚度的地板也有有效射线长度。
+                var start=new Vector3(x,hi.y+.001f,z);var down=Vector3.down*(hi.y-lo.y+.002f);
+                float t=part.mesh.Hit(part.local.MultiplyPoint3x4(start),part.local.MultiplyVector(down),out var localNormal);
+                if(t>1)continue;
+                float height=start.y+down.y*t;if(height<=top)continue;
+                top=height;normal=part.local.transpose.MultiplyVector(localNormal).normalized;
+                if(normal.y<0)normal=-normal;
+            }
+        }
+    }
+
+    internal bool WalkSurfaceHit(StageSettings stage,int frame,Ray ray,out Vector3 point)
+    {
+        float nearest=500;
+        foreach(var item in walkingProps)item.walk.RayHit(item.descriptor,stage,frame,ray,ref nearest);
+        point=ray.GetPoint(nearest);return nearest<500;
+    }
+
+    internal bool ModuleHeight(StageSettings stage,int frame,float x,float z,out float height,out Vector3 normal)
+    {
+        height=float.NegativeInfinity;normal=Vector3.zero;
+        foreach(var item in walkingProps)item.walk.Sample(item.descriptor,stage,frame,x,z,ref height,ref normal);
+        return !float.IsNegativeInfinity(height);
+    }
+}

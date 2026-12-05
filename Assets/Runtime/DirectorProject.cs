@@ -37,12 +37,22 @@ public class DirectorProject
     public List<StageProp> props = new List<StageProp>();
     public List<HandContactKey> contacts = new List<HandContactKey>();
     public List<PropHandoff> handoffs = new List<PropHandoff>();
+    public List<CombatCue> combatCues=new List<CombatCue>();
 
     internal DirectorProject PreviewWithCamera(FilmShot source,FilmShot trial)
     {
         var copy=(DirectorProject)MemberwiseClone();
         copy.shots=new List<FilmShot>(shots);
         if(source==null)copy.shots.Add(trial);else copy.shots[copy.shots.IndexOf(source)]=trial;
+        return copy;
+    }
+
+    internal DirectorProject PreviewWithHandoff(PropHandoff trial)
+    {
+        var copy=(DirectorProject)MemberwiseClone();
+        copy.handoffs=handoffs==null?new List<PropHandoff>():new List<PropHandoff>(handoffs);
+        copy.handoffs.Add(trial);
+        copy.duration=Math.Max(duration,trial.frame+trial.release+1);
         return copy;
     }
 
@@ -125,6 +135,8 @@ public class ActionCue
     public int start, length = 48, blend = 6;
     public string clip = "Idle";
     public float speed = 1, sourceSeconds;
+    // 同期动捕按导演给的站位起演。这个水平校正角把捕捉棚的朝向转到角色的正面。
+    public float sourceYawDegrees;
     public bool trimSourceEnd;
     public float sourceEndSeconds;
     public bool upperBody;
@@ -198,7 +210,7 @@ public class StageProp
 {
     public string id = "", asset = "Crate", name = "道具";
     public Vector3 position, rotation, scale = Vector3.one;
-    public bool terrainFollow;
+    public bool terrainFollow,walkSurface;
     public List<PropFinish> finishes=new List<PropFinish>();
     public List<PropSocket> sockets=new List<PropSocket>();
     public List<PropTransformKey> motion=new List<PropTransformKey>();

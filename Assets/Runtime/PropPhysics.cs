@@ -10,7 +10,7 @@ using UnityEngine;
     public bool enabled,sphere;
     public int start,end;
     public float mass=1,groundY,actorRadius=.3f,actorHeight=1.7f;
-    public Vector3 velocity;
+    public Vector3 velocity,angularVelocity; // 世界空间，米/秒及弧度/秒。
     public ImpactSparkSettings sparks;
 }
 [Serializable] public struct PropBodyPose { public Vector3 position;public Quaternion rotation; }
@@ -81,6 +81,7 @@ public static class PropPhysics
             w.Write("physx-bake-v2-motion-terrain");w.Write(doc.fps);w.Write(Math.Min(cfg.end,doc.duration-1));
             w.Write(p.id);w.Write(cfg.start);w.Write(cfg.end);w.Write(cfg.mass);w.Write(cfg.groundY);
             w.Write(cfg.sphere);w.Write(cfg.actorHeight);w.Write(cfg.actorRadius);V(cfg.velocity);V(Physics.gravity);
+            if(cfg.angularVelocity!=Vector3.zero)V(cfg.angularVelocity);
             void Terrain(StageSettings stage){bool has=StageTerrainGrid.IsLand(stage)&&stage.terrain!=null;w.Write(has);
                 if(has)w.Write(JsonUtility.ToJson(stage.terrain));}
             Terrain(doc.StageAt(cfg.start));

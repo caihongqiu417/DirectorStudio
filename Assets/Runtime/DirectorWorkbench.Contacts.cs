@@ -66,12 +66,7 @@ public sealed partial class DirectorWorkbench
     void TransferInspector(DirectorDeskColumn c,CastActor giver)
     {
         var others=P.actors.Where(a=>a.id!=giver.id).ToArray();
-        if(B(c.Row(28),"＋ 在当前帧交接道具",false,true)){
-            if(P.props.Count==0 || others.Length==0){Remember("交接需要第二位演员和一个独立道具。");return;}
-            var q=new PropHandoff{id=DirectorProject.Id(),giver=giver.id,receiver=others[0].id,frame=Frame,
-                prop=(P.props.FirstOrDefault(x=>x.asset=="Letter" || x.asset=="Book")??P.props[0]).id};
-            Commit("已添加道具交接",()=>{if(P.handoffs==null)P.handoffs=new List<PropHandoff>();P.handoffs.Add(q);});m_TransferId=q.id;
-        }
+        if(B(c.Row(28),"＋ 从当前帧开始递物",false,true))OpenHandoffDraft(null,giver);
         if(P.handoffs==null)return;
         foreach(var q in P.handoffs.Where(x=>x.giver==giver.id)){
             if(B(c.Row(25),q.frame+" f　"+ContactPropName(q.prop)+" → "+ContactActorName(q.receiver),m_TransferId==q.id)){
@@ -82,6 +77,10 @@ public sealed partial class DirectorWorkbench
         Choose(c,"给出手",transfer.giverHand,HandSides,HandTitle,x=>Commit("修改给出手",()=>transfer.giverHand=x));
         Choose(c,"接收演员",transfer.receiver,others.Select(x=>x.id).ToArray(),ContactActorName,x=>Commit("修改接收演员",()=>transfer.receiver=x));
         Choose(c,"接收手",transfer.receiverHand,HandSides,HandTitle,x=>Commit("修改接收手",()=>transfer.receiverHand=x));
+        if(B(c.Row(26),"允许接收者补步",transfer.stepToReach))Commit("更改交接步法",()=>transfer.stepToReach=!transfer.stepToReach);
+        if(B(c.Row(26),"这次让交接落空",transfer.missOnPurpose))Commit("更改交接结果",()=>transfer.missOnPurpose=!transfer.missOnPurpose);
+        Num(c.Row(44),"xBody","身体参与权重（0–1）",transfer.bodyWeight);
+        Apply(c,"应用身体参与权重",()=>transfer.bodyWeight=F("xBody",transfer.bodyWeight,0,1));
         TransferPointInspector(c,transfer);
         TransferGripInspector(c,transfer);
         var r=c.Row(44);Int(Part(r,0,3),"xStart","开始持有帧",transfer.carryStart);Int(Part(r,1,3),"xFrame","交接帧",transfer.frame);Int(Part(r,2,3),"xEnd","结束帧（-1 到片尾）",transfer.carryEnd);
@@ -96,6 +95,7 @@ public sealed partial class DirectorWorkbench
             if(transfer.separateGrips)transfer.receiverGripLocal=ReadVector("xReceiveGrip",transfer.receiverGripLocal);
             transfer.tolerance=F("xGap",transfer.tolerance*100,.1f,10f)*.01f;ReadTransferGripWeights(transfer);});
         ContactStatus(c,transfer.id,true);
+        RetakeInspector(c,giver,null,null,transfer);
         if(B(c.Row(25),"删除此次交接"))Commit("已删除道具交接",()=>P.handoffs.Remove(transfer));
     }
     void TransferPointInspector(DirectorDeskColumn c,PropHandoff cue)

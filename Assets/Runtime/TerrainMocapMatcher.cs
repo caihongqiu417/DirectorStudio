@@ -37,12 +37,13 @@ internal sealed class TerrainMocapMatcher
     readonly List<Take> takes=new List<Take>();
     readonly List<Pick> history=new List<Pick>();
     DirectorProject project;
+    SetDesigner scenery;
     bool indexed;
     Pick active;
 
-    internal void Prepare(DirectorProject doc)
+    internal void Prepare(DirectorProject doc,SetDesigner scenery)
     {
-        project=doc;takes.Clear();history.Clear();indexed=false;active=default;
+        project=doc;this.scenery=scenery;takes.Clear();history.Clear();indexed=false;active=default;
     }
 
     internal void InvalidateRoute()=>history.Clear();
@@ -73,7 +74,7 @@ internal sealed class TerrainMocapMatcher
         take.samples=data;return take;
     }
 
-    internal bool Select(CastActor actor,ActorMotionRetarget retarget,int frame,int fps,out MotionMatchState state)
+    internal bool Select(CastActor actor,ActorMotionRetarget retarget,int frame,int fps,float footRadius,out MotionMatchState state)
     {
         if(!indexed){
             foreach(var motion in project.importedMotions){
@@ -86,7 +87,7 @@ internal sealed class TerrainMocapMatcher
         state=default;
         if(takes.Count==0)return false;
         frame=Math.Max(0,frame);
-        while(history.Count<=frame)history.Add(Choose(actor,history.Count,fps));
+        while(history.Count<=frame)history.Add(Choose(actor,history.Count,fps,footRadius));
         active=history[frame];if(active.take==null)return false;
         var sample=active.take.samples[active.take.Index(active.time)];
         state=new MotionMatchState{clip=active.take.name,sourceFrame=Mathf.RoundToInt(active.time/active.take.binding.FrameTime),
@@ -94,7 +95,7 @@ internal sealed class TerrainMocapMatcher
         return true;
     }
 
-    Pick Choose(CastActor actor,int frame,int fps)
+    Pick Choose(CastActor actor,int frame,int fps,float footRadius)
     {
         var prior=frame>0?history[frame-1]:default;
         float dt=1f/fps;
@@ -113,11 +114,23 @@ internal sealed class TerrainMocapMatcher
 
         float rise=future.y-p.y;
         float crossSlope=0;
-        var grid=actor.terrainFollow?StageTerrainGrid.Read(project.StageAt(frame)):null;
-        if(grid!=null && grid.Sample(p.x,p.z,out var y) && grid.Sample(future.x,future.z,out var y2)){
+        var grid=new StageWalkGround(project.StageAt(frame),scenery,frame);
+        var futureGround=new StageWalkGround(project.StageAt(frame+ahead),scenery,frame+ahead);
+        if(actor.terrainFollow && grid.Active && grid.Support(p.x,p.z,footRadius,out var y,out var currentNormal) && futureGround.Support(future.x,future.z,footRadius,out var y2,out _)){
             rise+=y2-y;
+            if(grid.HasModules && frame>0){
+                // 髋已越过台阶时，后脚还在上一层。继续选择阶梯步态，直到这半步也走完。
+                int behind=Mathf.Max(0,frame-ahead);
+                StagePlayback.Route(actor,behind,out var previous,out _);
+                var pastGround=new StageWalkGround(project.StageAt(behind),scenery,behind);
+                if(pastGround.Support(previous.x,previous.z,footRadius,out var past,out var pastNormal) &&
+                        (currentNormal!=Vector3.zero || pastNormal!=Vector3.zero)){
+                    float lastRise=p.y-previous.y+y-past;
+                    if(Mathf.Abs(lastRise)>Mathf.Abs(rise))rise=lastRise;
+                }
+            }
             var side=Vector3.Cross(Vector3.up,(future-p).normalized)*.14f;
-            if(grid.Sample(p.x+side.x,p.z+side.z,out float l) && grid.Sample(p.x-side.x,p.z-side.z,out float r)) crossSlope=Mathf.Abs(l-r);
+            if(grid.Support(p.x+side.x,p.z+side.z,footRadius,out float l,out _) && grid.Support(p.x-side.x,p.z-side.z,footRadius,out float r,out _)) crossSlope=Mathf.Abs(l-r);
         }
         float travel=Vector3.ProjectOnPlane(future-p,Vector3.up).magnitude;
         float grade=Mathf.Abs(rise)/Mathf.Max(.12f,travel);

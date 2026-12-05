@@ -15,6 +15,7 @@ public sealed partial class StagePlayback : MonoBehaviour
     readonly Dictionary<string, Vector3> gazeTargets = new Dictionary<string, Vector3>();
     static readonly string[] FaceControls = { "smile", "brow", "blink", "mouth" };
     bool loaded;
+    SetDesigner groundSet;
 
     void Awake() { EnsureReady(); }
     void EnsureReady()
@@ -125,6 +126,8 @@ public sealed partial class StagePlayback : MonoBehaviour
     }
     public void Prepare(DirectorProject project)
     {
+        combatPaths.Clear();
+        groundSet=GetComponent<SetDesigner>();
         EnsureReady();
         var retained = new HashSet<string>();
         // 所有作者事务与载入都经过 Prepare。动作、路点或项目变化后重建受影响演员的模拟历史。
@@ -156,7 +159,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         foreach (string id in new List<string>(actors.Keys))
             if (!retained.Contains(id)) { actors[id].Dispose(); actors.Remove(id); }
         foreach(var view in actors.Values){
-            view.retarget.Prepare(project);view.terrainMocap.Prepare(project);
+            view.retarget.Prepare(project);view.terrainMocap.Prepare(project,groundSet);
         }
     }
     public void Evaluate(DirectorProject project, int frame)
@@ -165,7 +168,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         ApplyGazeDirections(project,frame,null);
         ApplyJointShapes(project);
     }
-    void EvaluateBodyAndFace(DirectorProject project,int frame)
+    void EvaluateBodyAndFace(DirectorProject project,int frame,bool performHandoffs=false)
     {
         EnsureReady();
         gazeTargets.Clear();
@@ -179,6 +182,8 @@ public sealed partial class StagePlayback : MonoBehaviour
             if(actor.secondary!=null && actor.secondary.Count>0)
                 view.Secondary.Ensure(project,actor,frame,f=>SampleBody(project,actor,view,f));
             SampleBody(project,actor,view,frame);
+            if(performHandoffs)ApplyActiveExchangeBodies(project,actor,view,frame);
+            if(performHandoffs)ApplyCombatPose(project,actor,view,frame,true);
             gazeTargets[actor.id]=view.AimPoint;
         }
         // 在转头前保存对手眼睛与当前镜位，互看时两个演员都读取同一帧的身体姿态。
@@ -189,15 +194,28 @@ public sealed partial class StagePlayback : MonoBehaviour
                 ApplyFace(actor, view, frame);view.ApplyCapture(actor.faceCurves,frame);ApplyLips(project,actor,view,frame);view.secondary?.Apply(frame);
             }
     }
-    static void SampleBody(DirectorProject project,CastActor actor,ActorView view,int frame)
+    void SampleBody(DirectorProject project,CastActor actor,ActorView view,int frame)
     {
+        SetCombatActions(project,actor,view,frame);
         Route(actor,frame,out var pos,out float yaw);
-        var land=project.StageAt(frame);StageTerrainGrid.Ground(land,actor.terrainFollow,ref pos);
+        var ground=new StageWalkGround(project.StageAt(frame),groundSet,frame);
+        float support=ground.RootHeight(actor,project.fps,pos,view.terrainFeet.FootSupportRadius,out bool onModule);pos.y+=support;
         view.root.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));
         Route(actor,frame+1,out var next,out _);
-        StageTerrainGrid.Ground(land,actor.terrainFollow,ref next);
+        // 平台升降时，演员仍按路点的水平速度选择待机或走跑。
+        if(actor.terrainFollow)next.y=pos.y;
         view.Sample(actor,frame,project.fps,Vector3.Distance(pos,next)*project.fps);
-        if(actor.terrainFollow && !actor.keepSourceFeet)view.terrainFeet.Apply(StageTerrainGrid.Read(land));
+        if(actor.terrainFollow && !actor.keepSourceFeet){
+            Vector3 stride=Vector3.zero;
+            if(ground.HasModules && actor.path.Count>0){
+                // 用走位轨上约四分之一秒的水平行距估计一步范围。静止演员只使用脚掌下方的接触面。
+                int span=Mathf.Max(1,Mathf.RoundToInt(project.fps*.125f));
+                Route(actor,Mathf.Max(0,frame-span),out var behind,out _);Route(actor,frame+span,out var ahead,out _);
+                stride=Vector3.ProjectOnPlane(ahead-behind,Vector3.up);
+                stride=Vector3.ClampMagnitude(stride,view.terrainFeet.FootSupportRadius*14);
+            }
+            view.terrainFeet.Apply(ground,support,onModule,stride);
+        }
     }
     internal static void Route(CastActor actor, int frame, out Vector3 pos, out float yaw)
     {

@@ -237,8 +237,24 @@ internal sealed class ActorMotionRetarget
             var alignment=Quaternion.LookRotation(restForward)*Quaternion.Inverse(facing);
             Blend(time,weight,ActionRegion.FullBody,alignment,floorRise);
         }
-        internal void Blend(float seconds,float weight,ActionRegion region)
-            =>Blend(seconds,weight,region,Quaternion.identity,0);
+        internal void Blend(float seconds,float weight,ActionRegion region,float sourceYawDegrees=0)
+            =>Blend(seconds,weight,region,Quaternion.AngleAxis(sourceYawDegrees,Vector3.up),0);
+
+        internal Vector3[] CaptureTravel(float start,int frames,int fps,out float sourceYawDegrees)
+        {
+            var positions=new Vector3[source.Names.Length];
+            MeasureGait(start,positions,out var origin,out _,out _,out var facing);
+            sourceYawDegrees=Vector3.SignedAngle(facing*Vector3.forward,
+                Vector3.ProjectOnPlane(sourceBody*Vector3.forward,Vector3.up),Vector3.up);
+            var toLocal=Quaternion.Inverse(facing);
+            var travel=new Vector3[frames];
+            for(int frame=1;frame<frames;frame++){
+                MeasureGait(start+frame/(float)fps,positions,out var root,out _,out _,out _);
+                // 地表高度仍由走位轨决定，竖直起伏已经写入重定向后的骨盆。
+                travel[frame]=toLocal*Vector3.ProjectOnPlane(root-origin,Vector3.up);
+            }
+            return travel;
+        }
         void Blend(float seconds,float weight,ActionRegion region,Quaternion heading,float floorRise)
         {
             source.Sample(seconds,local,translations);BuildWorld();

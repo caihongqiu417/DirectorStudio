@@ -43,6 +43,8 @@ public sealed partial class DirectorWorkbench
             }
         }
         if(points.Length==0)Small(c,"在道具属性的「表面接点」中先选一个网格表面位置。");
+        Choose(c,"给方掌面",q.giverPalmSocket??"",ids,id=>id==""?"沿用握点":Title(id),v=>Commit("选择给方掌面",()=>q.giverPalmSocket=v));
+        Choose(c,"收方掌面",q.receiverPalmSocket??"",ids,id=>id==""?"沿用握点":Title(id),v=>Commit("选择收方掌面",()=>q.receiverPalmSocket=v));
         Slot(true,0,q.giverThumbSocket,v=>q.giverThumbSocket=v);Slot(true,1,q.giverIndexSocket,v=>q.giverIndexSocket=v);
         Slot(false,0,q.receiverThumbSocket,v=>q.receiverThumbSocket=v);Slot(false,1,q.receiverIndexSocket,v=>q.receiverIndexSocket=v);
     }

@@ -208,7 +208,9 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     public void PreviewDrag()
     {
-        if (beforeGesture != null){scenery.InvalidateCloth();Stage.InvalidateWalkingRoutes();Evaluate();}
+        if (beforeGesture == null)return;
+        scenery.InvalidateCloth();Stage.InvalidateWalkingRoutes();Stage.InvalidateCombat();
+        Evaluate();
     }
 
     public void EndDrag()
@@ -243,6 +245,7 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     private void Restore(string snapshot)
     {
+        EndCombatRehearsal();
         CancelCloth();
         CancelModelImport();
         Project=JsonUtility.FromJson<DirectorProject>(snapshot);
@@ -253,6 +256,7 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     private void SetProject(DirectorProject project,string path)
     {
+        EndCombatRehearsal();
         CancelBvh();MotionBvhMedia.Retain(project);
         CancelCloth();
         StopPlayback();
@@ -280,7 +284,7 @@ public sealed partial class DirectorApp : MonoBehaviour
         ProjectFiles.Save(Project,file,ProjectPath);
     }
 
-    private void StopPlayback() { Playing=false; audioPlayer?.Stop(); }
+    private void StopPlayback() { Playing=false;combatPlayEnd=-1; audioPlayer?.Stop(); }
     public void TogglePlay()
     {
         if (Exporting) return;
@@ -310,6 +314,7 @@ public sealed partial class DirectorApp : MonoBehaviour
         EvaluateFinishes(doc);
         PropPhysics.Apply(doc,frame,scenery);
         Stage.Evaluate(doc,frame,scenery.PropTransform,scenery.TryGetContactAnchor);
+        scenery.ApplyCombatEffects(doc,Stage,frame);
         scenery.ApplyCloth(doc,frame);
         studioLighting.Evaluate(doc,frame);
         filmStyle.SelectLook(doc.LookAt(frame));
@@ -330,7 +335,8 @@ public sealed partial class DirectorApp : MonoBehaviour
         }
         if (!Playing) return;
         int next=(int)((Time.realtimeSinceStartupAsDouble-playStart)*Project.fps);
-        if (next>=Project.duration) { StopPlayback(); next=Project.duration-1; }
+        int last=combatPlayEnd>=0?Math.Min(combatPlayEnd,Project.duration-1):Project.duration-1;
+        if (next>=last) { StopPlayback(); next=last; }
         if (next==Frame) return;
         Frame=next; Evaluate();
     }
@@ -405,6 +411,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     }
     private void OnApplicationQuit()
     {
+        EndCombatRehearsal();
         StopPackage();
         CancelBvh();
         CancelCloth();

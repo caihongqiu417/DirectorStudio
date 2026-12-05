@@ -1,0 +1,110 @@
+{
+  "name": "Sintel \u00b7 \u65c5\u884c\u88c5",
+  "asset": "castglb:87b119831269f3e841832ae37358843955160050810b9070b71aa0ab429a33ea",
+  "sourceName": "sintel.blend",
+  "yaw": 0,
+  "scale": 1,
+  "idle": "Standing",
+  "walk": "Standing",
+  "run": "Standing",
+  "joints": [
+    {
+      "semantic": "Pelvis",
+      "source": "Sintel/DEF-spine.01"
+    },
+    {
+      "semantic": "Spine",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02"
+    },
+    {
+      "semantic": "Chest",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04"
+    },
+    {
+      "semantic": "Neck",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-neck.01"
+    },
+    {
+      "semantic": "Head",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-neck.01/DEF-neck.02/DEF-neck.03"
+    },
+    {
+      "semantic": "LeftEye",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-neck.01/DEF-neck.02/DEF-neck.03/DEF-eye.L"
+    },
+    {
+      "semantic": "LeftShoulder",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.L"
+    },
+    {
+      "semantic": "LeftUpperArm",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.L/DEF-upper_arm.L.01"
+    },
+    {
+      "semantic": "LeftForearm",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.L/DEF-upper_arm.L.01/DEF-upper_arm.L.02/DEF-forearm.L.01"
+    },
+    {
+      "semantic": "LeftHand",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.L/DEF-upper_arm.L.01/DEF-upper_arm.L.02/DEF-forearm.L.01/DEF-forearm.L.02/DEF-hand.L"
+    },
+    {
+      "semantic": "LeftThigh",
+      "source": "Sintel/DEF-spine.01/DEF-thigh.L.01"
+    },
+    {
+      "semantic": "LeftShin",
+      "source": "Sintel/DEF-spine.01/DEF-thigh.L.01/DEF-thigh.L.02/DEF-shin.L.01"
+    },
+    {
+      "semantic": "LeftFoot",
+      "source": "Sintel/DEF-spine.01/DEF-thigh.L.01/DEF-thigh.L.02/DEF-shin.L.01/DEF-shin.L.02/DEF-foot.L"
+    },
+    {
+      "semantic": "RightEye",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-neck.01/DEF-neck.02/DEF-neck.03/DEF-eye.R"
+    },
+    {
+      "semantic": "RightShoulder",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.R"
+    },
+    {
+      "semantic": "RightUpperArm",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.R/DEF-upper_arm.R.01"
+    },
+    {
+      "semantic": "RightForearm",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.R/DEF-upper_arm.R.01/DEF-upper_arm.R.02/DEF-forearm.R.01"
+    },
+    {
+      "semantic": "RightHand",
+      "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.R/DEF-upper_arm.R.01/DEF-upper_arm.R.02/DEF-forearm.R.01/DEF-forearm.R.02/DEF-hand.R"
+    },
+    {
+      "semantic": "RightThigh",
+      "source": "Sintel/DEF-spine.01/DEF-thigh.R.01"
+    },
+    {
+      "semantic": "RightShin",
+      "source": "Sintel/DEF-spine.01/DEF-thigh.R.01/DEF-thigh.R.02/DEF-shin.R.01"
+    },
+    {
+      "semantic": "RightFoot",
+      "source": "Sintel/DEF-spine.01/DEF-thigh.R.01/DEF-thigh.R.02/DEF-shin.R.01/DEF-shin.R.02/DEF-foot.R"
+    }
+  ],
+  "faces": [
+    {
+      "semantic": "blink",
+      "source": "EyeBlink"
+    },
+    {
+      "semantic": "mouth",
+      "source": "JawOpen"
+    },
+    {
+      "semantic": "smile",
+      "source": "MouthSmile"
+    }
+  ]
+}

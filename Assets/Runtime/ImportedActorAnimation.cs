@@ -26,6 +26,7 @@ internal sealed class ImportedActorAnimation
             for(int i=0;i<skin.sharedMesh.blendShapeCount;i++)found.Add(new Shape{skin=skin,index=i});
         shapes=found.ToArray();weights=new float[shapes.Length];
     }
+    internal float Duration(string name)=>source.Duration(name);
     internal bool SampleClip(string name,float seconds)=>source.Sample(name,seconds);
     internal void Evaluate(ImportedActorRig rig,int frame,int fps,float speed,List<WeightedAction> cues)
     {

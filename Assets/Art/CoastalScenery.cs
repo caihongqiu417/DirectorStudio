@@ -5,6 +5,23 @@ using UnityEngine.Rendering;
 public sealed partial class SetDesigner
 {
     internal const float CoastHalfWidth=57f;
+    const int SandCellsX=176,SandCellsZ=134;
+    Vector3[] sandVertices;
+    internal bool TrySandSurface(StageSettings stage,Vector3 at,out float y,out Vector3 normal)
+    {
+        y=0;normal=Vector3.up;
+        if(sandVertices==null || stage.set!=currentSet || stage.seed!=currentSeed ||
+            Mathf.Abs(at.x)>CoastHalfWidth || at.z< -40 || at.z>32)return false;
+        float u=Mathf.Sign(at.x)*Mathf.Pow(Mathf.Abs(at.x)/CoastHalfWidth,1/1.32f);
+        int x=Mathf.Clamp(Mathf.FloorToInt((u+1)*.5f*SandCellsX),0,SandCellsX-1);
+        int z=Mathf.Clamp(Mathf.FloorToInt((at.z+40)/72*SandCellsZ),0,SandCellsZ-1);
+        int i=z*(SandCellsX+1)+x;
+        var a=sandVertices[i];var right=sandVertices[i+1];var top=sandVertices[i+SandCellsX+1];var corner=sandVertices[i+SandCellsX+2];
+        float fx=(at.x-a.x)/(right.x-a.x),fz=(at.z-a.z)/(top.z-a.z);
+        normal=(fz>=fx?Vector3.Cross(top-a,corner-a):Vector3.Cross(corner-a,right-a)).normalized;
+        y=a.y-((at.x-a.x)*normal.x+(at.z-a.z)*normal.z)/normal.y;
+        return true;
+    }
     static Vector3 V(float x,float y,float z) => new Vector3(x,y,z);
     static float Range(System.Random r,float a,float b) => a+(b-a)*(float)r.NextDouble();
 
@@ -48,7 +65,7 @@ public sealed partial class SetDesigner
     float ShoreEdge(float x,float n) => 5.45f+1.0f*Mathf.Sin(x*.28f+n)+.55f*Mathf.Sin(x*.73f-n);
     void Coast(System.Random r)
     {
-        const int nx=176,nz=134;
+        const int nx=SandCellsX,nz=SandCellsZ;
         float phase=Range(r,-3,3);
         PlaceCoastalScans(r,phase);
         Vector3[] positions=new Vector3[(nx+1)*(nz+1)];
@@ -78,6 +95,7 @@ public sealed partial class SetDesigner
                 indices[k+3]=id;indices[k+4]=n+1;indices[k+5]=id+1;
             }
         }
+        sandVertices=positions;
         Mesh mesh=new Mesh{name="从沙岸延伸至海底的连续地表"};
         mesh.vertices=positions;mesh.uv=uv;mesh.triangles=indices;
         mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();stageMeshes.Add(mesh);

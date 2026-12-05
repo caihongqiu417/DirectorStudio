@@ -69,9 +69,63 @@ public sealed partial class SurfaceGripProbe:MonoBehaviour {
                 p.positions.AddRange(mesh.vertices.Select(v=>Point(mf.transform,v)));p.indices.AddRange(mesh.GetTriangles(s));parts.Add(p);}
         }return parts;
     }
+    void ExchangeStudy(string list)
+    {
+        foreach(string file in File.ReadAllLines(list)){
+            app.OpenPath(file);
+            var cue=app.Project.handoffs[0];
+            string destination=Path.Combine(dir,Path.GetFileNameWithoutExtension(file));
+            Directory.CreateDirectory(destination);
+            var timings=new double[48];var watch=new System.Diagnostics.Stopwatch();
+            for(int i=-12;i<timings.Length;i++){
+                watch.Restart();app.Seek(59+(i+12)%9);watch.Stop();
+                if(i>=0)timings[i]=watch.Elapsed.TotalMilliseconds;
+            }
+            Array.Sort(timings);
+            File.WriteAllText(Path.Combine(destination,"SeekMs.txt"),string.Format(System.Globalization.CultureInfo.InvariantCulture,
+                "48 warm samples, 59..67: P50 {0:F2} ms, P95 {1:F2} ms",timings[24],timings[45]));
+            bool seen=false;
+            foreach(int frame in new[]{49,58,61,62,63,64,65,68,72,76,82,63}){
+                app.Seek(frame);
+                prop=app.GetComponent<SetDesigner>().PropTransform(cue.prop);
+                app.Stage.TryGetContact(cue.id,out var contact);
+                var mesh=new Frame{frame=frame,owner=contact.owner,prop=GetProp(),scale=prop.lossyScale};
+                mesh.hands.Add(Skin(cue.giver,cue.giverHand));mesh.hands.Add(Skin(cue.receiver,cue.receiverHand));
+                string path=Path.Combine(destination,"mesh-"+frame+".json");
+                var json=JsonUtility.ToJson(mesh);
+                if(frame==63){if(seen)path=Path.Combine(destination,"rewind.json");seen=true;}
+                File.WriteAllText(path,json);
+                if(frame==63)ExchangeViews(destination);
+            }
+        }
+    }
+    void ExchangeViews(string destination)
+    {
+        var cam=app.Stage.FilmCamera;var pos=cam.transform.position;var rot=cam.transform.rotation;
+        var focus=cam.focusDistance;var focal=cam.focalLength;var near=cam.nearClipPlane;
+        var old=cam.targetTexture;var active=RenderTexture.active;var rect=cam.rect;
+        var rt=RenderTexture.GetTemporary(800,500,24);var tex=new Texture2D(800,500,TextureFormat.RGB24,false);
+        try{
+            cam.targetTexture=rt;cam.rect=new Rect(0,0,1,1);cam.nearClipPlane=.01f;
+            foreach(string angle in new[]{"主镜头","斜侧","背面"}){
+                if(angle!="主镜头"){
+                    var dir=(angle=="斜侧"?new Vector3(.72f,.48f,-.85f):new Vector3(0,.3f,1)).normalized;
+                    cam.transform.SetPositionAndRotation(prop.position+dir*.38f,Quaternion.LookRotation(-dir));cam.focalLength=35;cam.focusDistance=.38f;
+                }
+                cam.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,800,500),0,0);tex.Apply();
+                File.WriteAllBytes(Path.Combine(destination,angle+".png"),tex.EncodeToPNG());
+            }
+        }finally{
+            cam.targetTexture=old;cam.rect=rect;cam.nearClipPlane=near;RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);
+            Destroy(tex);cam.transform.SetPositionAndRotation(pos,rot);cam.focalLength=focal;cam.focusDistance=focus;
+        }
+    }
     IEnumerator Start(){
         yield return null;int code=0;try{
-            dir=Environment.GetEnvironmentVariable("GRIP_EVIDENCE");app=FindFirstObjectByType<DirectorApp>();app.OpenPath(Environment.GetEnvironmentVariable("GRIP_PROJECT"));
+            dir=Environment.GetEnvironmentVariable("GRIP_EVIDENCE");app=FindFirstObjectByType<DirectorApp>();
+            string cases=Environment.GetEnvironmentVariable("GRIP_EXCHANGE_CASES");
+            if(!string.IsNullOrEmpty(cases)){ExchangeStudy(cases);Application.Quit(0);yield break;}
+            app.OpenPath(Environment.GetEnvironmentVariable("GRIP_PROJECT"));
             foreach(int f in new[]{63,76,82}){
                 app.Seek(f);prop=app.GetComponent<SetDesigner>().PropTransform("compass");app.Stage.TryGetContact("pass",out var contact);
                 var sample=new Frame{frame=f,owner=contact.owner,prop=GetProp()};sample.hands.Add(Skin("giver","Right"));sample.hands.Add(Skin("receiver","Left"));

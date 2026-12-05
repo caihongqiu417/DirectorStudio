@@ -21,6 +21,8 @@ internal static class ProjectPackageCredits
     [Serializable] sealed class GlbInfo {public string copyright;public GlbExtras extras;}
     [Serializable] sealed class GlbExtras {public string source,license;}
     static readonly Dictionary<string,string> bundled=new Dictionary<string,string>{
+        {"570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239","Einar.txt"},
+        {"87b119831269f3e841832ae37358843955160050810b9070b71aa0ab429a33ea","Sintel.txt"},
         {"e90de7996f7929ec4c75c89ecc112ed65580126cde941ea3cfb8ccf039fe8b31","ElliePerformance.txt"},
         {"ae89695479ad997f09ebea8060a5ad01312ad8fe7ffb92f73b4e895109feecd2","AntiqueCamera.txt"},
         {"03ed6d883e41ecb7e0118f4a389fdd659ece52392ec33bee7e769d27f9254f77","JointShapeStudy.txt"},

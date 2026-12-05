@@ -15,7 +15,8 @@ internal sealed class ActorTerrainFeet
         internal readonly float length;
         internal Vector3 goal,pole;
         internal Quaternion rotation;
-        internal bool changed;
+        internal bool changed,sampled;
+        internal float sourceClearance,soleGap;
 
         internal Leg(Transform actor,Transform thigh,Transform knee,Transform ankle){
             this.thigh=thigh;this.knee=knee;this.ankle=ankle;
@@ -23,28 +24,49 @@ internal sealed class ActorTerrainFeet
             // 根节点平面是素材的落脚基准。把踝下参考点存为踝局部坐标，抬脚时跟随原动作。
             var point=ankle.position;point.y=actor.position.y;sole=ankle.InverseTransformPoint(point);
         }
-        internal void Plan(StageTerrainGrid grid,float ground,Transform actor){
-            goal=ankle.position;rotation=ankle.rotation;changed=false;
+        internal void Capture(Transform actor){
+            goal=ankle.position;rotation=ankle.rotation;
             var ray=(ankle.position-thigh.position).normalized;
             pole=Vector3.ProjectOnPlane(knee.position-thigh.position,ray);
             if(pole.sqrMagnitude<length*length*.000016f)pole=actor.forward;
+        }
+        internal void Plan(StageWalkGround grid,float ground,Transform actor,bool rootOnModule,Vector3 stride){
+            Capture(actor);changed=false;sampled=false;
 
             var point=ankle.TransformPoint(sole);
-            if(!grid.Sample(point.x,point.z,out float y))return;
+            if(!grid.Support(point.x,point.z,length*.035f,out float y,out var faceNormal))return;
+            float actualSurface=y;sampled=true;sourceClearance=point.y-actor.position.y;soleGap=point.y-y;
             // 在一只脚的支撑范围取四个高度，避免踩到三角面边界时踝关节突然改变方向。
             float r=length*.075f;
-            Vector3 normal=Vector3.up;
-            if(grid.Sample(point.x+r,point.z,out float east) && grid.Sample(point.x-r,point.z,out float west) &&
-               grid.Sample(point.x,point.z+r,out float north) && grid.Sample(point.x,point.z-r,out float south))
+            Vector3 normal=faceNormal==Vector3.zero?Vector3.up:faceNormal;
+            // 在独立的阶面上取面法线，不让鞋底朝相邻台阶的立面倾斜。
+            if(faceNormal==Vector3.zero && grid.TerrainSample(point.x+r,point.z,out float east) && grid.TerrainSample(point.x-r,point.z,out float west) &&
+               grid.TerrainSample(point.x,point.z+r,out float north) && grid.TerrainSample(point.x,point.z-r,out float south))
                 normal=new Vector3(west-east,2*r,south-north).normalized;
+            if(stride.sqrMagnitude>.00001f){
+                // 上台阶前先收起摆动腿，下台阶后再送到低面。采样窗口沿实际走位，横走也会预先抬脚。
+                float ahead=y,behind=y;
+                bool hasStep=faceNormal!=Vector3.zero;
+                for(int i=1;i<=4;i++){
+                    var offset=stride*(i*.25f);
+                    float Floor(Vector3 p){
+                        if(!grid.Support(p.x,p.z,length*.035f,out float height,out var n))return y;
+                        hasStep|=n!=Vector3.zero;return height;
+                    }
+                    ahead+=Floor(point+offset);behind+=Floor(point-offset);
+                }
+                if(hasStep)y=Mathf.Max(y,Mathf.Max(ahead,behind)/5);
+            }
             float delta=y-ground;
             if(Mathf.Abs(delta)<.00001f && normal.y>.999999f)return;
             // 离地时逐渐减弱坡向修正，仍保留源步态的抬脚幅度和脚掌滚动。
             float clearance=point.y-actor.position.y;
             float stance=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(length*.04f,length*.22f,clearance));
+            // 离开踏面后恢复原动作的抬脚弧。只在脚底即将入面时抬高，避免腾空脚跨过阶边时突然加上整级高度。
+            if(rootOnModule || faceNormal!=Vector3.zero)delta=Mathf.Lerp(Mathf.Max(0,y-point.y),delta,stance);
             var tilt=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(Vector3.up,normal),stance);
             goal=point+Vector3.up*delta-tilt*(point-ankle.position);
-            rotation=tilt*ankle.rotation;changed=true;
+            rotation=tilt*ankle.rotation;changed=true;soleGap=point.y+delta-actualSurface;
         }
         internal float NeededDrop(){
             var delta=goal-thigh.position;
@@ -81,6 +103,7 @@ internal sealed class ActorTerrainFeet
         legs=mapped;
     }
     internal bool Available=>legs!=null;
+    internal float FootSupportRadius=>legs==null?.035f:Mathf.Min(legs[0].length,legs[1].length)*.035f;
 
     internal void Restore(){
         if(!movedPelvis)return;
@@ -94,20 +117,59 @@ internal sealed class ActorTerrainFeet
         float delta=actor.position.y-sole;
         if(!planted && delta<0)return;
         float limit=.25f*Mathf.Min(legs[0].length,legs[1].length);
-        MovePelvis(Mathf.Clamp(delta,-limit,limit)*weight);
+        MovePelvis(Vector3.up*(Mathf.Clamp(delta,-limit,limit)*weight));
     }
-    void MovePelvis(float metres)
+    void MovePelvis(Vector3 offset)
     {
         if(!movedPelvis){originalPelvis=pelvis.localPosition;movedPelvis=true;}
-        pelvis.position+=Vector3.up*metres;
+        pelvis.position+=offset;
     }
-    internal void Apply(StageTerrainGrid grid){
-        if(legs==null || grid==null || !grid.Sample(actor.position.x,actor.position.z,out float ground))return;
+    // 重心移向承重脚，另一只脚按需要迈半步。目标从本帧的源动作取，拖回任意帧都能重算。
+    internal void TransferSupport(Vector3 direction,bool rightHand,float load,float advance,float stepPhase,StageWalkGround ground)
+    {
+        if(legs==null)return;
+        foreach(var leg in legs)leg.Capture(actor);
+        var left=legs[0];var right=legs[1];
+        float ahead=Vector3.Dot(right.goal-left.goal,direction);
+        var front=(Mathf.Abs(ahead)<.08f*Mathf.Min(left.length,right.length)?rightHand:ahead>0)?right:left;
+        // 一步最多跨六成腿长，超过这次补步的目标仍交给交接距离检查。
+        float stride=Mathf.Min(advance,front.length*.60f);
+        var step=direction*(stride*stepPhase);
+        Vector3 sole=front.ankle.TransformPoint(front.sole);
+        if(ground.Active && ground.Support(sole.x,sole.z,FootSupportRadius,out float startY,out _) &&
+                ground.Support(sole.x+step.x,sole.z+step.z,FootSupportRadius,out float endY,out _))step.y=endY-startY;
+        // 正弦弧在迈出和收回时均抬脚，落定后脚底保持贴地。
+        front.goal+=step+Vector3.up*(Mathf.Sin(Mathf.PI*stepPhase)*stride*.18f);
+
+        var supportPoint=front.goal;
+        if(stride>0){
+            // 前脚腾空时由留在地面的脚承重。落到新接点后，骨盆才继续跟过去。
+            var planted=front==left?right:left;
+            supportPoint=Vector3.Lerp(planted.goal,front.goal,Mathf.SmoothStep(0,1,Mathf.InverseLerp(.52f,1,stepPhase)));
+        }
+        var support=Vector3.ProjectOnPlane(supportPoint-pelvis.position,Vector3.up);
+        float length=Mathf.Min(left.length,right.length);
+        var shift=Vector3.ClampMagnitude(support,length*.12f)*load+direction*(length*.045f*load+stride*stepPhase*.55f);
+        MovePelvis(shift-Vector3.up*(length*.025f*load));
+        float drop=Mathf.Max(left.NeededDrop(),right.NeededDrop());
+        if(drop>0)MovePelvis(Vector3.down*(drop+.0001f));
+        left.Solve(actor.forward);right.Solve(actor.forward);
+    }
+    internal void Apply(StageWalkGround grid,float ground,bool rootOnModule,Vector3 stride){
+        if(legs==null || !grid.Active)return;
         float drop=0;
-        foreach(var leg in legs){leg.Plan(grid,ground,actor);if(leg.changed)drop=Mathf.Max(drop,leg.NeededDrop());}
+        foreach(var leg in legs)leg.Plan(grid,ground,actor,rootOnModule,stride);
+        if(grid.HasModules && stride.sqrMagnitude>.00001f && legs[0].sampled && legs[1].sampled){
+            // 窄阶可能同时进入两脚的前视范围。留下离真实踏面较近的脚承重，源动作原有的腾空量仍可保留。
+            float sourceGap=Mathf.Max(0,Mathf.Min(legs[0].sourceClearance,legs[1].sourceClearance));
+            var support=legs[0].soleGap<=legs[1].soleGap?legs[0]:legs[1];
+            float correction=support.soleGap-sourceGap;
+            if(correction>.0001f){support.goal-=Vector3.up*correction;support.changed=true;}
+        }
+        foreach(var leg in legs)if(leg.changed)drop=Mathf.Max(drop,leg.NeededDrop());
         if(drop>0){
             // 下沉上限取短腿长度的四分之一。更大的高差需要改变步态或路径。
-            MovePelvis(-Mathf.Min(drop,.25f*Mathf.Min(legs[0].length,legs[1].length)));
+            MovePelvis(Vector3.down*Mathf.Min(drop,.25f*Mathf.Min(legs[0].length,legs[1].length)));
         }
         foreach(var leg in legs)if(leg.changed || movedPelvis)leg.Solve(actor.forward);
     }

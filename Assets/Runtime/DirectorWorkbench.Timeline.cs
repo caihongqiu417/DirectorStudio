@@ -5,7 +5,7 @@ using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
-    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Face, Contact, Prop, Wear, FaceCapture, Gaze }
+    enum Track { None, Ruler, Cut, Camera, Position, Action, Voice, Stage, Pose, Face, Contact, Prop, Wear, FaceCapture, Gaze, Combat }
     sealed class Grip
     {
         internal Track type;
@@ -48,6 +48,7 @@ public sealed partial class DirectorWorkbench
             propRow=rowCount++;
             if(Prop.wear!=null && Prop.wear.Count>0)wearRow=rowCount++;
         }
+        int combatRow=P.combatCues.Count>0||m_View==View.Combat?rowCount++:-1;
         int firstLayerRow=rowCount;
         actionRows.Clear();
         if(a!=null)foreach(var q in a.actions)
@@ -67,6 +68,10 @@ public sealed partial class DirectorWorkbench
         for(int i=0;i<rowCount;i++){
             var lane=new Rect(m_TrackArea.x,ry+21+i*line,m_TrackArea.width,line-2);
             Fill(lane,i%2==0?DirectorWorkbenchSkin.Well:DirectorWorkbenchSkin.Background);
+            if(i==combatRow){
+                Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),"战斗",m_Skin.Small);
+                DrawCombatLane(lane);continue;
+            }
             if(i>=firstLayerRow){
                 var region=actionRows[i-firstLayerRow];
                 Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),RegionName(region),m_Skin.Small);
@@ -233,6 +238,9 @@ public sealed partial class DirectorWorkbench
                     m_Grip.write(target);m_Grip.current=target;m_App.PreviewDrag();m_App.Seek(target);
                 }
             }e.Use();
-        }else if(e.type==EventType.MouseUp){if(m_Grip.editing)m_App.EndDrag();m_Grip=null;GUIUtility.hotControl=0;e.Use();}
+        }else if(e.type==EventType.MouseUp){
+            if(m_Grip.editing){m_App.EndDrag();m_Drafts.Clear();}
+            m_Grip=null;GUIUtility.hotControl=0;e.Use();
+        }
     }
 }

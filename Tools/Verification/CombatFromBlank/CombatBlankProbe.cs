@@ -1,0 +1,134 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Reflection;
+using UnityEngine;
+
+// 从无演员、无镜头的正式新建流程开始，复用面板新增演员、编排技能、摄影和打包的方法。
+public sealed class CombatBlankProbe : MonoBehaviour
+{
+    DirectorApp app;
+    string folder;
+    void Check(bool ok,string label)
+    {
+        if(!ok)throw new Exception(label+"　"+app.Status);
+        Debug.Log("COMBAT_BLANK_OK "+label);
+    }
+    void Place(string asset,ImportedActorSettings preset=null)
+    {
+        var desk=GetComponent<DirectorWorkbench>();
+        typeof(DirectorWorkbench).GetMethod("ChooseCastModel",BindingFlags.Instance|BindingFlags.NonPublic)
+            .Invoke(desk,new object[]{asset,preset});
+    }
+
+    IEnumerator Start()
+    {
+        yield return null;
+        app=GetComponent<DirectorApp>();folder=Environment.GetEnvironmentVariable("COMBAT_BLANK");
+        app.NewProject();
+        CombatCue first=null,second=null;
+        try{
+            Check(app.Project.actors.Count==0&&app.Project.shots.Count==0&&app.Project.combatCues.Count==0,"空工程开始");
+            Place("Knight");Place("Knight");
+            first=app.MakeCombat(app.Project.actors[0],app.Project.actors[1],3,true);
+            app.PrepareCombatMoves("cast",m=>app.AddCombat(first,true,m));
+        }catch(Exception e){Fail(e);yield break;}
+        while(app.ImportingBvh)yield return null;
+        try{
+            Check(app.Project.combatCues.Count==1 && app.Project.importedMotions.Count>=2,"从独立素材排入第一次施法和受击");
+            app.Seek(first.recover);
+            Check(app.Stage.TryGetCombat(first.id,out var hit)&&hit.kind=="Hit"&&hit.resolved,"首条技能可真正命中");
+            // 保持鼠标按下，将整段移过原接触帧；此时应立即使用新弹道。
+            int offset=first.recover;
+            app.BeginDrag("整段移过原来的命中时刻");
+            first.start+=offset;first.launch+=offset;first.impact+=offset;first.recover+=offset;
+            app.PreviewDrag();app.Seek(first.recover);
+            Check(app.Stage.TryGetCombat(first.id,out var later)&&later.kind=="Hit"&&later.impact==hit.impact+offset,
+                "拖动过程中按新发出帧重判实际接触");
+            app.EndDrag();app.Undo();first=app.Project.combatCues[0];
+            var shot=app.AddCombatCamera(first);
+            Check(shot!=null,"现场创建移动拍摄机位");
+            shot.keys.Add(new CameraKey{frame=first.recover+1,focal=72});
+            int shots=app.Project.shots.Count;
+            Check(app.AddCombatCamera(first)==shot&&app.Project.shots.Count==shots&&shot.keys.Count==3&&shot.keys.Exists(k=>k.focal==72),
+                "已有机位重排横移保留其他镜头键");
+            app.Seek(first.start);Vector3 camera=app.Stage.FilmCamera.transform.position;
+            app.Seek(first.impact);Check(Vector3.Distance(camera,app.Stage.FilmCamera.transform.position)>.1f,"镜头随交锋取景移动");
+            app.Seek(first.recover+8);
+            var approaching=app.Project.actors[1];
+            // 用视口写走位的同一操作，把反击者移到近身动作伸手可达的位置。
+            typeof(DirectorWorkbench).GetMethod("WriteMove",BindingFlags.Instance|BindingFlags.NonPublic)
+                .Invoke(GetComponent<DirectorWorkbench>(),new object[]{approaching,new Vector3(.83f,0,0),false});
+            second=app.MakeCombat(approaching,app.Project.actors[0],first.recover+9,false);
+            app.PrepareCombatMoves("counter",m=>app.AddCombat(second,true,m));
+        }catch(Exception e){Fail(e);yield break;}
+        while(app.ImportingBvh)yield return null;
+        try{
+            Check(app.Project.combatCues.Count==2 && first.attacker==second.defender,"交换攻守后独立反击");
+            app.Seek(second.recover);
+            Check(app.Stage.TryGetCombat(second.id,out var counter)&&counter.kind=="Hit","反击一方也能实际命中");
+            app.Seek(first.recover);
+            var b=app.Project.actors[1];
+            StagePlayback.Route(b,first.launch,out var pos,out var yaw);
+            app.Edit("让对手在发射后避开",()=>{
+                b.path.Add(new MoveKey{frame=first.launch,position=pos,yaw=yaw});
+                b.path.Add(new MoveKey{frame=first.launch+1,position=pos+Vector3.forward*2.3f,yaw=yaw});
+            });
+            app.Seek(first.recover);
+            Check(app.Stage.TryGetCombat(first.id,out var missed)&&missed.kind!="Hit"&&missed.kind!="Block"&&missed.reactionWeight==0,
+                "目标在发射后移开，取消受击");
+            app.Undo();app.Seek(first.recover);
+            Check(app.Stage.TryGetCombat(first.id,out var restored)&&restored.kind=="Hit","撤销走位恢复原命中");
+            string project=Path.Combine(folder,"从零编排.director");app.SavePath(project);
+            app.OpenPath(project);app.Seek(first.recover);
+            Check(app.Project.combatCues.Count==2&&app.Stage.TryGetCombat(first.id,out var reopened)&&reopened.kind=="Hit","源工程复开保留攻守与命中");
+            app.SavePackagePath(Path.Combine(folder,"从零编排.directorpack"));
+        }catch(Exception e){Fail(e);yield break;}
+        while(app.Packaging)yield return null;
+        try{
+            Check(File.Exists(Path.Combine(folder,"从零编排.directorpack")),"单文件作品包可交付");
+            CheckRecipe();
+            Application.Quit(0);
+        }
+        catch(Exception e){Fail(e);}
+    }
+
+    void CheckRecipe()
+    {
+        var source=app.Project.combatCues[0];
+        app.StyleCombat(source,"storm");
+        app.Edit("导演微调技能",()=>{source.effects.palette="E9A356";source.effects.span=1.14f;source.aimOffset+=Vector3.up*.075f;});
+        var file=Path.Combine(folder,"自调金霆.directorskill");
+        app.ExportCombatRecipe(source,file);
+
+        app.NewProject();
+        Check(app.Project.actors.Count==0&&app.Project.combatCues.Count==0,"第二个空工程开始");
+        var catalog=FilmCastPreset.Installed();
+        Place(null,Array.Find(catalog,x=>x.name=="Einar").Load());
+        Place(null,Array.Find(catalog,x=>x.name=="Sintel").Load());
+        var a=app.Project.actors[1];var b=app.Project.actors[0];
+        app.Edit("换舞台、帧率和交锋轴线",()=>{
+            app.Project.stage.set="Harbor";app.Project.fps=30;
+            a.position=new Vector3(3.2f,0,-1);b.position=new Vector3(3.2f,0,1);
+        });
+        var cue=app.ImportCombatRecipe(file,a,b,17,true,true);
+        Check(cue!=null&&cue.attacker==a.id&&cue.defender==b.id&&cue.id!=source.id,"换两名演员和场景使用同一技能");
+        Check(cue.effects.palette=="E9A356"&&Mathf.Abs(cue.effects.span-1.14f)<.001f&&cue.sourceClip==source.sourceClip&&
+            cue.reactionClip==source.reactionClip,"用户调过的色板、主形与双方动捕随技能携带");
+        Check(cue.launch==17+Mathf.RoundToInt((source.launch-source.start)*30f/24)&&app.Project.shots.Count==1&&
+            app.Project.shots[0].start==17&&app.Project.shots[0].keys.Count==2,"换成30fps后重定时并带入相对双人机位");
+        app.Seek(cue.recover);
+        Check(app.Stage.TryGetCombat(cue.id,out var state)&&state.resolved,"新站位重新计算实际结果");
+        var look=app.Stage.FilmCamera.transform.position;
+        app.PlayCombat(cue,true);app.Seek(cue.recover);
+        var render=app.CombatRehearsalImage(512,288);
+        Check(render!=null&&render.IsCreated()&&app.Stage.FilmCamera.transform.position==look&&cue.effects.impact,
+            "原速全身素排独立取景，保持工程内效果和摄影机");
+        app.EndCombatRehearsal();
+        app.Undo();
+        Check(app.Project.combatCues.Count==0&&app.Project.shots.Count==0&&app.Project.importedMotions.Count==0,
+            "跨工程套用只需一次撤销，源演员和场景保留");
+        app.Redo();app.SavePath(Path.Combine(folder,"换场换角复用.director"));
+    }
+    void Fail(Exception e){Debug.LogException(e);Application.Quit(2);}
+}
