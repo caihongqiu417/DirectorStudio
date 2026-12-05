@@ -116,6 +116,34 @@ public sealed partial class DirectorWorkbench
         if(m_App.Reviewing){m_Bare=true;reviewShownFrame=-1;GUI.FocusControl(null);}
     }
 
+    void OpenTimelineReview()
+    {
+        OpenClipReview();
+        if(!m_App.Reviewing || m_App.InCombatRehearsal || m_View!=View.Cast || Actor==null)return;
+
+        // 导演选中的表演可以跨过切点。动作、牵引和交接都从准备看到收势。
+        int first,last;
+        string partner=null;
+        if(m_Tab=="表演" && m_Action>=0 && m_Action<Actor.actions.Count){
+            var action=Actor.actions[m_Action];
+            first=action.start;last=first+action.length-1;
+        }else if(m_Tab=="接触" && m_ContactMode=="手部接触"){
+            var touch=P.contacts?.Find(q=>q.actor==Actor.id && q.id==m_ContactId);
+            if(touch==null)return;
+            first=touch.start;last=first+touch.Length-1;
+            if(touch.actorTarget)partner=touch.target;
+        }else if(m_Tab=="接触" && m_ContactMode=="道具交接"){
+            var exchange=P.handoffs?.Find(q=>q.id==m_TransferId && (q.giver==Actor.id || q.receiver==Actor.id));
+            if(exchange==null)return;
+            first=exchange.frame-exchange.approach;last=exchange.frame+exchange.release;
+            partner=Actor.id==exchange.giver?exchange.receiver:exchange.giver;
+        }else return;
+
+        DirectorApp.BodyReviewRange(P,Actor.id,partner,ref first,ref last);
+        m_App.SetReviewRange(first,last);
+        m_App.Seek(m_App.ReviewIn);
+    }
+
     void LeaveClipReview(){m_App.EndClipReview();m_Bare=false;}
 
     void ClipReviewControls()

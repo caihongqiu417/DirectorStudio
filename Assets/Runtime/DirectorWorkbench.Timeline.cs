@@ -33,7 +33,7 @@ public sealed partial class DirectorWorkbench
         Text(new Rect(top.x+117,top.y,179,top.height),Frame+" / "+Last+" f    "+P.fps+" fps",m_Skin.Label);
         bool narrow=top.width<620;
         if(B(new Rect(top.x+258,top.y,narrow?47:84,top.height),narrow?"轨道":ExpandedTracks?"收小轨道":"展开轨道",ExpandedTracks))m_ExpandedTracks=!ExpandedTracks;
-        if(B(new Rect(top.x+(narrow?308:345),top.y,64,top.height),"动态审片"))OpenClipReview();
+        if(B(new Rect(top.x+(narrow?308:345),top.y,64,top.height),"动态审片"))OpenTimelineReview();
         if(P.dialogue.Count>0&&B(new Rect(top.xMax-249,top.y,80,top.height),"试读字幕",showDialoguePreview))showDialoguePreview=!showDialoguePreview;
         if(B(new Rect(top.xMax-164,top.y,78,top.height),"＋ 镜头"))AddShot();
         if(B(new Rect(top.xMax-82,top.y,82,top.height),"＋ 对白"))AddDialogue();

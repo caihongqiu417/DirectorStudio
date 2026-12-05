@@ -1,5 +1,6 @@
 """用真实工作台的入点、出点、速度和逐帧控件完成一次动态审片。"""
 import os
+import json
 from pathlib import Path
 import sys
 import tempfile
@@ -24,11 +25,16 @@ with tempfile.TemporaryDirectory(prefix="DirectorReviewControls-") as temp:
     exe,source,_=fixture(work,tool/"ClipReviewWindowProbe.cs")
     film="--film" in sys.argv
     cache="--cache" in sys.argv
+    performance="--performance" in sys.argv
     entry,exit_frame,inspection=((140,155,147) if cache else (124,165,147)) if film else (34,48,40)
     if film:
         pack=root/"Tools/Guide/练习作品/潮台·双人战斗.directorpack"
         with ZipFile(pack) as archive:archive.extractall(work/"film")
         source=work/"film/project.director"
+    if performance:
+        doc=json.loads(source.read_text("utf-8-sig"))
+        doc["actors"][0]["actions"]=[dict(start=24,length=90,clip="Idle",speed=1,blend=0)]
+        source.write_text(json.dumps(doc,ensure_ascii=False),"utf8")
     state=work/"review.txt";os.environ["DIRECTOR_REVIEW_WINDOW"]=str(state)
     process,win=start(exe,source,out/"窗口.log")
     try:
@@ -61,8 +67,21 @@ with tempfile.TemporaryDirectory(prefix="DirectorReviewControls-") as temp:
             raise AssertionError((frame,observe()))
 
         win.capture(out/"时间线.png")
+        if performance:
+            click(win,498,725)             # 全身动作从 24 到 113，中途第 60 帧切镜
+            assert wait_frame(24),observe()
+            win.capture(out/"已选跨镜头的身体动作.png")
         click(win,655,463 if film else 629) # 潮台工程展开了演员轨道
+        deadline=time.monotonic()+8
+        while observe()[0]!="True" and time.monotonic()<deadline:time.sleep(.1)
         assert observe()[0]=="True",observe()
+        if performance:
+            assert observe()[1:4]==["12","12","125"],observe()
+            win.capture(out/"跨镜头看整段动作.png")
+            click(win,457,715)             # 导演仍可切回当前镜头
+            assert int(observe()[3])<125,observe()
+            print("PASS 选中第24–113帧身体动作，跨第60帧切点，从第12帧审到第125帧。")
+            sys.exit(0)
         click(win,375,715)                 # 整片
         go(entry);click(win,550,715)           # 设为入点
         go(exit_frame);click(win,650,715)      # 设为出点
