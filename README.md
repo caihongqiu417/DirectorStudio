@@ -2,6 +2,8 @@
 
 导演片场是一个独立 Windows x64 剧情编辑器。玩家在同一个客户端摆演员和道具、排时间线、录入表情和对白、试机位与画风，输出视频、静帧或能继续修改的作品包。
 
+06 版附两份表演练习。打开 **Paired-Boxing.directorpack**，可以拆看职业拳手同期录制的一次进身和闪避，分别调整两名演员的表演与走位。打开 **Guard-Rehearsal.directorpack**，可以移动 Einar 的走位键，观察 Sintel 的同一次出手碰到机械手、碰到夹克或擦身过去。每段都有按作品帧率播放的完整影片。[Windows 客户端与练习下载](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-performance-preview-06) · [同期动捕原件与署名](Tools/Verification/PairedBoxing/README.md) · [双机位原速回放](Tools/Verification/CombatStage/前伸接招与近失-正式双机位.mp4)
+
 从空片场选 Einar 和旅行装 Sintel，在「双人战斗 · 技能」排一次近身交锋。给搭档选择主动防守，可以在原速下看到他屈膝、挪动骨盆、抬起双手。移动搭档再重放，检查现场是否还能接触。单独排迈步动捕时，动作库的「走位 · 随动捕迈步」会同时写入身体动作和路点。[格挡原速对照与编辑方法](Tools/Verification/CombatStage/防守准备.md) · [两名演员的脚步实测](Tools/Verification/MotionTravel/README.md)
 
 在「从示例开始 → 剧情与表演 → 双人牵引 · 握紧与松手」里，选两人何时握住、哪一帧开始拉、怎样松手。把搭档挪远，重放同一段，观察谁还能带动谁。也可以在手部接触轨上说“握住以后晚四帧发力”，按原速试演模型的建议，再决定采用哪一项。[工作台与整段实测](Tools/Verification/PartnerLoad/README.md)
