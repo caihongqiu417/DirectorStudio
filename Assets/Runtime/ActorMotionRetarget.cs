@@ -227,6 +227,11 @@ internal sealed class ActorMotionRetarget
             }
             return displacement.y;
         }
+        internal bool DrivesArm(bool left)
+        {
+            int upper=left?6:10;
+            return indices[upper]>=0 && indices[upper+1]>=0;
+        }
         internal bool HasWalkingLegs=>indices[0]>=0 && indices[15]>=0 && indices[18]>=0 && indices[13]>=0 && indices[16]>=0;
         internal float Duration=>source.Duration;
         internal float FrameTime=>source.FrameTime;

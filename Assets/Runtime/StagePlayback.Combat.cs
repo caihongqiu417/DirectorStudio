@@ -13,6 +13,27 @@ public sealed partial class StagePlayback
     {
         internal readonly List<ActionCue> combatActions=new List<ActionCue>();
         internal Vector3 combatTravel;
+
+        // 格挡臂已经播了导演排好的动作时，把程序抬手的权重让给该层。
+        internal float GuardArmCoverage(CastActor actor,int frame,bool left)
+        {
+            string upper=left?"LeftUpperArm":"RightUpperArm",forearm=left?"LeftForearm":"RightForearm";
+            var elbow=poseRig.Bone(forearm);
+            if(elbow==null)return 0;
+            float uncovered=1;
+            foreach(var layer in orderedSources){
+                if(!regions.Contains(layer.cue.Region,elbow))continue;
+                if(layer.external!=null && !layer.external.DrivesArm(left))continue;
+                uncovered*=1-Mathf.Clamp01(layer.weight);
+            }
+            if(uncovered>0 && actor.poses!=null)foreach(var pose in actor.poses){
+                if(pose.joints==null || frame<pose.start || frame>=pose.start+pose.Length)continue;
+                foreach(var joint in pose.joints)
+                    if((joint.joint==upper || joint.joint==forearm) && joint.degrees!=Vector3.zero)
+                        uncovered*=1-Mathf.Clamp01(Mathf.Abs(pose.JointWeight(joint,frame)));
+            }
+            return 1-uncovered;
+        }
     }
     DirectorProject combatProject;
     readonly Dictionary<CombatCue,CombatPath> combatPaths=new Dictionary<CombatCue,CombatPath>();
@@ -96,6 +117,8 @@ public sealed partial class StagePlayback
                 exit=end==begin?1:1-Mathf.SmoothStep(0,1,(frame-exitStart)/(float)fade);
             }
             float weight=enter*exit;
+            // 导演调受力强度，只改变首次实触后受方的动作层，准备姿势与走位继续按原轨播放。
+            if(cue.HandContact && cue.defender==actor.id && !cue.defenseFromStart)weight*=Mathf.Clamp01(cue.strength);
             int sourceFrame=Math.Min(frame,last);
             int firstLayer=clips.Count;
             if(timed){
@@ -165,20 +188,24 @@ public sealed partial class StagePlayback
                 }
             }
             if(cue.defender!=actor.id)continue;
-            bool hasDefenseTake=cue.defenseFromStart && CombatClipDuration(view,cue.reactionClip)>0;
+            bool hasTake=CombatClipDuration(view,cue.reactionClip)>0;
+            bool hasDefenseTake=cue.defenseFromStart && hasTake;
             if(cue.block && !hasDefenseTake){
                 float ready=Mathf.SmoothStep(0,1,CombatPerformance.Progress(cue.reactionTiming,Mathf.InverseLerp(cue.start,cue.launch,frame)));
                 float release=frame<=cue.impact?1:1-Mathf.SmoothStep(0,1,CombatPerformance.Progress(cue.reactionTiming,Mathf.InverseLerp(cue.impact,cue.recover,frame)));
                 string side=Left(cue.guardJoint)?"Left":"Right";
                 if(rig.arms.TryGetValue(side,out var guard)){
                     var chest=rig.Bone(cue.targetJoint)??guard.shoulder;
+                    float procedural=cue.HandContact?1-view.GuardArmCoverage(actor,frame,Left(cue.guardJoint)):1;
                     guard.Solve(chest.position+root.forward*(guard.Reach*.56f)+Vector3.up*(guard.Reach*.10f),
-                        ready*release,Outside(actor.id,side));
+                        ready*release*procedural,Outside(actor.id,side));
                 }
             }
             if(!reactions || !combatPaths.TryGetValue(cue,out var solved) || frame<solved.result.impact)continue;
             var hit=solved.result;
-            if(hit.kind!="Hit" && hit.kind!="Block" || (hit.kind=="Hit" && !hasDefenseTake && CombatClipDuration(view,cue.reactionClip)>0))continue;
+            if(hit.kind!="Hit" && hit.kind!="Block")continue;
+            // 实录自行带出肩、髋与重心。它覆盖的受力不再叠一次程序扭胸和下沉。
+            if(!cue.defenseFromStart && hasTake && (hit.kind=="Hit" || cue.HandContact))continue;
             var force=-Vector3.ProjectOnPlane(hit.normal,Vector3.up);
             float reaction=Reaction(cue,hit,frame);
             SwingBody(view,cue.guardJoint,force,reaction,(Left(cue.guardJoint)?1:-1)*reaction*11);
