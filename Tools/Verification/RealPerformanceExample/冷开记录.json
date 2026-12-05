@@ -1,0 +1,21 @@
+{
+  "title": "牵引与抵住 · 双人同期动捕",
+  "frames": 82,
+  "fps": 24,
+  "actors": [
+    "Einar 1",
+    "Sintel · 旅行装 2"
+  ],
+  "routes": [
+    22,
+    17
+  ],
+  "takes": [
+    "拉扯 · 牵引方 A",
+    "拉扯 · 抵住方 B"
+  ],
+  "executable": "e991e9a65d6f38e70cb190fec87f2401b8578a29db7bf0c2d60131665dac1d7d",
+  "assembly": "95c82d27e3ebb22d261f780a7aba1ae1b5ea2c170b4a79aad769f269199ef9ff",
+  "cover": "e9b78d84ffbf79ca127d111692d0ded6cb176ac7f098e110ea64b26570e7f4d3",
+  "source": "独立空缓存，从示例开始打开，在本机新建一份可编辑草稿"
+}
