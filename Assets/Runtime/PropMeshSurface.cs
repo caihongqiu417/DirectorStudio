@@ -232,6 +232,138 @@ internal sealed class PropMeshSurface
 
     internal float Hit(Vector3 start,Vector3 delta)=>Hit(start,delta,out _);
 
+    // 坐标和容差都取自这棵三角面树。沿较近的子节点先查，已找到的点会缩短剩余搜索半径。
+    internal bool NearestPoint(Vector3 point,float maxDistanceSquared,out Vector3 nearest)
+    {
+        nearest=point;
+        if(nodes.Count==0)return false;
+        return NearestPoint(0,point,ref maxDistanceSquared,ref nearest);
+    }
+    static float BoxDistance(Node node,Vector3 p)
+    {
+        var delta=Vector3.Max(Vector3.zero,Vector3.Max(node.low-p,p-node.high));
+        return delta.sqrMagnitude;
+    }
+    bool NearestPoint(int index,Vector3 p,ref float best,ref Vector3 nearest)
+    {
+        var node=nodes[index];
+        if(BoxDistance(node,p)>best)return false;
+        if(node.left!=0){
+            int first=node.left,second=node.right;
+            if(BoxDistance(nodes[first],p)>BoxDistance(nodes[second],p)){first=node.right;second=node.left;}
+            bool found=NearestPoint(first,p,ref best,ref nearest);
+            return NearestPoint(second,p,ref best,ref nearest)||found;
+        }
+        bool hit=false;
+        for(int i=node.begin;i<node.end;i++){
+            ref var face=ref triangles[i];
+            Vector3 q=ClosestOnFace(p,face);
+            float d=(q-p).sqrMagnitude;
+            if(d<=best){best=d;nearest=q;hit=true;}
+        }
+        return hit;
+    }
+    static Vector3 ClosestOnFace(Vector3 p,Face face)
+    {
+        Vector3 a=face.a,b=a+face.ab,c=a+face.ac,n=Vector3.Cross(face.ab,face.ac);
+        float area=n.sqrMagnitude;
+        if(area>0){
+            var relative=p-a;
+            float u=Vector3.Dot(Vector3.Cross(relative,face.ac),n);
+            float v=Vector3.Dot(Vector3.Cross(face.ab,relative),n);
+            if(u>=0 && v>=0 && u+v<=area)return p-n*(Vector3.Dot(relative,n)/area);
+        }
+        Vector3 OnEdge(Vector3 start,Vector3 edge){
+            float length=edge.sqrMagnitude;
+            return length>0?start+edge*Mathf.Clamp01(Vector3.Dot(p-start,edge)/length):start;
+        }
+        var q=OnEdge(a,face.ab);var r=OnEdge(a,face.ac);
+        if((r-p).sqrMagnitude<(q-p).sqrMagnitude)q=r;
+        r=OnEdge(b,c-b);
+        return (r-p).sqrMagnitude<(q-p).sqrMagnitude?r:q;
+    }
+
+    // 随手指运动的区域只查与之相邻的对手网格。每个小块内的蒙皮顶点和面序在换帧后仍可复用。
+    internal sealed class MovingPatch
+    {
+        sealed class Block
+        {
+            internal readonly List<int> faces=new List<int>();
+            internal int[] vertices;
+        }
+        readonly Block[] blocks;
+        readonly int[] indices;
+        readonly List<int> neighbors=new List<int>();
+
+        internal MovingPatch(List<int> faces,int[] indices,Vector3[] points)
+        {
+            this.indices=indices;
+            var bounds=new Bounds(points[indices[faces[0]]],Vector3.zero);
+            foreach(int i in faces)for(int k=0;k<3;k++)bounds.Encapsulate(points[indices[i+k]]);
+            // 以指区长边的八分之一作网格边长，指节伸展或弯曲时只更新每一块的范围。
+            var size=bounds.size;float cell=Mathf.Max(.001f,Mathf.Max(size.x,Mathf.Max(size.y,size.z))/8);
+            var partitions=new Dictionary<Vector3Int,Block>();
+            foreach(int i in faces){
+                var center=(points[indices[i]]+points[indices[i+1]]+points[indices[i+2]])/3;
+                var key=Vector3Int.FloorToInt((center-bounds.min)/cell);
+                if(!partitions.TryGetValue(key,out var block)){block=new Block();partitions.Add(key,block);}
+                block.faces.Add(i);
+            }
+            blocks=new List<Block>(partitions.Values).ToArray();
+            foreach(var block in blocks){
+                var verts=new HashSet<int>();
+                foreach(int i in block.faces)for(int k=0;k<3;k++)verts.Add(indices[i+k]);
+                block.vertices=new int[verts.Count];verts.CopyTo(block.vertices);
+            }
+        }
+        internal bool Hits(PropMeshSurface other,Vector3[] old,Vector3[] current)
+        {
+            foreach(var block in blocks){
+                var low=old[block.vertices[0]];var high=low;
+                foreach(int v in block.vertices){
+                    var a=old[v];var b=current[v];
+                    low=Vector3.Min(low,Vector3.Min(a,b));high=Vector3.Max(high,Vector3.Max(a,b));
+                }
+                neighbors.Clear();other.Collect(0,low,high,neighbors);
+                if(neighbors.Count==0)continue;
+                foreach(int i in block.faces){
+                    int x=indices[i],y=indices[i+1],z=indices[i+2];
+                    var a=old[x];var b=old[y];var c=old[z];var p=current[x];var q=current[y];var r=current[z];
+                    var lo=Vector3.Min(Vector3.Min(a,p),Vector3.Min(Vector3.Min(b,q),Vector3.Min(c,r)));
+                    var hi=Vector3.Max(Vector3.Max(a,p),Vector3.Max(Vector3.Max(b,q),Vector3.Max(c,r)));
+                    foreach(int j in neighbors){
+                        ref var t=ref other.triangles[j];if(!t.Overlaps(lo,hi))continue;
+                        var normal=Vector3.Cross(t.ab,t.ac);
+                        float plane=Vector3.Dot(t.a,normal);
+                        // 整段扫过的六个角都在对手表皮同一侧，两面就没有交点。
+                        float da=Vector3.Dot(a,normal)-plane,db=Vector3.Dot(b,normal)-plane,dc=Vector3.Dot(c,normal)-plane;
+                        float dp=Vector3.Dot(p,normal)-plane,dq=Vector3.Dot(q,normal)-plane,dr=Vector3.Dot(r,normal)-plane;
+                        if((da>0 && db>0 && dc>0 && dp>0 && dq>0 && dr>0) ||
+                           (da<0 && db<0 && dc<0 && dp<0 && dq<0 && dr<0))continue;
+                        if(Cuts(t,p,q,r) || Cuts(t,a,p,q) || Cuts(t,a,q,b) || Cuts(t,b,q,r) || Cuts(t,b,r,c)
+                            || Cuts(t,c,r,p) || Cuts(t,c,p,a))return true;
+                    }
+                }
+            }
+            return false;
+        }
+    }
+    void Collect(int index,Vector3 low,Vector3 high,List<int> found)
+    {
+        var n=nodes[index];
+        if(low.x>n.high.x || high.x<n.low.x || low.y>n.high.y || high.y<n.low.y || low.z>n.high.z || high.z<n.low.z)return;
+        if(n.left==0){
+            for(int i=n.begin;i<n.end;i++)if(triangles[i].Overlaps(low,high))found.Add(i);
+        }else{Collect(n.left,low,high,found);Collect(n.right,low,high,found);}
+    }
+    static bool Cuts(Face other,Vector3 a,Vector3 b,Vector3 c)
+    {
+        var triangle=new Face(a,b,c,0);
+        if(!other.Overlaps(triangle.low,triangle.high))return false;
+        return other.Hit(a,triangle.ab)<=1 || other.Hit(a,triangle.ac)<=1 || other.Hit(b,c-b)<=1 ||
+            triangle.Hit(other.a,other.ab)<=1 || triangle.Hit(other.a,other.ac)<=1 || triangle.Hit(other.a+other.ab,other.ac-other.ab)<=1;
+    }
+
     internal float Hit(Vector3 start,Vector3 delta,out Vector3 normal)
     {
         normal=Vector3.zero;

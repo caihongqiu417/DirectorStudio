@@ -108,8 +108,7 @@ internal sealed partial class ActorHandGrip
             var finger=fingers[f];if(finger==null)continue;
             for(int k=0;k<finger.joints.Length;k++){
                 var joint=finger.joints[k];
-                float degrees=k==0?44:k==1?66:43;
-                if(f==0)degrees*=.66f;
+                float degrees=HoldAngle(f,k);
                 if(pinch)degrees*=f<=1?.65f:.36f;
                 joint.localRotation=finger.rest[k]*Quaternion.AngleAxis(degrees,finger.axes[k]);
             }
@@ -120,6 +119,12 @@ internal sealed partial class ActorHandGrip
         }
         foreach(var finger in fingers)if(finger!=null)
             for(int k=0;k<finger.joints.Length;k++){var t=finger.joints[k];t.localRotation=Quaternion.Slerp(finger.raw[k],t.localRotation,weight);}
+    }
+    static float HoldAngle(int digit,int joint)
+    {
+        // 掌指、近侧和远侧指间关节的握物姿态角度（度）。拇指屈曲较浅，闭合轴朝食指方向。
+        float angle=joint==0?44:joint==1?66:43;
+        return digit==0?angle*.66f:angle;
     }
     void Remember()
     {
@@ -153,6 +158,20 @@ internal sealed partial class ActorHandGrip
         Remember();baseJoint.rotation=Quaternion.RotateTowards(Quaternion.identity,turn,38f*weight)*baseJoint.rotation;
     }
     internal Vector3 TipPoint(int digit)=>fingers[digit].Tip;
+    internal Vector3 HandForward(Vector3 fallback)
+        =>fingers[2]!=null?(fingers[2].joints[0].position-wrist.position).normalized:fallback;
+
+    internal bool GripWeb(out Vector3 web,out Vector3 across)
+    {
+        var thumb=fingers[0];var index=fingers[1];var little=fingers[4];
+        web=across=Vector3.zero;
+        if(thumb==null || index==null || little==null)return false;
+        // 虎口取拇指近节末端与食指根之间，掌宽方向从食指根指向小指根。
+        var thumbJoint=thumb.joints[Mathf.Min(1,thumb.joints.Length-1)];
+        web=(thumbJoint.position+index.joints[0].position)*.5f;
+        across=little.joints[0].position-index.joints[0].position;
+        return across.sqrMagnitude>1e-8f;
+    }
 
     internal bool Tips(out Vector3 thumb,out Vector3 index)
     {

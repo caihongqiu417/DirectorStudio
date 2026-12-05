@@ -8,6 +8,7 @@ internal sealed partial class ActorHandGrip
     {
         internal Transform joint;
         internal Matrix4x4 bind,matrix;
+        internal int digitMask;
         internal Bounds local;
         internal bool hasBounds;
 
@@ -19,9 +20,17 @@ internal sealed partial class ActorHandGrip
     }
     struct ContactVertex
     {
+        internal int skinIndex,vertexIndex;
         internal ContactBone[] bones;
         internal Vector3 pos;
         internal BoneWeight weights;
+        internal int DigitMask(){
+            var w=weights;int mask=bones[w.boneIndex0].digitMask;
+            if(w.weight1>0)mask|=bones[w.boneIndex1].digitMask;
+            if(w.weight2>0)mask|=bones[w.boneIndex2].digitMask;
+            if(w.weight3>0)mask|=bones[w.boneIndex3].digitMask;
+            return mask;
+        }
         internal Vector3 Read(){
             var w=weights;
             var p=bones[w.boneIndex0].matrix.MultiplyPoint3x4(pos)*w.weight0;
@@ -45,7 +54,7 @@ internal sealed partial class ActorHandGrip
     void MakePartnerHand()
     {
         var positions=new List<ContactVertex>();var indices=new List<int>();
-        contactQuality=new int[skins.Length];partnerBones.Clear();contactSurface=null;
+        contactQuality=new int[skins.Length];partnerBones.Clear();contactSurface=null;digitRegions=null;recentClosures=null;
         for(int part=0;part<skins.Length;part++){
             var skin=skins[part];var mesh=skin.sharedMesh;
             int influences=contactQuality[part]=VisibleInfluences(skin);
@@ -74,7 +83,7 @@ internal sealed partial class ActorHandGrip
                     bindings[j].Include(p);
                 }
                 Use(w.boneIndex0,w.weight0);Use(w.boneIndex1,w.weight1);Use(w.boneIndex2,w.weight2);Use(w.boneIndex3,w.weight3);
-                mapping[i]=positions.Count;positions.Add(new ContactVertex{bones=bindings,pos=p,weights=w});return mapping[i];
+                mapping[i]=positions.Count;positions.Add(new ContactVertex{bones=bindings,pos=p,weights=w,skinIndex=part,vertexIndex=i});return mapping[i];
             }
             var triangles=mesh.triangles;
             for(int i=0;i<triangles.Length;i+=3){
@@ -130,6 +139,145 @@ internal sealed partial class ActorHandGrip
     {
         if(contactSurface==null)contactSurface=new PropMeshSurface(contactPoints,contactIndices);
         else contactSurface.Refit(contactPoints,contactIndices);
+    }
+
+    // 握紧后的指尖可以绕到另一只手的侧面。两掌贴好后，每根手指沿自身屈曲轴闭合到第一次碰到对方表皮。
+    sealed class DigitRegion
+    {
+        internal readonly List<int> vertices=new List<int>(),faces=new List<int>();
+        internal readonly List<ContactBone> bones=new List<ContactBone>();
+        internal PropMeshSurface.MovingPatch patch;
+        internal readonly Quaternion[] start=new Quaternion[3],goal=new Quaternion[3];
+    }
+    DigitRegion[] digitRegions;
+    Vector3[] sweepStart;
+
+    // 导演通常会来回拖动同一小段。每只手保留最近使用的 128 个帧槽，每次复用前核对双方的实际蒙皮输入。
+    sealed class Closure
+    {
+        internal ContactVertex[] partner;
+        internal float weight;
+        internal Matrix4x4[] bones,partnerBones;
+        internal Quaternion[] original,fingerPose;
+    }
+    Closure[] recentClosures;
+
+    bool MatchBones(Matrix4x4[] recorded)
+    {
+        if(recorded==null || recorded.Length!=partnerBones.Count)return false;
+        for(int i=0;i<recorded.Length;i++)
+            if(!recorded[i].Equals(partnerBones[i].joint.localToWorldMatrix))return false;
+        return true;
+    }
+    void RecordBones(ref Matrix4x4[] recorded)
+    {
+        if(recorded==null || recorded.Length!=partnerBones.Count)recorded=new Matrix4x4[partnerBones.Count];
+        for(int i=0;i<recorded.Length;i++)recorded[i]=partnerBones[i].joint.localToWorldMatrix;
+    }
+    bool MatchFingers(Quaternion[] rotations)
+    {
+        for(int digit=0;digit<fingers.Length;digit++)if(fingers[digit]!=null)
+            for(int k=0;k<fingers[digit].joints.Length;k++)
+                if(!fingers[digit].joints[k].localRotation.Equals(rotations[digit*3+k]))return false;
+        return true;
+    }
+    void FingerRotations(Quaternion[] rotations,bool apply)
+    {
+        for(int digit=0;digit<fingers.Length;digit++)if(fingers[digit]!=null)
+            for(int k=0;k<fingers[digit].joints.Length;k++){
+                var joint=fingers[digit].joints[k];int i=digit*3+k;
+                if(apply)joint.localRotation=rotations[i];else rotations[i]=joint.localRotation;
+            }
+    }
+
+    void GroupFingerSurfaces()
+    {
+        digitRegions=new DigitRegion[fingers.Length];
+        sweepStart=new Vector3[contactPoints.Length];
+        for(int digit=0;digit<fingers.Length;digit++){
+            var region=digitRegions[digit]=new DigitRegion();var f=fingers[digit];
+            if(f==null)continue;
+            int mask=1<<digit;
+            foreach(var bone in partnerBones){
+                if(!bone.joint.IsChildOf(f.joints[0]))continue;
+                bone.digitMask=mask;region.bones.Add(bone);
+            }
+            for(int i=0;i<partnerVertices.Length;i++)
+                if((partnerVertices[i].DigitMask()&mask)!=0)region.vertices.Add(i);
+            for(int i=0;i<contactIndices.Length;i+=3){
+                int affected=partnerVertices[contactIndices[i]].DigitMask()|partnerVertices[contactIndices[i+1]].DigitMask()|partnerVertices[contactIndices[i+2]].DigitMask();
+                if((affected&mask)!=0)region.faces.Add(i);
+            }
+        }
+    }
+
+    internal void CloseOnPartner(ActorHandGrip other,float weight,int frame)
+    {
+        if(weight<=0 || count==0 || contactIndices.Length==0 || other.contactIndices.Length==0)return;
+        if(recentClosures==null)recentClosures=new Closure[128];
+        int slot=frame%recentClosures.Length;
+        var cached=recentClosures[slot];
+        Remember();
+        if(cached!=null && cached.partner==other.partnerVertices && weight==cached.weight &&
+            MatchBones(cached.bones) && other.MatchBones(cached.partnerBones) && MatchFingers(cached.original)){
+            FingerRotations(cached.fingerPose,true);
+            return;
+        }
+        if(cached==null)cached=recentClosures[slot]=new Closure{original=new Quaternion[fingers.Length*3],fingerPose=new Quaternion[fingers.Length*3]};
+        cached.partner=other.partnerVertices;cached.weight=weight;
+        FingerRotations(cached.original,false);
+        RecordBones(ref cached.bones);other.RecordBones(ref cached.partnerBones);
+        if(digitRegions==null)GroupFingerSurfaces();
+        // 固定本次求解的参考系。接方稍后再闭合时，会读到给方已经停稳的手指。
+        var local=Matrix4x4.Translate(-wrist.position);
+        other.ReadContactHand(local);other.UpdateSurface();ReadContactHand(local);
+        System.Array.Copy(contactPoints,sweepStart,contactPoints.Length);
+        for(int digit=0;digit<fingers.Length;digit++){
+            var f=fingers[digit];var region=digitRegions[digit];
+            if(f==null || region.faces.Count==0)continue;
+            for(int k=0;k<f.joints.Length;k++){
+                var joint=f.joints[k];region.start[k]=joint.localRotation;
+                region.goal[k]=f.rest[k]*Quaternion.AngleAxis(HoldAngle(digit,k),f.axes[k]);
+                joint.localRotation=region.goal[k];
+            }
+            // 从自然弯曲的姿势找对手最近的皮肤。用当前手指长度限制搜索，拇指可沿自己的外展轴对掌。
+            var tip=f.Tip;float radius=f.length*.9f;
+            if(other.contactSurface.NearestPoint(local.MultiplyPoint3x4(tip),radius*radius,out var nearest)){
+                var target=nearest+wrist.position;
+                var towards=target-tip;
+                if(towards.magnitude>f.length*.035f){
+                    Fit(digit,target+towards.normalized*(f.length*.035f),1,out var fitted);
+                    if((target-fitted).sqrMagnitude<towards.sqrMagnitude)
+                        for(int k=0;k<f.joints.Length;k++)region.goal[k]=Quaternion.RotateTowards(region.goal[k],f.joints[k].localRotation,digit==0?65f:48f);
+                }
+            }
+            float angle=0;
+            for(int k=0;k<f.joints.Length;k++)
+                angle=Mathf.Max(angle,Quaternion.Angle(region.start[k],region.goal[k])*weight);
+            // 单步最多屈曲 16 度，用旧、新三角形和三条边扫过的侧面查对手网格。
+            int steps=Mathf.Max(1,Mathf.CeilToInt(angle/16f));float safe=0;
+            void Move(float fraction){
+                for(int k=0;k<f.joints.Length;k++)
+                    f.joints[k].localRotation=Quaternion.Slerp(region.start[k],region.goal[k],weight*fraction);
+                foreach(var b in region.bones)b.matrix=local*b.joint.localToWorldMatrix*b.bind;
+                foreach(int i in region.vertices)contactPoints[i]=partnerVertices[i].Read();
+            }
+            if(region.patch==null)region.patch=new PropMeshSurface.MovingPatch(region.faces,contactIndices,contactPoints);
+            bool Collides(float fraction){Move(fraction);return region.patch.Hits(other.contactSurface,sweepStart,contactPoints);}
+            void Accept(){foreach(int i in region.vertices)sweepStart[i]=contactPoints[i];}
+            for(int step=1;step<=steps;step++){
+                float end=step/(float)steps;
+                if(!Collides(end)){safe=end;Accept();continue;}
+                // 每步最多 16°，九次二分把接触边界收窄到 0.032°，避免逆向拖动时落在相邻的粗区间。
+                for(int i=0;i<9;i++){
+                    float mid=(safe+end)*.5f;
+                    if(Collides(mid))end=mid;
+                    else{safe=mid;Accept();}
+                }
+                Move(Mathf.Max(0,safe-.12f/Mathf.Max(.12f,angle)));Accept();break;
+            }
+        }
+        FingerRotations(cached.fingerPose,false);
     }
 
     internal float PartnerClearance(ActorHandGrip other,out Vector3 support)

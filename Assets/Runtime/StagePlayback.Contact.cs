@@ -72,7 +72,7 @@ public sealed partial class StagePlayback
             bool found=cue.actorTarget?sampledHands.TryGetValue(cue.target+"|"+cue.targetHand,out p):anchor(cue.target,cue.socket,out p);
             if(!found){contactsNow[cue.id]=Missing("目标或接点缺失");continue;}
             if(cue.actorTarget && cue.orientToSurface && (cue.actor!=cue.target || cue.hand!=cue.targetHand)){
-                contactsNow[cue.id]=TouchPartner(cue,arm,weight);continue;
+                contactsNow[cue.id]=TouchPartner(cue,arm,weight,frame);continue;
             }
             var desk=cue.actorTarget?null:project.props.Find(x=>x.id==cue.target);
             var sceneProp=desk==null?null:propRoot(desk.id);
@@ -109,7 +109,7 @@ public sealed partial class StagePlayback
             }
         ApplyJointShapes(project);
     }
-    ContactReport TouchPartner(HandContactKey cue,ContactArm arm,float weight)
+    ContactReport TouchPartner(HandContactKey cue,ContactArm arm,float weight,int frame)
     {
         var actor=actors[cue.actor];var other=actors[cue.target];
         var palm=actor.Surface(cue.hand+"Hand");var receiving=other.Surface(cue.targetHand+"Hand");
@@ -118,18 +118,80 @@ public sealed partial class StagePlayback
         actor.grips.TryGetValue(cue.hand,out var hand);
         other.grips.TryGetValue(cue.targetHand,out var targetHand);
 
+        if(cue.targetGrip>0 && hand!=null && targetHand!=null && targetHand.GripWeb(out _,out var passiveWidth) &&
+            Arm(cue.target,cue.targetHand,out var receivingArm)){
+            float armLength=Vector3.Distance(arm.shoulder.position,arm.elbow.position)+Vector3.Distance(arm.elbow.position,arm.hand.position);
+            float handLength=Vector3.Distance(arm.hand.position,point);
+            float distance=Vector3.Distance(arm.shoulder.position,target);
+            // 对方还差一段前臂长度时便逐渐迎手，避免跨进几厘米的窄区时在一帧内突然大幅翻腕。
+            float near=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(armLength-handLength*.5f,armLength*1.45f,distance));
+            float meeting=Mathf.Clamp01(cue.targetGrip)*weight*near;
+            if(meeting>0){
+                // 接方仍以自己原表演的掌垫为支点。两前臂不共面时，让接方回腕迎接，给方少折腕。
+                var approach=(target-arm.elbow.position).normalized;
+                var request=Quaternion.AngleAxis(cue.gripRoll,normal)*Vector3.ProjectOnPlane(passiveWidth,normal).normalized;
+                float angle=Vector3.Angle(request,approach);
+                float ease=Mathf.SmoothStep(0,1,(180f-angle)/45f);
+                var turn=Quaternion.AngleAxis(Mathf.Min(angle,65f)*ease,Vector3.Cross(request,approach));
+                var relative=Quaternion.Inverse(receivingArm.elbow.rotation)*receivingArm.hand.rotation;
+                var elbowSide=Outside(cue.target,cue.targetHand);
+                var rotation=ComfortableGrip(receivingArm,targetHand.HandForward(tangent),turn,target,target,
+                    turn*normal,elbowSide,meeting,out var passiveSwivel);
+                float span=Vector3.Distance(receivingArm.shoulder.position,receivingArm.elbow.position)+
+                    Vector3.Distance(receivingArm.elbow.position,receivingArm.hand.position)-.00002f;
+                ReachWithPalm(receivingArm,rotation,target,target,elbowSide,span,meeting,passiveSwivel);
+                ShareForearmTurn(receivingArm,relative,meeting);
+                receiving.Read(out target,out normal,out tangent,true);
+            }
+        }
         var rotate=Quaternion.LookRotation(-tangent,-normal)*Quaternion.Inverse(Quaternion.LookRotation(fingers,face));
         rotate=TurnThumbsApart(rotate,hand,targetHand,point,target,normal,tangent);
+        float grip=Mathf.Clamp01(Mathf.Max(cue.partnerGrip,cue.targetGrip));
+        var gripPoint=target;
+        if(grip>0 && hand!=null && targetHand!=null && hand.GripWeb(out var web,out _) && targetHand.GripWeb(out var otherWeb,out var across)){
+            // 搭扶时掌垫相对。相握时让手指横跨对手较窄的掌宽，把双方虎口在掌面方向靠拢。
+            var width=Vector3.ProjectOnPlane(across,normal).normalized;
+            var heading=Quaternion.AngleAxis(cue.gripRoll,normal)*width;
+            var aimed=Quaternion.LookRotation(heading,-normal)*
+                Quaternion.Inverse(Quaternion.LookRotation(fingers,face));
+            rotate=Quaternion.Slerp(rotate,aimed,grip);
+            // 沿掌宽握时虎口相扣，转成对掌时把支点移回掌垫。转腕过程中支点连续移动。
+            float webWeight=Mathf.Max(0,Vector3.Dot(width,heading))*grip;
+            gripPoint+=Vector3.ProjectOnPlane(otherWeb-target-rotate*(web-point),normal)*webWeight;
+        }
         var outside=Outside(cue.actor,cue.hand);
+        var relativeWrist=Quaternion.Inverse(arm.elbow.rotation)*arm.hand.rotation;
+        float swivel=0;
+        if(grip>0 && hand!=null){
+            var direction=hand.HandForward(fingers);
+            var original=rotate;
+            var fitted=ComfortableGrip(arm,direction,rotate,point,gripPoint,normal,outside,grip,out swivel);
+            rotate=Quaternion.Slerp(original,fitted,Mathf.SmoothStep(0,1,grip*3));
+            // 调整腕向后，重新把虎口推到已选的位置。
+            if(hand.GripWeb(out var webPoint,out _))
+                gripPoint+=Vector3.ProjectOnPlane((original*(webPoint-point)-rotate*(webPoint-point)),normal)*
+                    (grip*Mathf.Max(0,Mathf.Cos(cue.gripRoll*Mathf.Deg2Rad)));
+        }
         float reach=Vector3.Distance(arm.shoulder.position,arm.elbow.position)+Vector3.Distance(arm.elbow.position,arm.hand.position)-.00002f;
-        float support=ReachWithPalm(arm,rotate,point,target,outside,reach,weight);
+        float support=ReachWithPalm(arm,rotate,point,gripPoint,outside,reach,weight,swivel);
+        if(grip>0)ShareForearmTurn(arm,relativeWrist,weight*grip);
         if(hand!=null && targetHand!=null){
             palm.Read(out point,out _,out _,true);
-            hand.MakeThumbRoom(point,normal,weight);
-            if(hand.PartnerBounds().Intersects(targetHand.PartnerBounds())){
+            hand.MakeThumbRoom(point,normal,weight*(1-grip));
+            var handBounds=hand.PartnerBounds();var targetBounds=targetHand.PartnerBounds();
+            if(handBounds.Intersects(targetBounds)){
                 targetHand.PreparePartnerSurface(hand,target,normal,tangent);
                 palm.Read(out point,out _,out _,true);
                 FitPartnerSurfaces(arm,hand,targetHand,point,normal,outside,reach,weight*support);
+            }
+            if(cue.partnerGrip>0 || cue.targetGrip>0){
+                palm.Read(out point,out _,out _,true);
+                // 两掌渐近时才开始握。以本人的掌长决定过渡范围，换演员或改站位后仍能自然松开。
+                float length=Vector3.Distance(arm.hand.position,point);
+                float gap=Vector3.Distance(point,gripPoint);
+                float closure=weight*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(length*.45f,length*1.25f,gap)));
+                hand.CloseOnPartner(targetHand,closure*Mathf.Clamp01(cue.partnerGrip),frame);
+                targetHand.CloseOnPartner(hand,closure*Mathf.Clamp01(cue.targetGrip),frame);
             }
         }
         string source=palm.Calibrated && receiving.Calibrated?"双手蒙皮掌面接触":"双手掌面接触 · 骨架参照";
@@ -152,7 +214,52 @@ public sealed partial class StagePlayback
         return rotate;
     }
 
-    static float ReachWithPalm(ContactArm arm,Quaternion rotate,Vector3 point,Vector3 target,Vector3 outside,float reach,float weight)
+    static Quaternion ComfortableGrip(ContactArm arm,Vector3 forward,Quaternion rotate,Vector3 pad,Vector3 target,
+        Vector3 normal,Vector3 outside,float grip,out float swivel)
+    {
+        var upper=arm.shoulder.localRotation;var lower=arm.elbow.localRotation;
+        var wanted=target+rotate*(arm.hand.position-pad);
+        TwoBoneIK.Solve(arm.shoulder,arm.elbow,arm.hand,Vector3.zero,wanted,outside,1,0,true);
+        var axis=(arm.hand.position-arm.shoulder.position).normalized;
+        var pole=Vector3.ProjectOnPlane(arm.elbow.position-arm.shoulder.position,axis);
+        var desired=rotate*forward;
+        // 在肩腕固定的肘圆上，把肘向掌纵轴的后方转。保留动捕肘位，允许它在两侧各让出最多 40°。
+        var best=-Vector3.ProjectOnPlane(desired,axis);
+        float signed=Vector3.SignedAngle(pole,best,axis)*Mathf.Deg2Rad;
+        swivel=40f*Mathf.Sin(signed)*grip;
+        var elbow=arm.shoulder.position+Quaternion.AngleAxis(swivel,axis)*(arm.elbow.position-arm.shoulder.position);
+        var forearm=(arm.hand.position-elbow).normalized;
+        arm.shoulder.localRotation=upper;arm.elbow.localRotation=lower;
+
+        // 优先在接触平面内改变指向。只有前臂几乎垂直于接触面时才让掌面倾斜。
+        // 留出小幅余量给最后的表皮分离，避免把腕折向前臂。
+        var along=Vector3.ProjectOnPlane(forearm,normal);
+        const float bend=46f*Mathf.Deg2Rad;
+        if(along.sqrMagnitude>1e-6f){
+            float available=Mathf.Acos(Mathf.Clamp01(Mathf.Cos(bend)/along.magnitude));
+            var planar=Vector3.ProjectOnPlane(desired,normal).normalized;
+            float turn=Vector3.SignedAngle(along,planar,normal);
+            // 正好反手时两侧都能转。让侧偏连续回到前臂方向，跨过 180° 时不会从左限位跳到右限位。
+            float limited=Mathf.Clamp(turn,-available*Mathf.Rad2Deg,available*Mathf.Rad2Deg)*
+                Mathf.SmoothStep(0,1,(180f-Mathf.Abs(turn))/45f);
+            var heading=Quaternion.AngleAxis(limited,normal)*along.normalized;
+            // 两个方向几乎相反时仍明确绕掌面法向转动，保住手背与掌心，不让通用反向旋转任选一根轴。
+            rotate=Quaternion.AngleAxis(Vector3.SignedAngle(planar,heading,normal),normal)*rotate;
+        }
+        var turned=rotate*forward;
+        return Quaternion.FromToRotation(turned,Vector3.RotateTowards(forearm,turned,bend,0))*rotate;
+    }
+    // 前臂绕肘腕连线旋前或旋后，保持已定的腕位置和掌向。
+    static void ShareForearmTurn(ContactArm arm,Quaternion relative,float weight)
+    {
+        var wrist=arm.hand.rotation;var axis=(arm.hand.position-arm.elbow.position).normalized;
+        var turn=wrist*Quaternion.Inverse(relative)*Quaternion.Inverse(arm.elbow.rotation);
+        float twist=2*Mathf.Atan2(Vector3.Dot(new Vector3(turn.x,turn.y,turn.z),axis),turn.w);
+        arm.elbow.rotation=Quaternion.AngleAxis(55f*Mathf.Sin(twist)*weight,axis)*arm.elbow.rotation;
+        arm.hand.rotation=wrist;
+    }
+
+    static float ReachWithPalm(ContactArm arm,Quaternion rotate,Vector3 point,Vector3 target,Vector3 outside,float reach,float weight,float swivel=0)
     {
         var upper=arm.shoulder.localRotation;var lower=arm.elbow.localRotation;var wrist=arm.hand.localRotation;
         var rawWrist=arm.hand.position;
@@ -174,7 +281,7 @@ public sealed partial class StagePlayback
             request*=eased/distance;
         }
         targetWrist=arm.shoulder.position+request;
-        TwoBoneIK.Solve(arm.shoulder,arm.elbow,arm.hand,Vector3.zero,targetWrist,outside,1,0,true);
+        TwoBoneIK.Solve(arm.shoulder,arm.elbow,arm.hand,Vector3.zero,targetWrist,outside,1,swivel,true);
         arm.hand.rotation=goal;
         arm.shoulder.localRotation=Quaternion.Slerp(upper,arm.shoulder.localRotation,weight);
         arm.elbow.localRotation=Quaternion.Slerp(lower,arm.elbow.localRotation,weight);

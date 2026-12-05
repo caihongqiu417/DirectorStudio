@@ -6,10 +6,58 @@ using UnityEngine;
 public sealed partial class DirectorWorkbench
 {
     string m_ContactId="",m_TransferId="",m_ContactMode="手部接触";
+    bool m_ShowPartnerWeights;
+    HandContactKey measuredContact;
+    readonly float[] measuredTips=new float[5],measuredPartnerTips=new float[5];
+    Vector2 measuredWristBends;
+    static readonly string[] FingerNames={"拇指","食指","中指","环指","小指"};
+    int measuredFrame,measuredRevision;
     static readonly string[] HandSides={"Left","Right"};
     static string HandTitle(string h)=>h=="Left"?"左手":"右手";
     string ContactActorName(string id)=>P.actors.Find(x=>x.id==id)?.name??"演员缺失";
     string ContactPropName(string id)=>P.props.Find(x=>x.id==id)?.name??"道具缺失";
+    static string ContactAction(HandContactKey q)
+    {
+        if(!q.actorTarget || !q.orientToSurface)return "接触";
+        if(q.partnerLoad>0)return "拉近";
+        if(q.partnerLoad<0)return "推开";
+        return q.partnerGrip>0 || q.targetGrip>0?"握持":"搭扶";
+    }
+    void PartnerPerformance(DirectorDeskColumn c,HandContactKey q)
+    {
+        var r=c.Row(26);
+        bool open=q.partnerGrip==0 && q.targetGrip==0;
+        if(B(Part(r,0,2),"掌面搭扶",open) && !open)
+            Commit("保留双方原手型",()=>{q.partnerGrip=0;q.targetGrip=0;});
+        if(B(Part(r,1,2),"双手握住",q.partnerGrip>0 && q.targetGrip>0) && (q.partnerGrip==0 || q.targetGrip==0))
+            Commit("双手相握",()=>{q.partnerGrip=1;q.targetGrip=1;});
+
+        r=c.Row(26);
+        float strength=q.partnerLoad==0?1:Mathf.Abs(q.partnerLoad);
+        if(B(Part(r,0,3),"无推拉",q.partnerLoad==0) && q.partnerLoad!=0)
+            Commit("取消身体推拉",()=>q.partnerLoad=0);
+        if(B(Part(r,1,3),"拉近",q.partnerLoad>0) && q.partnerLoad<=0)
+            Commit("拉近对方",()=>q.partnerLoad=strength);
+        if(B(Part(r,2,3),"推开",q.partnerLoad<0) && q.partnerLoad>=0)
+            Commit("推开对方",()=>q.partnerLoad=-strength);
+
+        if(B(c.Row(25),"分别调握力与发力帧",m_ShowPartnerWeights))m_ShowPartnerWeights=!m_ShowPartnerWeights;
+        if(!m_ShowPartnerWeights)return;
+        r=c.Row(44);
+        Num(Part(r,0,2),"cGrip","本方握力（0–1）",q.partnerGrip);
+        Num(Part(r,1,2),"cTargetGrip","对方握力（0–1）",q.targetGrip);
+        Num(c.Row(44),"cLoad","身体推拉（−1 推开，+1 拉近）",q.partnerLoad);
+        Int(c.Row(44),"cLoadDelay","开始发力距片段起点（帧）",q.loadDelay);
+        if(q.partnerLoad!=0 && Frame>=q.start && Frame<q.start+q.fadeIn+q.hold &&
+            B(c.Row(25),"从当前帧开始发力") && q.loadDelay!=Frame-q.start)
+            Commit("按当前帧调整发力起点",()=>q.loadDelay=Frame-q.start);
+        if(q.partnerGrip>0 || q.targetGrip>0)
+            Num(c.Row(44),"cGripRoll","在自动握向上转腕（度）",q.gripRoll);
+        if(q.partnerGrip>0 && m_App.Stage.GripFingerCount(q.actor,q.hand)==0)
+            Small(c,ContactActorName(q.actor)+"的"+HandTitle(q.hand)+"缺少可驱动的指骨");
+        if(q.targetGrip>0 && m_App.Stage.GripFingerCount(q.target,q.targetHand)==0)
+            Small(c,ContactActorName(q.target)+"的"+HandTitle(q.targetHand)+"缺少可驱动的指骨");
+    }
     void ContactStatus(DirectorDeskColumn c,string id,bool transfer,bool surfaces=false)
     {
         if(!m_App.Stage.TryGetContact(id,out var s)){Small(c,"当前帧在作用区间外");return;}
@@ -22,6 +70,30 @@ public sealed partial class DirectorWorkbench
         }else{
             Small(c,(transfer?"交接帧握点对齐误差 ":"掌心至目标误差 ")+(s.error*100).ToString("0.0")+" cm　"+(s.reachable?"可达":"超出臂长"));
         }
+    }
+    void MeasurePartnerContact(DirectorDeskColumn c,HandContactKey cue)
+    {
+        if(B(c.Row(26),"测这一帧两人的指尖间隙")){
+            if(m_App.Playing)m_App.Seek(Frame);
+            measuredContact=m_App.Stage.MeasurePartnerTips(cue,measuredTips,measuredPartnerTips,out measuredWristBends)?cue:null;
+            measuredFrame=Frame;measuredRevision=m_App.Revision;
+            if(measuredContact==null)Remember("演员缺少可测的手部蒙皮。");
+        }
+        if(measuredContact!=cue||measuredFrame!=Frame||measuredRevision!=m_App.Revision)return;
+        Small(c,"第 "+Frame+" 帧 · 指尖间隙（毫米）");
+        void Row(string finger,string own,string partner){
+            var row=c.Row(20,1);
+            Text(Part(row,0,3),finger,m_Skin.Small);
+            Text(Part(row,1,3),own,m_Skin.Small);
+            Text(Part(row,2,3),partner,m_Skin.Small);
+        }
+        string Gap(float m)=>float.IsInfinity(m)?"—":(m*1000f).ToString("0.0",CI);
+        Row("指尖","本方","对方");
+        for(int i=0;i<FingerNames.Length;i++)Row(FingerNames[i],Gap(measuredTips[i]),Gap(measuredPartnerTips[i]));
+        Small(c,"从指末节蒙皮顶点量到对手表面。");
+        string Bend(float angle)=>float.IsNaN(angle)?"—":angle.ToString("0",CI)+"°";
+        Row("腕弯",Bend(measuredWristBends.x),Bend(measuredWristBends.y));
+        Small(c,"前臂与手背的夹角，伸直为 0°。");
     }
     void ContactsInspector(DirectorDeskColumn c,CastActor actor)
     {
@@ -56,6 +128,7 @@ public sealed partial class DirectorWorkbench
             var mode=c.Row(26);
             if(B(Part(mode,0,2),"掌面接触",v1.orientToSurface) && !v1.orientToSurface)Commit("两掌表面贴合",()=>v1.orientToSurface=true);
             if(B(Part(mode,1,2),"仅对齐掌心点",!v1.orientToSurface) && v1.orientToSurface)Commit("对齐掌心点",()=>v1.orientToSurface=false);
+            if(v1.orientToSurface)PartnerPerformance(c,v1);
         }else{
             Choose(c,"固定道具",v1.target,targets.Select(x=>x.id).ToArray(),ContactPropName,id=>Commit("修改接触道具",()=>{
                 v1.target=id;v1.socket=PropSockets.For(P.props.Find(x=>x.id==id)).First(s=>!s.join).id;}));
@@ -67,10 +140,25 @@ public sealed partial class DirectorWorkbench
         }
         var r=c.Row(44);Int(Part(r,0,2),"cStart","开始帧",v1.start);Num(Part(r,1,2),"cWeight","伸手权重",v1.weight);
         r=c.Row(44);Int(Part(r,0,3),"cIn","伸手帧",v1.fadeIn);Int(Part(r,1,3),"cHold","保持帧",v1.hold);Int(Part(r,2,3),"cOut","收手帧",v1.fadeOut);
-        Apply(c,"应用接触区间",()=>{v1.start=I("cStart",v1.start,0,Last);int remaining=Last-v1.start+1;
+        Apply(c,"应用接触设置",()=>{v1.start=I("cStart",v1.start,0,Last);int remaining=Last-v1.start+1;
             v1.fadeIn=Math.Min(remaining-1,I("cIn",v1.fadeIn,0,Last));v1.hold=Math.Min(remaining-v1.fadeIn,I("cHold",v1.hold,1,Last+1));
-            v1.fadeOut=Math.Min(remaining-v1.fadeIn-v1.hold,I("cOut",v1.fadeOut,0,Last));v1.weight=F("cWeight",v1.weight,0,1);});
+            v1.fadeOut=Math.Min(remaining-v1.fadeIn-v1.hold,I("cOut",v1.fadeOut,0,Last));v1.weight=F("cWeight",v1.weight,0,1);
+            if(v1.actorTarget && v1.orientToSurface){
+                v1.partnerGrip=F("cGrip",v1.partnerGrip,0,1);v1.targetGrip=F("cTargetGrip",v1.targetGrip,0,1);
+                v1.partnerLoad=F("cLoad",v1.partnerLoad,-1,1);
+                v1.loadDelay=Mathf.Clamp(I("cLoadDelay",v1.loadDelay,0,Last),0,v1.fadeIn+v1.hold-1);
+                v1.gripRoll=F("cGripRoll",v1.gripRoll,-180,180);
+            }});
         ContactStatus(c,v1.id,false,v1.actorTarget && v1.orientToSurface);
+        if(v1.actorTarget && v1.orientToSurface){
+            if(B(c.Row(28),"从起势原速看整段")){
+                int first=v1.start,last=first+v1.Length-1;
+                DirectorApp.BodyReviewRange(P,actor.id,v1.target,ref first,ref last);
+                OpenClipReview();m_App.SetReviewRange(first,last);m_App.CacheClipReview();
+            }
+            MeasurePartnerContact(c,v1);
+            RetakeInspector(c,actor,null,null,null,contact:v1);
+        }
         if(B(c.Row(25),"删除此次接触"))Commit("已删除手部接触",()=>P.contacts.Remove(v1));
     }
     void TransferInspector(DirectorDeskColumn c,CastActor giver)
@@ -157,8 +245,19 @@ public sealed partial class DirectorWorkbench
     {
         if(actor==null)return;
         if(P.contacts!=null)foreach(var q in P.contacts.Where(x=>x.actor==actor.id)){
-            var r=Bar(lane,q.start,q.start+q.Length);Segment(r,HandTitle(q.hand)+"接触",ActColor);
-            if(GUI.enabled&&Down(r)){Select(View.Cast,actor.id);m_Tab="接触";m_ContactMode="手部接触";m_ContactId=q.id;m_App.Seek(q.start+q.fadeIn);
+            var r=Bar(lane,q.start,q.start+q.Length);Segment(r,HandTitle(q.hand)+ContactAction(q),ActColor);
+            bool loaded=q.actorTarget && q.orientToSurface && q.partnerLoad!=0;
+            int loadFrame=q.start+Mathf.Clamp(q.loadDelay,0,q.fadeIn+q.hold-1);
+            float x=X(loadFrame);
+            if(loaded)Fill(new Rect(x,r.y,3,r.height),DirectorWorkbenchSkin.Gold);
+            if(GUI.enabled&&Down(r)){
+                Select(View.Cast,actor.id);m_Tab="接触";m_ContactMode="手部接触";m_ContactId=q.id;
+                if(loaded && r.width>=18 && Mathf.Abs(Event.current.mousePosition.x-x)<=4){
+                    m_ShowPartnerWeights=true;m_App.Seek(loadFrame);
+                    SetGrip(Track.Contact,loadFrame,q.start,q.start+q.fadeIn+q.hold-1,f=>q.loadDelay=f-q.start);
+                    continue;
+                }
+                m_App.Seek(q.start+q.fadeIn);
                 SetGrip(Track.Contact,q.start,0,Mathf.Max(0,P.duration-q.Length),f=>q.start=f);}
         }
         if(P.handoffs!=null)foreach(var q in P.handoffs.Where(x=>x.giver==actor.id)){
