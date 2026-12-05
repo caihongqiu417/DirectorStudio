@@ -145,6 +145,19 @@ public sealed partial class DirectorApp
         actor.path.Sort((a,b)=>a.frame.CompareTo(b.frame));
     }
 
+    internal void AlignMotionHeading(CastActor actor,ActionCue cue)
+    {
+        if(!Stage.CanUseBvh(actor.id,cue.clip,out var why)){Status=why;return;}
+        var binding=Stage.BindRehearsal(actor,MotionBvhMedia.Settings(Project,cue.clip));
+        if(!binding.HasWalkingLegs){Status="请先在动捕库对应髋部和双腿。";return;}
+
+        // 使用当前剪点与速度曲线的首个源采样。走位键仍由导演掌握。
+        float time=(float)ActionTiming.Seconds(cue,0,Project.fps);
+        if(cue.trimSourceEnd)time=Mathf.Min(cue.sourceEndSeconds,time);
+        float yaw=binding.EntryHeading(time);
+        Edit("按演员朝向对齐动作",()=>cue.sourceYawDegrees=yaw);
+    }
+
     internal void RebuildMotionRoute(CastActor actor,ActionCue cue)
     {
         if(!Stage.CanUseBvh(actor.id,cue.clip,out var why)){Status=why;return;}

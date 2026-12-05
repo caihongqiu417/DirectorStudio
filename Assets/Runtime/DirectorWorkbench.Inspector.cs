@@ -276,8 +276,10 @@ public sealed partial class DirectorWorkbench
             }
         }
         TimingGraph(c,q1);
-        if(MotionBvhMedia.Settings(P,q1.clip)!=null && (q1.Region==ActionRegion.FullBody || q1.Region==ActionRegion.RootAndLegs)){
-            if(B(c.Row(28),"按当前动作速度重排本段路点"))m_App.RebuildMotionRoute(a,q1);
+        if(MotionBvhMedia.Settings(P,q1.clip)!=null){
+            if(B(c.Row(28),"按演员朝向对齐动作"))m_App.AlignMotionHeading(a,q1);
+            if((q1.Region==ActionRegion.FullBody || q1.Region==ActionRegion.RootAndLegs) &&
+               B(c.Row(28),"按当前动作速度重排本段路点"))m_App.RebuildMotionRoute(a,q1);
         }
         RetakeInspector(c,a,q1,null,null);
         if(B(c.Row(26),"移除所选动作"))Commit("已移除动作",()=>{a.actions.Remove(q1);m_Action=-1;});
