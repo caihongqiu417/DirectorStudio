@@ -37,7 +37,10 @@ internal sealed class PropMeshSurface
 
     // 两个三角形沿 direction 的投影重叠区是凸多边形。最大法向分离量出现在它的顶点。
     float ProjectedGap(Face face,Vector3 a,Vector3 b,Vector3 c,Vector3 direction)
+        =>ProjectedGap(face,a,b,c,direction,out _);
+    float ProjectedGap(Face face,Vector3 a,Vector3 b,Vector3 c,Vector3 direction,out Vector3 limitingPoint)
     {
+        limitingPoint=Vector3.zero;
         var normal=Vector3.Cross(face.ab,face.ac);
         float divisor=Vector3.Dot(normal,direction);
         if(divisor*divisor<1e-12f*normal.sqrMagnitude*direction.sqrMagnitude || divisor==0)return 0;
@@ -58,7 +61,10 @@ internal sealed class PropMeshSurface
             var swap=input;input=output;output=swap;size=next;
         }
         float distance=0;
-        for(int i=0;i<size;i++)distance=Mathf.Max(distance,Vector3.Dot(normal,face.a-input[i])/divisor);
+        for(int i=0;i<size;i++){
+            float gap=Vector3.Dot(normal,face.a-input[i])/divisor;
+            if(gap>distance){distance=gap;limitingPoint=input[i];}
+        }
         return distance;
     }
     internal float Separation(Vector3 a,Vector3 b,Vector3 c,Vector3 direction)
@@ -79,6 +85,32 @@ internal sealed class PropMeshSurface
                 if(triangles[i].Overlaps(low,high))best=Mathf.Max(best,ProjectedGap(triangles[i],a,b,c,d));
         }
         Visit(0);return best;
+    }
+
+    // 两掌已转入同一掌面坐标。只比较投影重叠且可能超过当前净距的面。
+    internal float PalmSeparation(Vector3 a,Vector3 b,Vector3 c,float best,ref Vector3 point)
+    {
+        if(nodes.Count==0)return best;
+        var face=new Face(a,b,c,0);
+        return PalmSeparation(0,ref face,best,ref point);
+    }
+    float PalmSeparation(int index,ref Face active,float best,ref Vector3 point)
+    {
+        var n=nodes[index];
+        if(active.low.x>n.high.x || active.high.x<n.low.x || active.low.y>n.high.y ||
+            active.high.y<n.low.y || active.low.z+best>=n.high.z)return best;
+        if(n.left!=0){
+            best=PalmSeparation(n.left,ref active,best,ref point);
+            return PalmSeparation(n.right,ref active,best,ref point);
+        }
+        for(int i=n.begin;i<n.end;i++){
+            ref var f=ref triangles[i];
+            if(active.low.z+best>=f.high.z || active.low.x>f.high.x || active.high.x<f.low.x ||
+                active.low.y>f.high.y || active.high.y<f.low.y)continue;
+            float gap=ProjectedGap(f,active.a,active.a+active.ab,active.a+active.ac,Vector3.forward,out var support);
+            if(gap>best){best=gap;point=support;}
+        }
+        return best;
     }
 
     PropMeshSurface(Mesh mesh):this(mesh.vertices,mesh.triangles){bounds=mesh.bounds;}

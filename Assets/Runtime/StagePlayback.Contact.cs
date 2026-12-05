@@ -97,6 +97,13 @@ public sealed partial class StagePlayback
                 if(cue.actorTarget && cue.orientToSurface && actors.TryGetValue(cue.target,out var partnerView)){
                     actors[cue.actor].Surface(cue.hand+"Hand").Read(out state.palm,out _,out _,true);
                     partnerView.Surface(cue.targetHand+"Hand").Read(out state.target,out _,out _,true);
+                    // 量当前腕向下掌垫要对齐需要的腕位置。手指先碰到时，面板显示两个标记的实测距离。
+                    var required=arm.hand.position+state.target-state.palm;
+                    float upper=Vector3.Distance(arm.shoulder.position,arm.elbow.position);
+                    float lower=Vector3.Distance(arm.elbow.position,arm.hand.position);
+                    float distance=Vector3.Distance(required,arm.shoulder.position);
+                    state.reachShortfall=Mathf.Max(0,distance-upper-lower);
+                    state.reachable=distance<=upper+lower+.0005f && distance>=Mathf.Abs(upper-lower)-.0005f;
                 }
                 state.error=Vector3.Distance(state.palm,state.target);contactsNow[cue.id]=state;
             }
@@ -108,53 +115,102 @@ public sealed partial class StagePlayback
         var palm=actor.Surface(cue.hand+"Hand");var receiving=other.Surface(cue.targetHand+"Hand");
         receiving.Read(out var target,out var normal,out var tangent,true);
         palm.Read(out var point,out var face,out var fingers,true);
-        var upper=arm.shoulder.localRotation;var lower=arm.elbow.localRotation;var wrist=arm.hand.localRotation;
-        var outside=Outside(cue.actor,cue.hand);
-        // 明确指向和掌向。两掌对向时只按法线旋转会在 180 度附近翻腕。
+        actor.grips.TryGetValue(cue.hand,out var hand);
+        other.grips.TryGetValue(cue.targetHand,out var targetHand);
+
         var rotate=Quaternion.LookRotation(-tangent,-normal)*Quaternion.Inverse(Quaternion.LookRotation(fingers,face));
-        actor.grips.TryGetValue(cue.hand,out var hand);other.grips.TryGetValue(cue.targetHand,out var targetHand);
+        rotate=TurnThumbsApart(rotate,hand,targetHand,point,target,normal,tangent);
+        var outside=Outside(cue.actor,cue.hand);
+        float reach=Vector3.Distance(arm.shoulder.position,arm.elbow.position)+Vector3.Distance(arm.elbow.position,arm.hand.position)-.00002f;
+        float support=ReachWithPalm(arm,rotate,point,target,outside,reach,weight);
+        if(hand!=null && targetHand!=null){
+            palm.Read(out point,out _,out _,true);
+            hand.MakeThumbRoom(point,normal,weight);
+            if(hand.PartnerBounds().Intersects(targetHand.PartnerBounds())){
+                targetHand.PreparePartnerSurface(hand,target,normal,tangent);
+                palm.Read(out point,out _,out _,true);
+                FitPartnerSurfaces(arm,hand,targetHand,point,normal,outside,reach,weight*support);
+            }
+        }
+        string source=palm.Calibrated && receiving.Calibrated?"双手蒙皮掌面接触":"双手掌面接触 · 骨架参照";
+        return Measure(arm,target,weight,source,"");
+    }
+
+    static Quaternion TurnThumbsApart(Quaternion rotate,ActorHandGrip hand,ActorHandGrip targetHand,
+        Vector3 point,Vector3 target,Vector3 normal,Vector3 tangent)
+    {
         if(hand!=null && targetHand!=null && hand.Thumb(out var thumb) && targetHand.Thumb(out var otherThumb)){
             // 两只同侧手正对时，拇指可能互相顶住两掌。沿接面转开腕，让两根拇指错开。
             var a=Vector3.ProjectOnPlane(rotate*(thumb-point),normal);
             var b=Vector3.ProjectOnPlane(otherThumb-target,normal);
             float apart=Vector3.SignedAngle(b,a,normal);
             float sign=Mathf.Sign(Vector3.Dot(Vector3.Cross(tangent,b),normal));
-            float opening=Mathf.Clamp(78f-apart*sign,0,52f);
+            // 拇指尽量分处两掌的两侧，并限制一次接触所加的腕部旋转。
+            float opening=Mathf.Clamp(180f-apart*sign,0,90f);
             rotate=Quaternion.AngleAxis(sign*opening,normal)*rotate;
         }
-        float reach=Vector3.Distance(arm.shoulder.position,arm.elbow.position)+Vector3.Distance(arm.elbow.position,arm.hand.position)-.00002f;
+        return rotate;
+    }
+
+    static float ReachWithPalm(ContactArm arm,Quaternion rotate,Vector3 point,Vector3 target,Vector3 outside,float reach,float weight)
+    {
+        var upper=arm.shoulder.localRotation;var lower=arm.elbow.localRotation;var wrist=arm.hand.localRotation;
+        var rawWrist=arm.hand.position;
+        var wristOffset=rawWrist-point;
+        var targetWrist=target+rotate*wristOffset;
+        float slack=reach-Vector3.Distance(arm.shoulder.position,targetWrist);
+        float palmLength=Mathf.Max(wristOffset.magnitude,.001f);
+        float supportWeight=Mathf.SmoothStep(0,1,slack/palmLength);
+        // 接近伸直时保留原来的肘弯。软限位区域用本人的腕到掌垫长度的一半。
+        // 目标继续远离，腕转向演员原有的伸手姿势，手臂仍沿对手的方向伸出。
+        var natural=Quaternion.FromToRotation(rawWrist-arm.shoulder.position,target-arm.shoulder.position);
+        float release=Mathf.SmoothStep(0,1,-slack/(1.5f*palmLength));
+        rotate=Quaternion.RotateTowards(rotate,natural,30f*release);
         var goal=rotate*arm.hand.rotation;
-        var targetWrist=target-rotate*(point-arm.hand.position);
+        var request=target+rotate*wristOffset-arm.shoulder.position;
+        float soft=palmLength*.5f,distance=request.magnitude;
+        if(distance>reach-soft){
+            float eased=reach-soft*Mathf.Exp(-(distance-reach+soft)/soft);
+            request*=eased/distance;
+        }
+        targetWrist=arm.shoulder.position+request;
         TwoBoneIK.Solve(arm.shoulder,arm.elbow,arm.hand,Vector3.zero,targetWrist,outside,1,0,true);
         arm.hand.rotation=goal;
         arm.shoulder.localRotation=Quaternion.Slerp(upper,arm.shoulder.localRotation,weight);
         arm.elbow.localRotation=Quaternion.Slerp(lower,arm.elbow.localRotation,weight);
         arm.hand.localRotation=Quaternion.Slerp(wrist,arm.hand.localRotation,weight);
-
-        if(hand!=null && targetHand!=null){
-            palm.Read(out point,out _,out _,true);
-            hand.MakeThumbRoom(point,normal,weight);
-            if(hand.PartnerBounds().Intersects(targetHand.PartnerBounds())){
-            targetHand.PreparePartnerSurface(target,normal,tangent);
-            // 根据两套当前蒙皮的真实凸起沿掌面法线退出，保留原有指形与受力肘。
-            // IK 接近臂长上限时第一次移动可能不到位，再用新的姿势量一次。
-            for(int pass=0;pass<3;pass++){
-                float lift=hand.PartnerClearance(targetHand);
-                if(lift<=.00001f)break;
-                var orientation=arm.hand.rotation;
-                var desired=arm.hand.position+normal*(lift+.00055f);
-                // 若直接退出会超出骨长，沿接面滑向自己的肩，保留足够的法向净距。
-                var fromShoulder=desired-arm.shoulder.position;
-                float height=Mathf.Clamp(Vector3.Dot(fromShoulder,normal),-reach,reach);
-                var tangentReach=Mathf.Sqrt(Mathf.Max(0,reach*reach-height*height));
-                desired=arm.shoulder.position+normal*height+Vector3.ClampMagnitude(Vector3.ProjectOnPlane(fromShoulder,normal),tangentReach);
-                TwoBoneIK.Solve(arm.shoulder,arm.elbow,arm.hand,Vector3.zero,desired,outside,1,0,true);
-                arm.hand.rotation=orientation;
-            }
-            }
-        }
-        return Measure(arm,target,weight,palm.Calibrated && receiving.Calibrated?"双手蒙皮掌面接触":"双手掌面接触 · 骨架参照","");
+        return supportWeight;
     }
+
+    static void FitPartnerSurfaces(ContactArm arm,ActorHandGrip hand,ActorHandGrip other,
+        Vector3 point,Vector3 normal,Vector3 outside,float reach,float tiltWeight)
+    {
+        float lift=hand.PartnerClearance(other,out var support);
+        // 绕掌垫抬起先碰到对手的那一侧。腕倾斜最多18度，余量由整手分离处理。
+        var lever=Vector3.ProjectOnPlane(support-point,normal);
+        if(lift>0 && tiltWeight>0 && lever.sqrMagnitude>1e-6f){
+            float slope=Mathf.Atan2(lift,lever.magnitude)*Mathf.Rad2Deg;
+            var tilt=Quaternion.AngleAxis(Mathf.Min(slope,18f)*tiltWeight,Vector3.Cross(lever,normal));
+            var orientation=tilt*arm.hand.rotation;
+            TwoBoneIK.Solve(arm.shoulder,arm.elbow,arm.hand,Vector3.zero,point+tilt*(arm.hand.position-point),outside,1,0,true);
+            arm.hand.rotation=orientation;
+            lift=hand.PartnerClearance(other,out _);
+        }
+
+        // 接近伸直时沿掌面滑向肩，优先保留法向净距。重新蒙皮可测到腕附近混合权重的变化。
+        for(int pass=0;pass<3 && lift>.00001f;pass++){
+            var orientation=arm.hand.rotation;
+            var wanted=arm.hand.position+normal*(lift+.00055f);
+            var fromShoulder=wanted-arm.shoulder.position;
+            float height=Mathf.Clamp(Vector3.Dot(fromShoulder,normal),-reach,reach);
+            float tangentReach=Mathf.Sqrt(Mathf.Max(0,reach*reach-height*height));
+            var desired=arm.shoulder.position+normal*height+Vector3.ClampMagnitude(Vector3.ProjectOnPlane(fromShoulder,normal),tangentReach);
+            TwoBoneIK.Solve(arm.shoulder,arm.elbow,arm.hand,Vector3.zero,desired,outside,1,0,true);
+            arm.hand.rotation=orientation;
+            if(pass<2)lift=hand.PartnerClearance(other,out _);
+        }
+    }
+
     static ContactReport Missing(string why)=>new ContactReport{description=why};
     static ContactReport Measure(ContactArm arm,Vector3 target,float w,string message,string owner)
     {

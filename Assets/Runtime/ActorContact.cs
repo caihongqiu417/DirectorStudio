@@ -43,7 +43,7 @@ public struct ContactReport
 {
     public string description,owner;
     public Vector3 target,palm;
-    public float error,weight;
+    public float error,weight,reachShortfall;
     public bool reachable,hasPoint;
 }
 

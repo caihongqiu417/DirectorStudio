@@ -114,25 +114,40 @@ internal sealed partial class ActorHandGrip
             if(i==0)contactBounds=new Bounds(p,Vector3.zero);else contactBounds.Encapsulate(p);
         }
     }
-    internal void PreparePartnerSurface(Vector3 pad,Vector3 normal,Vector3 tangent)
+    bool invertContact;
+
+    internal void PreparePartnerSurface(ActorHandGrip moving,Vector3 pad,Vector3 normal,Vector3 tangent)
     {
-        // 树在掌面坐标中只沿 Z 查找相交面。斜着伸手时，世界空间包围盒会覆盖许多无关的手指。
-        worldToContact=Matrix4x4.TRS(pad,Quaternion.LookRotation(normal,tangent),Vector3.one).inverse;
+        // 高面数的一方建树，另一方遍历。若主动手更精细，则反转 Z 轴交换两副网格的查询位置。
+        invertContact=moving.contactIndices.Length>contactIndices.Length;
+        var rotation=Quaternion.LookRotation(invertContact?-normal:normal,tangent);
+        worldToContact=Matrix4x4.TRS(pad,rotation,Vector3.one).inverse;
         ReadContactHand(worldToContact);
+        if(!invertContact)UpdateSurface();
+    }
+
+    void UpdateSurface()
+    {
         if(contactSurface==null)contactSurface=new PropMeshSurface(contactPoints,contactIndices);
         else contactSurface.Refit(contactPoints,contactIndices);
     }
-    internal float PartnerClearance(ActorHandGrip other)
+
+    internal float PartnerClearance(ActorHandGrip other,out Vector3 support)
     {
-        ReadContactHand(other.worldToContact);
+        support=Vector3.zero;ReadContactHand(other.worldToContact);
         if(contactPoints.Length==0 || other.contactPoints.Length==0 || !contactBounds.Intersects(other.contactBounds))return 0;
-        float lift=0;
-        for(int i=0;i<contactIndices.Length;i+=3){
-            var offset=Vector3.forward*lift;
-            lift+=other.contactSurface.Separation(contactPoints[contactIndices[i]]+offset,
-                contactPoints[contactIndices[i+1]]+offset,contactPoints[contactIndices[i+2]]+offset,Vector3.forward);
-        }
-        return lift;
+        float lift;
+        if(other.invertContact){UpdateSurface();lift=other.SeparationFrom(contactSurface,ref support);}
+        else lift=SeparationFrom(other.contactSurface,ref support);
+        support=other.worldToContact.inverse.MultiplyPoint3x4(support);return lift;
     }
 
+    float SeparationFrom(PropMeshSurface other,ref Vector3 support)
+    {
+        float lift=0;
+        for(int i=0;i<contactIndices.Length;i+=3)
+            lift=other.PalmSeparation(contactPoints[contactIndices[i]],
+                contactPoints[contactIndices[i+1]],contactPoints[contactIndices[i+2]],lift,ref support);
+        return lift;
+    }
 }

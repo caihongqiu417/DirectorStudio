@@ -10,11 +10,18 @@ public sealed partial class DirectorWorkbench
     static string HandTitle(string h)=>h=="Left"?"左手":"右手";
     string ContactActorName(string id)=>P.actors.Find(x=>x.id==id)?.name??"演员缺失";
     string ContactPropName(string id)=>P.props.Find(x=>x.id==id)?.name??"道具缺失";
-    void ContactStatus(DirectorDeskColumn c,string id,bool transfer)
+    void ContactStatus(DirectorDeskColumn c,string id,bool transfer,bool surfaces=false)
     {
         if(!m_App.Stage.TryGetContact(id,out var s)){Small(c,"当前帧在作用区间外");return;}
         Small(c,s.description+(String.IsNullOrEmpty(s.owner)?"":" · 持有人 "+ContactActorName(s.owner)));
-        if(s.hasPoint)Small(c,(transfer?"交接帧握点对齐误差 ":s.description.Contains("掌面接触")?"两掌垫间距 ":"掌心至目标误差 ")+(s.error*100).ToString("0.0")+" cm　"+(s.reachable?"可达":"超出臂长"));
+        if(!s.hasPoint)return;
+        if(surfaces){
+            Small(c,"掌垫标记间距 "+(s.error*100).ToString("0.0")+" cm");
+            if(s.reachShortfall>.0005f)
+                Small(c,"按当前腕向，伸直仍差 "+(s.reachShortfall*100).ToString("0.0")+" cm。可到演员的「走位」调近。");
+        }else{
+            Small(c,(transfer?"交接帧握点对齐误差 ":"掌心至目标误差 ")+(s.error*100).ToString("0.0")+" cm　"+(s.reachable?"可达":"超出臂长"));
+        }
     }
     void ContactsInspector(DirectorDeskColumn c,CastActor actor)
     {
@@ -63,7 +70,7 @@ public sealed partial class DirectorWorkbench
         Apply(c,"应用接触区间",()=>{v1.start=I("cStart",v1.start,0,Last);int remaining=Last-v1.start+1;
             v1.fadeIn=Math.Min(remaining-1,I("cIn",v1.fadeIn,0,Last));v1.hold=Math.Min(remaining-v1.fadeIn,I("cHold",v1.hold,1,Last+1));
             v1.fadeOut=Math.Min(remaining-v1.fadeIn-v1.hold,I("cOut",v1.fadeOut,0,Last));v1.weight=F("cWeight",v1.weight,0,1);});
-        ContactStatus(c,v1.id,false);
+        ContactStatus(c,v1.id,false,v1.actorTarget && v1.orientToSurface);
         if(B(c.Row(25),"删除此次接触"))Commit("已删除手部接触",()=>P.contacts.Remove(v1));
     }
     void TransferInspector(DirectorDeskColumn c,CastActor giver)
