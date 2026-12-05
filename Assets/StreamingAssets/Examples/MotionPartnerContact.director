@@ -1,0 +1,770 @@
+{
+  "version": 1,
+  "title": "牵引与抵住 · 手部接触",
+  "publication": {
+    "author": "",
+    "description": "同一段双人动捕，重新排好站位。选 Einar 的接触轨可以改变伸手时间与握持区间。",
+    "credits": "",
+    "notes": []
+  },
+  "fps": 24,
+  "duration": 82,
+  "shutterAngle": 0.0,
+  "textureDetail": 1024,
+  "canvasWidth": 1280,
+  "canvasHeight": 720,
+  "pictureSamples": 64,
+  "movieSamples": 64,
+  "rayBounces": 5,
+  "actors": [
+    {
+      "id": "4fff4ca577c44d3b9ea55a86d02295e6",
+      "name": "Einar 1",
+      "asset": "casting:Einar",
+      "position": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "yaw": 157.52056884765625,
+      "terrainFollow": true,
+      "motionMatching": false,
+      "keepSourceFeet": false,
+      "routePlanning": {
+        "configured": false,
+        "originFrame": 0,
+        "targetFrame": 0,
+        "destination": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "radius": 0.3199999928474426,
+        "height": 1.7200000286102295,
+        "step": 0.18000000715255737,
+        "slope": 35.0,
+        "margin": 6.0,
+        "blockers": []
+      },
+      "path": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 6,
+          "position": {
+            "x": -0.0033652663696557283,
+            "y": 0.0,
+            "z": -0.006334584206342697
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 12,
+          "position": {
+            "x": -0.04851246625185013,
+            "y": 0.0,
+            "z": -0.04915228858590126
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 16,
+          "position": {
+            "x": -0.02316448464989662,
+            "y": 0.0,
+            "z": -0.041292645037174225
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 19,
+          "position": {
+            "x": 0.030388088896870613,
+            "y": 0.0,
+            "z": -0.01718228869140148
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 21,
+          "position": {
+            "x": 0.0828101634979248,
+            "y": 0.0,
+            "z": 0.010151112452149391
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 25,
+          "position": {
+            "x": 0.23292425274848938,
+            "y": 0.0,
+            "z": 0.10463039577007294
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 27,
+          "position": {
+            "x": 0.2670862078666687,
+            "y": 0.0,
+            "z": 0.14913740754127502
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 30,
+          "position": {
+            "x": 0.2797206938266754,
+            "y": 0.0,
+            "z": 0.1874765157699585
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 37,
+          "position": {
+            "x": 0.3506494462490082,
+            "y": 0.0,
+            "z": 0.26916608214378357
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 44,
+          "position": {
+            "x": 0.4797481298446655,
+            "y": 0.0,
+            "z": 0.309537410736084
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 48,
+          "position": {
+            "x": 0.5114446878433228,
+            "y": 0.0,
+            "z": 0.321519672870636
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 52,
+          "position": {
+            "x": 0.6626617312431335,
+            "y": 0.0,
+            "z": 0.3738138675689697
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 56,
+          "position": {
+            "x": 0.7489606738090515,
+            "y": 0.0,
+            "z": 0.396569162607193
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 58,
+          "position": {
+            "x": 0.8062577247619629,
+            "y": 0.0,
+            "z": 0.4274912178516388
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 62,
+          "position": {
+            "x": 0.97767174243927,
+            "y": 0.0,
+            "z": 0.57105553150177
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 66,
+          "position": {
+            "x": 1.0612984895706177,
+            "y": 0.0,
+            "z": 0.6907902956008911
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 71,
+          "position": {
+            "x": 1.2384145259857178,
+            "y": 0.0,
+            "z": 0.8411996364593506
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 74,
+          "position": {
+            "x": 1.364466905593872,
+            "y": 0.0,
+            "z": 0.9560534358024597
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 77,
+          "position": {
+            "x": 1.459818959236145,
+            "y": 0.0,
+            "z": 1.0562647581100464
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 80,
+          "position": {
+            "x": 1.5888301134109497,
+            "y": 0.0,
+            "z": 1.1855988502502441
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        },
+        {
+          "frame": 81,
+          "position": {
+            "x": 1.6167480945587158,
+            "y": 0.0,
+            "z": 1.2223466634750366
+          },
+          "yaw": 157.52056884765625,
+          "ease": false
+        }
+      ],
+      "actions": [
+        {
+          "start": 0,
+          "length": 82,
+          "blend": 0,
+          "clip": "bvh:cd677a3640061bb0c7d921d4ff0a1a6dad3dc4932ca9cfb09f7a461d72810d9d",
+          "speed": 1.0,
+          "sourceSeconds": 0.008333300240337849,
+          "sourceYawDegrees": -112.6416244506836,
+          "trimSourceEnd": true,
+          "sourceEndSeconds": 3.3749866485595703,
+          "upperBody": false,
+          "region": 0,
+          "layerWeight": 1.0,
+          "timing": []
+        }
+      ],
+      "lipMap": [],
+      "face": [],
+      "gaze": [],
+      "faceCurves": [],
+      "poses": [],
+      "shapeDrivers": [],
+      "secondary": [],
+      "portrait": {
+        "eyeSurface": true,
+        "irisDepthMm": 1.2999999523162842,
+        "corneaRoughness": 0.1599999964237213,
+        "skinRelief": 1.0,
+        "skinDiffusion": false,
+        "diffusionWeight": 0.550000011920929,
+        "diffusionMm": {
+          "x": 1.7999999523162842,
+          "y": 0.75,
+          "z": 0.4000000059604645
+        },
+        "fibers": [],
+        "skinSlots": []
+      },
+      "partSource": "",
+      "hiddenParts": []
+    },
+    {
+      "id": "6e713a147834450da20031f853ea341d",
+      "name": "Sintel · 旅行装 2",
+      "asset": "casting:Sintel",
+      "position": {
+        "x": 1.600000023841858,
+        "y": 0.0,
+        "z": 0.0
+      },
+      "yaw": -165.3470458984375,
+      "terrainFollow": true,
+      "motionMatching": false,
+      "keepSourceFeet": false,
+      "routePlanning": {
+        "configured": false,
+        "originFrame": 0,
+        "targetFrame": 0,
+        "destination": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "radius": 0.3199999928474426,
+        "height": 1.7200000286102295,
+        "step": 0.18000000715255737,
+        "slope": 35.0,
+        "margin": 6.0,
+        "blockers": []
+      },
+      "path": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -0.17054171860218048,
+            "y": 0.0,
+            "z": -0.7966954112052917
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 15,
+          "position": {
+            "x": -0.17088986933231354,
+            "y": 0.0,
+            "z": -0.7959045171737671
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 20,
+          "position": {
+            "x": -0.1925070434808731,
+            "y": 0.0,
+            "z": -0.8235150575637817
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 27,
+          "position": {
+            "x": -0.2709766626358032,
+            "y": 0.0,
+            "z": -0.8427053093910217
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 29,
+          "position": {
+            "x": -0.2606930732727051,
+            "y": 0.0,
+            "z": -0.8249490857124329
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 35,
+          "position": {
+            "x": -0.1735643893480301,
+            "y": 0.0,
+            "z": -0.7693373560905457
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 41,
+          "position": {
+            "x": -0.11683637648820877,
+            "y": 0.0,
+            "z": -0.6763520836830139
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 43,
+          "position": {
+            "x": -0.07868201285600662,
+            "y": 0.0,
+            "z": -0.6353126764297485
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 46,
+          "position": {
+            "x": 0.022297492250800133,
+            "y": 0.0,
+            "z": -0.551353931427002
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 49,
+          "position": {
+            "x": 0.12466167658567429,
+            "y": 0.0,
+            "z": -0.49739691615104675
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 52,
+          "position": {
+            "x": 0.19441048800945282,
+            "y": 0.0,
+            "z": -0.4433073401451111
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 61,
+          "position": {
+            "x": 0.3799869418144226,
+            "y": 0.0,
+            "z": -0.17962278425693512
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 66,
+          "position": {
+            "x": 0.5221832990646362,
+            "y": 0.0,
+            "z": -0.021539054811000824
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 72,
+          "position": {
+            "x": 0.630100667476654,
+            "y": 0.0,
+            "z": 0.22498838603496552
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 76,
+          "position": {
+            "x": 0.7560902833938599,
+            "y": 0.0,
+            "z": 0.3753860294818878
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 78,
+          "position": {
+            "x": 0.8415856957435608,
+            "y": 0.0,
+            "z": 0.451964408159256
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        },
+        {
+          "frame": 81,
+          "position": {
+            "x": 0.9301140904426575,
+            "y": 0.0,
+            "z": 0.5563086867332458
+          },
+          "yaw": 7.687893867492676,
+          "ease": false
+        }
+      ],
+      "actions": [
+        {
+          "start": 0,
+          "length": 82,
+          "blend": 0,
+          "clip": "bvh:f9265ea493c0b4dbe9ccee098a8ee636f32a49d37f6377eaba2cd04c399d6f94",
+          "speed": 1.0,
+          "sourceSeconds": 0.008333300240337849,
+          "sourceYawDegrees": 43.114601135253906,
+          "trimSourceEnd": true,
+          "sourceEndSeconds": 3.3749866485595703,
+          "upperBody": false,
+          "region": 0,
+          "layerWeight": 1.0,
+          "timing": []
+        }
+      ],
+      "lipMap": [],
+      "face": [],
+      "gaze": [],
+      "faceCurves": [],
+      "poses": [],
+      "shapeDrivers": [],
+      "secondary": [],
+      "portrait": {
+        "eyeSurface": true,
+        "irisDepthMm": 1.2999999523162842,
+        "corneaRoughness": 0.1599999964237213,
+        "skinRelief": 1.0,
+        "skinDiffusion": false,
+        "diffusionWeight": 0.550000011920929,
+        "diffusionMm": {
+          "x": 1.7999999523162842,
+          "y": 0.75,
+          "z": 0.4000000059604645
+        },
+        "fibers": [],
+        "skinSlots": []
+      },
+      "partSource": "",
+      "hiddenParts": []
+    }
+  ],
+  "bodyTakes": [],
+  "importedCast": [],
+  "importedMotions": [
+    {
+      "asset": "bvh:cd677a3640061bb0c7d921d4ff0a1a6dad3dc4932ca9cfb09f7a461d72810d9d",
+      "name": "拉扯 · 牵引方 A",
+      "credit": "CMU Graphics Lab Motion Capture Database, 18_04, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/018/18_04.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+      "locomotion": "",
+      "joints": [
+        {
+          "semantic": "Neck",
+          "source": "Neck1"
+        }
+      ]
+    },
+    {
+      "asset": "bvh:f9265ea493c0b4dbe9ccee098a8ee636f32a49d37f6377eaba2cd04c399d6f94",
+      "name": "拉扯 · 抵住方 B",
+      "credit": "CMU Graphics Lab Motion Capture Database, 19_04, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/019/19_04.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+      "locomotion": "",
+      "joints": [
+        {
+          "semantic": "Neck",
+          "source": "Neck1"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "c8493eb7e3fe4e13b8f5655caeb98f26",
+      "name": "镜头 1",
+      "target": "",
+      "start": 0,
+      "beginsScene": false,
+      "overrideSceneLook": false,
+      "overrideLook": false,
+      "sceneLook": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "look": {
+        "name": "原色",
+        "reference": "",
+        "workflowJson": "",
+        "workflowName": "",
+        "referenceNote": "",
+        "shadow": {
+          "r": 0.23999999463558197,
+          "g": 0.4000000059604645,
+          "b": 0.5299999713897705,
+          "a": 1.0
+        },
+        "highlight": {
+          "r": 0.8799999952316284,
+          "g": 0.6100000143051147,
+          "b": 0.36000001430511475,
+          "a": 1.0
+        },
+        "protectSkin": 0.699999988079071,
+        "atmosphere": 0.0,
+        "airDensity": 0.00800000037997961,
+        "environmentEV": 0.0,
+        "airTint": {
+          "r": 0.550000011920929,
+          "g": 0.6399999856948853,
+          "b": 0.6899999976158142,
+          "a": 1.0
+        },
+        "nodes": []
+      },
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 2.4000000953674316,
+            "y": 1.899999976158142,
+            "z": -5.800000190734863
+          },
+          "aim": {
+            "x": 0.0,
+            "y": 1.0499999523162842,
+            "z": 0.0
+          },
+          "focal": 37.0,
+          "focus": 6.0,
+          "aperture": 5.599999904632568,
+          "roll": 0.0,
+          "bezierMove": false,
+          "outHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "inHandle": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "targetOffset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+          },
+          "ease": true
+        }
+      ]
+    }
+  ],
+  "dialogue": [],
+  "boards": [],
+  "look": {
+    "name": "原色",
+    "reference": "",
+    "workflowJson": "",
+    "workflowName": "",
+    "referenceNote": "",
+    "shadow": {
+      "r": 0.23999999463558197,
+      "g": 0.4000000059604645,
+      "b": 0.5299999713897705,
+      "a": 1.0
+    },
+    "highlight": {
+      "r": 0.8799999952316284,
+      "g": 0.6100000143051147,
+      "b": 0.36000001430511475,
+      "a": 1.0
+    },
+    "protectSkin": 0.699999988079071,
+    "atmosphere": 0.0,
+    "airDensity": 0.00800000037997961,
+    "environmentEV": 0.0,
+    "airTint": {
+      "r": 0.550000011920929,
+      "g": 0.6399999856948853,
+      "b": 0.6899999976158142,
+      "a": 1.0
+    },
+    "nodes": []
+  },
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "terrain": {
+      "centerX": 0.0,
+      "centerZ": 10.0,
+      "width": 44.0,
+      "depth": 48.0,
+      "baseY": -0.11999999731779099,
+      "relief": 1.25,
+      "ridge": 3.799999952316284,
+      "seed": 17,
+      "strokes": [],
+      "revision": 0
+    },
+    "environment": "",
+    "environmentName": "",
+    "environmentYaw": 0.0,
+    "environmentEV": 0.0,
+    "weatherKeys": [],
+    "seed": 17,
+    "hour": 14.0,
+    "intensity": 1.0,
+    "rain": 0.0,
+    "wind": 0.30000001192092896
+  },
+  "stageCues": [],
+  "lamps": [],
+  "props": [],
+  "contacts": [
+    {
+      "id": "2324bf248610462382003625ababbece",
+      "actor": "4fff4ca577c44d3b9ea55a86d02295e6",
+      "hand": "Right",
+      "target": "6e713a147834450da20031f853ea341d",
+      "socket": "Tabletop",
+      "targetHand": "Right",
+      "actorTarget": true,
+      "orientToSurface": true,
+      "start": 13,
+      "fadeIn": 8,
+      "hold": 61,
+      "fadeOut": 0,
+      "weight": 1.0
+    }
+  ],
+  "handoffs": [],
+  "combatCues": []
+}
