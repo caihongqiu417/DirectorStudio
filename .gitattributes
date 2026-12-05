@@ -18,3 +18,4 @@ Tools/Guide/**/*.csv -text
 Assets/StreamingAssets/LipSync/res/sphinx/acoustic-model/mdef filter=lfs diff=lfs merge=lfs -text
 Assets/StreamingAssets/LipSync/res/sphinx/acoustic-model/means filter=lfs diff=lfs merge=lfs -text
 Assets/StreamingAssets/LipSync/res/sphinx/acoustic-model/variances filter=lfs diff=lfs merge=lfs -text
+Tools/Guide/练习作品/旅行装Sintel-选角试镜.directorpack filter=lfs diff=lfs merge=lfs -text

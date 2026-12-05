@@ -1,0 +1,944 @@
+{
+  "version": 1,
+  "title": "Sintel 与 Einar · 旅行装试镜",
+  "fps": 24,
+  "duration": 300,
+  "actors": [
+    {
+      "id": "Einar",
+      "name": "Einar",
+      "asset": "castglb:570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239",
+      "position": {
+        "x": 0.42,
+        "y": 0,
+        "z": 0
+      },
+      "yaw": 0,
+      "path": [],
+      "actions": [],
+      "face": [
+        {
+          "frame": 0,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 40,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 60,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 80,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.5
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 100,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 120,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 140,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.5
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 160,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 180,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.5
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 200,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 240,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 260,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.5
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 280,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 1
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "Sintel",
+      "name": "Sintel",
+      "asset": "castglb:cd60de78f4cc2cd8965201968e976a17e125f3535dcbc6c2ccae5bd36d247a3d",
+      "position": {
+        "x": -0.42,
+        "y": 0,
+        "z": 0
+      },
+      "yaw": 0,
+      "path": [],
+      "actions": [],
+      "face": [
+        {
+          "frame": 0,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 40,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 60,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0.9
+            }
+          ]
+        },
+        {
+          "frame": 80,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.44
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 100,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 120,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0.9
+            }
+          ]
+        },
+        {
+          "frame": 140,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.44
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 160,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 180,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.44
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 200,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 240,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 260,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 0
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.44
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        },
+        {
+          "frame": 280,
+          "sourceShapes": [
+            {
+              "name": "EyeBlink",
+              "weight": 1
+            },
+            {
+              "name": "JawOpen",
+              "weight": 0.0
+            },
+            {
+              "name": "MouthSmile",
+              "weight": 0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "importedCast": [
+    {
+      "name": "Einar",
+      "sourceName": "Einar.glb",
+      "asset": "castglb:570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239",
+      "yaw": 0,
+      "scale": 1,
+      "idle": "Resting stance",
+      "walk": "Resting stance",
+      "run": "Resting stance",
+      "joints": [
+        {
+          "semantic": "Pelvis",
+          "source": "Einar/DEF-Thighs_Center"
+        },
+        {
+          "semantic": "Spine",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine"
+        },
+        {
+          "semantic": "Chest",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest"
+        },
+        {
+          "semantic": "Neck",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Neck"
+        },
+        {
+          "semantic": "Head",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Neck/DEF-Head"
+        },
+        {
+          "semantic": "LeftEye",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Neck/DEF-Head/DEF-Eye.L"
+        },
+        {
+          "semantic": "LeftShoulder",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.L"
+        },
+        {
+          "semantic": "LeftUpperArm",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.L/DEF-UpperArm.L"
+        },
+        {
+          "semantic": "LeftForearm",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.L/DEF-UpperArm.L/DEF-Forearm.L"
+        },
+        {
+          "semantic": "LeftHand",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.L/DEF-UpperArm.L/DEF-Forearm.L/DEF-Wrist.L"
+        },
+        {
+          "semantic": "LeftThigh",
+          "source": "Einar/DEF-Thighs_Center/DEF-Thigh.L"
+        },
+        {
+          "semantic": "LeftShin",
+          "source": "Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L"
+        },
+        {
+          "semantic": "LeftFoot",
+          "source": "Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L"
+        },
+        {
+          "semantic": "RightEye",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Neck/DEF-Head/DEF-Eye.R"
+        },
+        {
+          "semantic": "RightShoulder",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.R"
+        },
+        {
+          "semantic": "RightUpperArm",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.R/DEF-UpperArm.R"
+        },
+        {
+          "semantic": "RightForearm",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.R/DEF-UpperArm.R/DEF-Forearm.R"
+        },
+        {
+          "semantic": "RightHand",
+          "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.R/DEF-UpperArm.R/DEF-Forearm.R/DEF-Wrist.R"
+        },
+        {
+          "semantic": "RightThigh",
+          "source": "Einar/DEF-Thighs_Center/DEF-Thigh.R"
+        },
+        {
+          "semantic": "RightShin",
+          "source": "Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R"
+        },
+        {
+          "semantic": "RightFoot",
+          "source": "Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R"
+        }
+      ],
+      "faces": [
+        {
+          "semantic": "blink",
+          "source": "EyeBlink"
+        },
+        {
+          "semantic": "smile",
+          "source": "MouthSmile"
+        },
+        {
+          "semantic": "brow",
+          "source": "BrowRaise"
+        },
+        {
+          "semantic": "mouth",
+          "source": "JawOpen"
+        }
+      ]
+    },
+    {
+      "name": "Sintel · 旅行装",
+      "asset": "castglb:cd60de78f4cc2cd8965201968e976a17e125f3535dcbc6c2ccae5bd36d247a3d",
+      "sourceName": "sintel.blend",
+      "yaw": 0,
+      "scale": 1,
+      "idle": "Standing",
+      "walk": "Standing",
+      "run": "Standing",
+      "joints": [
+        {
+          "semantic": "Pelvis",
+          "source": "Sintel/DEF-spine.01"
+        },
+        {
+          "semantic": "Spine",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02"
+        },
+        {
+          "semantic": "Chest",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04"
+        },
+        {
+          "semantic": "Neck",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-neck.01"
+        },
+        {
+          "semantic": "Head",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-neck.01/DEF-neck.02/DEF-neck.03"
+        },
+        {
+          "semantic": "LeftEye",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-neck.01/DEF-neck.02/DEF-neck.03/DEF-eye.L"
+        },
+        {
+          "semantic": "LeftShoulder",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.L"
+        },
+        {
+          "semantic": "LeftUpperArm",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.L/DEF-upper_arm.L.01"
+        },
+        {
+          "semantic": "LeftForearm",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.L/DEF-upper_arm.L.01/DEF-upper_arm.L.02/DEF-forearm.L.01"
+        },
+        {
+          "semantic": "LeftHand",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.L/DEF-upper_arm.L.01/DEF-upper_arm.L.02/DEF-forearm.L.01/DEF-forearm.L.02/DEF-hand.L"
+        },
+        {
+          "semantic": "LeftThigh",
+          "source": "Sintel/DEF-spine.01/DEF-thigh.L.01"
+        },
+        {
+          "semantic": "LeftShin",
+          "source": "Sintel/DEF-spine.01/DEF-thigh.L.01/DEF-thigh.L.02/DEF-shin.L.01"
+        },
+        {
+          "semantic": "LeftFoot",
+          "source": "Sintel/DEF-spine.01/DEF-thigh.L.01/DEF-thigh.L.02/DEF-shin.L.01/DEF-shin.L.02/DEF-foot.L"
+        },
+        {
+          "semantic": "RightEye",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-neck.01/DEF-neck.02/DEF-neck.03/DEF-eye.R"
+        },
+        {
+          "semantic": "RightShoulder",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.R"
+        },
+        {
+          "semantic": "RightUpperArm",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.R/DEF-upper_arm.R.01"
+        },
+        {
+          "semantic": "RightForearm",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.R/DEF-upper_arm.R.01/DEF-upper_arm.R.02/DEF-forearm.R.01"
+        },
+        {
+          "semantic": "RightHand",
+          "source": "Sintel/DEF-spine.01/DEF-spine.02/DEF-spine.03/DEF-spine.04/DEF-shoulder.R/DEF-upper_arm.R.01/DEF-upper_arm.R.02/DEF-forearm.R.01/DEF-forearm.R.02/DEF-hand.R"
+        },
+        {
+          "semantic": "RightThigh",
+          "source": "Sintel/DEF-spine.01/DEF-thigh.R.01"
+        },
+        {
+          "semantic": "RightShin",
+          "source": "Sintel/DEF-spine.01/DEF-thigh.R.01/DEF-thigh.R.02/DEF-shin.R.01"
+        },
+        {
+          "semantic": "RightFoot",
+          "source": "Sintel/DEF-spine.01/DEF-thigh.R.01/DEF-thigh.R.02/DEF-shin.R.01/DEF-shin.R.02/DEF-foot.R"
+        }
+      ],
+      "faces": [
+        {
+          "semantic": "blink",
+          "source": "EyeBlink"
+        },
+        {
+          "semantic": "mouth",
+          "source": "JawOpen"
+        },
+        {
+          "semantic": "smile",
+          "source": "MouthSmile"
+        }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "cam-0",
+      "start": 0,
+      "name": "两人同灯位",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.14,
+            "y": 1.46,
+            "z": 2.43
+          },
+          "aim": {
+            "x": 0,
+            "y": 1.39,
+            "z": 0
+          },
+          "focal": 44,
+          "focus": 2,
+          "aperture": 14
+        }
+      ]
+    },
+    {
+      "id": "cam-2",
+      "start": 40,
+      "name": "Sintel · 正面",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -0.43,
+            "y": 1.54,
+            "z": 0.92
+          },
+          "aim": {
+            "x": -0.42,
+            "y": 1.51,
+            "z": 0
+          },
+          "focal": 51,
+          "focus": 2,
+          "aperture": 14
+        }
+      ]
+    },
+    {
+      "id": "cam-5",
+      "start": 100,
+      "name": "Sintel · 四分之三",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.26,
+            "y": 1.55,
+            "z": 0.72
+          },
+          "aim": {
+            "x": -0.42,
+            "y": 1.51,
+            "z": 0
+          },
+          "focal": 51,
+          "focus": 2,
+          "aperture": 14
+        }
+      ]
+    },
+    {
+      "id": "cam-8",
+      "start": 160,
+      "name": "Einar · 正面",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": 0.42,
+            "y": 1.66,
+            "z": 0.98
+          },
+          "aim": {
+            "x": 0.42,
+            "y": 1.63,
+            "z": 0
+          },
+          "focal": 53,
+          "focus": 2,
+          "aperture": 14
+        }
+      ]
+    },
+    {
+      "id": "cam-10",
+      "start": 200,
+      "name": "两人全身",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -0.02,
+            "y": 1.12,
+            "z": 3.15
+          },
+          "aim": {
+            "x": 0,
+            "y": 0.95,
+            "z": 0
+          },
+          "focal": 32,
+          "focus": 2,
+          "aperture": 14
+        }
+      ]
+    },
+    {
+      "id": "cam-12",
+      "start": 240,
+      "name": "Einar · 四分之三",
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -0.29,
+            "y": 1.69,
+            "z": 0.62
+          },
+          "aim": {
+            "x": 0.42,
+            "y": 1.62,
+            "z": 0
+          },
+          "focal": 52,
+          "focus": 2,
+          "aperture": 14
+        }
+      ]
+    }
+  ],
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "hour": 15.6,
+    "intensity": 0.87,
+    "wind": 0,
+    "rain": 0,
+    "seed": 17
+  },
+  "stageCues": [],
+  "dialogue": [],
+  "props": [],
+  "canvasWidth": 960,
+  "canvasHeight": 540,
+  "pictureSamples": 48,
+  "movieSamples": 18,
+  "rayBounces": 5,
+  "textureDetail": 4096,
+  "lamps": [
+    {
+      "id": "ellie-key",
+      "name": "面部主光",
+      "position": {
+        "x": -0.72,
+        "y": 1.86,
+        "z": 1.23
+      },
+      "color": {
+        "r": 1,
+        "g": 0.87,
+        "b": 0.74,
+        "a": 1
+      },
+      "intensity": 2.22,
+      "previewPowerScale": 0.7,
+      "radius": 0.58,
+      "range": 10,
+      "enabled": true,
+      "start": 0,
+      "end": 0
+    },
+    {
+      "id": "ellie-fill",
+      "name": "冷色反光",
+      "position": {
+        "x": 0.88,
+        "y": 1.44,
+        "z": 1.2
+      },
+      "color": {
+        "r": 0.78,
+        "g": 0.87,
+        "b": 1,
+        "a": 1
+      },
+      "intensity": 0.858,
+      "previewPowerScale": 0.7,
+      "radius": 0.6,
+      "range": 10,
+      "enabled": true,
+      "start": 0,
+      "end": 0
+    },
+    {
+      "id": "ellie-rim",
+      "name": "发缘光",
+      "position": {
+        "x": 0.65,
+        "y": 1.85,
+        "z": -0.47
+      },
+      "color": {
+        "r": 1,
+        "g": 0.68,
+        "b": 0.38,
+        "a": 1
+      },
+      "intensity": 1.44,
+      "previewPowerScale": 0.7,
+      "radius": 0.33,
+      "range": 10,
+      "enabled": true,
+      "start": 0,
+      "end": 0
+    }
+  ],
+  "importedMotions": [],
+  "publication": {
+    "author": "Director Studio 试镜",
+    "description": "Blender 两部开放电影角色在同一棚拍灯位试镜。拖动时间线观察旅行装、原作微笑和对白张口。",
+    "credits": "Sintel　© Blender Foundation - www.sintel.org | CC BY 3.0, https://creativecommons.org/licenses/by/3.0/ . 旅行装由原作 pro/chars/sintel.blend 的 sintel_backpack 组合导出，重新适配材质、发丝和三项脸部控制。\nEinar Rig (CC-BY) Blender Foundation | studio.blender.org | CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . 按 Einar v1 转换蒙皮、材质与脸部控制。",
+    "notes": [
+      {
+        "name": "Sintel 原版 DVD 版权说明",
+        "text": "\nCreative Commons Attribution 3.0\n\n\nYou are free:\n- to copy, distribute and display the work\n- to make derivative works\n- to make commercial use of the work\n\nUnder the following conditions:\n\nYou must attribute the work as:\n\n   (C) Blender Foundation - www.sintel.org\n\n   If you distribute or screen or broadcast the movie itself, \n   the entire credits roll has to be included.\n\nIn some cases files have a different license attribution, which will be clearly indicated as such. \n\nExcluded from this license are:\n- logos representing trademarks (including Blender logo, Durian logo, Blender Foundation logo).\n- the DVD sleeve design and DVD disc cover prints. \n- the included source codes, which have a license description in the files themselves (GNU GPL).\n\nIncluded in this license is \"Sintel\" tree logo and text.\n\nFor any reuse or distribution, you must make clear to others the license terms of this work.\n\nMore information you can find here:\nhttp://creativecommons.org/licenses/by/3.0/\n\nFor questions about licensing rights of Durian content you can also email foundation@blender.org."
+      }
+    ]
+  }
+}

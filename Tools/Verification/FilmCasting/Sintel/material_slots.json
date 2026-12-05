@@ -1,0 +1,643 @@
+{
+  "backpack_buckles": [
+    [
+      "backpack&accessories_C.jpeg",
+      "UVTex",
+      1,
+      0
+    ],
+    [
+      "backpack&accessories_B.jpeg",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "backpack&accessories_S.jpeg",
+      "UVTex",
+      288,
+      0
+    ]
+  ],
+  "bone": [
+    [
+      "bone_01_diff.png",
+      "",
+      3,
+      0
+    ]
+  ],
+  "brown.001": [],
+  "brown.002": [],
+  "brown.009": [],
+  "brown.010": [],
+  "cornea_eye": [
+    [
+      "sintel_eyeball_bmp.png",
+      "UVTex",
+      2,
+      2
+    ]
+  ],
+  "dark_leather_straps": [
+    [
+      "backpack&accessories_C.jpeg",
+      "UVTex",
+      1,
+      0
+    ],
+    [
+      "backpack&accessories_B.jpeg",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "backpack&accessories_S.jpeg",
+      "UVTex",
+      288,
+      0
+    ]
+  ],
+  "eye_white_eye_.002": [
+    [
+      "sintel_eyeball_diff.png",
+      "UVTex",
+      3,
+      0
+    ],
+    [
+      "sintel_eyeball_bmp.png",
+      "UVTex",
+      2,
+      0
+    ]
+  ],
+  "eye_white_eye_.003": [
+    [
+      "sintel_eyeball_diff.png",
+      "UVTex",
+      1,
+      0
+    ],
+    [
+      "sintel_eyeball_bmp.png",
+      "UVTex",
+      2,
+      0
+    ]
+  ],
+  "eye_white_eye_.005": [
+    [
+      "sintel_eyeball_diff.png",
+      "UVTex",
+      1,
+      0
+    ],
+    [
+      "sintel_eyeball_bmp.png",
+      "UVTex",
+      2,
+      0
+    ]
+  ],
+  "eye_white_proxy": [],
+  "eyelash_lo": [],
+  "eyelash_up": [],
+  "grey_matte": [],
+  "hair_peach": [],
+  "inside_mouth": [
+    [
+      "sintel_teeth_diff.png",
+      "UVTex",
+      1,
+      0
+    ]
+  ],
+  "inside_mouth.teeth": [
+    [
+      "sintel_teeth_diff.png",
+      "UVTex",
+      1,
+      0
+    ]
+  ],
+  "iris_proxy": [],
+  "leather": [
+    [
+      "leather_06_diff.png",
+      "",
+      23,
+      0
+    ]
+  ],
+  "leather2": [
+    [
+      "leather_07_diff.png",
+      "",
+      23,
+      0
+    ]
+  ],
+  "leather_strings_dark": [],
+  "leather_strings_mid": [],
+  "leatherBoots": [
+    [
+      "sintel_boots.png",
+      "",
+      23,
+      0
+    ]
+  ],
+  "leatherGloves": [
+    [
+      "leather_06_diff.png",
+      "",
+      23,
+      0
+    ]
+  ],
+  "leatherLegstrap": [
+    [
+      "leather_06_diff.png",
+      "",
+      19,
+      0
+    ]
+  ],
+  "leatherPants": [
+    [
+      "sintel_pants.png",
+      "",
+      23,
+      0
+    ],
+    [
+      "dirty_02_diff.png",
+      "",
+      39,
+      0
+    ]
+  ],
+  "leatherStraps": [
+    [
+      "leather_06_diff.png",
+      "",
+      23,
+      0
+    ]
+  ],
+  "light_leather_bag": [
+    [
+      "backpack&accessories_C.jpeg",
+      "UVTex",
+      1,
+      0
+    ],
+    [
+      "backpack&accessories_B.jpeg",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "backpack&accessories_S.jpeg",
+      "UVTex",
+      288,
+      0
+    ]
+  ],
+  "lips": [],
+  "Material": [],
+  "Material.00": [],
+  "Material.001": [],
+  "Material.002": [],
+  "Material.003": [],
+  "Material.004": [
+    [
+      "sintel_eyeball_diff.png",
+      "UVTex",
+      4,
+      0
+    ]
+  ],
+  "Material.006": [
+    [
+      "sintel_eyeball_diff.png",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "sintel_eyeball_diff.png",
+      "UVTex",
+      4,
+      0
+    ],
+    [
+      "eye_normal_01.png",
+      "",
+      2,
+      0
+    ]
+  ],
+  "Material.010": [],
+  "Material.011": [
+    [
+      "sintel_hair_diff.png",
+      "UVTex",
+      53,
+      0
+    ]
+  ],
+  "mdef_cage_transp": [],
+  "proxy_mouth": [],
+  "proxy_teeth": [],
+  "pupil_proxy": [],
+  "quilt": [
+    [
+      "quilt&accessories_C.jpeg",
+      "UVTex",
+      1,
+      0
+    ],
+    [
+      "quilt&accessories_B.jpeg",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "quilt&accessories_S.jpeg",
+      "UVTex",
+      32,
+      1
+    ]
+  ],
+  "quilt_buckles": [
+    [
+      "quilt&accessories_C.jpeg",
+      "UVTex",
+      1,
+      0
+    ],
+    [
+      "quilt&accessories_B.jpeg",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "quilt&accessories_S.jpeg",
+      "UVTex",
+      288,
+      1
+    ]
+  ],
+  "quilt_patches": [
+    [
+      "quilt&accessories_C.jpeg",
+      "UVTex",
+      1,
+      0
+    ],
+    [
+      "quilt&accessories_B.jpeg",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "quilt&accessories_S.jpeg",
+      "UVTex",
+      288,
+      0
+    ]
+  ],
+  "quilt_straps": [
+    [
+      "quilt&accessories_C.jpeg",
+      "UVTex",
+      1,
+      0
+    ],
+    [
+      "quilt&accessories_B.jpeg",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "quilt&accessories_S.jpeg",
+      "UVTex",
+      288,
+      0
+    ]
+  ],
+  "red": [],
+  "Sintel_Dirt": [
+    [
+      "dirty_02_diff.png",
+      "UVTex",
+      1,
+      0
+    ]
+  ],
+  "Sintel_Dirt.001": [
+    [
+      "dirty_02_diff.png",
+      "UVTex",
+      1,
+      0
+    ]
+  ],
+  "Sintel_Dirt_Blendin": [
+    [
+      "sintel_dirt_mask.png",
+      "UVTexAll",
+      1,
+      0
+    ]
+  ],
+  "Sintel_Dirt_Blending": [
+    [
+      "sintel_dirt_mask.png",
+      "UVTexAll",
+      1,
+      0
+    ]
+  ],
+  "sintel_eye_sclera": [
+    [
+      "sintel_eyeball_diff.png",
+      "UVTex",
+      3,
+      0
+    ],
+    [
+      "sintel_eyeball_bmp.png",
+      "UVTex",
+      2,
+      0
+    ]
+  ],
+  "sintel_eyebrows": [
+    [
+      "sintel_hair_diff.png",
+      "UVTex",
+      21,
+      0
+    ]
+  ],
+  "Sintel_Hair_Mask": [
+    [
+      "sintel_hair_shadow.png",
+      "UVTexHair",
+      1,
+      0
+    ]
+  ],
+  "sintel_hair_shabuffe": [],
+  "Sintel_Hair_Shado": [],
+  "Sintel_Hair_Shadow": [],
+  "sintel_hair_thick.001": [],
+  "Sintel_jacket.001": [
+    [
+      "sintel_winter_cloak_diff.png",
+      "",
+      3,
+      0
+    ]
+  ],
+  "Sintel_jacket.003": [
+    [
+      "sintel_winter_cloak_diff.png",
+      "",
+      3,
+      0
+    ]
+  ],
+  "sintel_jacket_rim": [],
+  "Sintel_jacket_tie.001": [
+    [
+      "leather_06_diff.png",
+      "",
+      3,
+      0
+    ]
+  ],
+  "sintel_knife_meta": [
+    [
+      "sintel_knife_diff.png",
+      "",
+      19,
+      0
+    ],
+    [
+      "sintel_knife_diff.png",
+      "",
+      0,
+      0
+    ],
+    [
+      "dirty_02_diff.png",
+      "",
+      55,
+      0
+    ]
+  ],
+  "sintel_metal": [
+    [
+      "metal_02_diff.png",
+      "UVTex",
+      18,
+      0
+    ],
+    [
+      "metal_02_diff.png",
+      "UVTex",
+      35,
+      0
+    ]
+  ],
+  "sintel_metal.002": [
+    [
+      "metal_02_diff.png",
+      "",
+      19,
+      0
+    ],
+    [
+      "metal_02_diff.png",
+      "",
+      0,
+      0
+    ],
+    [
+      "dirty_02_diff.png",
+      "",
+      55,
+      0
+    ]
+  ],
+  "Sintel_Skin": [],
+  "Sintel_Skin1_layer": [],
+  "Sintel_SkinSSS": [
+    [
+      "sintel_skin_diff.png",
+      "",
+      1,
+      0
+    ]
+  ],
+  "sintel_tearline": [],
+  "SintelBelt": [
+    [
+      "leather_07_diff.png",
+      "",
+      23,
+      0
+    ]
+  ],
+  "SintelFaceBackscat": [],
+  "SintelFaceEpidermal": [
+    [
+      "sintel_skin_diff.png",
+      "",
+      1,
+      0
+    ]
+  ],
+  "SintelFaceSpec1": [
+    [
+      "sintel_skin_bmp.png",
+      "",
+      2,
+      0
+    ],
+    [
+      "sintel_skin_spec.png",
+      "",
+      32,
+      0
+    ]
+  ],
+  "SintelFaceSpec1.001": [
+    [
+      "sintel_skin_bmp.png",
+      "",
+      2,
+      0
+    ],
+    [
+      "sintel_skin_spec.png",
+      "",
+      32,
+      1
+    ]
+  ],
+  "SintelFaceSpec2": [
+    [
+      "sintel_skin_bmp.png",
+      "",
+      2,
+      0
+    ],
+    [
+      "sintel_skin_spec.png",
+      "",
+      32,
+      0
+    ]
+  ],
+  "SintelFaceSpec2.001": [
+    [
+      "sintel_skin_bmp.png",
+      "",
+      2,
+      0
+    ],
+    [
+      "sintel_skin_spec.png",
+      "",
+      32,
+      1
+    ]
+  ],
+  "SintelFaceSubderm": [],
+  "SintelFaceUnscattere": [],
+  "SintelFaceUnscattered": [],
+  "skin": [],
+  "sweater_main": [
+    [
+      "sintel_sweater_painted.png",
+      "UVTex",
+      3,
+      0
+    ],
+    [
+      "sintel_sweater_painted.png",
+      "UVTex",
+      16,
+      0
+    ],
+    [
+      "sintel_sweater_normal.png",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "dirty_02_diff.png",
+      "",
+      1,
+      0
+    ]
+  ],
+  "sweater_sleeves": [
+    [
+      "sintel_sweater_normal.png",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "sintel_sweater.png",
+      "UVTex",
+      19,
+      0
+    ],
+    [
+      "dirty_02_diff.png",
+      "",
+      1,
+      0
+    ]
+  ],
+  "sweater_straps": [
+    [
+      "sintel_sweater_painted.png",
+      "UVTex",
+      3,
+      0
+    ],
+    [
+      "sintel_sweater_painted.png",
+      "UVTex",
+      16,
+      0
+    ],
+    [
+      "sintel_sweater_normal.png",
+      "UVTex",
+      2,
+      0
+    ],
+    [
+      "dirty_02_diff.png",
+      "",
+      1,
+      0
+    ]
+  ]
+}
