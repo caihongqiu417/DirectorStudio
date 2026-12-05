@@ -1,0 +1,171 @@
+{
+  "version": 1,
+  "title": "边走边举手 · 分层表演",
+  "fps": 24,
+  "duration": 88,
+  "canvasWidth": 1280,
+  "canvasHeight": 720,
+  "stage": {
+    "set": "Studio",
+    "weather": "Clear",
+    "hour": 16,
+    "intensity": 0.75,
+    "seed": 6,
+    "wind": 0,
+    "rain": 0
+  },
+  "actors": [
+    {
+      "id": "performer",
+      "name": "巡场演员",
+      "asset": "Knight",
+      "position": {
+        "x": -1.28,
+        "y": 0,
+        "z": -1.4
+      },
+      "yaw": 43,
+      "keepSourceFeet": true,
+      "path": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -1.28,
+            "y": 0,
+            "z": -1.4
+          },
+          "yaw": 43,
+          "ease": false
+        },
+        {
+          "frame": 43,
+          "position": {
+            "x": 0,
+            "y": 0,
+            "z": 0
+          },
+          "yaw": 43,
+          "ease": false
+        },
+        {
+          "frame": 87,
+          "position": {
+            "x": 1.28,
+            "y": 0,
+            "z": 1.4
+          },
+          "yaw": 43,
+          "ease": false
+        }
+      ],
+      "actions": [
+        {
+          "start": 0,
+          "length": 88,
+          "clip": "Walking_A",
+          "speed": 1,
+          "blend": 0,
+          "region": 1,
+          "layerWeight": 1
+        },
+        {
+          "start": 16,
+          "length": 37,
+          "clip": "Cheer",
+          "speed": 1,
+          "sourceSeconds": 0.08,
+          "blend": 6,
+          "region": 5,
+          "layerWeight": 0.85
+        }
+      ],
+      "face": [],
+      "poses": []
+    }
+  ],
+  "shots": [
+    {
+      "id": "walking",
+      "name": "跟拍全身",
+      "start": 0,
+      "keys": [
+        {
+          "frame": 0,
+          "position": {
+            "x": -0.53,
+            "y": 1.4,
+            "z": 3.85
+          },
+          "aim": {
+            "x": -0.8300000000000001,
+            "y": 1.1,
+            "z": -1.1999999999999997
+          },
+          "focal": 32,
+          "focus": 5,
+          "aperture": 8,
+          "ease": false
+        },
+        {
+          "frame": 87,
+          "position": {
+            "x": 1.0,
+            "y": 1.4,
+            "z": 6.029999999999999
+          },
+          "aim": {
+            "x": 0.7,
+            "y": 1.1,
+            "z": 0.98
+          },
+          "focal": 32,
+          "focus": 5,
+          "aperture": 8,
+          "ease": false
+        }
+      ]
+    }
+  ],
+  "lamps": [
+    {
+      "id": "key",
+      "name": "柔光",
+      "position": {
+        "x": -1,
+        "y": 2.8,
+        "z": 2.2
+      },
+      "color": {
+        "r": 1,
+        "g": 0.88,
+        "b": 0.72,
+        "a": 1
+      },
+      "intensity": 1.7,
+      "radius": 0.6,
+      "range": 10,
+      "enabled": true
+    },
+    {
+      "id": "rim",
+      "name": "轮廓光",
+      "position": {
+        "x": 2.5,
+        "y": 2,
+        "z": -1.8
+      },
+      "color": {
+        "r": 0.61,
+        "g": 0.76,
+        "b": 1,
+        "a": 1
+      },
+      "intensity": 2.6,
+      "radius": 0.5,
+      "range": 10,
+      "enabled": true
+    }
+  ],
+  "props": [],
+  "dialogue": []
+}

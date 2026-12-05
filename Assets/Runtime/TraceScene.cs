@@ -24,6 +24,8 @@ internal sealed partial class TraceScene : IDisposable
         public Renderer renderer;
         public Mesh mesh, baked;
         public StageRain rain;
+        public ImpactSparks sparks;
+        public int sparkRevision;
         public ClothMeshView cloth;
         public bool hasFiber;
         public int clothRevision;
@@ -49,6 +51,7 @@ internal sealed partial class TraceScene : IDisposable
     Node[] nodes;
     int used;
     StageRain capturedRain;
+    int capturedSparks;
     internal int TriangleCount => triangles.Length;
     internal int NodeCount => used;
     internal int TextureCount => colors.Count+normals.Count+roughness.Count;
@@ -161,6 +164,8 @@ internal sealed partial class TraceScene : IDisposable
                 for(int j=0;j<corners.Count;j+=3)meshColors.Add(new VertexColors{a=rgba[corners[j]],b=rgba[corners[j+1]],c=rgba[corners[j+2]]});
             }
             p.rain=renderer.GetComponent<StageRain>();
+            p.sparks=renderer.GetComponent<ImpactSparks>();
+            if(p.sparks!=null)capturedSparks=p.sparks.Count;
             p.cloth=renderer.GetComponent<ClothMeshView>();
             if(p.rain!=null)capturedRain=p.rain;
             if(skin!=null)p.baked=new Mesh();
@@ -201,6 +206,7 @@ internal sealed partial class TraceScene : IDisposable
         var normalMatrix=transform.inverse.transpose;
         p.transform=transform;m.GetVertices(p.verts);m.GetNormals(p.normals);
         if(p.rain!=null)p.rainRevision=p.rain.Revision;
+        if(p.sparks!=null)p.sparkRevision=p.sparks.Revision;
         if(p.cloth!=null)p.clothRevision=p.cloth.Revision;
         for(int i=0;i<p.verts.Count;i++)p.verts[i]=transform.MultiplyPoint3x4(p.verts[i]);
         for(int i=0;i<p.normals.Count;i++)p.normals[i]=normalMatrix.MultiplyVector(p.normals[i]).normalized;
@@ -275,13 +281,16 @@ internal sealed partial class TraceScene : IDisposable
     internal bool Refit()
     {
         if(capturedRain!=UnityEngine.Object.FindFirstObjectByType<StageRain>())return false;
+        var sparks=UnityEngine.Object.FindFirstObjectByType<ImpactSparks>();
+        if(capturedSparks!=(sparks!=null?sparks.Count:0))return false;
         bool changed=false;
         foreach(var p in parts)
         {
             if(p.renderer==null||!p.renderer.enabled||!p.renderer.gameObject.activeInHierarchy)return false;
             if(p.baked==null && p.renderer.GetComponent<MeshFilter>().sharedMesh!=p.mesh)return false;
             if(p.baked==null && p.transform==p.renderer.localToWorldMatrix &&
-                (p.rain==null || p.rain.Revision==p.rainRevision) && (p.cloth==null || p.cloth.Revision==p.clothRevision))continue;
+                (p.rain==null || p.rain.Revision==p.rainRevision) && (p.cloth==null || p.cloth.Revision==p.clothRevision) &&
+                (p.sparks==null || p.sparks.Revision==p.sparkRevision))continue;
             RefreshPart(p);geometry.SetData(triangles,p.start,p.start,p.material.Length);changed=true;
         }
         if(changed)UpdateBounds();

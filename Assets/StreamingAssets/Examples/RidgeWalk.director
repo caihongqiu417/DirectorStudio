@@ -7,7 +7,7 @@
     {
       "id": "tide-actor",
       "name": "沿脊行人",
-      "asset": "HarborScholar",
+      "asset": "casting:Einar",
       "position": {
         "x": -1.55,
         "y": 0,
@@ -38,7 +38,8 @@
       ],
       "actions": [],
       "face": [],
-      "terrainFollow": true
+      "terrainFollow": true,
+      "motionMatching": true
     }
   ],
   "shots": [
@@ -824,5 +825,343 @@
   "canvasHeight": 720,
   "pictureSamples": 48,
   "movieSamples": 24,
-  "rayBounces": 4
+  "rayBounces": 4,
+  "importedMotions": [
+    {
+      "name": "由站立起步",
+      "locomotion": "walk",
+      "asset": "bvh:9e3cb933f7e318024a3150807bd392593f3ece5d4f1a8057ace456b0e33b1784",
+      "credit": "CMU Graphics Lab Motion Capture Database, subject/trial 82_08. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data.",
+      "joints": [
+        {
+          "semantic": "Pelvis",
+          "source": "root"
+        },
+        {
+          "semantic": "Spine",
+          "source": "root/lowerback"
+        },
+        {
+          "semantic": "Chest",
+          "source": "root/lowerback/upperback/thorax"
+        },
+        {
+          "semantic": "Neck",
+          "source": "root/lowerback/upperback/thorax/lowerneck"
+        },
+        {
+          "semantic": "Head",
+          "source": "root/lowerback/upperback/thorax/lowerneck/upperneck/head"
+        },
+        {
+          "semantic": "LeftShoulder",
+          "source": "root/lowerback/upperback/thorax/lclavicle"
+        },
+        {
+          "semantic": "LeftUpperArm",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus"
+        },
+        {
+          "semantic": "LeftForearm",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius"
+        },
+        {
+          "semantic": "LeftHand",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius/lwrist/lhand"
+        },
+        {
+          "semantic": "LeftThigh",
+          "source": "root/lhipjoint/lfemur"
+        },
+        {
+          "semantic": "LeftShin",
+          "source": "root/lhipjoint/lfemur/ltibia"
+        },
+        {
+          "semantic": "LeftFoot",
+          "source": "root/lhipjoint/lfemur/ltibia/lfoot"
+        },
+        {
+          "semantic": "RightShoulder",
+          "source": "root/lowerback/upperback/thorax/rclavicle"
+        },
+        {
+          "semantic": "RightUpperArm",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus"
+        },
+        {
+          "semantic": "RightForearm",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius"
+        },
+        {
+          "semantic": "RightHand",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius/rwrist/rhand"
+        },
+        {
+          "semantic": "RightThigh",
+          "source": "root/rhipjoint/rfemur"
+        },
+        {
+          "semantic": "RightShin",
+          "source": "root/rhipjoint/rfemur/rtibia"
+        },
+        {
+          "semantic": "RightFoot",
+          "source": "root/rhipjoint/rfemur/rtibia/rfoot"
+        }
+      ]
+    },
+    {
+      "name": "走过不平地面",
+      "locomotion": "rough",
+      "asset": "bvh:1b0935102a8a667175f2bab89f9d1f9b577f78bc1fd24646adb53831442216df",
+      "credit": "CMU Graphics Lab Motion Capture Database, subject/trial 36_28. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data.",
+      "joints": [
+        {
+          "semantic": "Pelvis",
+          "source": "root"
+        },
+        {
+          "semantic": "Spine",
+          "source": "root/lowerback"
+        },
+        {
+          "semantic": "Chest",
+          "source": "root/lowerback/upperback/thorax"
+        },
+        {
+          "semantic": "Neck",
+          "source": "root/lowerback/upperback/thorax/lowerneck"
+        },
+        {
+          "semantic": "Head",
+          "source": "root/lowerback/upperback/thorax/lowerneck/upperneck/head"
+        },
+        {
+          "semantic": "LeftShoulder",
+          "source": "root/lowerback/upperback/thorax/lclavicle"
+        },
+        {
+          "semantic": "LeftUpperArm",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus"
+        },
+        {
+          "semantic": "LeftForearm",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius"
+        },
+        {
+          "semantic": "LeftHand",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius/lwrist/lhand"
+        },
+        {
+          "semantic": "LeftThigh",
+          "source": "root/lhipjoint/lfemur"
+        },
+        {
+          "semantic": "LeftShin",
+          "source": "root/lhipjoint/lfemur/ltibia"
+        },
+        {
+          "semantic": "LeftFoot",
+          "source": "root/lhipjoint/lfemur/ltibia/lfoot"
+        },
+        {
+          "semantic": "RightShoulder",
+          "source": "root/lowerback/upperback/thorax/rclavicle"
+        },
+        {
+          "semantic": "RightUpperArm",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus"
+        },
+        {
+          "semantic": "RightForearm",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius"
+        },
+        {
+          "semantic": "RightHand",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius/rwrist/rhand"
+        },
+        {
+          "semantic": "RightThigh",
+          "source": "root/rhipjoint/rfemur"
+        },
+        {
+          "semantic": "RightShin",
+          "source": "root/rhipjoint/rfemur/rtibia"
+        },
+        {
+          "semantic": "RightFoot",
+          "source": "root/rhipjoint/rfemur/rtibia/rfoot"
+        }
+      ]
+    },
+    {
+      "name": "上下楼梯",
+      "locomotion": "steps",
+      "asset": "bvh:2c34fdc358c7de251e160c04fb49003f6705061d9e32125b534ee6ce0af21258",
+      "credit": "CMU Graphics Lab Motion Capture Database, subject/trial 114_09. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data.",
+      "joints": [
+        {
+          "semantic": "Pelvis",
+          "source": "root"
+        },
+        {
+          "semantic": "Spine",
+          "source": "root/lowerback"
+        },
+        {
+          "semantic": "Chest",
+          "source": "root/lowerback/upperback/thorax"
+        },
+        {
+          "semantic": "Neck",
+          "source": "root/lowerback/upperback/thorax/lowerneck"
+        },
+        {
+          "semantic": "Head",
+          "source": "root/lowerback/upperback/thorax/lowerneck/upperneck/head"
+        },
+        {
+          "semantic": "LeftShoulder",
+          "source": "root/lowerback/upperback/thorax/lclavicle"
+        },
+        {
+          "semantic": "LeftUpperArm",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus"
+        },
+        {
+          "semantic": "LeftForearm",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius"
+        },
+        {
+          "semantic": "LeftHand",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius/lwrist/lhand"
+        },
+        {
+          "semantic": "LeftThigh",
+          "source": "root/lhipjoint/lfemur"
+        },
+        {
+          "semantic": "LeftShin",
+          "source": "root/lhipjoint/lfemur/ltibia"
+        },
+        {
+          "semantic": "LeftFoot",
+          "source": "root/lhipjoint/lfemur/ltibia/lfoot"
+        },
+        {
+          "semantic": "RightShoulder",
+          "source": "root/lowerback/upperback/thorax/rclavicle"
+        },
+        {
+          "semantic": "RightUpperArm",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus"
+        },
+        {
+          "semantic": "RightForearm",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius"
+        },
+        {
+          "semantic": "RightHand",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius/rwrist/rhand"
+        },
+        {
+          "semantic": "RightThigh",
+          "source": "root/rhipjoint/rfemur"
+        },
+        {
+          "semantic": "RightShin",
+          "source": "root/rhipjoint/rfemur/rtibia"
+        },
+        {
+          "semantic": "RightFoot",
+          "source": "root/rhipjoint/rfemur/rtibia/rfoot"
+        }
+      ]
+    },
+    {
+      "name": "慢跑收步",
+      "locomotion": "stop",
+      "asset": "bvh:931a1feb4d371b82d529872795c79071d5ef463914f723f8672d30fa2bd5451c",
+      "credit": "CMU Graphics Lab Motion Capture Database, subject/trial 104_10. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data.",
+      "joints": [
+        {
+          "semantic": "Pelvis",
+          "source": "root"
+        },
+        {
+          "semantic": "Spine",
+          "source": "root/lowerback"
+        },
+        {
+          "semantic": "Chest",
+          "source": "root/lowerback/upperback/thorax"
+        },
+        {
+          "semantic": "Neck",
+          "source": "root/lowerback/upperback/thorax/lowerneck"
+        },
+        {
+          "semantic": "Head",
+          "source": "root/lowerback/upperback/thorax/lowerneck/upperneck/head"
+        },
+        {
+          "semantic": "LeftShoulder",
+          "source": "root/lowerback/upperback/thorax/lclavicle"
+        },
+        {
+          "semantic": "LeftUpperArm",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus"
+        },
+        {
+          "semantic": "LeftForearm",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius"
+        },
+        {
+          "semantic": "LeftHand",
+          "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius/lwrist/lhand"
+        },
+        {
+          "semantic": "LeftThigh",
+          "source": "root/lhipjoint/lfemur"
+        },
+        {
+          "semantic": "LeftShin",
+          "source": "root/lhipjoint/lfemur/ltibia"
+        },
+        {
+          "semantic": "LeftFoot",
+          "source": "root/lhipjoint/lfemur/ltibia/lfoot"
+        },
+        {
+          "semantic": "RightShoulder",
+          "source": "root/lowerback/upperback/thorax/rclavicle"
+        },
+        {
+          "semantic": "RightUpperArm",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus"
+        },
+        {
+          "semantic": "RightForearm",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius"
+        },
+        {
+          "semantic": "RightHand",
+          "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius/rwrist/rhand"
+        },
+        {
+          "semantic": "RightThigh",
+          "source": "root/rhipjoint/rfemur"
+        },
+        {
+          "semantic": "RightShin",
+          "source": "root/rhipjoint/rfemur/rtibia"
+        },
+        {
+          "semantic": "RightFoot",
+          "source": "root/rhipjoint/rfemur/rtibia/rfoot"
+        }
+      ]
+    }
+  ]
 }

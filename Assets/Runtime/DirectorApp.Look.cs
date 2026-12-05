@@ -159,14 +159,14 @@ public sealed partial class DirectorApp
     }
     internal bool HasCandidateFor(FilmLook look)=>pendingLook==look && Candidate!=null;
 
-    List<Texture2D> CaptureMonitors(int count,int longWidth,int portraitHeight,Action<int> at)
+    List<Texture2D> CaptureMonitors(int count,int longWidth,int portraitHeight,Action<int> at,float captureAspect=0)
     {
         var images=new List<Texture2D>();
         if(Exporting||Tracing)return images;
         StopPlayback();
         var cam=Stage.FilmCamera;
         var old=cam.targetTexture;var oldRect=cam.rect;var oldActive=RenderTexture.active;float oldAspect=cam.aspect;
-        float aspect=Project.Aspect;
+        float aspect=captureAspect>0?captureAspect:Project.Aspect;
         int width=aspect>=1?longWidth:Mathf.Max(8,Mathf.RoundToInt(portraitHeight*aspect));
         int height=aspect>=1?Mathf.Max(8,Mathf.RoundToInt(longWidth/aspect)):portraitHeight;
         var rt=RenderTexture.GetTemporary(width,height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);

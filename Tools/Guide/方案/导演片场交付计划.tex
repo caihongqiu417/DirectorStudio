@@ -1,0 +1,134 @@
+% 从本文件所在目录运行 xelatex -interaction=nonstopmode -halt-on-error 导演片场交付计划.tex
+\documentclass[UTF8,fontset=fandol,11pt]{ctexart}
+\usepackage[a4paper,left=19mm,right=19mm,top=18mm,bottom=20mm]{geometry}
+\usepackage{tikz,tabularx,booktabs,array,graphicx,fancyhdr,hyperref,indentfirst}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{1E3132}\definecolor{teal}{HTML}{126359}\definecolor{muted}{HTML}{536866}
+\hypersetup{unicode,colorlinks=true,urlcolor=teal,pdftitle={导演片场：从空工程到可改演的电影镜头}}
+\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[L]{\small\color{muted}导演片场　／　Windows 创作者客户端　／　2026.12.05 方案评审稿}
+\fancyfoot[R]{\small\color{muted}\thepage}
+\setlength{\parindent}{2em}\setlength{\parskip}{2mm}\linespread{1.14}\color{ink}\raggedbottom
+\newcommand{\pagehead}[2]{\pdfbookmark[1]{#2}{page\thepage}\noindent{\small\bfseries\color{teal}#1}\par\noindent{\bfseries\fontsize{23}{31}\selectfont #2}\par\vspace{1mm}}
+\newcommand{\sub}[1]{\par\noindent{\bfseries\large\color{teal}#1}\par\nopagebreak}
+\newcommand{\src}[1]{\par\noindent{\small\color{muted}#1}\par}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.25}
+\begin{document}
+\fontsize{12.4}{17.4}\selectfont
+\pagehead{产品与交付}{从空工程到可改演的电影镜头}
+玩家在一个 Windows 客户端内从零搭景、选角、排动作和对白、拍摄、输出成片，并把可继续编辑的源工程交给另一位玩家。以《王者荣耀》澜 CG《目标》的身体表演、连续镜头和材质近景作为评片方向。数字艺术作品共享同一套模型、动画、灯光和离线输出能力。中台演示的主角始终是导演工具。
+
+\sub{片场里的一次修改}
+玩家把罗盘拖到 Einar 的手上，选「交给」并点第二名演员。客户端立即预演，收敛到几个可以直接编辑的东西：视口中的演员站位与掌面，时间线上的递出、接稳与松手标记。把接收者往后挪，允许补步就出现可拖的落脚点；锁住双脚就预览剩余间隙。导演还能决定让这次交接落空。高级面板展开基础动捕、接触约束、身体局部权重和后续物理。
+
+\sub{起点与仍需证明的能力}
+公开 09 已有时间线、摄影机、动作导入、面捕、道具握持、可塑地形、风与天气、作品包、GPU 路径追踪。主分支有双人视线与反应镜头开发快照。本机工作树另有多角度检查、服装权重修复和单手握持修正。双人罗盘旧工程的两个掌心握点仍在实体内部。Einar 已获选试镜；两名替代演员尚未完成客户端全身验收。地形动捕扩库、可复用片段、通用特效及 AI 导演均是后续交付。
+
+\sub{四件可以当场检验的事}
+第一次用的人能独立完成一场戏；有经验的创作者可以组合出从未预制的互动；从任意机位看，脚、手和道具仍有可信的几何关系；移动一个人后，重新拍摄的动作、接触、声音和粒子都遵循新站位。技术验收、真实玩家试用、动画师与摄影师看片分别记录。
+\begin{center}\includegraphics[width=.85\linewidth,height=50mm,keepaspectratio]{../figures/handoff07.jpg}\par{\small\color{muted}已有客户端的交接监看实拍。握点误差与表面穿入需要分别检查。}\end{center}
+
+\newpage\pagehead{工作台与场景}{导演在时间线上定时，在片场里摆动作}
+\sub{从第一张分镜开始}
+场次中导入概念图，标人物、地平线与尺度参照，先排分镜卡和临时对白。每张卡可以试时长、景别、站位和视线轴，从卡片进入对应三维镜头。单图缺少深度时，预览站位与投影，让玩家直接改。第一版手工流程可独立完成整场，随后 AI 也写入同一份分镜、场次和镜头。
+
+\sub{地形、白模和最终资产共用坐标}
+PCG 地形记录种子、坡度、高程与路线。玩家用模块件搭台阶、栏杆和平台，先从真实镜头检查前中后景、人物轮廓和负空间。白模替换为高精资产时，沿用实例编号、单位、朝向和已确认的接点；用新模型的可见踏面和碰撞重新检查可行走区。岩石、植被和细节散布允许画遮罩和手工留下英雄道具。换一个栏杆后只复核引用它的镜头、约束和模拟。
+
+\sub{同一个动作有三种编辑深度}
+默认界面提供角色、物体、拖放和可回放的第一版结果；扶住与拿起有歧义时，在手边切换预览。时间线剪片段、拖事件标记、做重叠过渡，支持关键帧、撤销、重做、另存与分享。精修时打开身体部位遮罩、源动作时间曲线、切入切出、关节延迟和权重包络。手动操作、可复用模板、AI 都走相同的字段级编辑路径。
+
+\sub{摄影与美术在镜头里修改}
+视口支持自由机位、跟随、注视与正反打。焦距用毫米，对焦距离用米；光圈、曝光、快门、运动模糊、景深、贝塞尔运镜及焦点转移都能随时间变化。可调光型、光色、雾、风、雨、湿地与风格参考支持整片、场次、单镜覆盖。构图辅助可显示轴线、视线、轮廓及明暗层次；对白可导入录音、调停顿和口形，分别监看说话与听者反应。辅助线和检查相机独立于拍摄机位。
+\begin{center}\includegraphics[width=.84\linewidth,height=50mm,keepaspectratio]{../figures/auditions.jpg}\par{\small\color{muted}已有镜头试拍功能。规划中的自由观察应固定同一身体姿势、视线及物理时刻。}\end{center}
+
+\newpage\pagehead{架构与编辑接口}{用三份数据表达可改演的表演}
+\begin{center}\begin{tikzpicture}[x=1cm,y=1cm,b/.style={draw=teal!55,rounded corners=2mm,fill=teal!5,text width=4.45cm,align=center,minimum height=1.05cm,font=\small},a/.style={-{Stealth},thick,draw=teal}]
+\draw[rounded corners,draw=teal!45] (-2.52,.85) rectangle (13.3,-4.05);
+\node[b] (asset) at (0,0){资源库\\角色、动作、握面、材质};
+\node[b] (template) at (5.4,0){片段资产\\角色槽、操作、公开参数};
+\node[b] (ui) at (10.8,0){玩家或 AI 草案\\提交可撤销的字段修改};
+\node[b] (doc) at (5.4,-1.55){作品中的片段实例\\引用版本、对象绑定、局部覆盖};
+\node[b] (stage) at (0,-3.2){片场求值\\动作、接触、固定步模拟};
+\node[b] (frame) at (5.4,-3.2){该时刻的三维状态\\姿势、接触、道具、粒子};
+\node[b] (out) at (10.8,-3.2){相机与输出\\实时预览、环绕检查、路径追踪};
+\draw[a](template)--(doc);\draw[a](ui)--(doc);\draw[a](doc)--(stage);\draw[a](asset)--(stage);\draw[a](stage)--(frame);\draw[a](frame)--(out);
+\end{tikzpicture}\end{center}
+图中箭头表示输入的流向。资源库持有可共享资产；作品保存哪些演员引用哪版片段、哪些参数被覆盖；片场持有活动骨架、物理对象与模拟缓存。在作品关闭时释放运行实例，作品包带走源资产、绑定、版本和需要随包的烘焙结果。
+
+\sub{一次操作怎样落到现有代码}
+沿用 \texttt{DirectorApp.Edit} 的撤销入口、\texttt{DirectorProject} 的轨道、\texttt{StagePlayback} 的表演求值和现有作品包。拟议的首个调用是“把实例的接收者绑定为乙”，参数只有实例 ID、角色槽和演员 ID。移动接稳标记只更新该事件的作品帧；改变源片播放速度只更新源时间映射。基础姿势按作品时刻与源时刻采样；骨骼权重和身体遮罩决定谁驱动哪部分。导演锁定的轨保持显式，采纳 AI 草案形成一次可撤销编辑。
+
+\sub{依赖和时间按实际影响传播}
+固定帧先求根、身体与接触目标，再按握持或释放关系驱动道具；动态物体的上一子步状态传入下一子步，接触事件带位置、法线和相对速度。修改第 48 帧释放动作，从此前有效检查点重算受影响的模拟。改观察相机只读同一已求值状态。正式拍摄相机若本身是眼神目标，其编辑会使相应视线重算。后台资产准备返回普通候选文件；作品关闭或任务取消时放弃未采纳结果。
+
+\sub{约束实现复杂度}
+先把递物、放下、扶住做成有真实调用者的操作，再从中抽取片段。代码只校验外部文件、真实动作前提和资源生命周期。遵循项目现有数据与直接调用，首版沿用固定求值顺序。缓存、并行、加速结构的增加以真实双人场景的耗时为依据。
+
+\newpage\pagehead{演员、动作与场景物理}{让换角色后的脚、手与衣服仍然可信}
+\sub{选角与素材适配}
+Einar 进入男角试镜，女角按公开许可、同片风格和脸手特写选定。对原件保留归属、转换步骤、材质输入和源参考图。先比全身和中性近景，再评闭眼、说话、深蹲、抬臂、撑地与握物。验证双眼、牙齿、发丝、指节和衣服随动作是否正确，实测显存与时间。备选素材包括风格化角色、骨名不同的外部人形、静态扫描与道具。导入面板显示可直接使用的轨道、需要映射的部分和实际损失。缺手指或面部控制的角色可承担相应景别，脸手特写需换绑定、补形态或换资产。
+
+\sub{地形与动作检索}
+保留 BVH 导入和已有 Motion Matching，扩充真实动捕的起步、转停、后退、侧移、上下坡、上下台阶和跨障。采原始根轨迹、双脚速度、脚跟与前掌支撑相位。查询同时读取路线、高差、踏面宽度和目标速度。连续移动做姿势与轨迹匹配；跨越、落地等动作保留进入脚、接触窗口与可扭曲的根运动区间。重定向后用骨盆、腿长和脚底约束调整，比较原骨架和两位演员。
+
+\sub{动作张力与二次运动}
+可分别拖手、脚、骨盆和肘膝弯向；用局部骨骼遮罩与权重曲线叠加蓄力、停顿、释放和收势。轮廓、脊柱和四肢的多条动态线、关节轨迹与前后帧叠影帮助判断节奏。眼、头、胸转向可错开。肌肉体积和关节修形优先采用作者驱动或烘焙的纠正形态；布、衣发、配饰读取运动与碰撞并可缓存。把源时间重映射和网格拉伸分开测。
+
+\sub{通用互动与自然反馈}
+接面有位置、朝向和允许接触的范围。接触、沿面滑动、持有、双手交接、支撑与释放可以分别设起止和权重。目标过远时预览前倾、补步或落空，并尊重导演锁住的脚。道具释放继承线速度和角速度。先处理躯干和四肢碰撞体，再以掌垫、指腹或鞋底做局部修正；在最终蒙皮表面核验交叉与穿入。轻量物体的交接、重物共同承重和自由布料各有自己的求解要求，分别拿实物尺寸验证。
+\src{\href{https://studio.blender.org/characters/einar/v1/}{Blender Studio／Einar}　\href{https://mocap.cs.cmu.edu/}{CMU 动捕及使用条件}　\href{https://www.gdcvault.com/play/1023280/Motion-Matching-and-The-Road}{Ubisoft GDC 动作匹配}　\href{https://openaccess.thecvf.com/content/ICCV2021/html/Villegas_Contact-Aware_Retargeting_of_Skinned_Motion_ICCV_2021_paper.html}{ICCV 蒙皮接触与重定向}}
+
+\newpage\pagehead{渲染、特效与 AI}{让连续镜头共享同一个三维世界}
+\sub{高精场景与路径追踪}
+沿用 Unity Player 及已有 GPU 路径追踪，编辑视口以交互反馈为先，停住摄影机时逐步累积高质量校样，导出时按快门子帧求值。高精原模保留，可为编辑与碰撞使用代理，最终帧引用指定质量层。按实测决定实例复用、BVH 更新与纹理分辨率。皮肤散射、眼部层次、头发透明与高光、衣料粗糙度、金属与湿面反射分别做单项对照，再放回双人连续镜头。颜色管理贯穿线性 HDR、曝光、降噪、调色及最终显示。记录 GPU、输出尺寸、样本、反弹、峰值显存、构建耗时与逐帧耗时。
+
+\sub{粒子、技能与双人动作}
+首批实现脚步扬尘／水花、道具轨迹带、接点火星、发光碎片。效果资产定义形状、生命周期、颜色、灯光、声音和环境响应；实际表面、速度和接触结果控制发射。成片输出支持发光几何与轨迹的时间采样，烟尘按遮挡、透射和景深验证体积方案。关闭特效看轮廓与动作，再打开检查峰值、消散和接触关系。两人错开时，可以留下道具轨迹，真实碰撞触发的效果随接触变化。高精单帧数字艺术也可由这些材质、灯光和快门控制直接输出。
+
+\sub{画风与生成服务}
+全片维护角色设定、资产版本、材质与色彩参考；场次可以调整气氛，镜头可以局部覆盖。ComfyUI 已有参考图入口，后续提交同机位深度、轮廓或姿态条件，记录工作流、模型版本、种子和输入；对比正反打和连续运动的肤色、天空及时间闪烁。Blender MCP 用于后台尺寸、材质、绑定或道具整备；混元用作缺失静态道具的候选来源，均通过同一导入预览和资产登记。将可复用的美术、构图、灯光、台词建议做成制作配方，由真实重复需求决定是否封装为 skill。
+
+\sub{AI 导演的上线顺序}
+先让 LLM 读选中对象与附近轨道，交回能逐项接受的修改，如“晚伸手”与“减慢伸手”对应两种不同操作。再做多张标注概念图、剧本与背景故事到场景草案：标定尺度、重投影站位、估计遮挡、选择已有资产并排镜。模型生成表情、动作与对白节奏建议，导演可单独采用。服务异步返回时比较涉及字段与发起时版本；锁住的握点或已人工调整的机位由导演决定是否覆盖。切断服务后重开已经采纳的结果。
+\src{\href{https://docs.comfy.org/interface/features/subgraph}{ComfyUI 可复用子图}　\href{https://docs.comfy.org/development/comfyui-server/comms_routes}{后台通信}　\href{https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1}{混元 3D}　\href{https://github.com/ahujasid/mcp-for-blender}{Blender MCP}　\href{https://www.pbr-book.org/4ed/Light_Transport_I_Surface_Reflection/A_Better_Path_Tracer}{PBRT 路径追踪}}
+
+\newpage\pagehead{源码选读与设计决策}{从现有影视和游戏工具借哪些具体做法}
+\sub{素材有自己的时间，导演有自己的剪辑}
+OpenTimelineIO v0.17.0 的 \texttt{Clip::available\_range} 向当前媒体引用查询可用区间，剪辑对象还可以保存多个媒体引用。导演片场应分开保存源动捕可用范围、这次剪入剪出的范围、作品中的放置帧和时间重映射。替换同一片段的媒体时检查原裁剪是否仍成立。若合作方需要剪辑交换，再用 OTIO 适配镜头、区间和引用。
+\src{\href{https://github.com/AcademySoftwareFoundation/OpenTimelineIO/blob/v0.17.0/src/opentimelineio/clip.cpp}{OpenTimelineIO／clip.cpp}}
+
+\sub{多个动作先共同求值，再写入骨架}
+Godot 4.4 的 AnimationMixer 将权重汇总、混合处理和结果写回分成可追踪的阶段。片场中走路和上身动作可以共同求基础姿势，随后执行演员间接触与作者修形。这样“肩膀为什么被第二个动作带走”有明确的权重和阶段可查。宿主继续采用当前 Unity Playables。
+\src{\href{https://github.com/godotengine/godot/blob/4.4-stable/scene/animation/animation_mixer.cpp}{Godot／animation\_mixer.cpp，\_blend\_process 与 \_blend\_apply}}
+
+\sub{摄影机最终状态由一个位置写入}
+CinemachineBrain 提供手动推进，选择或混合活动机位后将相机状态写到 Unity Camera。我们借鉴写入边界：拍摄机位按作品时刻求姿态和镜头参数，检查机位读取该时刻的场景状态。实际的表演视线若绑定拍摄机位，环绕检查时仍以原拍摄机位作为目标。
+\src{\href{https://github.com/Unity-Technologies/com.unity.cinemachine/blob/main/com.unity.cinemachine/Runtime/Behaviours/CinemachineBrain.cs}{Cinemachine／CinemachineBrain.cs，ManualUpdate 与 ProcessActiveCamera（查阅于 2026-12-05）}}
+
+\sub{用依赖解释哪些工作需要重算}
+Blender 4.3 的 \texttt{deg\_evaluate\_on\_refresh} 检查更新标记，分阶段调度需要求值的操作。片场先在已有轨道上标出真实依赖，例如“改握点影响手姿和释放后的轨迹”“改最终调色只影响画面”。首轮按明确的作用区间重算。只有实测出现重复求值瓶颈时才细分缓存。
+\src{\href{https://github.com/blender/blender/blob/v4.3.0/source/blender/depsgraph/intern/eval/deg_eval.cc}{Blender／deg\_eval.cc，刷新与分阶段求值}}
+
+\sub{宿主决策}
+独立玩家工作台、资产导入、时间线和最终输出已在 Unity Player 建立基础，当前继续复用。UE Sequencer、Motion Warping 和 Movie Render Queue 可作行为基准。只有合作方明确要求 UE 原生工程回写时，拿一镜验证互换成本。Three.js 可用于轻量审片，Redflag 可作为未来 SDK 宿主候选。外部项目的许可与项目采用的设计思想分别记录，新增依赖按具体用途评审。
+
+\newpage\pagehead{排期与验收}{每个里程碑交出能操作的客户端}
+以下为有条件的排期草案：一名客户端／工具工程师、一名动画物理工程师、一名图形工程师、一名技术美术，加按阶段参与的动画师、试用组织者及 AI 工程师。实际团队与显卡尚未确定。每阶段末以实测修订后续工期。部分工作可以并行；周数是估算，电影级成片质量须另经评片确认。
+
+\noindent\small\begin{tabularx}{\linewidth}{@{}p{22mm}Y Y@{}}\toprule
+建议窗口 & 本期交付及负责人 & 从玩家入口验收 \\\midrule
+第 1–2 周 & 工具与技术美术建立 09、开发快照和新版本的基线；选两名公开角色；指定测试机和近景。 & 两名角色在 Player 完成大幅抬臂、抓握、台词近景五向试镜；记录缺失映射、材质和转换成本，确认正式选角。\\
+第 3–5 周 & 动画与工具接动捕库、地形路线和脚底求解；技术美术并行准备白模与高精模块。 & 原动捕、两位演员走同一台阶，改台阶高度与路线。报告滑移、穿地、转停、支撑相位和角色差异。\\
+第 6–8 周 & 动画物理与工具交付片段实例、目标约束、交接、支撑与释放；自由检查相机接入。 & 从空场景递物。新作者用现有操作组合“扶桌起身、拿杯、乙接走”；换身材与杯壁厚度复测。\\
+第 9–11 周 & 图形、技术美术与动画师交付连续镜头、皮肤衣发、天气、特效、灯光、镜头及高质量导出。 & 同时看片、看几何、看资源开销。换干湿地面、改接触为擦过，导出连续帧、视频和可编辑包。\\
+第 12–13 周 & 产品、工具、动画师组织两轮首用与盲评，优先改阻断完成和明显穿帮的问题。 & 第一人空工程排戏，第二人冷缓存接包改戏。只在通过实机验证的 Windows 配置上公布指标。\\
+手工主线后，另估 3–5 周 & AI 与工具交付自然语言局部改演。运行本地或配置的模型服务，记录延迟、可采纳率与修订成本。 & 先后提出“晚伸手”和“伸手慢一点”，预览、接受一部分建议、撤销，保住手工锁点。\\
+局部改演通过后 & AI、工具与技术美术交付多图剧本草案、ComfyUI 条件图、混元和 Blender 后台补资产；按模型和授权试验重新估期。 & 在另一套概念图与剧本上生成场次，核对尺度、遮挡、角色身份及三镜风格。关掉服务，第二台机器打开可编辑包。\\\bottomrule
+\end{tabularx}\normalsize
+
+\sub{同一个片段的最终验收}
+约 25 秒、24 fps 的“雨后台阶上的一次交手”为建议验收工程。远景上阶，中景收步、对视与迟疑，近景交接或格挡，最后道具落水并拉焦。现场改远一名演员、替换一件道具、切到背面、把湿地改干地。用未提前编排的修改验证工具。随包指标包括姿势与接触误差、蒙皮穿入面积／深度、足底滑移、连续帧闪烁、首用用时与求助点。第一轮建议目标为五位新手中四位能在 20 分钟内独立完成简单双人戏；作为试点信号，下一轮换人复测。画质按原速匿名看片和逐帧标注验收，记录最差镜头与仍需美术支持的部分。
+\src{配套资料：同目录《导演片场技术选型》及 \texttt{research-appendix.tex}；项目 \texttt{Tools/Verification} 中的动作、蒙皮、视线、天气与作品包复测。}
+\end{document}

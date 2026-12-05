@@ -105,6 +105,7 @@ internal static class ProjectFiles
         MotionBvhMedia.Reopen(doc,path);
         FaceCaptureMedia.Reopen(doc,path);
         BoardMedia.Reopen(doc,path);
+        FilmCastPreset.BindTemplate(doc);
         return doc;
     }
 }

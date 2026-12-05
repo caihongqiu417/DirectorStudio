@@ -12,7 +12,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
 {
     enum View { Project, Cast, Shot, Dialogue, Prop, Stage, Picture, Lamps }
     enum Place { None, Move, Actor, Prop, Socket, RouteGoal, Handoff }
-    enum Modal { None, Cast, New, Clip, Examples, Angles, DialogueScript, Motion }
+    enum Modal { None, Cast, New, Clip, Examples, Angles, DialogueScript, Motion, BodyReview, CastComparison }
     DirectorApp m_App;
     DirectorProject m_ShownProject;
     DirectorWorkbenchSkin m_Skin;
@@ -27,9 +27,12 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     Rect m_Left,m_Right,m_Center,m_Film,m_Time;
     bool m_Bare;
     string m_CastFamily="全部";
+    FilmCastPreset[] filmCast;
+    CastActor replaceCast;
     Vector2 m_CastScroll;
     static string FamilyOf(string asset)
     {
+        if(string.IsNullOrEmpty(asset))return "待选角";
         if(ImportedCastGlb.Has(asset))return "外部";
         if(asset=="HarborPilot" || asset=="HarborScholar")return "写实";
         if(asset=="Sakurada" || asset=="Shino")return "日系";
@@ -52,7 +55,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     static void Fill(Rect r,Color color) => DirectorWorkbenchSkin.Fill(r,color);
 
     void Awake(){m_App=GetComponent<DirectorApp>();}
-    void OnDestroy(){CloseReactionMonitor();CloseGaze();CloseCapture();CloseSurfaceGrip();ClearJointProof();ClearPropVisibility();EndWrist();CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
+    void OnDestroy(){CloseCastComparison();CloseBodyReview();CloseReactionMonitor();CloseGaze();CloseCapture();CloseSurfaceGrip();ClearJointProof();ClearPropVisibility();EndLimb();CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
     void Remember(string message){m_Hint=message;m_HintUntil=Time.unscaledTime+5;}
     void Select(View v,string id="",bool clear=true)
     {
@@ -102,8 +105,9 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(gazeDraft!=null&&(!GazeActive||gazeRevision!=m_App.Revision||m_App.Playing||m_App.Exporting||m_App.Tracing))CloseGaze();
         if(captureActor!=null&&(!CaptureActive||m_App.Revision!=captureRevision||m_App.Playing||m_App.Tracing||m_App.Exporting))CloseCapture();
         if(heldDraft!=null&&(m_View!=View.Prop||heldProp!=Prop||m_App.Revision!=heldRevision||m_App.Playing||m_App.Exporting||m_App.Tracing))CloseSurfaceGrip();
-        if(wristOpen&&(m_View!=View.Cast||m_Tab!="姿势"||wristDraft!=null&&(wristDraft.actor!=Actor||!m_App.CurrentWristPose(wristDraft))))EndWrist();
+        if(limbOpen&&(m_View!=View.Cast||m_Tab!="姿势"||limbDraft!=null&&(limbDraft.actor!=Actor||!m_App.CurrentLimbPose(limbDraft))))EndLimb();
         if(m_ShownProject!=P){
+            if(m_Modal==Modal.CastComparison && !P.actors.Contains(auditionRole))CancelCastComparison();
             m_ShownProject=P;m_Trails=null;m_Drafts.Clear();m_Place=Place.None;m_StageCue=-1;
             if(routeOpen&&routeActor!=Actor){CancelRoute();routeOpen=false;}
             if((m_View==View.Cast&&Actor==null)||(m_View==View.Shot&&Shot==null)||
@@ -184,8 +188,8 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
             if(B(c.Row(),"分镜图 · 脚点走位"))OpenBoards();
             if(B(c.Row(),"片场灯光 · 摆灯",m_View==View.Lamps))Select(View.Lamps);
             Section(c,"演员  "+P.actors.Count);
-            if(B(c.Row(),"＋ 添加演员",false,P.actors.Count==0)){m_CastFamily=P.actors.Count==0?"全部":FamilyOf(P.actors[0].asset);m_Modal=Modal.Cast;}
-            foreach(var a in P.actors.ToArray())if(B(c.Row(28,3),a.name,m_View==View.Cast&&a==Actor)){
+            if(B(c.Row(),"＋ 添加演员",false,P.actors.Count==0))OpenCastLibrary();
+            foreach(var a in P.actors.ToArray())if(B(c.Row(28,3),string.IsNullOrEmpty(a.asset)?a.name+" · 待选角":a.name,m_View==View.Cast&&a==Actor)){
                 Select(View.Cast,a.id);m_Tab="走位";m_Move=-1;m_Action=-1;m_Face=-1;}
             Section(c,"道具  "+P.props.Count);
             if(B(c.Row(28),"＋ 导入道具模型"))m_App.PickProp(p=>Select(View.Prop,p.id));
@@ -241,7 +245,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         DrawDialoguePreview();
         if(P.actors.Count==0&&P.props.Count==0&&P.shots.Count==0 && !m_App.ImportingModel && !m_App.Tracing && !m_ShowTrace && m_View==View.Project){
             var row=new Rect(m_Film.center.x-205,m_Film.yMax-56,410,34);
-            if(B(Part(row,0,3),"排第一场戏",false,true)){m_CastFamily="全部";m_Modal=Modal.Cast;}
+            if(B(Part(row,0,3),"排第一场戏",false,true))OpenCastLibrary();
             if(B(Part(row,1,3),"拍自己的模型"))m_App.PickProp(p=>{Select(View.Prop,p.id);FrameProp(p,true);});
             if(B(Part(row,2,3),"从示例开始"))m_Modal=Modal.Examples;
         }
@@ -254,10 +258,11 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(GazeViewport())return;
         if(SurfaceGripViewport())return;
         if(FaceCaptureViewport())return;
-        if(WristViewport())return;
+        if(LimbViewport())return;
         if(ViewportHandoff())return;
         DrawRoutePreview();ViewportTerrain();ViewportCamera();
         if(m_Place==Place.Socket){ViewportSocket();return;}
+        ViewportTransform();
         ViewportActors();
         if(!GUI.enabled||m_Place==Place.None||Event.current.type!=EventType.MouseDown||
            Event.current.button!=0||!m_Film.Contains(Event.current.mousePosition)||Cam==null)return;
@@ -280,34 +285,46 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         Fill(new Rect(0,0,m_Width,m_Height),new Color(0,0,0,.62f));
         if(m_Modal==Modal.Examples){ExampleDialog();return;}
         if(m_Modal==Modal.Angles){AngleDialog();return;}
+        if(m_Modal==Modal.BodyReview){BodyReviewDialog();return;}
+        if(m_Modal==Modal.CastComparison){CastComparisonDialog();return;}
         if(m_Modal==Modal.DialogueScript){DialogueScriptDialog();return;}
         if(m_Modal==Modal.Motion){MotionDialog();return;}
         var assets=m_App.Stage==null?new string[0]:m_App.Stage.ActorAssets().OrderBy(a=>a=="Knight"||a=="Mage"||a=="Puppet"?1:0).ToArray();
-        float h=m_Modal==Modal.New?159:m_Modal==Modal.Clip?Mathf.Min(490,m_Height-45):Mathf.Min(m_Height-60,157+36*assets.Length);
+        int installed=filmCast?.Length??0;
+        float h=m_Modal==Modal.New?159:m_Modal==Modal.Clip?Mathf.Min(490,m_Height-45):Mathf.Min(m_Height-60,157+36*(assets.Length+installed));
         var r=new Rect((m_Width-390)/2,(m_Height-h)/2,390,h);Surface(r);
-        Text(new Rect(r.x+16,r.y+10,r.width-32,32),m_Modal==Modal.New?"新建空白工程":m_Modal==Modal.Clip?"选择角色动作":"从角色库添加演员",m_Skin.Heading);
+        Text(new Rect(r.x+16,r.y+10,r.width-32,32),m_Modal==Modal.New?"新建空白工程":m_Modal==Modal.Clip?"选择角色动作":replaceCast!=null?"为"+replaceCast.name+"换模型":"从角色库添加演员",m_Skin.Heading);
         if(m_Modal==Modal.New){
             Text(new Rect(r.x+16,r.y+47,r.width-32,26),"请先保存需要保留的作品。",m_Skin.Detail);
             if(B(new Rect(r.x+16,r.yMax-49,177,34),"新建空工程",false,true)){
                 m_Modal=Modal.None;RestoreAction(m_App.NewProject);Select(View.Project);m_LeftTab="片场";}
         }else if(m_Modal==Modal.Clip)ClipDialog(r);else{
             float y=r.y+49;
-            var families=new[]{"全部","写实","日系","简模","外部"};
+            var families=installed>0?new[]{"全部","片库","日系","简模","外部"}:new[]{"全部","日系","简模","外部"};
             for(int j=0;j<families.Length;j++)
                 if(B(Part(new Rect(r.x+16,y,r.width-32,28),j,families.Length),families[j],families[j]==m_CastFamily))m_CastFamily=families[j];
             y+=36;
             if(B(new Rect(r.x+16,y,r.width-32,30),"导入演员模型",false,true)){
                 bool empty=P.actors.Count==0 && P.shots.Count==0;
                 m_Modal=Modal.None;m_App.PickCast(a=>{Select(View.Cast,a.id);m_Tab="映射";m_Drafts.Clear();
-                    if(empty && P.actors.Count==1 && P.shots.Count==0)FrameActor(a);});
+                    if(empty && P.actors.Count==1 && P.shots.Count==0)FrameActor(a);},replaceCast);
             }
             y+=36;
-            var list=assets.Where(s=>m_CastFamily=="全部"||FamilyOf(s)==m_CastFamily).ToArray();
+            var list=assets.Where(s=>!filmCast.Any(p=>p.Asset==s)
+                && (m_CastFamily=="全部"||FamilyOf(s)==m_CastFamily)).ToArray();
             var area=new Rect(r.x+16,y,r.width-32,Mathf.Max(20,r.yMax-47-y));
-            m_CastScroll=GUI.BeginScrollView(area,m_CastScroll,new Rect(0,0,area.width-20,list.Length*34));
+            int presetCount=m_CastFamily=="全部"||m_CastFamily=="片库"?installed:0;
+            m_CastScroll=GUI.BeginScrollView(area,m_CastScroll,new Rect(0,0,area.width-20,(list.Length+presetCount)*34));
+            for(int i=0;i<presetCount;i++){
+                var preset=filmCast[i];
+                if(B(new Rect(0,i*34,area.width-20,30),preset.name+"  /  片库")){
+                    try{ChooseCastModel(null,preset.Load());}
+                    catch(Exception e){Remember(e.Message);}
+                }
+            }
             for(int i=0;i<list.Length;i++){
                 string asset=list[i],label=AssetDisplayName(asset)+"  /  "+FamilyOf(asset);
-                if(B(new Rect(0,i*34,area.width-20,30),label)){AddActor(asset);m_Modal=Modal.None;}
+                if(B(new Rect(0,(i+presetCount)*34,area.width-20,30),label))ChooseCastModel(asset,null);
             }
             GUI.EndScrollView();
         }
@@ -325,11 +342,17 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     void HandleKeys()
     {
         Event e=Event.current;if(e.type!=EventType.KeyDown)return;
+        if(e.keyCode==KeyCode.Escape && m_Modal!=Modal.None){
+            if(m_Modal==Modal.CastComparison)CloseCastComparison();
+            else if(m_Modal==Modal.Angles)ClearAngles();
+            else if(m_Modal==Modal.BodyReview)CloseBodyReview();
+            m_Modal=Modal.None;e.Use();return;
+        }
         if(e.keyCode==KeyCode.Escape&&GazeActive){if(gazePicking)gazePicking=false;else CloseGaze();e.Use();return;}
         if(e.keyCode==KeyCode.Escape&&CaptureActive){CloseCapture();m_RightScroll=Vector2.zero;e.Use();return;}
         if(e.keyCode==KeyCode.Escape&&heldDraft!=null){CloseSurfaceGrip();e.Use();return;}
-        if(e.keyCode==KeyCode.Escape&&wristOpen){EndWrist();e.Use();return;}
-        if(e.keyCode==KeyCode.Escape){if(m_Modal==Modal.Angles)ClearAngles();if(m_Modal!=Modal.None)m_Modal=Modal.None;else if(m_Bare)m_Bare=false;else m_Place=Place.None;e.Use();return;}
+        if(e.keyCode==KeyCode.Escape&&limbOpen){EndLimb();e.Use();return;}
+        if(e.keyCode==KeyCode.Escape){if(m_Bare)m_Bare=false;else m_Place=Place.None;e.Use();return;}
         if(m_Modal!=Modal.None||m_App.Exporting)return;
         if((e.control||e.command)&&e.keyCode==KeyCode.S){if(e.shift)m_App.SaveAs();else m_App.Save();e.Use();return;}
         if((e.control||e.command)&&e.keyCode==KeyCode.O){RestoreAction(m_App.Open);e.Use();return;}

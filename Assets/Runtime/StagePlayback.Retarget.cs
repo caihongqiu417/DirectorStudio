@@ -6,6 +6,10 @@ using UnityEngine.Playables;
 
 public sealed partial class StagePlayback
 {
+    internal void InvalidateWalkingRoutes()
+    {
+        foreach(var view in actors.Values)view.terrainMocap.InvalidateRoute();
+    }
     public static string[] BvhRoles=>ActorMotionRetarget.Roles;
     public string[] BvhSourcePaths(string key)=>ActorMotionRetarget.Paths(MotionBvhMedia.Get(key));
     public bool CanUseBvh(string actorId,string key,out string summary)
@@ -21,21 +25,8 @@ public sealed partial class StagePlayback
     sealed partial class ActorView
     {
         internal readonly ActorMotionRetarget retarget;
-        struct SourceCue
-        {
-            internal ActionCue cue;
-            internal float weight,time;
-            internal ActorMotionRetarget.Binding external;
-            internal int order;
-        }
-        readonly List<SourceCue> orderedSources=new List<SourceCue>();
-        static int SourceOrder(SourceCue a,SourceCue b)
-        {
-            int layer=a.cue.upperBody.CompareTo(b.cue.upperBody);
-            if(layer!=0)return layer;
-            int start=a.cue.start.CompareTo(b.cue.start);
-            return start!=0?start:a.order.CompareTo(b.order);
-        }
+        internal readonly TerrainMocapMatcher terrainMocap=new TerrainMocapMatcher();
+        readonly List<WeightedAction> orderedSources=new List<WeightedAction>();
         static float CueWeight(ActionCue cue,int elapsed)
         {
             if(elapsed<0 || cue.length<1 || elapsed>=cue.length+Math.Max(0,cue.blend))return 0;
@@ -47,42 +38,58 @@ public sealed partial class StagePlayback
         {
             orderedSources.Clear();
             bool hasExternal=false,hasNative=false,manual=false;
+            bool terrainBase=false;
+            if(externalRig!=null){
+                motionState=default;
+                if(actor.motionMatching)terrainBase=terrainMocap.Select(actor,retarget,frame,fps,out motionState);
+            }
             for(int i=0;i<actor.actions.Count;i++){
-                var cue=actor.actions[i];int elapsed=frame-cue.start;float weight=CueWeight(cue,elapsed);
-                if(weight<=0)continue;
-                var sample=new SourceCue{cue=cue,weight=weight,order=i,time=(float)ActionTiming.Seconds(cue,elapsed,fps)};
+                var cue=actor.actions[i];int elapsed=frame-cue.start;float weight=cue.Weight*CueWeight(cue,elapsed);
+                if(weight<=0 || !Supports(cue.Region))continue;
+                var sample=new WeightedAction{cue=cue,weight=weight,order=i,time=(float)ActionTiming.Seconds(cue,elapsed,fps)};
                 if(MotionBvhMedia.IsReference(cue.clip)){
                     sample.external=retarget.Find(cue.clip);
                     if(!sample.external.available)continue;
                     if(cue.trimSourceEnd)sample.time=Mathf.Min(sample.time,cue.sourceEndSeconds);
-                    hasExternal=true;manual|=!cue.upperBody;
+                    hasExternal=true;manual|=cue.Region==ActionRegion.FullBody;
                 }else{
                     if(!HasNative(cue.clip))continue;
-                    hasNative=true;
+                    hasNative=true;manual|=cue.Region==ActionRegion.FullBody;
                 }
                 orderedSources.Add(sample);
             }
-            if(!hasExternal){SampleNative(actor,frame,fps,speed,true);return;}
+            orderedSources.Sort(WeightedAction.Compare);
+            if(!hasExternal && !terrainBase){
+                SampleNative(actor,frame,fps,speed,true);
+                if(manual)motionState.manualOverride=true;
+                return;
+            }
+            if(terrainBase)speed=0; // 导入演员先取中立待机，再混入实测步态。
 
             // 先得到这一帧走位/源模型带来的基础姿势。没有与 BVH 重叠的原生片段时只求值一次。
             SampleNative(actor,frame,fps,speed,false);
             retarget.Begin();
-            orderedSources.Sort(SourceOrder);
+            if(terrainBase)terrainMocap.Apply();
             foreach(var sample in orderedSources){
-                if(sample.external!=null)sample.external.Blend(sample.time,sample.weight,sample.cue.upperBody);
-                else if(SampleSingleNative(sample.cue.clip,sample.time))retarget.BlendNative(sample.weight,sample.cue.upperBody);
+                if(sample.external!=null)sample.external.Blend(sample.time,sample.weight,sample.cue.Region);
+                else if(SampleSingleNative(sample.cue.clip,sample.time))retarget.BlendNative(sample.weight,sample.cue.Region);
             }
             // 单独采样原生片段会触及脸、手指和服装。恢复完整的原生合成后，仅覆盖有 BVH 映射的身体骨。
             if(hasNative)SampleNative(actor,frame,fps,speed,true);
             retarget.Write();
+            if(terrainBase && !actor.keepSourceFeet){
+                float weight=terrainMocap.Weight;
+                foreach(var sample in orderedSources)
+                    if(sample.cue.Region==ActionRegion.FullBody || sample.cue.Region==ActionRegion.Legs)weight*=1-sample.weight;
+                terrainFeet.AlignWalkingSupport(weight,motionState.leftContact||motionState.rightContact);
+            }
             if(manual)motionState.manualOverride=true;
         }
         bool SampleSingleNative(string name,float seconds)
         {
             if(externalRig!=null)return externalAnimation.SampleClip(name,seconds);
             var clip=asset.FindClip(name);if(clip==null)return false;
-            body.Begin();upper.Begin();body.Add(clip,seconds,1);body.End(false);upper.End(true);
-            layers.SetInputWeight(1,0);graph.Evaluate(0);return true;
+            BeginNativeLayers();body.Add(clip,seconds,1);EvaluateNativeLayers();return true;
         }
     }
 }

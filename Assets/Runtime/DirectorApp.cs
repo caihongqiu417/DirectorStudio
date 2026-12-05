@@ -208,7 +208,7 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     public void PreviewDrag()
     {
-        if (beforeGesture != null){scenery.InvalidateCloth();Evaluate();}
+        if (beforeGesture != null){scenery.InvalidateCloth();Stage.InvalidateWalkingRoutes();Evaluate();}
     }
 
     public void EndDrag()

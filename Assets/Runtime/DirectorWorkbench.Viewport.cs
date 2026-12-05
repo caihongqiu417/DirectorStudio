@@ -87,6 +87,18 @@ public sealed partial class DirectorWorkbench
                 if(!m_App.Stage.GetActorBounds(actor.id,out var box))continue;
                 if(box.IntersectRay(ray,out float distance)&&distance<nearest){nearest=distance;picked=actor;}
             }
+            // 角色、道具在画面上重叠时，复用视线拾取的可见表面结果。
+            if(P.props.Any(p=>m_App.PropBounds(p.id,out var box) && box.IntersectRay(ray))){
+                var uv=new Vector2((e.mousePosition.x-m_Film.x)/m_Film.width,1-(e.mousePosition.y-m_Film.y)/m_Film.height);
+                if(m_App.TryPickGazeTarget("",uv,out var visible,out _)){
+                    var prop=P.props.Find(p=>p.id==visible);
+                    if(prop!=null){
+                        if(m_App.Playing)m_App.TogglePlay();
+                        Select(View.Prop,prop.id);m_LeftTab="片场";e.Use();return;
+                    }
+                    picked=P.actors.Find(a=>a.id==visible);
+                }else return;
+            }
             if(picked==null)return;
             if(m_App.Playing)m_App.TogglePlay();
             Select(View.Cast,picked.id);m_LeftTab="片场";m_Tab="走位";

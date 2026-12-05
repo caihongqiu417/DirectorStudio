@@ -20,6 +20,12 @@ HarborScholar 与领航人共用 MakeHuman 1.3.0 的 CC0 美术数据和本项�
 
 从 Source~ 中用 Blender 执行 harbor_mesh.py 并以 HarborScholar 为末尾参数，它会调用 scholar_cloth.py。用 Python 运行 scholar_weave.py 完成底色和法线，再以同一演员名在 Blender 执行 convert.py。此模型在独立 Windows Player 读取到 29,951 个顶点、24 个蒙皮网格、13 个材质、163 骨、四条面部控制、八段动作和 163 个动作匹配候选源帧。验证的双人原图、单人实拍、同机位工程、运行脚本和求值数据均在 Source~/Verification/HarborPair。
 
+闻绫的「蓄力与释放」工程对举臂动画 Cheer 做源时间重映射。旧外褂腋下的相邻顶点分别绑在脊柱和上臂。抬手时，腰侧布料被拉出尖角。外褂、衣襟与领口现在从内衫的胸廓区域取权重。袖子根部按原裁片拓扑平滑胸廓到上臂的权重过渡。在 Blender 5.0.1 逐帧读取同一动作的 49 个源帧，测量每条边相对静止网格的最大伸长。外褂由 217.47 mm 降到 0.88 mm，内衫袖子由 112.36 mm 降到 29.25 mm。下面的命令从仓库根目录运行，需要 Blender 在 PATH 中。
+
+```powershell
+blender -b --python-exit-code 1 -P Tools/Verification/GarmentBinding/verify_windup_skin.py -- Assets/Resources/Cast/HarborScholar/HarborScholar.fbx
+```
+
 ## 姿势、接触和交接
 
 在演员的“姿势”页选“在当前帧定姿”。选择骨盆、脊柱、胸椎、颈、头或四肢关节，填局部转角，再设峰值权重和淡入、保持、淡出的帧数。列表只显示当前模型能映射到的真实关节。角度以角色绑定姿态校准到角色右、上、前轴，然后随当前关节运动。片场先采样原动画，再叠加姿势，随后计算眼神与手部接触。形态键仍按表情轨独立求值。两种实际骨架的动作叠加、倒拖、恢复和新工程重放可查 Source~/Verification/Poses。

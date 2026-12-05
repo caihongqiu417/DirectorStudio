@@ -10,14 +10,14 @@ def smooth_ring(lo,hi,count,profile,pleats=0):
             row.append(((rx+fold)*math.cos(a),(ry+fold)*math.sin(a)+shift,z))
         rows.append(row)
     return rows
-def decorated_edge(name,rows,index,mat):
+def decorated_edge(name,rows,index,mat,torso=False):
     a,b=(rows[0],rows[1]) if index==0 else (rows[-1],rows[-2]);border=[]
     for t in [0,.42]:
         ring=[]
         for p,q in zip(a,b):
             v=(1-t)*np.array(p)+t*np.array(q);v[:2]*=1.015;ring.append(v)
         border.append(ring)
-    accessory(name,border,mat)
+    accessory(name,border,mat,torso)
 # Long pleated skirt. The narrow warm band at its hem is picked up in the curved edge of the shoulder cape.
 skirt=smooth_ring(hips*.37,waist+.018,24,lambda t:(.281-.112*t,.211-.073*t,-.002-.004*t),.012)
 accessory('ArchiveSkirt',skirt,robe);decorated_edge('EmbroideredHem',skirt,0,strap)
@@ -41,9 +41,9 @@ for z,rx,ry in levels:
         a=j*2*math.pi/96;r=garment_radii(z,a,rx,ry)
         ring.append((r*math.cos(a),-.004+r*math.sin(a),z))
     jacket.append(ring)
-accessory('WrapJacket',jacket,lining);decorated_edge('JacketEdge',jacket,0,strap)
+accessory('WrapJacket',jacket,lining,torso=True);decorated_edge('JacketEdge',jacket,0,strap,torso=True)
 collar=smooth_ring(shoulder+.069,shoulder+.112,7,lambda t:(.069-.006*t,.074-.009*t,-.012))
-accessory('StandingCollar',collar,lining);decorated_edge('CollarPiping',collar,-1,strap)
+accessory('StandingCollar',collar,lining,torso=True);decorated_edge('CollarPiping',collar,-1,strap,torso=True)
 # Raised overlapping lapel from the right collar to the left waist follows the jacket's actual cross sections.
 lapel=[]
 for k in range(35):
@@ -53,7 +53,7 @@ for k in range(35):
         xx=x+(j/6-.5)*.036;theta=-math.acos(float(np.clip(xx/rx,-1,1)));r=garment_radii(z,theta,rx,ry)
         row.append((xx,-.013+r*math.sin(theta),z+(j/6-.5)*.018))
     lapel.append(row)
-accessory('SilkLapel',lapel,strap)
+accessory('SilkLapel',lapel,strap,torso=True)
 sash=smooth_ring(waist-.048,waist+.018,7,lambda t:(.188,.149,-.004))
 accessory('FoldedSash',sash,strap)
 # Jade and brass ear drops are bound to the head, not to sleeve or chest vertices.

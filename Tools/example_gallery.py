@@ -7,7 +7,7 @@ ex=root/'Assets/StreamingAssets/Examples'
 frames=ex/'Previews'
 frames.mkdir(exist_ok=True)
 rows=[
-('HarborLetter','Evidence/Looks/全片青灰-0.png',None,None),
+('HarborLetter','Evidence/DirectorCut/Einar-path.png',None,None),
 ('PairedCast','Assets/Resources/Cast/Source~/Verification/Hands/HarborScholar-palm.png',None,None),
 ('WallStudy','Evidence/Modules/WindowStudy.png','Evidence/Modules/WindowStudy.director','窗边的桌子 · 模块布景'),
 ('AntiqueCamera','Evidence/Art/旧相机.png',None,None),

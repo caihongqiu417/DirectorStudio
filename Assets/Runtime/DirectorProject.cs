@@ -14,6 +14,7 @@ public class DirectorProject
     public int canvasWidth=1280,canvasHeight=720,pictureSamples=64,movieSamples=64,rayBounces=5;
     public float Aspect => (float)Math.Max(1,canvasWidth)/Math.Max(1,canvasHeight);
     public List<CastActor> actors = new List<CastActor>();
+    public List<BodyTake> bodyTakes=new List<BodyTake>();
     public List<ImportedActorSettings> importedCast=new List<ImportedActorSettings>();
     public List<ProjectMotion> importedMotions=new List<ProjectMotion>();
     public List<FilmShot> shots = new List<FilmShot>();
@@ -87,6 +88,7 @@ public class CastActor
     public float yaw;
     public bool terrainFollow;
     public bool motionMatching;
+    public bool keepSourceFeet;
     public ActorRouteSettings routePlanning;
     public List<MoveKey> path = new List<MoveKey>();
     public List<ActionCue> actions = new List<ActionCue>();
@@ -126,6 +128,10 @@ public class ActionCue
     public bool trimSourceEnd;
     public float sourceEndSeconds;
     public bool upperBody;
+    public ActionRegion region;
+    public float layerWeight=1;
+    public ActionRegion Region=>region==ActionRegion.Legacy?(upperBody?ActionRegion.UpperBody:ActionRegion.FullBody):region;
+    public float Weight=>region==ActionRegion.Legacy?1:Mathf.Clamp01(layerWeight);
     public List<ActionTimingPoint> timing=new List<ActionTimingPoint>();
 }
 

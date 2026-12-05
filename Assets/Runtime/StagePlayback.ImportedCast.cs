@@ -16,8 +16,9 @@ public sealed partial class StagePlayback
     public bool HasEyeOptics(string id)=>actors.TryGetValue(id,out var v)&&v.portrait.HasOptics;
     public string[] SourceBones(string id)=>actors.TryGetValue(id,out var v)&&v.externalRig!=null?v.externalRig.bonePaths:Array.Empty<string>();
     public string[] SourceShapes(string id)=>actors.TryGetValue(id,out var v)&&v.externalRig!=null?v.externalRig.shapeNames:Array.Empty<string>();
-    public bool HasMotionDatabase(string id)=>actors.TryGetValue(id,out var v)&&v.asset.locomotion!=null&&v.asset.locomotion.Length>0;
-    public bool HasUpperBody(string id)=>actors.TryGetValue(id,out var v)&&(v.externalAnimation!=null?v.externalAnimation.UpperBody:v.asset.upperBody!=null);
+    public bool HasMotionDatabase(string id)=>actors.TryGetValue(id,out var v)&&((v.asset.locomotion!=null&&v.asset.locomotion.Length>0)||(v.externalRig!=null&&v.terrainFeet.Available));
+    public bool SupportsRegion(string id,ActionRegion region)=>actors.TryGetValue(id,out var v)&&v.Supports(region);
+    public bool HasUpperBody(string id)=>SupportsRegion(id,ActionRegion.UpperBody);
     public bool HasGaze(string id,out bool eyes){
         eyes=false;if(!actors.TryGetValue(id,out var v))return false;
         eyes=v.HasEyes;return v.head!=null||eyes;

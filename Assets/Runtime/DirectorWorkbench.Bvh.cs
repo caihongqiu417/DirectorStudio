@@ -35,7 +35,7 @@ public sealed partial class DirectorWorkbench
             if(B(c.Row(28),"正在读取动作 · 取消"))m_App.CancelBvh();
         }
         else if(B(c.Row(28),"导入 BVH 动作"))PickMotion(actor);
-        if(P.importedMotions?.Count>0&&B(c.Row(28),"外部动作库　"+P.importedMotions.Count))OpenMotionLibrary(actor);
+        if(B(c.Row(28),P.importedMotions?.Count>0?"动作库 · 工程内 "+P.importedMotions.Count+" 段":"从动捕库选动作"))OpenMotionLibrary(actor);
     }
     void MotionMessage(DirectorDeskColumn c,string message)
     {
@@ -56,6 +56,10 @@ public sealed partial class DirectorWorkbench
         else if(B(list.Row(),"＋ 导入 BVH 动作"))PickMotion(actor);
         foreach(var motion in P.importedMotions)
             if(B(list.Row(29),motion.name,motionKey==motion.asset)&&motionKey!=motion.asset)SelectMotion(motion);
+        Section(list,"片库动捕");
+        foreach(var entry in LocomotionLibrary.Installed.motions)
+            if(B(list.Row(29),entry.name,motionKey==entry.asset) && !m_App.ImportingBvh)
+                m_App.OpenLibraryMotion(entry,item=>{if(item!=null && Actor?.id==actor.id && m_Modal==Modal.Motion)SelectMotion(item);});
         motionListHeight=list.Y+6;GUI.EndScrollView();
 
         var right=new Rect(area.xMax+12,area.y,box.xMax-15-area.xMax-12,area.height);
@@ -76,7 +80,7 @@ public sealed partial class DirectorWorkbench
             else if(motionPage==1)MotionMapping(c,item);
             else MotionInfo(c,item);
         }
-        else MotionMessage(c,"导入一份 BVH 文件，或从左侧选择已有片段。");
+        else MotionMessage(c,"选择左边的一段动捕，可以裁剪源帧、检查骨骼，再排入演员的时间线。");
         motionDetailHeight=c.Y+6;GUI.EndScrollView();
     }
     void MotionRange(DirectorDeskColumn c,CastActor actor,ProjectMotion item,BvhClip source,bool usable)

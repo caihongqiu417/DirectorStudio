@@ -29,7 +29,8 @@ internal sealed partial class TraceScene
                 next();
                 foreach(var p in parts)
                 {
-                    if(p.rain!=null || p.renderer==null || (p.baked==null && p.cloth==null && p.transform==p.renderer.localToWorldMatrix))continue;
+                    // 火星几何已沿速度拉出短尾，前后两帧的粒数也可能随碰撞改变。
+                    if(p.rain!=null || p.sparks!=null || p.renderer==null || (p.baked==null && p.cloth==null && p.transform==p.renderer.localToWorldMatrix))continue;
                     Mesh mesh=p.mesh;
                     if(p.baked!=null){((SkinnedMeshRenderer)p.renderer).BakeMesh(p.baked,true);mesh=p.baked;}
                     Matrix4x4 tr=p.renderer.localToWorldMatrix,normalMatrix=tr.inverse.transpose;

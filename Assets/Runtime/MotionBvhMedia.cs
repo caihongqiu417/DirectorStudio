@@ -10,7 +10,7 @@ using System.Threading;
 [Serializable]
 public sealed class ProjectMotion
 {
-    public string asset="",name="",credit="";
+    public string asset="",name="",credit="",locomotion="";
     public List<ActorChannelBinding> joints=new List<ActorChannelBinding>();
 }
 
@@ -115,6 +115,8 @@ internal static class MotionBvhMedia
         }
         foreach(var a in p.actors)foreach(var cue in a.actions)
             if(IsReference(cue.clip))keys.Add(cue.clip);
+        if(p.bodyTakes!=null)foreach(var take in p.bodyTakes)foreach(var cue in take.actions)
+            if(IsReference(cue.clip))keys.Add(cue.clip);
         return keys;
     }
     internal static void Retain(DirectorProject p)
@@ -129,6 +131,10 @@ internal static class MotionBvhMedia
         foreach(string key in References(p))
         {
             string local=Path.Combine(folder,Relative(key)),cache=Cached(key);
+            if(!File.Exists(local)){
+                var installed=Array.Find(LocomotionLibrary.Installed.motions,clip=>clip.asset==key);
+                if(installed!=null)local=Path.Combine(LocomotionLibrary.Folder,installed.file);
+            }
             var bytes=Checked(local,key);Remember(local);
             var clip=clips.TryGetValue(key,out var decoded)?decoded:Decode(bytes);
             Write(cache,key,bytes);clips[key]=clip;

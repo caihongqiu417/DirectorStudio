@@ -150,6 +150,7 @@ internal sealed class PropBakeSession : IDisposable
             contacts.frame=f;
             for(int sub=1;sub<=Result.substeps;sub++){
                 float t=(float)sub/Result.substeps;
+                contacts.remainingFrame=1-t;
                 var stage=terrainCuts.StageAt(sub==Result.substeps?f:f-1);SetGround(stage);
                 bool scaleChanged=false;
                 foreach(var obstacle in obstacles){

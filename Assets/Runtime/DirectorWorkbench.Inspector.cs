@@ -100,16 +100,42 @@ public sealed partial class DirectorWorkbench
         PackageInspector(c);
         if(!string.IsNullOrEmpty(m_App.ProjectPath)&&B(c.Row(27),"复制工程路径"))GUIUtility.systemCopyBuffer=m_App.ProjectPath;
     }
-    void AddActor(string asset)
+    void OpenCastLibrary(CastActor replace=null)
     {
-        int n=P.actors.Count;string title=AssetDisplayName(asset).Split('·')[0].Trim();
+        replaceCast=replace;
+        filmCast=FilmCastPreset.Installed();
+        m_CastFamily="全部";m_CastScroll=Vector2.zero;m_Modal=Modal.Cast;
+    }
+
+    void ChooseCastModel(string asset,ImportedActorSettings preset)
+    {
+        if(preset!=null)asset=preset.asset;
+        m_Modal=Modal.None;
+        if(replaceCast!=null){
+            var target=replaceCast;replaceCast=null;
+            Commit("已替换"+target.name+"的模型",()=>{RegisterCast(preset);target.asset=asset;});
+            Select(View.Cast,target.id);m_Tab="表演";return;
+        }
+        AddActor(asset,preset);
+    }
+
+    void RegisterCast(ImportedActorSettings preset)
+    {
+        FilmCastPreset.Register(P,preset);
+    }
+
+    void AddActor(string asset,ImportedActorSettings preset=null)
+    {
+        string title=preset?.name??AssetDisplayName(asset).Split('·')[0].Trim();
+        int n=P.actors.Count;
         var a=new CastActor{id=DirectorProject.Id(),name=title+" "+(n+1),asset=asset,
             position=new Vector3(n==0?0:(n%2==1?1:-1)*((n+1)/2)*1.6f,0,0)};
         var facing=Cam!=null?Vector3.ProjectOnPlane(Cam.transform.position-a.position,Vector3.up).normalized:Vector3.back;
         if(n>0){var towardOther=Vector3.ProjectOnPlane(P.actors[0].position-a.position,Vector3.up).normalized;
             if(towardOther.sqrMagnitude>.01f)facing=Vector3.Slerp(facing,towardOther,.23f);}
         a.yaw=Mathf.Atan2(facing.x,facing.z)*Mathf.Rad2Deg;
-        Commit("已添加演员 "+a.name,()=>P.actors.Add(a));Select(View.Cast,a.id);m_Tab="走位";m_Move=m_Action=m_Face=-1;
+        Commit("已添加演员 "+a.name,()=>{RegisterCast(preset);P.actors.Add(a);});
+        Select(View.Cast,a.id);m_Tab="走位";m_Move=m_Action=m_Face=-1;
     }
     void AddProp(string asset,string display)
     {
@@ -120,7 +146,11 @@ public sealed partial class DirectorWorkbench
     bool castMonitor,castSource;
     void CastInspector(DirectorDeskColumn c,CastActor a)
     {
-        Section(c,a.name);
+        ReviewHeading(c,a.name);
+        if(string.IsNullOrEmpty(a.asset)){
+            if(B(c.Row(30),"为这个角色选演员",false,true))OpenCastLibrary(a);
+            if(P.actors.Any(other=>other!=a && !string.IsNullOrEmpty(other.asset)) && B(c.Row(29),"同机位换角试镜"))OpenCastComparison(a);
+        }
         Tabs(c,new[]{"走位","表演","姿势","表情","接触"},m_Tab,v=>{m_Tab=v;m_Drafts.Clear();});
         var tools=c.Row(27);
         if(B(Part(tools,0,2),"拍摄与监看",castMonitor))castMonitor=!castMonitor;
@@ -134,7 +164,8 @@ public sealed partial class DirectorWorkbench
             Small(c,AssetDisplayName(a.asset)+" / "+FamilyOf(a.asset));
             PartsInspector(c,a);
             if(ImportedCastGlb.Has(a.asset) && B(c.Row(28),"素材通道与映射",m_Tab=="映射")){m_Tab="映射";m_Drafts.Clear();}
-            if(B(c.Row(26),"替换演员模型"))m_App.PickCast(current=>{Select(View.Cast,current.id);m_Tab="映射";m_Drafts.Clear();},a);
+            if(!string.IsNullOrEmpty(a.asset) && B(c.Row(29),"同机位换角试镜"))OpenCastComparison(a);
+            if(B(c.Row(26),"替换演员模型"))OpenCastLibrary(a);
         }
         if(m_Tab=="映射" && ImportedCastGlb.Has(a.asset))ActorBindingInspector(c,a);
         else if(m_Tab=="走位"){
@@ -146,10 +177,17 @@ public sealed partial class DirectorWorkbench
                 if(start!=null&&position!=a.position)start.position=position;
                 if(start!=null&&yaw!=a.yaw)start.yaw=yaw;
                 a.position=position;a.yaw=yaw;});
-            if(StageTerrainGrid.IsLand(P.StageAt(Frame)))GroundOption(c,a.terrainFollow,v=>a.terrainFollow=v);
+            if(StageTerrainGrid.IsLand(P.StageAt(Frame))){
+                GroundOption(c,a.terrainFollow,v=>a.terrainFollow=v);
+                if(a.terrainFollow && m_App.Stage.HasTerrainLegs(a.id) && B(c.Row(27),"双脚贴合坡面",!a.keepSourceFeet))
+                    Commit("切换脚底地形校正",()=>a.keepSourceFeet=!a.keepSourceFeet);
+            }
             var controls=c.Row(30);if(B(Part(controls,0,2),"点选起点",m_Place==Place.Actor))m_Place=Place.Actor;
             if(B(Part(controls,1,2),"＋ 点选路点",m_Place==Place.Move))m_Place=Place.Move;
-            if(m_App.Stage.HasMotionDatabase(a.id) && B(c.Row(28),"沿路径匹配步态",a.motionMatching))Commit("切换路径动作匹配",()=>a.motionMatching=!a.motionMatching);
+            if(m_App.Stage.HasMotionDatabase(a.id) && B(c.Row(28),"沿路径匹配步态",a.motionMatching)){
+                if(!a.motionMatching && ImportedCastGlb.Has(a.asset))m_App.EnableTerrainMocap(a);
+                else Commit("切换路径动作匹配",()=>a.motionMatching=!a.motionMatching);
+            }
             if(a.motionMatching && m_App.Stage.TryGetMotionMatch(a.id,out var gait))
             {
                 Small(c,gait.manualOverride?"手动动作优先":gait.clip+" · 片段第 "+gait.sourceFrame+" 帧");
@@ -166,7 +204,7 @@ public sealed partial class DirectorWorkbench
                 if(B(c.Row(26),"位置缓入缓出　"+(k.ease?"已开":"已关"),k.ease))Commit("已切换插值",()=>k.ease=!k.ease);
                 if(B(c.Row(26),"移除所选路点"))Commit("已移除路点",()=>{a.path.Remove(k);m_Move=-1;});
             }
-        }else if(m_Tab=="表演")ActionInspector(c,a);
+        }else if(m_Tab=="表演"){BodyLibrary(c,a);ActionInspector(c,a);}
         else if(m_Tab=="姿势"){
             var timed=a.poses?.Find(p=>p.id==timingPoseId && p.id==m_PoseId);
             if(timed!=null)JointTimingInspector(c,timed);
@@ -187,6 +225,7 @@ public sealed partial class DirectorWorkbench
             var k=a.path.Find(w=>w.frame==f);if(k==null){k=new MoveKey{frame=f,yaw=a.yaw};a.path.Add(k);}
             k.position=pos;if(f==0)a.position=pos;a.path.Sort((x,y)=>x.frame.CompareTo(y.frame));m_Move=a.path.IndexOf(k);});
     }
+    bool layerWeightDrag;
     void ActionInspector(DirectorDeskColumn c,CastActor a)
     {
         MotionButtons(c,a);
@@ -195,20 +234,50 @@ public sealed partial class DirectorWorkbench
             int f=Frame;string clip=clips.FirstOrDefault(v=>string.Equals(v,"Idle",StringComparison.OrdinalIgnoreCase))??clips.FirstOrDefault();
             if(clip==null)Remember("此角色没有可用的动作资源。");
             else Commit("已添加动作",()=>{var q=new ActionCue{start=f,length=Mathf.Min(P.fps*2,Last-f+1),clip=clip};a.actions.Add(q);m_Action=a.actions.Count-1;});}
-        for(int i=0;i<a.actions.Count;i++){var d=a.actions[i];if(B(c.Row(25,3),d.start+" f　"+ClipName(d.clip),m_Action==i)){m_Action=i;m_Drafts.Clear();m_App.Seek(d.start);}}
+        for(int i=0;i<a.actions.Count;i++){var d=a.actions[i];if(B(c.Row(25,3),d.start+" f　"+ClipName(d.clip)+" · "+RegionName(d.Region),m_Action==i)){m_Action=i;m_Drafts.Clear();m_App.Seek(d.start);}}
         if(m_Action<0||m_Action>=a.actions.Count)return;var q1=a.actions[m_Action];
         Small(c,"当前动作　"+ClipName(q1.clip));var quick=c.Row(28);
         var usual=new[]{"Walking_A","Interact","Cheer"}.Where(id=>Array.IndexOf(clips,id)>=0).Concat(clips).Distinct().Take(3).ToArray();
         for(int i=0;i<usual.Length;i++){string id=usual[i];if(B(Part(quick,i,usual.Length),ClipName(id),q1.clip==id))Commit("已换成"+ClipName(id),()=>q1.clip=id);}
+        var weightRow=c.Row(26);
+        Text(new Rect(weightRow.x,weightRow.y,68,24),"混合权重",m_Skin.Small);
+        float alpha=GUI.HorizontalSlider(new Rect(weightRow.x+70,weightRow.y+6,weightRow.width-115,18),q1.Weight,0,1);
+        Text(new Rect(weightRow.xMax-40,weightRow.y,40,24),Mathf.RoundToInt(100*q1.Weight)+"%",m_Skin.Small);
+        if(!Mathf.Approximately(alpha,q1.Weight)){
+            if(!layerWeightDrag){m_App.BeginDrag("调整动作权重");layerWeightDrag=true;}
+            q1.region=q1.Region;q1.layerWeight=alpha;m_App.PreviewDrag();
+        }
+        if(layerWeightDrag && Event.current.rawType==EventType.MouseUp){m_App.EndDrag();layerWeightDrag=false;}
         if(B(c.Row(28),"浏览此演员自带动作")){m_Modal=Modal.Clip;m_ClipScroll=Vector2.zero;}
         var r=c.Row(45);Int(Part(r,0,2),"as","起点（帧）",q1.start);Int(Part(r,1,2),"al","时长（帧）",q1.length);
         r=c.Row(45);Num(Part(r,0,2),"speed","速度（倍）",q1.speed);Int(Part(r,1,2),"blend","混合（帧）",q1.blend);
-        Num(c.Row(45),"src","源片段偏移（秒）",q1.sourceSeconds);
+        Num(c.Row(45),"src","源偏移（秒）",q1.sourceSeconds);
         Apply(c,"应用所选动作",()=>{q1.start=I("as",q1.start,0,Last);q1.length=I("al",q1.length,1,Last-q1.start+1);
             q1.speed=F("speed",q1.speed,.05f,6);q1.blend=I("blend",q1.blend,0,q1.length);q1.sourceSeconds=F("src",q1.sourceSeconds,0,3600);});
-        if((!ImportedCastGlb.Has(a.asset)||m_App.Stage.HasUpperBody(a.id)) && B(c.Row(26),"上身叠层　"+(q1.upperBody?"已开":"已关"),q1.upperBody))Commit("已更新骨骼叠层",()=>q1.upperBody=!q1.upperBody);
+        Small(c,"动作影响部位");
+        for(int row=0;row<2;row++){
+            var cells=c.Row(26);
+            for(int col=0;col<3;col++){
+                var region=(ActionRegion)(1+row*3+col);
+                if(!m_App.Stage.SupportsRegion(a.id,region))continue;
+                if(B(Part(cells,col,3),RegionName(region),q1.Region==region) && q1.Region!=region){
+                    Commit("改变动作影响部位",()=>{q1.layerWeight=q1.Weight;q1.region=region;q1.upperBody=region==ActionRegion.UpperBody;});
+                }
+            }
+        }
         TimingGraph(c,q1);
         if(B(c.Row(26),"移除所选动作"))Commit("已移除动作",()=>{a.actions.Remove(q1);m_Action=-1;});
+    }
+    static string RegionName(ActionRegion region)
+    {
+        switch(region){
+            case ActionRegion.UpperBody:return "上身";
+            case ActionRegion.Legs:return "双腿";
+            case ActionRegion.LeftArm:return "左臂";
+            case ActionRegion.RightArm:return "右臂";
+            case ActionRegion.Head:return "头颈";
+            default:return "全身";
+        }
     }
     void FaceInspector(DirectorDeskColumn c,CastActor a)
     {
@@ -328,7 +397,7 @@ public sealed partial class DirectorWorkbench
         EnsembleInspector(c,p);
         WearInspector(c,p);
         ClothInspector(c,p);
-        Section(c,p.name);if(B(c.Row(29),"用摄影机对准模型"))FrameProp(p);
+        ReviewHeading(c,p.name);if(B(c.Row(29),"用摄影机对准模型"))FrameProp(p);
         if(B(c.Row(29),"按模型尺寸取景、布光"))FrameProp(p,true);
         if(B(c.Row(29),"接点与拼装 · 标记模型表面",m_PropSocketPanel))m_PropSocketPanel=!m_PropSocketPanel;
         if(m_PropSocketPanel)ModuleInspector(c,p);

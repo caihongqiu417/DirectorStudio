@@ -54,13 +54,32 @@ with ZipFile(temporary) as archive:
                     for span in curve['spans']:
                         if span.get('sourceHash'):
                             bundle.getinfo('FaceCapture/'+span['sourceHash']+'.csv')
-    base='DirectorStudio_Data/StreamingAssets/Examples/'
+    streaming='DirectorStudio_Data/StreamingAssets/'
+    base=streaming+'Examples/'
+    library=streaming+'Locomotion/'
+    catalog=json.loads(archive.read(library+'catalog.json'))
+    installed={row['asset']:library+row['file'] for row in catalog['motions']}
+    archive.getinfo(library+'LICENSE.txt')
+    for key,path in installed.items():
+        with archive.open(path) as raw:
+            if 'bvh:'+hashlib.file_digest(raw,'sha256').hexdigest()!=key:raise ValueError('安装动捕与清单不符 '+path)
+    checked_cast=set()
     for sample in sorted((root/'Assets/StreamingAssets/Examples').glob('*.director')):
         archive.getinfo(base+sample.name)
         archive.getinfo(base+'Previews/'+sample.stem+'.jpg')
         doc=json.loads(archive.read(base+sample.name).decode('utf-8-sig'))
+        for actor in doc['actors']:
+            model=actor.get('asset','')
+            if not model.startswith('casting:') or model in checked_cast:continue
+            name=model.removeprefix('casting:')
+            prefix=streaming+'Casting/'+name+'/'+name
+            cfg=json.loads(archive.read(prefix+'.json'))
+            with archive.open(prefix+'.glb') as raw:
+                if 'castglb:'+hashlib.file_digest(raw,'sha256').hexdigest()!=cfg['asset']:raise ValueError('演员原件与映射不符 '+name)
+            checked_cast.add(model)
         for motion in doc.get('importedMotions',[]):
             key=motion['asset'].removeprefix('bvh:')
+            if motion['asset'] in installed:continue
             with archive.open(base+'Motions/'+key+'.bvh') as raw:
                 if hashlib.file_digest(raw,'sha256').hexdigest()!=key:raise ValueError('动作原件与工程不符 '+sample.name)
     for path in ['DirectorStudio.exe','玩家上手手册.pdf','UnityPlayer.dll','DirectorStudio_Data/Managed/Assembly-CSharp.dll',

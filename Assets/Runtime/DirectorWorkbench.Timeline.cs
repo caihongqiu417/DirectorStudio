@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
@@ -16,6 +17,7 @@ public sealed partial class DirectorWorkbench
     Grip m_Grip;
     int m_TrackControl;
     Rect m_TrackArea;
+    readonly List<ActionRegion> actionRows=new List<ActionRegion>();
     bool? m_ExpandedTracks;
     bool ExpandedTracks=>m_ExpandedTracks??((Actor??P.actors.FirstOrDefault())?.gaze?.Count>0);
     float X(int f)=>m_TrackArea.x+m_TrackArea.width*f/Mathf.Max(1,P.duration);
@@ -46,6 +48,11 @@ public sealed partial class DirectorWorkbench
             propRow=rowCount++;
             if(Prop.wear!=null && Prop.wear.Count>0)wearRow=rowCount++;
         }
+        int firstLayerRow=rowCount;
+        actionRows.Clear();
+        if(a!=null)foreach(var q in a.actions)
+            if(q.Region!=ActionRegion.FullBody && !actionRows.Contains(q.Region))actionRows.Add(q.Region);
+        actionRows.Sort();rowCount+=actionRows.Count;
         float line=Mathf.Min(28,(m_TrackArea.height-21)/rowCount);
         m_TrackControl=GUIUtility.GetControlID(158814,FocusType.Passive);
         Text(new Rect(m_Time.x+7,ry,labelWidth-6,19),"场次帧",m_Skin.Small);
@@ -60,6 +67,12 @@ public sealed partial class DirectorWorkbench
         for(int i=0;i<rowCount;i++){
             var lane=new Rect(m_TrackArea.x,ry+21+i*line,m_TrackArea.width,line-2);
             Fill(lane,i%2==0?DirectorWorkbenchSkin.Well:DirectorWorkbenchSkin.Background);
+            if(i>=firstLayerRow){
+                var region=actionRows[i-firstLayerRow];
+                Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),RegionName(region),m_Skin.Small);
+                ActionLane(lane,a,region);
+                continue;
+            }
             Text(new Rect(m_Time.x+8,lane.y,labelWidth-9,lane.height),i==wearRow?"持握穿戴":i==propRow?"物件动效":i==captureRow?"面捕":i==gazeRow?"视线":i==faceRow?"表情":i==contactRow?"接触":names[i],m_Skin.Small);
             if(i==gazeRow){DrawGazeLane(lane,a);continue;}
             if(i==captureRow){FaceCaptureLane(lane,a);continue;}
@@ -92,9 +105,7 @@ public sealed partial class DirectorWorkbench
             if(i==2&&a!=null){foreach(var key in a.path){Rect r=Marker(lane,key.frame,MoveColor,m_View==View.Cast&&m_Tab=="走位"&&a.path.IndexOf(key)==m_Move);
                 if(GUI.enabled&&Down(r)){Select(View.Cast,a.id);m_Move=a.path.IndexOf(key);m_Tab="走位";m_App.Seek(key.frame);
                     SetGrip(Track.Position,key.frame,Previous(a.path.Select(k=>k.frame),key.frame,0),Next(a.path.Select(k=>k.frame),key.frame,Last),f=>key.frame=f);}}}
-            if(i==3&&a!=null){foreach(var q in a.actions){var r=Bar(lane,q.start,q.start+q.length);Segment(r,ClipName(q.clip),ActColor);
-                if(GUI.enabled&&Down(r)){Select(View.Cast,a.id);m_Tab="表演";m_Action=a.actions.IndexOf(q);m_App.Seek(q.start);
-                    SetGrip(Track.Action,q.start,0,Mathf.Max(0,P.duration-q.length),f=>q.start=f);}}}
+            if(i==3&&a!=null){ActionLane(lane,a,ActionRegion.FullBody);continue;}
             if(i==4){foreach(var d in P.dialogue){var r=Bar(lane,d.start,d.start+d.length);Segment(r,DialogueLabel(d),VoiceColor);
                 if(GUI.enabled&&Down(r)){Select(View.Dialogue,d.id);m_App.Seek(d.start);SetGrip(Track.Voice,d.start,0,Mathf.Max(0,P.duration-d.length),f=>d.start=f);}}}
             if(i==5){foreach(var k in P.stageCues){var r=Marker(lane,k.frame,MoveColor,m_View==View.Stage&&P.stageCues.IndexOf(k)==m_StageCue);
@@ -105,6 +116,23 @@ public sealed partial class DirectorWorkbench
         float cursor=X(Frame);Fill(new Rect(cursor,ry,2,m_TrackArea.height),DirectorWorkbenchSkin.Gold);
         Fill(new Rect(cursor-3,ry,8,5),DirectorWorkbenchSkin.Gold);
         DragTime();
+    }
+    void ActionLane(Rect lane,CastActor actor,ActionRegion region)
+    {
+        ActionCue hit=null;
+        for(int i=0;i<actor.actions.Count;i++){
+            var cue=actor.actions[i];
+            if(cue.Region!=region)continue;
+            var bar=Bar(lane,cue.start,cue.start+cue.length);
+            bool selected=m_View==View.Cast && Actor==actor && m_Tab=="表演" && m_Action==i;
+            Segment(bar,ClipName(cue.clip),selected?DirectorWorkbenchSkin.Active:ActColor);
+            if(Down(bar))hit=cue;
+        }
+        if(!GUI.enabled || !Down(lane))return;
+        if(hit!=null){
+            Select(View.Cast,actor.id);m_Tab="表演";m_Action=actor.actions.IndexOf(hit);m_App.Seek(hit.start);
+            SetGrip(Track.Action,hit.start,0,Mathf.Max(0,P.duration-hit.length),f=>hit.start=f);
+        }else{m_Grip=new Grip{type=Track.Ruler};GUI.FocusControl(null);m_App.Seek(FrameAt(Event.current.mousePosition.x));Capture();}
     }
     static int Previous(System.Collections.Generic.IEnumerable<int> frames,int at,int fallback)
         =>frames.Where(f=>f<at).Select(f=>f+1).DefaultIfEmpty(fallback).Max();

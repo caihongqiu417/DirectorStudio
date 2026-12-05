@@ -44,8 +44,9 @@ public sealed partial class StagePlayback : MonoBehaviour
         keys.Sort(StringComparer.Ordinal);
         if (keys.Remove("Shino")) keys.Insert(0, "Shino");
         if (keys.Remove("Sakurada")) keys.Insert(0, "Sakurada");
-        if (keys.Remove("HarborScholar")) keys.Insert(0, "HarborScholar");
-        if (keys.Remove("HarborPilot")) keys.Insert(0, "HarborPilot");
+        // 旧作品仍按原资源号加载这两位演员，新建角色时不再推荐它们。
+        keys.Remove("HarborScholar");
+        keys.Remove("HarborPilot");
         return keys.ToArray();
     }
     public string[] ClipsFor(string asset)
@@ -109,6 +110,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         state=view.motionState;return true;
     }
     public string[] PoseJointsForActor(string id) => actors.TryGetValue(id??"",out var view)?view.poseRig.names:Array.Empty<string>();
+    public bool HasTerrainLegs(string id)=>actors.TryGetValue(id??"",out var view) && view.terrainFeet.Available;
     public bool HasPortraitControls(string id)=>actors.TryGetValue(id??"",out var view) && view.portrait.Available;
     public bool TryGetPoseJoint(string id,string joint,out Vector3 position,out Quaternion rotation)
     {
@@ -153,7 +155,9 @@ public sealed partial class StagePlayback : MonoBehaviour
         }
         foreach (string id in new List<string>(actors.Keys))
             if (!retained.Contains(id)) { actors[id].Dispose(); actors.Remove(id); }
-        foreach(var view in actors.Values)view.retarget.Prepare(project);
+        foreach(var view in actors.Values){
+            view.retarget.Prepare(project);view.terrainMocap.Prepare(project);
+        }
     }
     public void Evaluate(DirectorProject project, int frame)
     {
@@ -193,6 +197,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         Route(actor,frame+1,out var next,out _);
         StageTerrainGrid.Ground(land,actor.terrainFollow,ref next);
         view.Sample(actor,frame,project.fps,Vector3.Distance(pos,next)*project.fps);
+        if(actor.terrainFollow && !actor.keepSourceFeet)view.terrainFeet.Apply(StageTerrainGrid.Read(land));
     }
     internal static void Route(CastActor actor, int frame, out Vector3 pos, out float yaw)
     {
@@ -299,9 +304,14 @@ public sealed partial class StagePlayback : MonoBehaviour
         } }
         readonly PlayableGraph graph;
         readonly AnimationLayerMixerPlayable layers;
-        readonly ClipLayer body,upper;
+        readonly ClipLayer body;
+        readonly ClipLayer[] regionLayers=new ClipLayer[ActionRegions.Count];
+        readonly AvatarMask[] runtimeMasks=new AvatarMask[ActionRegions.Count];
+        readonly ActionRegions regions;
+        readonly Transform animationRoot;
         readonly DirectorLocomotion locomotion=new DirectorLocomotion();
         public readonly ActorPoseRig poseRig;
+        public readonly ActorTerrainFeet terrainFeet;
         public readonly ActorPortrait portrait;
         public ActorMeshPart[] parts=Array.Empty<ActorMeshPart>();
         public void ApplyParts(CastActor actor){
@@ -325,7 +335,6 @@ public sealed partial class StagePlayback : MonoBehaviour
         public Transform SourceJoint(string role)=>role=="LeftEye"?leftEye:role=="RightEye"?rightEye:poseRig.Bone(role);
         readonly List<FaceChannel> channels=new List<FaceChannel>();
         readonly Dictionary<string,List<FaceChannel>> rawShapes=new Dictionary<string,List<FaceChannel>>();
-        readonly List<ActionCue> cues=new List<ActionCue>();
         struct FaceChannel{public SkinnedMeshRenderer renderer;public int shape,channel;}
         Vector3 headAimLocal;
         Quaternion rawHead,rawLeftEye,rawRightEye;
@@ -350,20 +359,23 @@ public sealed partial class StagePlayback : MonoBehaviour
                 mappingSignature=JsonUtility.ToJson(imported);externalRig=new ImportedActorRig(instance,imported);
                 poseRig=new ActorPoseRig(root.transform,bones,externalRig);
                 head=poseRig.Bone("Head");leftEye=externalRig.Resolve("LeftEye");rightEye=externalRig.Resolve("RightEye");
-                externalAnimation=new ImportedActorAnimation(instance,poseRig.Bone("Spine")??poseRig.Bone("Chest"));
+                regions=new ActionRegions(poseRig);
+                externalAnimation=new ImportedActorAnimation(instance,regions);
             }else{
                 if(entry.eyeLookProfile!=null)eyeLook=VrmEyeLook.FromSource(JsonUtility.FromJson<VrmEyeLook.Legacy>(entry.eyeLookProfile.text),null);
                 model=UnityEngine.Object.Instantiate(entry.model,root.transform);
                 model.transform.localRotation=Quaternion.Euler(0,entry.modelYaw,0)*model.transform.localRotation;
                 bones=model.GetComponentsInChildren<Transform>(true);
                 poseRig=new ActorPoseRig(root.transform,bones);
+                regions=new ActionRegions(poseRig);
             }
             if(imported==null)foreach(var t in bones){
                 if(t.name.Equals(entry.headBone,StringComparison.OrdinalIgnoreCase))head=t;
                 if(t.name==entry.leftEyeBone)leftEye=t;
                 if(t.name==entry.rightEyeBone)rightEye=t;
             }
-            retarget=new ActorMotionRetarget(poseRig,root.transform);
+            retarget=new ActorMotionRetarget(poseRig,root.transform,regions);
+            terrainFeet=new ActorTerrainFeet(root.transform,poseRig);
             BindFingerBones(model);
             if(head!=null){
                 headAimLocal=head.InverseTransformPoint(head.position+Vector3.up*.12f);
@@ -428,11 +440,10 @@ public sealed partial class StagePlayback : MonoBehaviour
             if(animator==null)animator=model.AddComponent<Animator>();
             animator.applyRootMotion=false;animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
             graph=PlayableGraph.Create("片场演员 "+name);graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
-            body=new ClipLayer(graph);upper=new ClipLayer(graph);
-            layers=AnimationLayerMixerPlayable.Create(graph,2);
-            graph.Connect(body.mixer,0,layers,0);graph.Connect(upper.mixer,0,layers,1);
-            layers.SetInputWeight(0,1);
-            if(entry.upperBody!=null)layers.SetLayerMaskFromAvatarMask(1,entry.upperBody);
+            animationRoot=animator.transform;
+            body=new ClipLayer(graph);
+            layers=AnimationLayerMixerPlayable.Create(graph,ActionRegions.Count-1);
+            graph.Connect(body.mixer,0,layers,0);layers.SetInputWeight(0,1);
             AnimationPlayableOutput.Create(graph,"蒙皮",animator).SetSourcePlayable(layers);
             graph.Play();
         }
@@ -443,6 +454,7 @@ public sealed partial class StagePlayback : MonoBehaviour
             measured=false;
             foreach(var hand in grips.Values)hand.Restore();
             secondary?.Restore();
+            terrainFeet.Restore();
             poseRig.Restore();
             if(evaluated && head!=null) head.localRotation=rawHead;
             if(evaluated && leftEye!=null)leftEye.localRotation=rawLeftEye;
@@ -451,13 +463,40 @@ public sealed partial class StagePlayback : MonoBehaviour
             SampleTimeline(actor,frame,fps,metresPerSecond);
             RememberPose(actor,frame);
         }
+        internal bool Supports(ActionRegion region)=>regions.Supports(region) ||
+            (region==ActionRegion.UpperBody && asset.upperBody!=null);
+        ClipLayer Layer(ActionRegion region)
+        {
+            if(region==ActionRegion.FullBody)return body;
+            int index=(int)region;
+            if(regionLayers[index]!=null)return regionLayers[index];
+            var layer=new ClipLayer(graph);
+            graph.Connect(layer.mixer,0,layers,index-1);
+            var mask=region==ActionRegion.UpperBody?asset.upperBody:null;
+            if(mask==null)mask=runtimeMasks[index]=regions.CreateMask(animationRoot,region);
+            layers.SetLayerMaskFromAvatarMask((uint)(index-1),mask);
+            regionLayers[index]=layer;
+            return layer;
+        }
+        void BeginNativeLayers()
+        {
+            body.Begin();
+            foreach(var layer in regionLayers)layer?.Begin();
+        }
+        void EvaluateNativeLayers()
+        {
+            body.End(false);
+            for(int i=2;i<regionLayers.Length;i++)
+                if(regionLayers[i]!=null)layers.SetInputWeight(i-1,regionLayers[i].End(true));
+            graph.Evaluate(0);
+        }
         void SampleNative(CastActor actor,int frame,int fps,float metresPerSecond,bool includeCues)
         {
             if(externalRig!=null){
-                externalAnimation.Evaluate(externalRig,actor,frame,fps,metresPerSecond,includeCues);
+                externalAnimation.Evaluate(externalRig,frame,fps,metresPerSecond,includeCues?orderedSources:null);
                 return;
             }
-            body.Begin();upper.Begin();
+            BeginNativeLayers();
             motionState=default(MotionMatchState);
             if(actor.motionMatching && asset.locomotion!=null && asset.locomotion.Length>0){
                 motionState=locomotion.At(actor,asset,frame,fps);
@@ -468,26 +507,13 @@ public sealed partial class StagePlayback : MonoBehaviour
                 var baseClip=asset.FindClip(fallback)??asset.FindClip("Idle");
                 if(baseClip!=null)body.Add(baseClip,(double)frame/fps,1);
             }
-            cues.Clear();if(includeCues)cues.AddRange(actor.actions);
-            cues.Sort((a,b)=>a.start.CompareTo(b.start));
-            foreach(var cue in cues)
-            {
-                int elapsed=frame-cue.start;
-                if(elapsed<0 || cue.length<1 || elapsed>=cue.length+Math.Max(0,cue.blend)) continue;
-                var clip=asset.FindClip(cue.clip);
-                if(clip==null)continue;
-                float weight=1;
-                if(cue.blend>0)
-                    weight=elapsed<cue.length?Mathf.Clamp01((float)elapsed/cue.blend):
-                        1-Mathf.Clamp01((float)(elapsed-cue.length)/cue.blend);
-                if(weight<=0)continue;
-                if(!cue.upperBody)motionState.manualOverride=true;
-                double seconds=ActionTiming.Seconds(cue,elapsed,fps);
-                (cue.upperBody?upper:body).Add(clip,seconds,weight);
+            if(includeCues)foreach(var sample in orderedSources){
+                if(sample.external!=null)continue;
+                var region=sample.cue.Region;
+                if(region==ActionRegion.FullBody)motionState.manualOverride=true;
+                Layer(region).Add(asset.FindClip(sample.cue.clip),sample.time,sample.weight);
             }
-            body.End(false);float upperWeight=upper.End(true);
-            layers.SetInputWeight(1,upperWeight);
-            graph.Evaluate(0);
+            EvaluateNativeLayers();
         }
         void RememberPose(CastActor actor,int frame)
         {
@@ -568,7 +594,7 @@ public sealed partial class StagePlayback : MonoBehaviour
                 foreach(var dest in shape.Value)dest.renderer.SetBlendShapeWeight(dest.shape,100*Mathf.Clamp01(value));
             }
         }
-        public void Dispose(){portrait.Dispose();if(graph.IsValid())graph.Destroy();if(externalRig!=null)UnityEngine.Object.Destroy(asset);if(root!=null){root.SetActive(false);UnityEngine.Object.Destroy(root);}}
+        public void Dispose(){portrait.Dispose();if(graph.IsValid())graph.Destroy();foreach(var mask in runtimeMasks)if(mask!=null)UnityEngine.Object.Destroy(mask);if(externalRig!=null)UnityEngine.Object.Destroy(asset);if(root!=null){root.SetActive(false);UnityEngine.Object.Destroy(root);}}
     }
 
     // 一条混合器的输入按照覆盖顺序叠加。倒拖时每条源动作都重新用绝对秒定位。

@@ -7,13 +7,13 @@
     {
       "id": "a",
       "name": "领航员",
-      "asset": "HarborPilot",
+      "asset": "casting:Einar",
       "position": {
         "x": -0.62,
         "y": 0,
         "z": 0.15
       },
-      "yaw": 156,
+      "yaw": 138,
       "path": [],
       "actions": [],
       "face": [
@@ -54,13 +54,13 @@
     {
       "id": "b",
       "name": "海图绘师",
-      "asset": "HarborScholar",
+      "asset": "",
       "position": {
         "x": 0.8,
         "y": 0,
         "z": 0.4
       },
-      "yaw": -130,
+      "yaw": -125,
       "path": [],
       "actions": [],
       "face": [
@@ -140,7 +140,7 @@
       "id": "close",
       "name": "抬眼",
       "start": 50,
-      "target": "",
+      "target": "a",
       "keys": [
         {
           "frame": 50,
@@ -154,11 +154,16 @@
             "y": 1.45,
             "z": 0.15
           },
-          "focal": 63,
+          "focal": 52,
           "focus": 1.66,
           "aperture": 4,
           "ease": true,
-          "roll": 0
+          "roll": 0,
+          "targetOffset": {
+            "x": 0,
+            "y": -0.065,
+            "z": 0
+          }
         },
         {
           "frame": 85,
@@ -172,19 +177,24 @@
             "y": 1.45,
             "z": 0.15
           },
-          "focal": 62,
+          "focal": 52,
           "focus": 1.56,
           "aperture": 4,
           "ease": true,
-          "roll": 0
+          "roll": 0,
+          "targetOffset": {
+            "x": 0,
+            "y": -0.065,
+            "z": 0
+          }
         }
       ]
     },
     {
       "id": "reply",
-      "name": "回望",
+      "name": "听画外答话",
       "start": 86,
-      "target": "",
+      "target": "a",
       "keys": [
         {
           "frame": 86,
@@ -198,11 +208,16 @@
             "y": 1.47,
             "z": 0.4
           },
-          "focal": 60,
+          "focal": 52,
           "focus": 1.95,
           "aperture": 4,
           "ease": true,
-          "roll": 0
+          "roll": 0,
+          "targetOffset": {
+            "x": 0,
+            "y": -0.065,
+            "z": 0
+          }
         }
       ]
     }
@@ -225,6 +240,14 @@
       "start": 53,
       "length": 32,
       "text": "你也在等潮水？",
+      "audio": ""
+    },
+    {
+      "id": "reply-offscreen",
+      "actor": "b",
+      "text": "我在等船灯。",
+      "start": 87,
+      "length": 30,
       "audio": ""
     }
   ],

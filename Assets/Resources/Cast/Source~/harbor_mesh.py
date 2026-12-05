@@ -134,11 +134,26 @@ def file(folder,filename):return data/folder/filename
 cloth=surface('Pilot_IndigoWool',file(outfit,outfit.split('/')[-1]+'_diffuse.png'),file(outfit,outfit.split('/')[-1]+'_normal.png'),color=(.89,.91,.87,1))
 if female:
     source,coat,cv,cw=proxy(outfit)
+    cw/=cw.sum(axis=1,keepdims=True)
     center=cv[source['fvert']].mean(axis=1);s=np.abs(center[:,0]);h=center[:,2]
     sleeve=(s>.153)&((h>bonehead['spine03'][2]+.065)|(s>.210))
     neckline=h>bonehead['upperarm01.L'][2]+.053
     keep=sleeve|neckline
-    obj('Body',cv,source['fvert'][keep],source['texco'],source['fuvs'][keep],cw,cloth)
+    # 腋窝内侧的袖片跨过胸廓和上臂。沿原衣片的缝线邻接关系平滑袖根权重。
+    sleeve_weights=cw.copy()
+    faces=source['fvert']
+    edges=np.unique(np.sort(np.stack((faces, np.roll(faces,-1,axis=1)),axis=-1).reshape(-1,2),axis=1),axis=0)
+    across=np.concatenate((edges,edges[:,::-1]))
+    arms=[bonehead['upperarm01.'+s] for s in ('L','R')]
+    upper_length=np.linalg.norm(arms[0]-bonehead['lowerarm01.L'])
+    distance=np.minimum(*[np.linalg.norm(cv-point,axis=1) for point in arms])
+    influence=np.clip(1-distance/upper_length,0,1)[:,None]
+    degree=np.bincount(across[:,0],minlength=len(cv)).clip(1)
+    for _ in range(6):
+        neighbours=np.zeros_like(cw)
+        np.add.at(neighbours,across[:,0],sleeve_weights[across[:,1]])
+        sleeve_weights+=influence*(neighbours/degree[:,None]-sleeve_weights)
+    obj('Body',cv,faces[keep],source['texco'],source['fuvs'][keep],sleeve_weights,cloth)
 else:coat,cv,cw=proxy_obj('Body',outfit,cloth)
 boot,_,_=proxy_obj('Boots',shoes,surface('Pilot_Leather',file(shoes,shoes.split('/')[-1]+'_diffuse.png'),rough=.64))
 hidden=np.logical_or(coat['deleteVerts'],boot['deleteVerts'])
@@ -158,7 +173,7 @@ proxy_obj('Tongue','tongue/tongue01',surface('Pilot_Tongue',file('tongue/tongue0
 strap=surface('Pilot_Brocade',None,rough=.72)
 robe=surface('Pilot_WovenJade',None,rough=.81)
 lining=surface('Pilot_TealMantle',None,rough=.71)
-def accessory(name,rows,mat):
+def accessory(name,rows,mat,torso=False):
     vv=np.array([p for row in rows for p in row]);side=len(rows[0]);uv=[];faces=[]
     for i in range(len(rows)):
         for j in range(side):uv.append([i/(len(rows)-1)*4,j/(side-1)])
@@ -169,9 +184,23 @@ def accessory(name,rows,mat):
         for n,f in enumerate(faces):
             facepoints=vv[f];normal=np.cross(facepoints[1]-facepoints[0],facepoints[2]-facepoints[0])
             if normal[:2]@facepoints.mean(axis=0)[:2]<0:faces[n]=f[::-1]
-    # Copy nearby coat weights so the band follows the torso during body motion.
-    near=[np.argmin(np.linalg.norm(cv-p,axis=1)) for p in vv]
-    o=obj(name,vv,faces,np.array(uv),faces,cw[near],mat)
+    if torso:
+        # 无袖外褂和衣襟贴在胸廓，最近的衣料有时是内衫的袖子。只采样躯干区域。
+        allowed=np.array([n=='root' or n.startswith(('spine','breast','clavicle','shoulder','neck','pelvis')) for n in bones])
+        trunk=cw*allowed
+        samples=trunk.sum(axis=1)>=.9
+        coords=cv[samples]; values=trunk[samples]
+        values/=values.sum(axis=1,keepdims=True)
+        binding=[]
+        for point in vv:
+            distance2=np.sum((coords-point)**2,axis=1)
+            near=np.argpartition(distance2,3)[:4]
+            binding.append(np.average(values[near],axis=0,weights=1/np.maximum(distance2[near],1e-10)))
+        binding=np.asarray(binding)
+    else:
+        near=[np.argmin(np.linalg.norm(cv-p,axis=1)) for p in vv]
+        binding=cw[near]
+    o=obj(name,vv,faces,np.array(uv),faces,binding,mat)
     for p in o.data.polygons:p.use_smooth=True
 if female:
     exec((root/'scholar_cloth.py').read_text(encoding='utf-8'),globals())

@@ -14,28 +14,30 @@ internal sealed class ActorMotionRetarget
         new[]{"Hips","Pelvis","Hip","J_Bip_C_Hips","HipsPelvis","Root"},
         new[]{"Spine","LowerBack","Abdomen","Spine0","J_Bip_C_Spine"},
         new[]{"Chest4","Chest3","Chest2","Chest","Spine2","Spine1","UpperBack","Thorax","J_Bip_C_Chest"},
-        new[]{"Neck","Neck1","J_Bip_C_Neck"},new[]{"Head","J_Bip_C_Head"},
-        new[]{"LeftCollar","LClavicle","LCollar","LeftShoulder","J_Bip_L_Shoulder"},new[]{"LeftArm","LeftUpperArm","LeftUpArm","LShldr","LUpperArm","J_Bip_L_UpperArm"},
-        new[]{"LeftForeArm","LeftLowerArm","LeftLowArm","LeftElbow","LForeArm","LElbow","J_Bip_L_LowerArm"},new[]{"LeftHand","LeftWrist","LWrist","LHand","J_Bip_L_Hand"},
-        new[]{"RightCollar","RClavicle","RCollar","RightShoulder","J_Bip_R_Shoulder"},new[]{"RightArm","RightUpperArm","RightUpArm","RShldr","RUpperArm","J_Bip_R_UpperArm"},
-        new[]{"RightForeArm","RightLowerArm","RightLowArm","RightElbow","RForeArm","RElbow","J_Bip_R_LowerArm"},new[]{"RightHand","RightWrist","RWrist","RHand","J_Bip_R_Hand"},
-        new[]{"LeftUpLeg","LeftThigh","LeftHip","LThigh","LHipJoint","J_Bip_L_UpperLeg"},new[]{"LeftLeg","LeftShin","LeftLowLeg","LeftKnee","LShin","LKnee","J_Bip_L_LowerLeg"},
-        new[]{"LeftFoot","LeftAnkle","LFoot","LAnkle","J_Bip_L_Foot"},new[]{"RightUpLeg","RightThigh","RightHip","RThigh","RHipJoint","J_Bip_R_UpperLeg"},
-        new[]{"RightLeg","RightShin","RightLowLeg","RightKnee","RShin","RKnee","J_Bip_R_LowerLeg"},new[]{"RightFoot","RightAnkle","RFoot","RAnkle","J_Bip_R_Foot"}};
+        new[]{"Neck","Neck1","LowerNeck","J_Bip_C_Neck"},new[]{"Head","J_Bip_C_Head"},
+        new[]{"LeftCollar","LClavicle","LCollar","LeftShoulder","J_Bip_L_Shoulder"},new[]{"LeftArm","LeftUpperArm","LeftUpArm","LShldr","LUpperArm","lhumerus","J_Bip_L_UpperArm"},
+        new[]{"LeftForeArm","LeftLowerArm","LeftLowArm","LeftElbow","LForeArm","LElbow","lradius","J_Bip_L_LowerArm"},new[]{"LeftHand","LeftWrist","LWrist","LHand","J_Bip_L_Hand"},
+        new[]{"RightCollar","RClavicle","RCollar","RightShoulder","J_Bip_R_Shoulder"},new[]{"RightArm","RightUpperArm","RightUpArm","RShldr","RUpperArm","rhumerus","J_Bip_R_UpperArm"},
+        new[]{"RightForeArm","RightLowerArm","RightLowArm","RightElbow","RForeArm","RElbow","rradius","J_Bip_R_LowerArm"},new[]{"RightHand","RightWrist","RWrist","RHand","J_Bip_R_Hand"},
+        new[]{"LeftUpLeg","LeftThigh","LeftHip","LThigh","lfemur","LHipJoint","J_Bip_L_UpperLeg"},new[]{"LeftLeg","LeftShin","LeftLowLeg","LeftKnee","LShin","LKnee","ltibia","J_Bip_L_LowerLeg"},
+        new[]{"LeftFoot","LeftAnkle","LFoot","LAnkle","J_Bip_L_Foot"},new[]{"RightUpLeg","RightThigh","RightHip","RThigh","rfemur","RHipJoint","J_Bip_R_UpperLeg"},
+        new[]{"RightLeg","RightShin","RightLowLeg","RightKnee","RShin","RKnee","rtibia","J_Bip_R_LowerLeg"},new[]{"RightFoot","RightAnkle","RFoot","RAnkle","J_Bip_R_Foot"}};
 
     struct Joint { internal Transform bone; internal Vector3 position,local; internal Quaternion orientation,rest; }
     readonly Joint[] joints=new Joint[Roles.Length];
     readonly Quaternion[] result=new Quaternion[Roles.Length],previous=new Quaternion[Roles.Length];
     readonly bool[] affected=new bool[Roles.Length];
     readonly Dictionary<string,Binding> bindings=new Dictionary<string,Binding>();
+    readonly ActionRegions regions;
     readonly Quaternion targetFrame;
     readonly Vector3 pelvisUpLocal;
     Vector3 previousHips,resultHips;
     bool wrote;
     DirectorProject project;
 
-    internal ActorMotionRetarget(ActorPoseRig rig,Transform actor)
+    internal ActorMotionRetarget(ActorPoseRig rig,Transform actor,ActionRegions regions)
     {
+        this.regions=regions;
         for(int i=0;i<Roles.Length;i++){
             var bone=rig.Bone(Roles[i]);
             if(bone!=null)joints[i]=new Joint{bone=bone,position=bone.position,local=bone.localPosition,orientation=bone.rotation,rest=bone.localRotation};
@@ -82,7 +84,11 @@ internal sealed class ActorMotionRetarget
         if(up.sqrMagnitude<.01f)up=Vector3.ProjectOnPlane(body*Vector3.up,aim);
         return Quaternion.LookRotation(aim,up);
     }
-    static bool Upper(int role)=>role>0 && role<13;
+    bool Affects(ActionRegion region,int role)
+    {
+        // 旧 BVH 上身重定向使用标准躯干、头和双臂编号，包括缺少脊柱根的骨架。
+        return region==ActionRegion.UpperBody?role>0 && role<13:regions.Contains(region,joints[role].bone);
+    }
     internal void Restore()
     {
         if(!wrote)return;
@@ -97,11 +103,11 @@ internal sealed class ActorMotionRetarget
         if(joints[0].bone!=null)resultHips=joints[0].bone.localPosition;
     }
     // 在本帧混排 BVH 与模型自带片段时，原生片段仍能按其时间顺序覆盖前一片段。
-    internal void BlendNative(float weight,bool upper)
+    internal void BlendNative(float weight,ActionRegion region)
     {
-        for(int i=0;i<joints.Length;i++)if(joints[i].bone!=null && (!upper||Upper(i)))
+        for(int i=0;i<joints.Length;i++)if(joints[i].bone!=null && Affects(region,i))
             result[i]=Quaternion.Slerp(result[i],joints[i].bone.localRotation,weight);
-        if(!upper && joints[0].bone!=null)resultHips=Vector3.Lerp(resultHips,joints[0].bone.localPosition,weight);
+        if(region==ActionRegion.FullBody && joints[0].bone!=null)resultHips=Vector3.Lerp(resultHips,joints[0].bone.localPosition,weight);
     }
     internal void Write()
     {
@@ -118,7 +124,7 @@ internal sealed class ActorMotionRetarget
         readonly int[] indices=new int[Roles.Length],targetAncestor=new int[Roles.Length];
         readonly Quaternion[] restCorrection=new Quaternion[Roles.Length],parentRest=new Quaternion[Roles.Length],goal=new Quaternion[Roles.Length],local,world;
         readonly Vector3[] translations;
-        readonly Quaternion intoTarget;
+        readonly Quaternion intoTarget,sourceBody;
         readonly float scale,initialHeight;
         internal readonly bool available;
         internal readonly string summary;
@@ -154,7 +160,7 @@ internal sealed class ActorMotionRetarget
             for(int i=0;i<indices.Length;i++)if(indices[i]<0)missing.Add(Roles[i]);
             Vector3 Difference(int a,int b)=>indices[a]>=0&&indices[b]>=0?positions[indices[a]]-positions[indices[b]]:Vector3.zero;
             var body=BodyFrame(Difference,Quaternion.identity);
-            intoTarget=owner.targetFrame*Quaternion.Inverse(body);
+            sourceBody=body;intoTarget=owner.targetFrame*Quaternion.Inverse(body);
             // 两侧使用同一对关节量尺寸。缺头的半身动作也不会将“胸到髋”当作目标演员的全高。
             int top=4,bottom=0;
             if(Difference(top,bottom).sqrMagnitude<1e-10f)top=2;
@@ -168,11 +174,16 @@ internal sealed class ActorMotionRetarget
                     for(int k=0;k<Roles.Length;k++)if(indices[k]>=0 && owner.joints[k].bone==p){targetAncestor[i]=k;break;}
                 parentRest[i]=owner.joints[i].orientation*Quaternion.Inverse(owner.joints[i].rest);
                 int next=Child[i];
-                while(next>=0 && indices[next]<0)next=Child[next];
                 Vector3 s=Vector3.zero,t=Vector3.zero;
-                if(next>=0 && indices[next]>=0){
-                    s=positions[indices[next]]-positions[j];t=owner.joints[next].position-owner.joints[i].position;
-                }else if(i==8||i==12||i==15||i==18){
+                // CMU 的 root 与 lowerback 同点。沿链找到两副骨架都能量方向的骨段。
+                while(next>=0){
+                    if(indices[next]>=0){
+                        s=positions[indices[next]]-positions[j];t=owner.joints[next].position-owner.joints[i].position;
+                        if(s.sqrMagnitude>1e-8f && t.sqrMagnitude>1e-8f)break;
+                    }
+                    next=Child[next];
+                }
+                if(next<0 && (i==8||i==12||i==15||i==18)){
                     // 手、脚末端两侧都借用前一骨段的参考轴，避免模型有无手指改变腕关节的扭转方向。
                     if(indices[i-1]>=0){s=positions[j]-positions[indices[i-1]];t=owner.joints[i].position-owner.joints[i-1].position;}
                 }
@@ -201,22 +212,49 @@ internal sealed class ActorMotionRetarget
             }
             return displacement.y;
         }
-        internal void Blend(float seconds,float weight,bool upper)
+        internal bool HasWalkingLegs=>indices[0]>=0 && indices[15]>=0 && indices[18]>=0 && indices[13]>=0 && indices[16]>=0;
+        internal float Duration=>source.Duration;
+        internal float FrameTime=>source.FrameTime;
+
+        // 同一份重定向绑定测量原动捕根与两脚。源骨单位按演员躯干比例换成米。
+        internal void MeasureGait(float seconds,Vector3[] positions,out Vector3 root,out Vector3 left,out Vector3 right,out Quaternion facing)
+        {
+            source.Sample(seconds,local,translations);BuildWorld();
+            for(int j=0;j<world.Length;j++){
+                int parent=source.Parents[j];var offset=source.Offsets[j]+translations[j];
+                positions[j]=parent<0?offset:positions[parent]+world[parent]*offset;
+            }
+            root=positions[indices[0]]*scale;left=positions[indices[15]]*scale;right=positions[indices[18]]*scale;
+            var across=positions[indices[16]]-positions[indices[13]];
+            Vector3 front=Vector3.Cross(across,Vector3.up).normalized;
+            facing=front.sqrMagnitude>.001f?Quaternion.LookRotation(front):sourceBody;
+        }
+        internal int SourceJointCount=>source.Names.Length;
+
+        internal void BlendWalking(float time,float weight,Quaternion facing,float floorRise)
+        {
+            var restForward=Vector3.ProjectOnPlane(sourceBody*Vector3.forward,Vector3.up);
+            var alignment=Quaternion.LookRotation(restForward)*Quaternion.Inverse(facing);
+            Blend(time,weight,ActionRegion.FullBody,alignment,floorRise);
+        }
+        internal void Blend(float seconds,float weight,ActionRegion region)
+            =>Blend(seconds,weight,region,Quaternion.identity,0);
+        void Blend(float seconds,float weight,ActionRegion region,Quaternion heading,float floorRise)
         {
             source.Sample(seconds,local,translations);BuildWorld();
             // 先求目标骨的完整朝向。源 T 字的水平上臂会抬起目标 A 字的上臂，
             // 而父骨与源骨之间未命名的旋转也通过 world[j] 参与求值。
             for(int i=0;i<Roles.Length;i++)if(indices[i]>=0)
-                goal[i]=intoTarget*world[indices[i]]*restCorrection[i];
+                goal[i]=intoTarget*heading*world[indices[i]]*restCorrection[i];
             for(int i=0;i<Roles.Length;i++){
-                int j=indices[i];if(j<0 || upper && !Upper(i))continue;
+                int j=indices[i];if(j<0 || !target.Affects(region,i))continue;
                 int parent=targetAncestor[i];
                 Quaternion parentGoal=parent<0?parentRest[i]:goal[parent]*Quaternion.Inverse(target.joints[parent].orientation)*parentRest[i];
                 Quaternion rotation=Quaternion.Inverse(parentGoal)*goal[i];
                 target.result[i]=Quaternion.Slerp(target.result[i],rotation,weight);target.affected[i]=true;
             }
-            if(!upper && indices[0]>=0){
-                float rise=(HipHeight()-initialHeight)*scale;
+            if(region==ActionRegion.FullBody && indices[0]>=0){
+                float rise=(HipHeight()-initialHeight)*scale-floorRise;
                 target.resultHips=Vector3.Lerp(target.resultHips,target.joints[0].local+target.pelvisUpLocal*rise,weight);
             }
         }

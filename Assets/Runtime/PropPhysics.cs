@@ -11,9 +11,10 @@ using UnityEngine;
     public int start,end;
     public float mass=1,groundY,actorRadius=.3f,actorHeight=1.7f;
     public Vector3 velocity;
+    public ImpactSparkSettings sparks;
 }
 [Serializable] public struct PropBodyPose { public Vector3 position;public Quaternion rotation; }
-[Serializable] public struct PropHit { public int frame;public string other;public Vector3 point; }
+[Serializable] public struct PropHit { public int frame;public string other;public Vector3 point,normal;public float relativeSpeed,remainingFrame; }
 [Serializable] public sealed class PropPhysicsBake
 {
     public int start,substeps;
@@ -47,6 +48,7 @@ public static class PropPhysics
         // 倒拖发生在两个 FixedUpdate 之间，当前帧的拾取射线也须命中当前可见道具。
         if(moved||scenery.lastFrameHadBakedProps)Physics.SyncTransforms();
         scenery.lastFrameHadBakedProps=moved;
+        scenery.ApplyImpactSparks(doc,frame);
     }
     internal static bool TryPose(StageProp p,int frame,out PropBodyPose pose)
     {

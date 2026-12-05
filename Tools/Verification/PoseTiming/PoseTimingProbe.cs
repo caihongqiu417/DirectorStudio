@@ -36,7 +36,7 @@ public sealed class PoseTimingProbe : MonoBehaviour
             string[] roles=Environment.GetEnvironmentVariable("DIRECTOR_QA_TIMING_ROLES").Split(',');
             void Read(int f,string order){
                 app.Seek(f);
-                var rig=app.Stage.WristRig(app.Project.actors[0].id);
+                var rig=app.Stage.PoseRigForActor(app.Project.actors[0].id);
                 foreach(string role in roles){
                     var sample=new Reading{frame=app.Frame,joint=role,order=order};
                     rig.ReadTimingPose(role,out sample.axis,out sample.original,out sample.final);

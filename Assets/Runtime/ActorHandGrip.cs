@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /* 根据演员实际的指节、掌面与指尖距离摆出手型。只覆写指骨局部旋转，腕骨和道具握点由手部 IK 控制。 */
-internal sealed class ActorHandGrip
+internal sealed partial class ActorHandGrip
 {
     readonly Transform wrist;
     readonly Finger[] fingers=new Finger[5];
@@ -33,9 +33,9 @@ internal sealed class ActorHandGrip
         if(n.Contains("little")||n.Contains("pinky")||n.Contains("finger5-"))return 4;
         return -1;
     }
-    internal ActorHandGrip(ContactArm arm,Animator animator,string side,Dictionary<string,Transform> vrm,HashSet<Transform> skinBones)
+    internal ActorHandGrip(ContactArm arm,Animator animator,string side,Dictionary<string,Transform> vrm,HashSet<Transform> skinBones,SkinnedMeshRenderer[] skins)
     {
-        wrist=arm.hand;
+        wrist=arm.hand;this.skins=skins;
         var nearby=wrist.GetComponentsInChildren<Transform>(true);
         string[] labels={"Thumb","Index","Middle","Ring","Little"};
         var fingerBones=new List<Transform>[5];

@@ -54,8 +54,10 @@ public sealed partial class StagePlayback
             var animator=model.GetComponentInChildren<Animator>();
             var imported=model.GetComponent<ImportedCastInstance>();
             var skinBones=new HashSet<Transform>();
-            foreach(var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))foreach(var bone in skin.bones)skinBones.Add(bone);
-            foreach(var pair in poseRig.arms)grips[pair.Key]=new ActorHandGrip(pair.Value,animator,pair.Key,imported?.humanDigits,skinBones);
+            var skins=model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            foreach(var skin in skins)foreach(var bone in skin.bones)skinBones.Add(bone);
+            foreach(var pair in poseRig.arms)
+                grips[pair.Key]=new ActorHandGrip(pair.Value,animator,pair.Key,imported?.humanDigits,skinBones,skins);
         }
     }
 }

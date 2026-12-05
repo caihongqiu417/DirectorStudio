@@ -51,11 +51,26 @@ public sealed partial class DirectorWorkbench
             if(m_Drafts.Count!=0)Remember("请先保存改动的参数。");else m_App.BakeProp(p);
         }
         if(baked&&b.hits!=null){
+            var sparks=s.sparks;
+            bool show=sparks!=null && sparks.enabled;
+            if(B(c.Row(28),show?"碰撞火星 · 已开启":"碰撞火星 · 已关闭",show))Commit("切换碰撞火星",()=>{
+                if(s.sparks==null)s.sparks=new ImpactSparkSettings();s.sparks.enabled=!show;
+            });
+            if(show){
+                if(b.hits.Exists(hit=>hit.normal.sqrMagnitude<.5f))Small(c,"旧接点缺少法向和速度，请重新烘焙。");
+                var sr=c.Row(45);Int(Part(sr,0,2),"sparkCount","每次碰撞颗数",sparks.count);
+                Num(Part(sr,1,2),"sparkLife","最长寿命（秒）",sparks.lifetime);
+                sr=c.Row(45);Num(Part(sr,0,2),"sparkGain","喷射速度倍率",sparks.speedScale);
+                Num(Part(sr,1,2),"sparkMin","触发速度（m/s）",sparks.minSpeed);
+                Apply(c,"应用火星参数",()=>{sparks.count=I("sparkCount",sparks.count,1,128);sparks.lifetime=F("sparkLife",sparks.lifetime,.02f,5);
+                    sparks.speedScale=F("sparkGain",sparks.speedScale,0,8);sparks.minSpeed=F("sparkMin",sparks.minSpeed,0,100);});
+            }
             Small(c,"首次接触事件  "+b.hits.Count);
             foreach(var hit in b.hits){
                 string id=hit.other;string label=id=="ground"?"地面":id.StartsWith("actor:")?P.actors.Find(a=>a.id==id.Substring(6))?.name:
                     id.StartsWith("prop:")?P.props.Find(o=>o.id==id.Substring(5))?.name:id;
-                if(B(c.Row(23,2),hit.frame+" f　"+(label??"已移除对象")))m_App.Seek(hit.frame);
+                string evidence=show && hit.normal.sqrMagnitude>.5f?"  "+hit.relativeSpeed.ToString("0.##")+" m/s":"";
+                if(B(c.Row(23,2),hit.frame+" f　"+(label??"已移除对象")+evidence))m_App.Seek(hit.frame);
             }
         }
         if(B(c.Row(24),"停用物理 · 保留烘焙"))Commit("停用道具物理",()=>s.enabled=false);

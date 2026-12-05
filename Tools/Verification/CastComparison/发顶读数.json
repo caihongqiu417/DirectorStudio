@@ -1,0 +1,75 @@
+{
+  "frame": 63,
+  "resolution": [
+    800,
+    800
+  ],
+  "before": [
+    {
+      "angle": "front",
+      "actor": "Sakurada",
+      "topViewportY": 1.03862,
+      "topViewportX": 0.53863,
+      "marginPixels": -30.9,
+      "eyeSeparationPixels": 79.57
+    },
+    {
+      "angle": "front",
+      "actor": "castglb:570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239",
+      "topViewportY": 0.86025,
+      "topViewportX": 0.50378,
+      "marginPixels": 111.8,
+      "eyeSeparationPixels": 120.89
+    },
+    {
+      "angle": "three-quarter",
+      "actor": "Sakurada",
+      "topViewportY": 1.04746,
+      "topViewportX": 0.40602,
+      "marginPixels": -37.97,
+      "eyeSeparationPixels": 66.95
+    },
+    {
+      "angle": "three-quarter",
+      "actor": "castglb:570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239",
+      "topViewportY": 0.86438,
+      "topViewportX": 0.45453,
+      "marginPixels": 108.5,
+      "eyeSeparationPixels": 94.77
+    }
+  ],
+  "after": [
+    {
+      "angle": "front",
+      "actor": "Sakurada",
+      "topViewportY": 0.94,
+      "topViewportX": 0.49037,
+      "marginPixels": 48.0,
+      "eyeSeparationPixels": 72.86
+    },
+    {
+      "angle": "front",
+      "actor": "castglb:570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239",
+      "topViewportY": 0.77689,
+      "topViewportX": 0.5136,
+      "marginPixels": 178.49,
+      "eyeSeparationPixels": 109.98
+    },
+    {
+      "angle": "three-quarter",
+      "actor": "Sakurada",
+      "topViewportY": 0.94,
+      "topViewportX": 0.44908,
+      "marginPixels": 48.0,
+      "eyeSeparationPixels": 59.86
+    },
+    {
+      "angle": "three-quarter",
+      "actor": "castglb:570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239",
+      "topViewportY": 0.77308,
+      "topViewportX": 0.5035,
+      "marginPixels": 181.54,
+      "eyeSeparationPixels": 84.38
+    }
+  ]
+}

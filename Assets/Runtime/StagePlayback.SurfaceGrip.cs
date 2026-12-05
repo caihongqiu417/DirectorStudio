@@ -60,7 +60,6 @@ public sealed partial class StagePlayback
         if(!PropWear.ValidFrame(cue.gripNormal,cue.gripTangent)){Skip("表面法线和切向需要两个不同方向。");return;}
         string side=cue.joint=="LeftHand"?"Left":"Right";
         actor.grips.TryGetValue(side,out var hand);
-        if(final && hand!=null && cue.gripPose!="Keep")hand.Apply(cue.gripPose,cue.gripWeight);
         palm.Read(out var point,out var normal,out var tangent);
         // 非均匀缩放下法线与切向使用不同的矩阵。先旋转已有物面，再把抓点平移到掌垫前。
         Vector3 SurfaceNormal()=>root.worldToLocalMatrix.transpose.MultiplyVector(cue.gripNormal).normalized;
@@ -72,8 +71,14 @@ public sealed partial class StagePlayback
         root.rotation=delta*root.rotation;
         root.position+=point+Mathf.Max(0,cue.palmGap)*normal-root.TransformPoint(cue.gripPoint);
         if(!final)return;
+        int stopped=0;
+        if(hand!=null && cue.gripPose!="Keep"){
+            hand.Apply(cue.gripPose,cue.gripWeight);
+            stopped=hand.StopAtSurface(root);
+        }
         var placed=root.TransformPoint(cue.gripPoint);var placedNormal=SurfaceNormal();int digits=hand?.count??0;
         string detail=palm.Calibrated?"蒙皮掌面 · "+palm.Material:"骨架参照 · 未标定蒙皮掌面";
+        if(stopped>0)detail+=" · "+stopped+" 指遇表面停止闭合";
         if(digits==0)detail+=" · 无可驱动指骨";
         else if(cue.gripPose=="Pinch"&&!hand.Tips(out _,out _))detail+=" · 缺拇指或食指，保留原手";
         surfaceReports[prop.id]=new SurfaceGripReport{applied=true,skinCalibrated=palm.Calibrated,fingers=digits,detail=detail,

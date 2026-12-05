@@ -21,7 +21,7 @@ public sealed partial class DirectorWorkbench
     }
     void PoseInspector(DirectorDeskColumn c,CastActor actor)
     {
-        if(WristControls(c,actor))return;
+        if(LimbControls(c,actor))return;
         var available=m_App.Stage.PoseJointsForActor(actor.id);
         if(available.Length==0){Small(c,"该演员没有可调关节。");return;}
         if(B(c.Row(29),"＋ 在当前帧定姿",false,true)){

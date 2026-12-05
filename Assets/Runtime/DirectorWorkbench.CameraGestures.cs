@@ -97,5 +97,5 @@ public sealed partial class DirectorWorkbench
         if(m_CameraDragged){m_App.EndDrag();m_Drafts.Clear();Remember("已记录第 "+m_CameraFrame+" 帧的机位");}
         m_CameraButton=-1;m_CameraDragged=false;m_CameraKey=null;
     }
-    void OnApplicationFocus(bool focused){if(!focused && m_CameraButton>=0)FinishCameraGesture();}
+    void OnApplicationFocus(bool focused){if(!focused){if(m_CameraButton>=0)FinishCameraGesture();FinishGizmo();}}
 }
