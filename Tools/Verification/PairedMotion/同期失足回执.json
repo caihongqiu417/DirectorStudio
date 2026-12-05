@@ -1,0 +1,31 @@
+{
+  "take": "失足 · 撞向同伴",
+  "source": [
+    "22_12",
+    "23_12"
+  ],
+  "actors": [
+    "Einar 1",
+    "Sintel · 旅行装 2"
+  ],
+  "motions": [
+    "bvh:5a0106657cd39d31b3104239d485a8674d1ed99a52df1b3c2eeec0aeb91bc7de",
+    "bvh:e8fff3de8e6baa3df6db5b54e0a3aa98efd0d4b630f4ba60592c2cfb57ade688"
+  ],
+  "sourceFrames": [
+    305,
+    305
+  ],
+  "sourceHz": 120,
+  "startSamples": [
+    1,
+    1
+  ],
+  "fps": 24,
+  "duration": 62,
+  "routeKeys": [
+    16,
+    12
+  ],
+  "coldReopenedProjectIdentical": true
+}

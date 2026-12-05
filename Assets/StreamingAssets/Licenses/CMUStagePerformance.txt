@@ -9,6 +9,7 @@ Measured units and capture rate: https://mocap.cs.cmu.edu/faqs.php
 
 13_17 is a solo boxing performance. 76_04 is a separate solo defensive guard. The two performers were not recorded together.
 18_04 and 19_04 are the simultaneous A/B tracks of a pull-and-resist scene. 18_10 and 19_10 are the simultaneous A/B tracks of a quarrel with gestures.
+22_12 and 23_12 are the simultaneous A/B tracks labeled “A stumbles into B” by the laboratory. These two full-body BVHs contain no separately tracked prop, face, force or skin-contact signal. CMU did not capture the finger and thumb joints. https://mocap.cs.cmu.edu/search.php?maincat=1&subcat=1
 18_08 and 19_08 (conversation), 18_01 and 19_01 (greeting), 02_07 (theatrical motion) and 76_03 (avoidance) also come from the CMU collection; see the exact trial linked in the motion catalog shipped with each asset.
 
 Source ASF/AMC data converted to BVH by Bruce Hahne (cgspeed).

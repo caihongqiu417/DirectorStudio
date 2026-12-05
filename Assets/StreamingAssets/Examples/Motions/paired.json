@@ -109,6 +109,34 @@
       "firstA": 1,
       "firstB": 1,
       "metersPerUnit": 0.056444
+    },
+    {
+      "name": "失足 · 撞向同伴",
+      "a": {
+        "name": "失足相撞 · 演员 A",
+        "asset": "bvh:5a0106657cd39d31b3104239d485a8674d1ed99a52df1b3c2eeec0aeb91bc7de",
+        "credit": "CMU Graphics Lab Motion Capture Database, 22_12, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/022/22_12.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "b": {
+        "name": "失足相撞 · 演员 B",
+        "asset": "bvh:e8fff3de8e6baa3df6db5b54e0a3aa98efd0d4b630f4ba60592c2cfb57ade688",
+        "credit": "CMU Graphics Lab Motion Capture Database, 23_12, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/023/23_12.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "firstA": 1,
+      "firstB": 1,
+      "metersPerUnit": 0.056444
     }
   ]
 }
