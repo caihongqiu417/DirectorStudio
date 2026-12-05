@@ -466,8 +466,7 @@ public sealed partial class StagePlayback
         if(blend>0){
             float effort=Mathf.Clamp01(cue.bodyWeight);
             float giving=Mathf.Lerp(blend,t<0?Mathf.SmoothStep(0,1,blend*1.22f):blend,effort);
-            // 接到道具后，按导演给的收势区间逐渐还给原动作。再做一次缓动会把手锁在交接点数帧。
-            float receiving=t<0?Mathf.Lerp(blend,blend*blend,effort):blend;
+            float receiving=Mathf.Lerp(blend,t<0?blend*blend:Mathf.SmoothStep(0,1,blend*1.18f),effort);
             TransferPalm(giver,exchange.point,exchange.giverNormal,giving,Outside(cue.giver,cue.giverHand));
             TransferPalm(receiver,exchange.receiverPoint,exchange.receiverNormal,receiving,Outside(cue.receiver,cue.receiverHand));
         }
