@@ -8,26 +8,33 @@ public sealed class CombatTakeTiming
     public bool enabled,upperBodyOnly;
     public int shoulderDelay;
     public float sourceIn,sourceOut;
+    // 收势打点之后仍取原动捕，并在这段时间里渐交给演员的下一层动作。旧工程为零。
+    public float settleSeconds;
     public List<ActionTimingPoint> timing=new List<ActionTimingPoint>();
 }
 
 public sealed partial class CombatCue
 {
     public CombatTakeTiming attackTiming,reactionTiming;
+    internal int PerformanceEnd(int fps)=>Math.Min(86399,recover+Math.Max(
+        CombatPerformance.SettleFrames(attackTiming,sourceClip,fps),CombatPerformance.SettleFrames(reactionTiming,reactionClip,fps)));
 }
 
 public static class CombatPerformance
 {
+    internal static int SettleFrames(CombatTakeTiming take,string clip,int fps)=>
+        take!=null && take.enabled && !string.IsNullOrEmpty(clip)?Mathf.RoundToInt(Mathf.Clamp(take.settleSeconds,0,86399f/fps)*fps):0;
+
     public static void SetStyle(CombatCue cue,string style)
     {
         bool storm=style=="storm";
         var attack=cue.attackTiming;var reaction=cue.reactionTiming;
         // 改演出节奏时仍拍导演已剪下的那一段实录。
-        cue.attackTiming=new CombatTakeTiming{enabled=true,sourceIn=attack?.sourceIn??0,sourceOut=attack?.sourceOut??0,
+        cue.attackTiming=new CombatTakeTiming{enabled=true,sourceIn=attack?.sourceIn??0,sourceOut=attack?.sourceOut??0,settleSeconds=attack?.settleSeconds??0,
             shoulderDelay=storm?3:2,timing=new List<ActionTimingPoint>{
             new ActionTimingPoint(storm?.53f:.40f,storm?.19f:.24f),
             new ActionTimingPoint(storm?.70f:.59f,storm?.80f:.74f)}};
-        cue.reactionTiming=new CombatTakeTiming{enabled=true,sourceIn=reaction?.sourceIn??0,sourceOut=reaction?.sourceOut??0,
+        cue.reactionTiming=new CombatTakeTiming{enabled=true,sourceIn=reaction?.sourceIn??0,sourceOut=reaction?.sourceOut??0,settleSeconds=reaction?.settleSeconds??0,
             shoulderDelay=storm?2:1,timing=new List<ActionTimingPoint>{
             new ActionTimingPoint(.17f,storm?.42f:.34f),new ActionTimingPoint(.53f,storm?.84f:.74f)}};
     }
@@ -44,6 +51,7 @@ public static class CombatPerformance
         if(shoulders && span>0)t-=Mathf.Min(.25f,Mathf.Max(0,take.shoulderDelay)/(float)span)*Mathf.Sin(t*Mathf.PI);
         float from=Mathf.Clamp(take.sourceIn,0,duration);
         float to=take.sourceOut>from?Mathf.Min(take.sourceOut,duration):Mathf.Min(duration,from+span/(float)fps);
+        if(elapsed>span)return Mathf.Min(duration,to+(elapsed-span)/(float)fps);
         return Mathf.Lerp(from,to,Progress(take,t));
     }
 }
@@ -116,10 +124,14 @@ public sealed partial class DirectorWorkbench
         Num(Part(row,1,2),"combatTakeOut","源终点 / 秒",take.sourceOut);
         Small(c,"源终点填 0 时按本片段时长取样。");
         Int(c.Row(45),"combatTakeDelay","肩臂滞后（帧）",take.shoulderDelay);
+        Num(c.Row(45),"combatSettle","收势后续演（秒）",take.settleSeconds);
+        Small(c,"沿原动捕继续播放，逐渐交回底层表演。填 0 沿用片段内淡出。");
         Apply(c,"更新取样与肩臂时差",()=>{
             float start=F("combatTakeIn",take.sourceIn,0,36000),end=F("combatTakeOut",take.sourceOut,0,36000);
             if(end>0 && end<=start)throw new ArgumentException("源终点应晚于起点，或填 0 由片段决定。");
             take.sourceIn=start;take.sourceOut=end;take.shoulderDelay=I("combatTakeDelay",take.shoulderDelay,0,12);
+            take.settleSeconds=F("combatSettle",take.settleSeconds,0,(86399-cue.recover)/(float)P.fps);
+            P.duration=Math.Max(P.duration,cue.PerformanceEnd(P.fps)+1);
         });
         if(B(c.Row(26),"只覆盖上身 · 保留底层步态",take.upperBodyOnly))
             Commit("切换表演影响范围",()=>take.upperBodyOnly=!take.upperBodyOnly);

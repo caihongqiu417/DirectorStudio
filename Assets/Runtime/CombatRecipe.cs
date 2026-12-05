@@ -50,7 +50,8 @@ public sealed partial class DirectorApp
     {
         var a=Project.actors.Find(x=>x.id==cue.attacker);var b=Project.actors.Find(x=>x.id==cue.defender);
         var part=JsonUtility.FromJson<CombatCue>(JsonUtility.ToJson(cue));
-        var recipe=new DirectorProject{fps=Project.fps,title=Path.GetFileNameWithoutExtension(path),duration=1+cue.recover-cue.start};
+        int last=cue.PerformanceEnd(Project.fps);
+        var recipe=new DirectorProject{fps=Project.fps,title=Path.GetFileNameWithoutExtension(path),duration=1+last-cue.start};
         int prior=Frame;
         try{
             // 保存导演相对自动瞄准做的偏移。复用时同样的偏移以新演员的局部方向生效。
@@ -65,7 +66,7 @@ public sealed partial class DirectorApp
                 Seek(cue.start);
                 var relative=CombatFrame(a,b).inverse;
                 var copy=new FilmShot{name=shot.name};
-                foreach(var source in shot.keys.Where(k=>k.frame>=cue.start&&k.frame<=cue.recover)){
+                foreach(var source in shot.keys.Where(k=>k.frame>=cue.start&&k.frame<=last)){
                     var key=JsonUtility.FromJson<CameraKey>(JsonUtility.ToJson(source));
                     if(!string.IsNullOrEmpty(shot.target)){
                         Seek(key.frame);

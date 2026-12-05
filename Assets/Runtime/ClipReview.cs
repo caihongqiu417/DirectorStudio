@@ -126,7 +126,7 @@ public sealed partial class DirectorWorkbench
             var cue=P.combatCues.Find(item=>item.id==combatSelection);
             if(cue!=null){
                 int lead=Mathf.Max(1,P.fps/2);
-                m_App.SetReviewRange(cue.start-lead,cue.recover+lead);
+                m_App.SetReviewRange(cue.start-lead,cue.PerformanceEnd(P.fps)+lead);
                 m_App.Seek(m_App.ReviewIn);
             }
             return;

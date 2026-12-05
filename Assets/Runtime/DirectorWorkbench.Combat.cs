@@ -43,7 +43,7 @@ public sealed partial class DirectorApp
                 }
                 Face(a,first,yaw);Face(b,second,yaw+180);
             }
-            Project.combatCues.Add(cue);Project.duration=Math.Max(Project.duration,cue.recover+1);
+            Project.combatCues.Add(cue);Project.duration=Math.Max(Project.duration,cue.PerformanceEnd(Project.fps)+1);
             if(Stage.TryAimCombat(Project,cue,out var offset))cue.aimOffset=offset+aimCorrection;
             else if(!assignPair)throw new InvalidOperationException("请先映射本次交锋使用的手和目标骨骼。");
             if(camera!=null)Project.shots.Add(camera);
@@ -246,7 +246,7 @@ public sealed partial class DirectorWorkbench
                 cue.reach=F("battleReach",cue.reach,.01f,200);cue.radius=F("battleRadius",cue.radius,.001f,20);
                 cue.arcHeight=F("battleArc",cue.arcHeight,-100,100);cue.aimOffset=ReadVector("battleAim",cue.aimOffset);
             }
-            cue.strength=F("battleStrength",cue.strength,0,3);P.duration=Math.Max(P.duration,recover+1);
+            cue.strength=F("battleStrength",cue.strength,0,3);P.duration=Math.Max(P.duration,cue.PerformanceEnd(P.fps)+1);
         });
         Choose(c,"发起手",cue.sourceJoint,new[]{"RightHand","LeftHand"},JointName,
             joint=>Commit("更换发起手",()=>cue.sourceJoint=joint));
@@ -287,6 +287,8 @@ public sealed partial class DirectorWorkbench
     void DrawCombatLane(Rect lane)
     {
         foreach(var q in P.combatCues){
+            int last=q.PerformanceEnd(P.fps);
+            if(last>q.recover)Segment(Bar(lane,q.recover,last+1),"收势续演",MoveColor);
             var bar=Bar(lane,q.start,q.recover+1);
             Segment(bar,q.projectile?"施法":"交锋",q.id==combatSelection?DirectorWorkbenchSkin.Active:ShotColor);
             Marker(lane,q.start,MoveColor,false);Marker(lane,q.launch,VoiceColor,false);
@@ -294,10 +296,12 @@ public sealed partial class DirectorWorkbench
         }
         if(!GUI.enabled||!Down(lane))return;
         float mouse=Event.current.mousePosition.x;
-        var pick=P.combatCues.LastOrDefault(q=>mouse>=X(q.start)-5 && mouse<=X(q.recover)+5);
+        var pick=P.combatCues.LastOrDefault(q=>mouse>=X(q.start)-5 && mouse<=X(q.recover)+5)
+            ??P.combatCues.LastOrDefault(q=>mouse>X(q.recover) && mouse<=X(q.PerformanceEnd(P.fps))+5);
         if(pick==null){m_App.Seek(FrameAt(Event.current.mousePosition.x));return;}
         if(combatSelection!=pick.id)m_App.EndCombatRehearsal();
         Select(View.Combat);combatSelection=pick.id;m_Drafts.Clear();
+        if(mouse>X(pick.recover)+5){m_App.Seek(FrameAt(mouse));return;}
         // 窄片段的几个标记可能相邻，命中最近的一帧；按在色条其余位置则整段平移。
         int closest=pick.start;float nearest=Mathf.Abs(mouse-X(closest));
         void Check(int frame){float gap=Mathf.Abs(mouse-X(frame));if(gap<nearest){closest=frame;nearest=gap;}}

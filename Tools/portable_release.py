@@ -13,9 +13,10 @@ build=root/'Build'/'Windows'
 releases=root/'Releases'
 parser=argparse.ArgumentParser()
 parser.add_argument('--stamp',required=True)
+parser.add_argument('--output-dir',type=Path,default=releases,help='便携包和解压核验目录所在位置')
 args=parser.parse_args()
 if not args.stamp.replace('-','').isalnum():raise ValueError('版本号需要字母、数字或连字符。')
-folder=releases/('导演片场-'+args.stamp)
+folder=args.output_dir.resolve()/('导演片场-'+args.stamp)
 if folder.exists() or folder.with_suffix('.zip').exists():raise FileExistsError('该版本已存在，请使用新的版本号。')
 folder.mkdir(parents=True,exist_ok=False)
 for item in build.iterdir():

@@ -59,14 +59,14 @@ public sealed partial class DirectorApp
         if(cues.Length==0)return;
         EndCombatRehearsal();
         var cue=cues.OrderBy(q=>q.start).First();
-        int end=cues.Max(q=>q.recover);
+        int end=Math.Min(Project.duration-1,cues.Max(q=>q.PerformanceEnd(Project.fps)));
         if(fullBody){
             var a=Project.actors.Find(x=>x.id==cue.attacker);var b=Project.actors.Find(x=>x.id==cue.defender);
             if(a==null||b==null)return;
             int prior=Frame;
             Bounds bounds=default;bool found=false;
             var frames=a.path.Concat(b.path).Select(k=>k.frame).Where(f=>f>=cue.start&&f<=end)
-                .Concat(cues.SelectMany(q=>new[]{q.start,q.launch,q.impact,q.recover})).Distinct().OrderBy(f=>f);
+                .Concat(cues.SelectMany(q=>new[]{q.start,q.launch,q.impact,q.recover,Math.Min(end,q.PerformanceEnd(Project.fps))})).Distinct().OrderBy(f=>f);
             foreach(var frame in frames){
                 Seek(frame);
                 foreach(var actor in new[]{a,b}){

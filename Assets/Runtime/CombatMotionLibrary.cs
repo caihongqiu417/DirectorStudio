@@ -38,6 +38,8 @@ internal sealed class CombatMotionLibrary
         var source=MotionBvhMedia.Get(key);
         if(take==null||naturalTiming)take=new CombatTakeTiming();
         take.enabled=true;
+        // 新排的真人对戏在收势后留半秒给原动作。导演可在表演打点里各自调整两人的余量。
+        if(naturalTiming)take.settleSeconds=.5f;
         take.sourceIn=entry.firstSample*source.FrameTime;
         take.sourceOut=entry.lastSample>0?entry.lastSample*source.FrameTime:0;
         if(attacking)cue.attackTiming=take;else cue.reactionTiming=take;

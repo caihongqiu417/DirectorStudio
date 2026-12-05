@@ -49,7 +49,7 @@ public sealed partial class StagePlayback
         // 四分之一秒的交接窗按作品帧率取样；短片段各保留至少半段原动作。
         int blendFrames=Mathf.Max(1,Mathf.RoundToInt(project.fps*.25f));
         foreach(var cue in project.combatCues){
-            if(frame<cue.start || frame>cue.recover+blendFrames)continue;
+            if(frame<cue.start || frame>cue.PerformanceEnd(project.fps)+blendFrames)continue;
             string clip="";int begin=cue.start;
             if(cue.attacker==actor.id)clip=cue.sourceClip;
             else if(cue.defender==actor.id){
@@ -78,15 +78,25 @@ public sealed partial class StagePlayback
             if(!timed && MotionBvhMedia.IsReference(clip))
                 end=Math.Min(end,begin+Mathf.Max(1,Mathf.RoundToInt(duration*project.fps))-1);
             int fade=Math.Max(1,Math.Min(blendFrames,(end-begin+1)/2));
-            int next=NextCombatTake(project,actor.id,cue,end,fade);
-            int displayedEnd=next<0?end:next+fade-1;
+            int settle=CombatPerformance.SettleFrames(timing,clip,project.fps);
+            int last=end+settle;
+            int next=NextCombatTake(project,actor.id,cue,end-fade+1,last+1);
+            int displayedEnd=next<0?last:next+fade-1;
+            if(settle>0)displayedEnd=Math.Min(last,displayedEnd);
             if(frame>displayedEnd)continue;
 
-            float enter=Mathf.SmoothStep(0,1,Mathf.Clamp01((frame-begin)/(float)fade));
-            int exitStart=next<0?end+1-fade:next;
-            float exit=1-Mathf.SmoothStep(0,1,Mathf.Clamp01((frame-exitStart)/(float)fade));
-            float weight=end==begin?1:enter*exit;
-            int sourceFrame=Math.Min(frame,end);
+            float enter=end==begin?1:Mathf.SmoothStep(0,1,(frame-begin)/(float)fade);
+            float exit;
+            if(settle>0){
+                // 收势标记仍是导演选定的源终点。标记以后才能开始把重量交给底层动作。
+                exit=1-Mathf.SmoothStep(0,1,(frame-end)/(float)settle);
+                if(next>=0)exit*=1-Mathf.SmoothStep(0,1,(frame-next)/(float)fade);
+            }else{
+                int exitStart=next<0?end+1-fade:next;
+                exit=end==begin?1:1-Mathf.SmoothStep(0,1,(frame-exitStart)/(float)fade);
+            }
+            float weight=enter*exit;
+            int sourceFrame=Math.Min(frame,last);
             int firstLayer=clips.Count;
             if(timed){
                 PerformTimedTake(clips,timing,clip,begin,end,displayedEnd,sourceFrame,project.fps,duration,weight,
@@ -112,11 +122,11 @@ public sealed partial class StagePlayback
         Route(actor,end,out var last,out _);
         return Moved(last);
     }
-    static int NextCombatTake(DirectorProject project,string actor,CombatCue previous,int end,int fade)
+    static int NextCombatTake(DirectorProject project,string actor,CombatCue previous,int first,int last)
     {
         int next=int.MaxValue;
         foreach(var c in project.combatCues){
-            if(c==previous || c.start<=previous.start || c.start<end-fade+1 || c.start>end+1)continue;
+            if(c==previous || c.start<=previous.start || c.start<first || c.start>last)continue;
             // 主动出手和已排好的举臂格挡都从起势帧开始。尚未接触的受击不应让人物提前反应。
             if(c.attacker==actor || c.defender==actor && (c.block||c.defenseFromStart))next=Math.Min(next,c.start);
         }
