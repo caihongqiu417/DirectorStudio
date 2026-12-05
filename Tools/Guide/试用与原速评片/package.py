@@ -13,7 +13,9 @@ if __name__=="__main__":
     OUT.parent.mkdir(parents=True,exist_ok=True)
     with ZipFile(OUT,"w") as archive:
         for name in ["index.html",*MOVIES]:
-            data=(GUIDE/name).read_bytes()
+            source=GUIDE/name
+            # Windows 检出源码时可自动改为 CRLF，离线页面统一用 LF，使参与者下载的包可按哈希重建。
+            data=source.read_bytes() if name in MOVIES else source.read_text("utf-8").encode("utf-8")
             if name in MOVIES and sha256(data).hexdigest()!=MOVIES[name]:
                 raise ValueError("原速片与发行复拍记录不符 "+name)
             info=ZipInfo(name,date_time=(2026,12,6,0,0,0))
