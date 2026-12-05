@@ -56,12 +56,16 @@ def montage(samples,rows,method):
 def measure(samples,studies,method):
     base=samples["off"].astype("int16")
     result={}
+    masks=[]
     for row in studies:
         changes=(np.abs(samples[row["style"]].astype("int16")-base).max(axis=3)>30)
         x0,x1=width//32,width-width//32
         region=changes[:,height//8:height-height//10,x0:x1]
         counts=region.sum(axis=(1,2));result[row["style"]]=dict(changedPixels=counts.tolist())
         assert counts[row["launch"]-3]>35 and counts[row["launch"]+3]>80 and counts[row["impact"]+1]>100,(method,row["style"],counts)
+        f=(row["launch"]+row["impact"])//2
+        weights=np.array([.2126,.7152,.0722])
+        masks.append(np.abs((samples[row["style"]][f].astype(np.int16)-base[f])@weights)>15)
         if method=="实时":
             # 头骨附近半径 12 像素。统计实际出手和冲击时因效果而变动的占比，供检查面部遮挡。
             yy,xx=np.ogrid[:height,:width];rates=[]
@@ -71,6 +75,7 @@ def measure(samples,studies,method):
                     head=row["heads"][2*f+k];masks.append((xx-head["x"]*width)**2+(yy-(1-head["y"])*height)**2<=12**2)
                 mask=masks[0]|masks[1];rates.append(round(float(changes[f][mask].mean()),4))
             result[row["style"]]["headDiscFraction"]=rates
+    result["grayscaleDifferenceMaskIoU"]=round(float(np.logical_and(*masks).sum()/np.logical_or(*masks).sum()),4)
     return result
 
 def main():
@@ -78,6 +83,7 @@ def main():
         with tempfile.TemporaryDirectory(prefix="CombatStyle-") as work:
             player=qa["private_player"](root/"Build/Windows/DirectorStudio.exe",Path(work),Path("D:/ProgramFiles/Unity6.2/Editor/Data"),tool/"CombatStyleProbe.cs")
             qa["command"](player,[film()],out/"测量.log",dict(os.environ,DIRECTOR_STYLE_QA=str(out)))
+            if "--probe-only" in sys.argv:return
             for method,switch in [("实时","--render"),("路径追踪","--trace-movie")]:
                 for style in ["crescent","storm","off"]:
                     log=out/(method+"-"+style+".log")
@@ -91,7 +97,9 @@ def main():
     for method in ["实时","路径追踪"]:
         samples={sty:decode(out/(method+"-"+sty+".mp4")) for sty in ["crescent","storm","off"]}
         montage(samples,rows,method);report[method]=measure(samples,rows,method)
-    for row in rows:row.pop("heads")
+    for row in rows:
+        row.pop("heads")
+        for stage in ["charge","flight","impact"]:row[stage+"Segments"]=row.pop(stage+"Faces")
     (out/"两种技能造型实测.json").write_text(json.dumps(dict(fps=24,frames=duration,stages=rows,film=report),indent=2,ensure_ascii=False),"utf8")
 
 if __name__=="__main__":main()

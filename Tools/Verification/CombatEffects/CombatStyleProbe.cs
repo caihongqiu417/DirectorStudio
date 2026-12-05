@@ -11,6 +11,18 @@ public sealed class CombatStyleProbe : MonoBehaviour
     DirectorApp app;CombatCue cue;CombatEffects fx;string folder;
     int Count(int frame){app.Seek(frame);return fx.Count;}
     void Need(bool value,string why){if(!value)throw new Exception(why);}
+    void Angle(string label,Vector3 target,Vector3 offset){
+        var cam=app.Stage.FilmCamera;var at=cam.transform.position;var facing=cam.transform.rotation;
+        var dest=cam.targetTexture;var rect=cam.rect;var active=RenderTexture.active;
+        var rt=RenderTexture.GetTemporary(640,360,24);var tex=new Texture2D(640,360,TextureFormat.RGB24,false);
+        try{
+            cam.transform.SetPositionAndRotation(target+offset,Quaternion.LookRotation(-offset,Vector3.up));
+            cam.targetTexture=rt;cam.rect=new Rect(0,0,1,1);cam.Render();RenderTexture.active=rt;
+            tex.ReadPixels(new Rect(0,0,640,360),0,0);tex.Apply();
+            File.WriteAllBytes(Path.Combine(folder,label+".jpg"),tex.EncodeToJPG(93));
+        }finally{cam.transform.SetPositionAndRotation(at,facing);cam.targetTexture=dest;cam.rect=rect;
+            RenderTexture.active=active;RenderTexture.ReleaseTemporary(rt);Destroy(tex);}
+    }
     public IEnumerator Start(){
         folder=Environment.GetEnvironmentVariable("DIRECTOR_STYLE_QA");if(string.IsNullOrEmpty(folder))yield break;
         yield return null;app=GetComponent<DirectorApp>();cue=app.Project.combatCues[0];
@@ -31,6 +43,10 @@ public sealed class CombatStyleProbe : MonoBehaviour
                     s.rewindMm=Mathf.Max(s.rewindMm,Vector3.Distance(first[i],again[i])*1000);
                 }
                 Need(s.rewindMm<.001f,"回拖几何跳变");
+                var count=cue.effects.particles;
+                app.Edit("由作者单独提高碎光数",()=>cue.effects.particles=40);
+                Need(Count(impactFrame)>s.impactFaces,"增加碎光数没有增加冲击几何");
+                app.Edit("恢复碎光数",()=>cue.effects.particles=count);
                 for(int f=0;f<app.Project.duration;f++){
                     app.Seek(f);foreach(var a in app.Project.actors){
                         Need(app.Stage.TryGetPoseJoint(a.id,"Head",out var head,out _),"缺头骨");
@@ -56,8 +72,18 @@ public sealed class CombatStyleProbe : MonoBehaviour
                 Need((mesh.bounds.size-oldBounds.size).magnitude>.08f,"主形尺度没有改变");
                 var renderer=fx.GetComponent<MeshRenderer>();
                 Need(renderer.sharedMaterials[6].GetColor("_Color").r>renderer.sharedMaterials[6].GetColor("_Color").b,"自定义主色未写入真实材质");
-                app.Undo();cue=app.Project.combatCues[0];report.styles.Add(s);
+                app.Undo();cue=app.Project.combatCues[0];Count(flightFrame);var shaped=mesh.vertices;
+                app.Edit("改弧度与主轴旋转",()=>{cue.effects.bend=.2f;cue.effects.roll=42;});
+                Count(flightFrame);var twisted=mesh.vertices;float displacement=0;
+                for(int i=0;i<shaped.Length;i++)displacement=Mathf.Max(displacement,Vector3.Distance(shaped[i],twisted[i]));
+                Need(displacement>.08f,"编辑弧度及主轴没有改变真实几何");app.Undo();cue=app.Project.combatCues[0];report.styles.Add(s);
+                Count(flightFrame);app.Stage.TryGetCombat(cue.id,out var flight);
+                Angle(name+"-斜前",flight.tip,new Vector3(1.6f,.35f,2.5f));Angle(name+"-反打",flight.tip,new Vector3(-.35f,.20f,-3.0f));
             }
+            var other=JsonUtility.FromJson<CombatCue>(JsonUtility.ToJson(cue));other.id="same-frame";CombatEffects.SetStyle(other,"crescent");
+            app.Edit("同帧用两组不同主色",()=>app.Project.combatCues.Add(other));Count(cue.launch+3);
+            var materials=fx.GetComponent<MeshRenderer>().sharedMaterials;
+            Need(materials.Length>=11 && materials[6].GetColor("_Color")!=materials[9].GetColor("_Color"),"同时出现的技能主色被覆盖");
             File.WriteAllText(Path.Combine(folder,"造型阶段.json"),JsonUtility.ToJson(report,true));Application.Quit(0);
         }catch(Exception ex){Debug.LogException(ex);Application.Quit(2);}
     }

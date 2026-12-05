@@ -1,6 +1,7 @@
 """通过真实的 Windows Player 从空白工程排演、换位、回退、保存并检验随包动作。"""
 from pathlib import Path
 import json
+import hashlib
 import os
 import runpy
 import shutil
@@ -24,4 +25,13 @@ with zipfile.ZipFile(out/"从零编排.directorpack") as package:
     for cue in doc["combatCues"]:
         for key in (cue["sourceClip"],cue["reactionClip"]):
             assert key.startswith("bvh:") and "Motions/"+key[4:]+".bvh" in package.namelist()
-print("空工程双人战斗与随包动作通过")
+with zipfile.ZipFile(out/"自调金霆.directorskill") as recipe:
+    assert recipe.testzip() is None
+    doc=json.loads(recipe.read("project.director").decode("utf-8-sig"))
+    cue=doc["combatCues"][0]
+    assert not doc["actors"] and not doc["props"] and not cue["attacker"] and not cue["defender"]
+    assert cue["start"]==0 and cue["effects"]["palette"]=="E9A356" and len(doc["shots"])==1
+    for key in (cue["sourceClip"],cue["reactionClip"]):
+        name=key.removeprefix("bvh:")
+        assert hashlib.sha256(recipe.read("Motions/"+name+".bvh")).hexdigest()==name
+print("两个空工程、跨演员与跨帧率技能复用、相对机位、素排及随包动捕通过")

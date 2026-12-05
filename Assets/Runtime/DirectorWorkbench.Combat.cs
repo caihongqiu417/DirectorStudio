@@ -100,10 +100,20 @@ public sealed partial class DirectorWorkbench
 {
     string combatAttacker,combatDefender,combatSelection;
     string combatStyle="practical";
+    string combatDetailView="";
     bool combatCast,combatFacing=true,combatWithCamera=true,combatDetails;
     void CombatInspector(DirectorDeskColumn c)
     {
         Section(c,"双人战斗");
+        var editing=P.combatCues.Find(q=>q.id==combatSelection);
+        if(editing!=null&&combatDetailView!=""){
+            if(B(c.Row(28),"返回双人排演")){combatDetailView="";m_RightScroll=Vector2.zero;m_Drafts.Clear();return;}
+            if(combatDetailView=="表演"){
+                CombatPerformanceInspector(c,editing);
+                CombatClips(c,editing,true);CombatClips(c,editing,false);
+            }else CombatEffectsInspector(c,editing);
+            return;
+        }
         var cast=P.actors.Where(a=>!string.IsNullOrEmpty(a.asset)).ToArray();
         if(cast.Length<2){
             Small(c,"先在片场添加两名演员。");
@@ -153,7 +163,7 @@ public sealed partial class DirectorWorkbench
             id=>{m_App.EndCombatRehearsal();combatSelection=id;m_Drafts.Clear();m_App.Seek(P.combatCues.Find(s=>s.id==id).start);});
         bool evaluated=m_App.Stage.TryGetCombat(cue.id,out var result);
         if(evaluated){
-            string kind=result.kind=="Hit"?"命中演员":result.kind=="Block"?"格挡":result.kind=="Environment"?"击中场景":result.kind=="Miss"?"落空":"演算中";
+            string kind=DirectorApp.CombatOutcome(result.kind);
             string subject=result.surface=="Actor"?Name(result.other):
                 result.surface=="Water"?"水面":result.surface=="Ground"?"地面":P.props.Find(p=>p.id==result.other)?.name;
             Small(c,result.resolved?kind+"　"+result.impact+" f　"+subject:"飞行或起势中");
@@ -172,6 +182,9 @@ public sealed partial class DirectorWorkbench
         row=c.Row(28);
         if(B(Part(row,0,2),"原速试演"))m_App.PlayCombat(cue,false);
         if(B(Part(row,1,2),"全身素排"))m_App.PlayCombat(cue,true);
+        row=c.Row(27);
+        if(B(Part(row,0,2),"调表演节奏")){combatDetailView="表演";combatTimingExpanded=true;m_RightScroll=Vector2.zero;m_Drafts.Clear();return;}
+        if(B(Part(row,1,2),"调技能外观")){combatDetailView="技能";m_RightScroll=Vector2.zero;m_Drafts.Clear();return;}
         if(m_App.InCombatRehearsal && B(c.Row(26),"返回拍摄机位"))m_App.EndCombatRehearsal();
         Small(c,"更换当前片段的演出");
         row=c.Row(26);

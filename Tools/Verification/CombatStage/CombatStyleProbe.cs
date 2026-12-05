@@ -45,9 +45,13 @@ public sealed class CombatStyleProbe : MonoBehaviour
             var app=GetComponent<DirectorApp>();
             string style=Environment.GetEnvironmentVariable("DIRECTOR_CUE_STYLE");
             bool full=Environment.GetEnvironmentVariable("DIRECTOR_CUE_VIEW")=="body";
-            var cue=app.Project.combatCues[0];
+            int index=int.Parse(Environment.GetEnvironmentVariable("DIRECTOR_CUE_INDEX")??"0");
+            var cue=app.Project.combatCues[index];
             if(Environment.GetEnvironmentVariable("DIRECTOR_CUE_VIEW")=="edit"){
-                app.StyleCombat(cue,style);
+                if(style=="storm-timed"){
+                    // 同表演打点面板，将第一枚源姿势横向拖到第 229 帧，保留源进度和有效窗。
+                    app.Edit("将第一枚出手打点提前",()=>cue.attackTiming.timing[0].time=17f/(cue.recover-cue.start));
+                }else app.StyleCombat(cue,style);
                 app.SavePath(Path.Combine(folder,style+".director"));
             }else{
                 string path=Path.Combine(folder,style,full?"body":"shot");

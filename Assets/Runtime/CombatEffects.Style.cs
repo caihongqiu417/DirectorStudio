@@ -27,7 +27,9 @@ public sealed partial class CombatEffects
         if(fx.style=="basic")return;
         bool storm=fx.style=="storm";
         fx.charge=true;fx.trail=true;fx.impact=true;
+        fx.particles=20;
         fx.palette=storm?"9476FC":"5BCDC8";fx.span=storm?.62f:.56f;
+        fx.bend=1;fx.roll=0;
         fx.chargeLead=storm?.38f:.46f;fx.trailTime=storm?.31f:.22f;
         fx.chargePeak=storm?.84f:.66f;fx.impactPeak=storm?.18f:.34f;
     }
@@ -90,11 +92,12 @@ public sealed partial class CombatEffects
     {
         return t<peak?Mathf.SmoothStep(0,1,t/peak):1-Mathf.SmoothStep(0,1,(t-peak)/(1-peak));
     }
-    static void Axes(Vector3 axis,out Vector3 across,out Vector3 upright)
+    static void Axes(Vector3 axis,float roll,out Vector3 across,out Vector3 upright)
     {
         across=Vector3.Cross(Vector3.up,axis);
         if(across.sqrMagnitude<.0001f)across=Vector3.Cross(Vector3.forward,axis);
         across.Normalize();upright=Vector3.Cross(axis,across).normalized;
+        if(roll!=0){var q=Quaternion.AngleAxis(roll,axis);across=q*across;upright=q*upright;}
     }
     void Arc(int ink,Vector3 center,Vector3 u,Vector3 v,float radius,float from,float sweep,float breadth)
     {
@@ -109,12 +112,12 @@ public sealed partial class CombatEffects
     void CrescentCharge(int ink,Vector3 hand,Vector3 axis,Vector3 u,Vector3 v,float span,float t,float peak)
     {
         float power=Envelope(t,peak);
-        float r=span*Mathf.Lerp(.65f,.12f,Mathf.SmoothStep(0,1,t));float spin=-.75f+t*2.8f;
+        float r=span*Mathf.Lerp(.70f,.18f,Mathf.SmoothStep(0,1,t));float spin=-.75f+t*2.8f;
         var center=hand+axis*(span*.12f);
-        Arc(ink,center,u,(v+axis*.4f).normalized,r,spin,3.75f,span*(.006f+.043f*power));
-        Arc(ink,center-axis*span*.08f,u,(v-axis*.52f).normalized,r*.78f,spin+3.1f,1.8f,span*(.005f+.019f*power));
+        Arc(ink,center,(u+axis*.86f).normalized,(v+axis*.24f).normalized,r,spin,3.75f,span*(.010f+.062f*power));
+        Arc(ink,center-axis*span*.08f,(u-axis*.73f).normalized,(v-axis*.32f).normalized,r*.78f,spin+3.1f,1.8f,span*(.006f+.031f*power));
     }
-    void Crescent(int ink,Vector3 point,Vector3 axis,Vector3 across,Vector3 up,float radius,float bank)
+    void Crescent(int ink,Vector3 point,Vector3 axis,Vector3 across,Vector3 up,float radius,float bank,float bend)
     {
         const int n=27;
         var longAxis=(across*(.76f+bank*.10f)+up*(.65f-bank*.12f)).normalized;
@@ -122,7 +125,7 @@ public sealed partial class CombatEffects
         for(int i=0;i<n;i++){
             float t=i/(float)(n-1),s=t*2-1;
             // 后弯的两个刃尖和前突的主刃。两端略不对称，使旋向能由静帧读出。
-            centers[i]=point+radius*(longAxis*s*(1+.12f*s)-axis*(.10f+.53f*s*s)+tilt*.09f*s*s*s);
+            centers[i]=point+radius*(longAxis*s*(1+.12f*s)-axis*(.10f+.53f*s*s*bend)+tilt*.09f*s*s*s);
             widths[i]=(axis+tilt*.30f).normalized*(radius*.135f*Taper(t));
         }
         Blade(ink,n);
@@ -157,36 +160,40 @@ public sealed partial class CombatEffects
         Bolt(ink,core+r*(-u*.73f-v*.36f-axis*.4f),core,v,u,r*.17f,span*(.004f+.019f*p),.7f,true);
         if(t>.28f)Bolt(ink,core+r*(v*.71f-u*.15f),core,u,-v,r*.11f,span*(.004f+.011f*p),1,false);
     }
-    void StormFlight(int ink,Vector3 tail,Vector3 head,Vector3 axis,Vector3 u,Vector3 v,float span,float wave)
+    void StormFlight(int ink,Vector3 tail,Vector3 head,Vector3 axis,Vector3 u,Vector3 v,float span,float wave,float bend)
     {
         var distance=(head-tail).magnitude;
         if(distance<.001f)tail=head-axis*span*.12f;
         float r=span*Mathf.Lerp(.32f,1f,Mathf.Clamp01(distance/.75f));
-        Bolt(ink,tail,head,u,v,r*.39f,span*.085f,wave,true);
+        Bolt(ink,tail,head,u,v,r*.39f*bend,span*.085f,wave,true);
         var fork=Vector3.Lerp(tail,head,.67f);
-        Bolt(ink,fork,Vector3.Lerp(tail,head,.19f)+r*(v*.57f+u*.34f),u,v,r*.23f,span*.036f,wave+1.1f,true);
-        Bolt(ink,Vector3.Lerp(tail,head,.36f),tail+r*(-u*.53f-v*.28f),v,u,r*.16f,span*.021f,wave-.7f,false);
+        Bolt(ink,fork,Vector3.Lerp(tail,head,.19f)+r*(v*.57f+u*.34f),u,v,r*.23f*bend,span*.036f,wave+1.1f,true);
+        Bolt(ink,Vector3.Lerp(tail,head,.36f),tail+r*(-u*.53f-v*.28f),v,u,r*.16f*bend,span*.021f,wave-.7f,false);
     }
     void StyledImpact(int ink,CombatCue cue,CombatResult hit,float age)
     {
         var fx=cue.effects;float t=age/fx.lifetime;
         float p=Envelope(t,Mathf.Clamp(fx.impactPeak,.05f,.95f));float r=fx.span*Mathf.Lerp(.13f,1,1-(1-t)*(1-t)*(1-t));
-        var normal=hit.normal;Axes(normal,out var u,out var v);
+        var normal=hit.normal;Axes(normal,fx.roll,out var u,out var v);
         var center=hit.point+normal*(fx.span*.027f);
         if(fx.style=="crescent"){
-            Arc(ink,center,u,v,r,-1.8f+t*.31f,2.75f,fx.span*.066f*(.15f+p)*(1-t));
-            Arc(ink,center+normal*r*.09f,u,v,r*.76f,1.46f-t*.42f,1.36f,fx.span*.038f*(.15f+p)*(1-t));
+            // 两股冲击朝接触面外翻。正面能辨别分开的弧，侧面也能看见厚度和离开皮肤的方向。
+            var lead=center+normal*r*.21f;
+            Arc(ink,lead,(u*.72f+normal).normalized,(v-normal*.24f).normalized,r,-1.48f+t*.28f,2.75f,
+                fx.span*.083f*(.26f+p)*(1-t));
+            Arc(ink,lead+normal*r*.20f,(-u*.82f+normal).normalized,(v+normal*.34f).normalized,r*.78f,-1.05f-t*.29f,1.92f,
+                fx.span*.051f*(.24f+p)*(1-t));
         }else{
             // 有主次的五个裂口，砍去上方一段，保留受击者颈部与面部轮廓。
             for(int i=0;i<5;i++){
                 float a=-.48f+i*1.28f;
                 var radial=u*Mathf.Cos(a)+v*Mathf.Sin(a);
                 float size=i==0?1.12f:i==1?.72f:i==2?.46f:i==3?.92f:.52f;
-                var head=center+radial*(r*size)+normal*(r*.19f);
+                var head=center+radial*(r*size)+normal*(r*(i==0?.67f:i==3?.45f:.27f));
                 Bolt(ink,center+radial*(r*.14f),head,Vector3.Cross(normal,radial),normal,r*.13f,fx.span*(i==0?.073f:.041f)*(.18f+p)*(1-t),i,i!=2);
             }
         }
-        uint seed=Seed(cue.id);int drops=Math.Min(20,Math.Max(0,fx.particles));
+        uint seed=Seed(cue.id);int drops=Mathf.Clamp(fx.particles,0,96);
         for(int i=0;i<drops;i++){
             float a=Random(ref seed)*Mathf.PI*2,far=.55f+.70f*Random(ref seed);
             float life=.39f+.61f*Random(ref seed);
@@ -211,7 +218,7 @@ public sealed partial class CombatEffects
         if(!charge && !flight && !impact)return;
 
         int ink=Ink(fx.palette);var aim=result.end-result.origin;
-        var axis=aim.sqrMagnitude>.0001f?aim.normalized:Vector3.forward;Axes(axis,out var u,out var v);
+        var axis=aim.sqrMagnitude>.0001f?aim.normalized:Vector3.forward;Axes(axis,fx.roll,out var u,out var v);
         if(charge){
             var source=result.origin;
             if(stage.TryGetPoseJoint(cue.attacker,cue.sourceJoint,out var hand,out _))source=hand;
@@ -222,10 +229,10 @@ public sealed partial class CombatEffects
         if(flight){
             var tail=stage.CombatTipAt(cue,frame-fx.trailTime*fps);var head=result.tip;
             var tangent=head-stage.CombatTipAt(cue,frame-1);
-            if(tangent.sqrMagnitude>.000001f){axis=tangent.normalized;Axes(axis,out u,out v);}
+            if(tangent.sqrMagnitude>.000001f){axis=tangent.normalized;Axes(axis,fx.roll,out u,out v);}
             float t=Mathf.InverseLerp(cue.launch,cue.impact,frame);
             if(fx.style=="crescent"){
-                Crescent(ink,head,axis,u,v,fx.span*(.62f+.38f*Mathf.SmoothStep(0,1,t*6)),t);
+                Crescent(ink,head,axis,u,v,fx.span*(.62f+.38f*Mathf.SmoothStep(0,1,t*6)),t,fx.bend);
                 const int n=12;
                 for(int i=0;i<n;i++){
                     float k=i/(float)(n-1);
@@ -233,7 +240,7 @@ public sealed partial class CombatEffects
                     widths[i]=(u*.67f+v*.74f)*fx.span*.054f*Taper(k);
                 }
                 Band(ink+1,n,1,0,0);
-            }else StormFlight(ink,tail,head,axis,u,v,fx.span,t*2);
+            }else StormFlight(ink,tail,head,axis,u,v,fx.span,t*2,fx.bend);
         }
         if(impact)StyledImpact(ink,cue,result,age);
     }

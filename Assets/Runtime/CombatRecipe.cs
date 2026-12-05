@@ -16,8 +16,16 @@ public sealed partial class DirectorApp
 
     internal void StyleCombat(CombatCue cue,string style)
     {
+        int prior=Frame;
+        Seek(cue.start);bool had=Stage.TryGetCombat(cue.id,out var before);
         Edit("更换这段交锋的演出",()=>SetCombatStyle(cue,style));
+        bool now=Stage.TryGetCombat(cue.id,out var after);Seek(prior);
+        if(had&&now&&(before.kind!=after.kind||before.impact!=after.impact))
+            Status="演出已更新　"+CombatOutcome(before.kind)+" "+before.impact+" f → "+CombatOutcome(after.kind)+" "+after.impact+" f";
     }
+
+    internal static string CombatOutcome(string kind)=>kind=="Hit"?"命中演员":kind=="Block"?"格挡":
+        kind=="Environment"?"击中场景":kind=="Miss"?"落空":"演算中";
 
     // 在已求值的场景取样，台阶和地形已体现在脚下。贴身时以身高量级保持构图，拉远后按两人的间距换算。
     Matrix4x4 CombatFrame(CastActor a,CastActor b)

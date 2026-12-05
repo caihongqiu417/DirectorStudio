@@ -1,0 +1,15 @@
+{
+  "actors": [
+    "Einar 1",
+    "Sintel · 旅行装 2"
+  ],
+  "firstFrame": 0,
+  "secondFrame": 62,
+  "swapped": true,
+  "cameraKeys": 2,
+  "launchBefore": 11,
+  "launchAfter": 15,
+  "undoRestored": true,
+  "savedAndReopened": true,
+  "assembly": "0d509c099ec07f09209bc748962512d483375a62cba4f3418f984fbb76dbaac5"
+}

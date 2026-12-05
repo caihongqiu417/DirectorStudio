@@ -1,0 +1,17 @@
+{
+  "trail": true,
+  "impact": true,
+  "radius": 0.024000000208616257,
+  "lifetime": 0.41999998688697815,
+  "particles": 24,
+  "style": "storm",
+  "palette": "F0A33C",
+  "charge": true,
+  "span": 0.8199999928474426,
+  "chargeLead": 0.46000000834465027,
+  "trailTime": 0.2199999988079071,
+  "chargePeak": 0.6600000262260437,
+  "impactPeak": 0.3400000035762787,
+  "bend": 1.0,
+  "roll": 0.0
+}
