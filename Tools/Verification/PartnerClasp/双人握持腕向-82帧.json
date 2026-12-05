@@ -1,0 +1,583 @@
+{
+  "fps": 24,
+  "duration": 82,
+  "contact": {
+    "id": "2324bf248610462382003625ababbece",
+    "actor": "4fff4ca577c44d3b9ea55a86d02295e6",
+    "hand": "Right",
+    "target": "6e713a147834450da20031f853ea341d",
+    "socket": "Tabletop",
+    "targetHand": "Right",
+    "actorTarget": true,
+    "orientToSurface": true,
+    "start": 13,
+    "fadeIn": 8,
+    "hold": 51,
+    "fadeOut": 10,
+    "weight": 1.0,
+    "partnerGrip": 0.8500000238418579,
+    "targetGrip": 0.75,
+    "partnerLoad": 0.44999998807907104,
+    "loadDelay": 9
+  },
+  "phases": {
+    "entry": [
+      13,
+      21
+    ],
+    "hold": [
+      21,
+      71
+    ],
+    "release": [
+      72,
+      81
+    ]
+  },
+  "actors": {
+    "Einar 1/-90": {
+      "entry": {
+        "worldStepDeg": {
+          "median": 6.255,
+          "max": 18.589,
+          "atFrame": 21
+        },
+        "relativeStepDeg": {
+          "median": 5.643,
+          "max": 13.7,
+          "atFrame": 21
+        },
+        "wristBendDeg": {
+          "median": 14.927,
+          "max": 34.062,
+          "atFrame": 21
+        },
+        "elbowAngleDeg": {
+          "median": 138.932,
+          "max": 160.219,
+          "atFrame": 19
+        }
+      },
+      "hold": {
+        "worldStepDeg": {
+          "median": 5.604,
+          "max": 39.566,
+          "atFrame": 64
+        },
+        "relativeStepDeg": {
+          "median": 6.821,
+          "max": 31.604,
+          "atFrame": 65
+        },
+        "wristBendDeg": {
+          "median": 34.062,
+          "max": 40.87,
+          "atFrame": 58
+        },
+        "elbowAngleDeg": {
+          "median": 90.718,
+          "max": 142.515,
+          "atFrame": 21
+        }
+      },
+      "release": {
+        "worldStepDeg": {
+          "median": 9.112,
+          "max": 19.772,
+          "atFrame": 76
+        },
+        "relativeStepDeg": {
+          "median": 5.913,
+          "max": 15.895,
+          "atFrame": 76
+        },
+        "wristBendDeg": {
+          "median": 12.99,
+          "max": 29.54,
+          "atFrame": 72
+        },
+        "elbowAngleDeg": {
+          "median": 127.836,
+          "max": 145.04,
+          "atFrame": 80
+        }
+      }
+    },
+    "Einar 1/0": {
+      "entry": {
+        "worldStepDeg": {
+          "median": 9.28,
+          "max": 25.018,
+          "atFrame": 20
+        },
+        "relativeStepDeg": {
+          "median": 6.501,
+          "max": 27.181,
+          "atFrame": 20
+        },
+        "wristBendDeg": {
+          "median": 8.693,
+          "max": 21.011,
+          "atFrame": 18
+        },
+        "elbowAngleDeg": {
+          "median": 126.331,
+          "max": 149.9,
+          "atFrame": 19
+        }
+      },
+      "hold": {
+        "worldStepDeg": {
+          "median": 4.094,
+          "max": 13.852,
+          "atFrame": 70
+        },
+        "relativeStepDeg": {
+          "median": 4.793,
+          "max": 14.474,
+          "atFrame": 70
+        },
+        "wristBendDeg": {
+          "median": 42.599,
+          "max": 44.793,
+          "atFrame": 47
+        },
+        "elbowAngleDeg": {
+          "median": 64.344,
+          "max": 121.291,
+          "atFrame": 21
+        }
+      },
+      "release": {
+        "worldStepDeg": {
+          "median": 9.301,
+          "max": 30.393,
+          "atFrame": 74
+        },
+        "relativeStepDeg": {
+          "median": 7.907,
+          "max": 30.138,
+          "atFrame": 74
+        },
+        "wristBendDeg": {
+          "median": 9.369,
+          "max": 36.299,
+          "atFrame": 72
+        },
+        "elbowAngleDeg": {
+          "median": 121.718,
+          "max": 144.761,
+          "atFrame": 80
+        }
+      }
+    },
+    "Einar 1/90": {
+      "entry": {
+        "worldStepDeg": {
+          "median": 12.692,
+          "max": 16.954,
+          "atFrame": 21
+        },
+        "relativeStepDeg": {
+          "median": 4.267,
+          "max": 19.431,
+          "atFrame": 21
+        },
+        "wristBendDeg": {
+          "median": 8.76,
+          "max": 36.854,
+          "atFrame": 21
+        },
+        "elbowAngleDeg": {
+          "median": 139.228,
+          "max": 166.748,
+          "atFrame": 20
+        }
+      },
+      "hold": {
+        "worldStepDeg": {
+          "median": 5.38,
+          "max": 38.317,
+          "atFrame": 64
+        },
+        "relativeStepDeg": {
+          "median": 4.914,
+          "max": 23.703,
+          "atFrame": 64
+        },
+        "wristBendDeg": {
+          "median": 43.681,
+          "max": 51.117,
+          "atFrame": 67
+        },
+        "elbowAngleDeg": {
+          "median": 107.189,
+          "max": 159.422,
+          "atFrame": 21
+        }
+      },
+      "release": {
+        "worldStepDeg": {
+          "median": 7.646,
+          "max": 23.176,
+          "atFrame": 74
+        },
+        "relativeStepDeg": {
+          "median": 7.452,
+          "max": 17.417,
+          "atFrame": 74
+        },
+        "wristBendDeg": {
+          "median": 9.902,
+          "max": 34.354,
+          "atFrame": 72
+        },
+        "elbowAngleDeg": {
+          "median": 132.258,
+          "max": 145.32,
+          "atFrame": 80
+        }
+      }
+    },
+    "Einar 1/120": {
+      "entry": {
+        "worldStepDeg": {
+          "median": 14.206,
+          "max": 17.777,
+          "atFrame": 20
+        },
+        "relativeStepDeg": {
+          "median": 4.343,
+          "max": 19.427,
+          "atFrame": 21
+        },
+        "wristBendDeg": {
+          "median": 9.838,
+          "max": 43.319,
+          "atFrame": 21
+        },
+        "elbowAngleDeg": {
+          "median": 139.228,
+          "max": 166.827,
+          "atFrame": 20
+        }
+      },
+      "hold": {
+        "worldStepDeg": {
+          "median": 6.698,
+          "max": 41.233,
+          "atFrame": 62
+        },
+        "relativeStepDeg": {
+          "median": 7.051,
+          "max": 29.325,
+          "atFrame": 62
+        },
+        "wristBendDeg": {
+          "median": 46.621,
+          "max": 62.571,
+          "atFrame": 68
+        },
+        "elbowAngleDeg": {
+          "median": 107.334,
+          "max": 159.968,
+          "atFrame": 21
+        }
+      },
+      "release": {
+        "worldStepDeg": {
+          "median": 10.532,
+          "max": 13.384,
+          "atFrame": 77
+        },
+        "relativeStepDeg": {
+          "median": 8.233,
+          "max": 14.94,
+          "atFrame": 76
+        },
+        "wristBendDeg": {
+          "median": 8.757,
+          "max": 40.33,
+          "atFrame": 72
+        },
+        "elbowAngleDeg": {
+          "median": 131.023,
+          "max": 145.175,
+          "atFrame": 80
+        }
+      }
+    },
+    "Sintel · 旅行装 2/-90": {
+      "entry": {
+        "worldStepDeg": {
+          "median": 5.614,
+          "max": 9.808,
+          "atFrame": 19
+        },
+        "relativeStepDeg": {
+          "median": 6.013,
+          "max": 7.861,
+          "atFrame": 19
+        },
+        "wristBendDeg": {
+          "median": 10.145,
+          "max": 34.19,
+          "atFrame": 21
+        },
+        "elbowAngleDeg": {
+          "median": 161.056,
+          "max": 162.586,
+          "atFrame": 18
+        }
+      },
+      "hold": {
+        "worldStepDeg": {
+          "median": 6.15,
+          "max": 49.267,
+          "atFrame": 64
+        },
+        "relativeStepDeg": {
+          "median": 6.659,
+          "max": 33.747,
+          "atFrame": 27
+        },
+        "wristBendDeg": {
+          "median": 32.899,
+          "max": 52.219,
+          "atFrame": 62
+        },
+        "elbowAngleDeg": {
+          "median": 153.386,
+          "max": 160.659,
+          "atFrame": 23
+        }
+      },
+      "release": {
+        "worldStepDeg": {
+          "median": 6.466,
+          "max": 24.233,
+          "atFrame": 76
+        },
+        "relativeStepDeg": {
+          "median": 17.969,
+          "max": 32.191,
+          "atFrame": 81
+        },
+        "wristBendDeg": {
+          "median": 17.3,
+          "max": 42.516,
+          "atFrame": 72
+        },
+        "elbowAngleDeg": {
+          "median": 163.709,
+          "max": 169.417,
+          "atFrame": 80
+        }
+      }
+    },
+    "Sintel · 旅行装 2/0": {
+      "entry": {
+        "worldStepDeg": {
+          "median": 4.652,
+          "max": 10.352,
+          "atFrame": 19
+        },
+        "relativeStepDeg": {
+          "median": 5.013,
+          "max": 7.313,
+          "atFrame": 15
+        },
+        "wristBendDeg": {
+          "median": 10.499,
+          "max": 25.789,
+          "atFrame": 21
+        },
+        "elbowAngleDeg": {
+          "median": 159.278,
+          "max": 160.922,
+          "atFrame": 18
+        }
+      },
+      "hold": {
+        "worldStepDeg": {
+          "median": 4.031,
+          "max": 13.994,
+          "atFrame": 70
+        },
+        "relativeStepDeg": {
+          "median": 6.341,
+          "max": 33.136,
+          "atFrame": 27
+        },
+        "wristBendDeg": {
+          "median": 22.791,
+          "max": 43.441,
+          "atFrame": 71
+        },
+        "elbowAngleDeg": {
+          "median": 155.648,
+          "max": 158.334,
+          "atFrame": 43
+        }
+      },
+      "release": {
+        "worldStepDeg": {
+          "median": 11.467,
+          "max": 18.078,
+          "atFrame": 76
+        },
+        "relativeStepDeg": {
+          "median": 18.252,
+          "max": 30.849,
+          "atFrame": 81
+        },
+        "wristBendDeg": {
+          "median": 8.737,
+          "max": 34.353,
+          "atFrame": 72
+        },
+        "elbowAngleDeg": {
+          "median": 164.078,
+          "max": 169.44,
+          "atFrame": 80
+        }
+      }
+    },
+    "Sintel · 旅行装 2/90": {
+      "entry": {
+        "worldStepDeg": {
+          "median": 3.952,
+          "max": 9.116,
+          "atFrame": 20
+        },
+        "relativeStepDeg": {
+          "median": 6.496,
+          "max": 9.279,
+          "atFrame": 20
+        },
+        "wristBendDeg": {
+          "median": 6.887,
+          "max": 31.046,
+          "atFrame": 21
+        },
+        "elbowAngleDeg": {
+          "median": 158.631,
+          "max": 160.539,
+          "atFrame": 17
+        }
+      },
+      "hold": {
+        "worldStepDeg": {
+          "median": 4.579,
+          "max": 18.294,
+          "atFrame": 64
+        },
+        "relativeStepDeg": {
+          "median": 5.035,
+          "max": 34.012,
+          "atFrame": 27
+        },
+        "wristBendDeg": {
+          "median": 48.981,
+          "max": 52.235,
+          "atFrame": 38
+        },
+        "elbowAngleDeg": {
+          "median": 161.656,
+          "max": 164.363,
+          "atFrame": 64
+        }
+      },
+      "release": {
+        "worldStepDeg": {
+          "median": 8.871,
+          "max": 12.655,
+          "atFrame": 74
+        },
+        "relativeStepDeg": {
+          "median": 17.778,
+          "max": 32.096,
+          "atFrame": 81
+        },
+        "wristBendDeg": {
+          "median": 16.423,
+          "max": 42.3,
+          "atFrame": 72
+        },
+        "elbowAngleDeg": {
+          "median": 167.849,
+          "max": 169.704,
+          "atFrame": 80
+        }
+      }
+    },
+    "Sintel · 旅行装 2/120": {
+      "entry": {
+        "worldStepDeg": {
+          "median": 3.894,
+          "max": 9.485,
+          "atFrame": 20
+        },
+        "relativeStepDeg": {
+          "median": 6.481,
+          "max": 9.767,
+          "atFrame": 20
+        },
+        "wristBendDeg": {
+          "median": 6.887,
+          "max": 32.179,
+          "atFrame": 21
+        },
+        "elbowAngleDeg": {
+          "median": 158.397,
+          "max": 160.455,
+          "atFrame": 16
+        }
+      },
+      "hold": {
+        "worldStepDeg": {
+          "median": 5.116,
+          "max": 17.894,
+          "atFrame": 64
+        },
+        "relativeStepDeg": {
+          "median": 5.973,
+          "max": 33.943,
+          "atFrame": 27
+        },
+        "wristBendDeg": {
+          "median": 47.173,
+          "max": 51.538,
+          "atFrame": 29
+        },
+        "elbowAngleDeg": {
+          "median": 162.361,
+          "max": 164.464,
+          "atFrame": 64
+        }
+      },
+      "release": {
+        "worldStepDeg": {
+          "median": 6.579,
+          "max": 7.894,
+          "atFrame": 80
+        },
+        "relativeStepDeg": {
+          "median": 17.467,
+          "max": 32.964,
+          "atFrame": 81
+        },
+        "wristBendDeg": {
+          "median": 19.304,
+          "max": 40.875,
+          "atFrame": 72
+        },
+        "elbowAngleDeg": {
+          "median": 167.823,
+          "max": 169.697,
+          "atFrame": 80
+        }
+      }
+    }
+  }
+}

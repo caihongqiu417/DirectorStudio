@@ -9,17 +9,17 @@ import sys
 from check_window import film, out, root, source, tool
 
 
-def save(name,doc):
-    path=out/(name+'.director');path.write_text(json.dumps(doc,ensure_ascii=False,indent=2),'utf8');return path
+def save(name,doc,directory=out):
+    path=directory/(name+'.director');path.write_text(json.dumps(doc,ensure_ascii=False,indent=2),'utf8');return path
 
 
-def render(doc,name,angle,exe=film):
+def render(doc,name,angle,exe=film,fixed_reverse=True,directory=out):
     timeline=deepcopy(doc)
-    if angle=='反侧':
+    if angle=='反侧' and fixed_reverse:
         key=timeline['shots'][0]['keys'][0]
         key['position']=dict(x=-5.15,y=1.85,z=2.45);key['aim']=dict(x=.6,y=.97,z=.2)
-    project=save(name+'-'+angle,timeline)
-    movie=out/(name+'-'+angle+'.mp4');log=out/(name+'-'+angle+'.log')
+    project=save(name+'-'+angle,timeline,directory)
+    movie=directory/(name+'-'+angle+'.mp4');log=directory/(name+'-'+angle+'.log')
     subprocess.run([exe,'-batchmode','-force-d3d11','-logFile',log,'--render',project,movie,'--width','960','--height','540'],cwd=exe.parent,check=True,timeout=600)
 
 

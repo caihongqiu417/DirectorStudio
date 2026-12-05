@@ -45,10 +45,20 @@ public class PartnerHandsProbe : MonoBehaviour
         public Vector3 bary;
     }
 
-    static List<Patch> RightHand(DirectorApp app, string actor)
+    static List<Patch> HandMesh(DirectorApp app, string actor, string side, bool allMaterials)
     {
         var parts = new List<Patch>();
-        var regions = app.Stage.GripQaRoles(actor, "Right");
+        var regions = app.Stage.GripQaRoles(actor, side);
+        int Region(Transform bone)
+        {
+            while (bone != null)
+            {
+                if (regions.TryGetValue(bone, out int role)) return role;
+                if (!allMaterials) break;
+                bone=bone.parent;
+            }
+            return -1;
+        }
         foreach (var renderer in app.Stage.GripQaActor(actor).GetComponentsInChildren<SkinnedMeshRenderer>())
         {
             if (!renderer.enabled) continue;
@@ -57,8 +67,8 @@ public class PartnerHandsProbe : MonoBehaviour
             for (int sub = 0; sub < mesh.subMeshCount; ++sub)
             {
                 string name = materials[sub].name.ToLowerInvariant();
-                if (!name.Contains("skin") && !name.Contains("glove")) continue;
-                var bones = renderer.bones.Select(b => b != null && regions.TryGetValue(b, out int r) ? r : -1).ToArray();
+                if (!allMaterials && !name.Contains("skin") && !name.Contains("glove")) continue;
+                var bones = renderer.bones.Select(Region).ToArray();
                 if (!bones.Any(role => role >= 0)) continue;
                 var weights = mesh.boneWeights;
                 int[] roles = new int[weights.Length];
@@ -106,8 +116,8 @@ public class PartnerHandsProbe : MonoBehaviour
                 parts.Add(patch);
             }
         }
-        if (parts.Count == 0) throw new InvalidDataException("没有找到右手皮肤或手套：" + actor);
-        parts.Add(PalmPatch(app.Stage.QaPalmPatch(actor)));
+        if (parts.Count == 0) throw new InvalidDataException("没有找到手部蒙皮：" + actor + " / " + side);
+        if (!allMaterials) parts.Add(PalmPatch(app.Stage.QaPalmPatch(actor)));
         return parts;
     }
 
@@ -172,12 +182,19 @@ public class PartnerHandsProbe : MonoBehaviour
 
     static void WritePose(BinaryWriter output, List<Patch> patches)
     {
+        SkinnedMeshRenderer previous = null;
+        Vector3[] points = null;
+        Matrix4x4 world = Matrix4x4.identity;
         foreach (var part in patches)
         {
             // 保留渲染器局部空间蒙皮，只在这一处应用一次局部到世界的缩放和旋转。
-            part.renderer.BakeMesh(part.baked, false);
-            var points = part.baked.vertices;
-            var world = part.renderer.localToWorldMatrix;
+            if (part.renderer != previous)
+            {
+                part.renderer.BakeMesh(part.baked, false);
+                points = part.baked.vertices;
+                world = part.renderer.localToWorldMatrix;
+                previous = part.renderer;
+            }
             foreach (int vertex in part.vertices)
             {
                 var p = world.MultiplyPoint3x4(points[vertex]);
@@ -201,6 +218,25 @@ public class PartnerHandsProbe : MonoBehaviour
         output.Write(rotation.w);
     }
 
+    // 两遍按相反顺序求同一工程，记录最终局部指形。骨骼顺序按拇指到小指，每指从根到末节。
+    static Transform[][] FingerJoints(DirectorApp app)
+    {
+        var hands = app.Project.actors.Select(actor => app.Stage.GripQaRoles(actor.id, "Right")
+            .Where(entry => entry.Value > 0).OrderBy(entry => entry.Value).Select(entry => entry.Key).ToArray()).ToArray();
+        if (hands.Any(hand => hand.Length != 15)) throw new InvalidDataException("复拍演员必须有 15 节可读指骨");
+        return hands;
+    }
+
+    static void WriteFingerRotations(BinaryWriter file, Transform[][] hands)
+    {
+        foreach (var hand in hands)
+        foreach (var joint in hand)
+        {
+            var q = joint.localRotation;
+            file.Write(q.x); file.Write(q.y); file.Write(q.z); file.Write(q.w);
+        }
+    }
+
     IEnumerator Start()
     {
         yield return null;
@@ -209,10 +245,61 @@ public class PartnerHandsProbe : MonoBehaviour
             var app = GetComponent<DirectorApp>();
             app.Seek(0);
             var actors = app.Project.actors;
-            var hands = actors.Select(a => RightHand(app, a.id)).ToArray();
+            string fingerFile = Environment.GetEnvironmentVariable("PARTNER_FINGERS");
+            var fingerJoints = String.IsNullOrEmpty(fingerFile) ? null : FingerJoints(app);
+            string selection = Environment.GetEnvironmentVariable("PARTNER_SAMPLE_FRAMES");
+            int[] frames = String.IsNullOrEmpty(selection) ? Enumerable.Range(0,app.Project.duration).ToArray() :
+                selection.Split(',').Select(Int32.Parse).ToArray();
+            string otherHands = Environment.GetEnvironmentVariable("PARTNER_OTHER_HANDS");
+            if (!String.IsNullOrEmpty(otherHands))
+            {
+                var surfaces=actors.SelectMany(actor=>new[]{"Right","Left"}.Select(side=>HandMesh(app,actor.id,side,true))).ToArray();
+                string basisFile=Environment.GetEnvironmentVariable("PARTNER_LEFT_ARM_BASIS");
+                var leftRig=app.Stage.PoseRigForActor(actors[0].id);
+                using (var basis=String.IsNullOrEmpty(basisFile)?null:new BinaryWriter(File.Create(basisFile)))
+                using (var file=new BinaryWriter(File.Create(otherHands)))
+                {
+                    foreach (var hand in surfaces) Topology(file,hand);
+                    file.Write(frames.Length);
+                    foreach (int frame in frames)
+                    {
+                        app.Seek(frame);
+                        foreach (var hand in surfaces) WritePose(file,hand);
+                        if (basis!=null)
+                        {
+                            var arm=leftRig.Bone("LeftUpperArm");
+                            leftRig.WearAnchor("LeftUpperArm",out var anchor);
+                            var axis=Quaternion.Inverse(arm.rotation)*anchor.rotation;
+                            var transform=arm.localToWorldMatrix*Matrix4x4.Rotate(axis);
+                            for (int row=0;row<4;row++)
+                            for (int col=0;col<4;col++) basis.Write(transform[row,col]);
+                        }
+                    }
+                }
+                foreach (var surface in surfaces.SelectMany(h=>h)) Destroy(surface.baked);
+                Application.Quit(0);
+                yield break;
+            }
+            if (String.IsNullOrEmpty(Environment.GetEnvironmentVariable("PARTNER_HANDS")))
+            {
+                using (var rotations = new BinaryWriter(File.Create(fingerFile)))
+                {
+                    rotations.Write(frames.Length);
+                    foreach (int frame in frames.Concat(frames.Reverse()))
+                    {
+                        app.Seek(frame);
+                        WriteFingerRotations(rotations, fingerJoints);
+                    }
+                }
+                Application.Quit(0);
+                yield break;
+            }
+            var hands = actors.Select(a => HandMesh(app, a.id, "Right", false)).ToArray();
             var rigs = actors.Select(a => app.Stage.PoseRigForActor(a.id)).ToArray();
+            using (var rotations = fingerJoints == null ? null : new BinaryWriter(File.Create(fingerFile)))
             using (var file = new BinaryWriter(File.Create(Environment.GetEnvironmentVariable("PARTNER_HANDS"))))
             {
+                rotations?.Write(frames.Length);
                 foreach (var hand in hands) Topology(file, hand);
                 // 私有测量另建掌垫参照以便定位可见网格。保持正式求解器的首次取样时机。
                 foreach (var hand in hands)
@@ -222,10 +309,11 @@ public class PartnerHandsProbe : MonoBehaviour
                     file.Write(patch.bary.y);
                     file.Write(patch.bary.z);
                 }
-                file.Write(app.Project.duration);
-                for (int frame = 0; frame < app.Project.duration; ++frame)
+                file.Write(frames.Length);
+                foreach (int frame in frames)
                 {
                     app.Seek(frame);
+                    if (rotations != null) WriteFingerRotations(rotations, fingerJoints);
                     foreach (var rig in rigs)
                     {
                         WriteJoint(file, rig.Bone("RightHand"));
@@ -246,6 +334,12 @@ public class PartnerHandsProbe : MonoBehaviour
                     }
                     foreach (var hand in hands) WritePose(file, hand);
                 }
+                if (rotations != null)
+                    for (int i = frames.Length-1; i >= 0; i--)
+                    {
+                        app.Seek(frames[i]);
+                        WriteFingerRotations(rotations, fingerJoints);
+                    }
             }
             foreach (var part in hands.SelectMany(h => h)) Destroy(part.baked);
             Application.Quit(0);

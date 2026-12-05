@@ -1,0 +1,469 @@
+{
+  "order": [
+    "first actor right",
+    "first actor left",
+    "second actor right",
+    "second actor left"
+  ],
+  "regions": [
+    {
+      "triangles": 3947,
+      "materials": [
+        "17 · Einar einar.skin.fingers",
+        "18 · Einar einar.glove"
+      ]
+    },
+    {
+      "triangles": 95318,
+      "materials": [
+        "0 · Einar metal_rust2.002",
+        "1 · Einar metal_rust3",
+        "10 · Einar rubber_light_brown.001",
+        "3 · Einar metal_yellow",
+        "43 · Einar cable_red",
+        "44 · Einar cable_black",
+        "45 · Einar rust",
+        "49 · Einar metal_rust4",
+        "7 · Einar metal_rust",
+        "8 · Einar rubber_black.002",
+        "9 · Einar rubber_dark"
+      ]
+    },
+    {
+      "triangles": 42325,
+      "materials": [
+        "26 · Sintel leatherGloves",
+        "4 · Sintel Sintel_Skin1_layer"
+      ]
+    },
+    {
+      "triangles": 42222,
+      "materials": [
+        "26 · Sintel leatherGloves",
+        "4 · Sintel Sintel_Skin1_layer"
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "frame": 18,
+      "crossings": []
+    },
+    {
+      "frame": 19,
+      "crossings": []
+    },
+    {
+      "frame": 20,
+      "crossings": [
+        {
+          "hands": [
+            0,
+            1
+          ],
+          "pairs": 592,
+          "materials": [
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "0 · Einar metal_rust2.002"
+              ],
+              "pairs": 100
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "1 · Einar metal_rust3"
+              ],
+              "pairs": 47
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "10 · Einar rubber_light_brown.001"
+              ],
+              "pairs": 40
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "3 · Einar metal_yellow"
+              ],
+              "pairs": 12
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "43 · Einar cable_red"
+              ],
+              "pairs": 21
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "44 · Einar cable_black"
+              ],
+              "pairs": 88
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "49 · Einar metal_rust4"
+              ],
+              "pairs": 46
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "7 · Einar metal_rust"
+              ],
+              "pairs": 238
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 21,
+      "crossings": [
+        {
+          "hands": [
+            0,
+            1
+          ],
+          "pairs": 1229,
+          "materials": [
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "0 · Einar metal_rust2.002"
+              ],
+              "pairs": 181
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "1 · Einar metal_rust3"
+              ],
+              "pairs": 125
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "44 · Einar cable_black"
+              ],
+              "pairs": 92
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "49 · Einar metal_rust4"
+              ],
+              "pairs": 268
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "7 · Einar metal_rust"
+              ],
+              "pairs": 551
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "9 · Einar rubber_dark"
+              ],
+              "pairs": 12
+            }
+          ]
+        },
+        {
+          "hands": [
+            1,
+            2
+          ],
+          "pairs": 1032,
+          "materials": [
+            {
+              "parts": [
+                "0 · Einar metal_rust2.002",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 152
+            },
+            {
+              "parts": [
+                "1 · Einar metal_rust3",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 104
+            },
+            {
+              "parts": [
+                "43 · Einar cable_red",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 42
+            },
+            {
+              "parts": [
+                "44 · Einar cable_black",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 66
+            },
+            {
+              "parts": [
+                "45 · Einar rust",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 50
+            },
+            {
+              "parts": [
+                "49 · Einar metal_rust4",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 376
+            },
+            {
+              "parts": [
+                "49 · Einar metal_rust4",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 22
+            },
+            {
+              "parts": [
+                "7 · Einar metal_rust",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 220
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 22,
+      "crossings": [
+        {
+          "hands": [
+            0,
+            1
+          ],
+          "pairs": 2096,
+          "materials": [
+            {
+              "parts": [
+                "17 · Einar einar.skin.fingers",
+                "1 · Einar metal_rust3"
+              ],
+              "pairs": 12
+            },
+            {
+              "parts": [
+                "17 · Einar einar.skin.fingers",
+                "49 · Einar metal_rust4"
+              ],
+              "pairs": 74
+            },
+            {
+              "parts": [
+                "17 · Einar einar.skin.fingers",
+                "7 · Einar metal_rust"
+              ],
+              "pairs": 66
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "0 · Einar metal_rust2.002"
+              ],
+              "pairs": 30
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "1 · Einar metal_rust3"
+              ],
+              "pairs": 308
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "44 · Einar cable_black"
+              ],
+              "pairs": 204
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "49 · Einar metal_rust4"
+              ],
+              "pairs": 258
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "7 · Einar metal_rust"
+              ],
+              "pairs": 990
+            },
+            {
+              "parts": [
+                "18 · Einar einar.glove",
+                "9 · Einar rubber_dark"
+              ],
+              "pairs": 154
+            }
+          ]
+        },
+        {
+          "hands": [
+            1,
+            2
+          ],
+          "pairs": 5954,
+          "materials": [
+            {
+              "parts": [
+                "0 · Einar metal_rust2.002",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 818
+            },
+            {
+              "parts": [
+                "0 · Einar metal_rust2.002",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 783
+            },
+            {
+              "parts": [
+                "1 · Einar metal_rust3",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 110
+            },
+            {
+              "parts": [
+                "1 · Einar metal_rust3",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 43
+            },
+            {
+              "parts": [
+                "44 · Einar cable_black",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 391
+            },
+            {
+              "parts": [
+                "44 · Einar cable_black",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 391
+            },
+            {
+              "parts": [
+                "45 · Einar rust",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 258
+            },
+            {
+              "parts": [
+                "45 · Einar rust",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 228
+            },
+            {
+              "parts": [
+                "49 · Einar metal_rust4",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 14
+            },
+            {
+              "parts": [
+                "49 · Einar metal_rust4",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 721
+            },
+            {
+              "parts": [
+                "7 · Einar metal_rust",
+                "26 · Sintel leatherGloves"
+              ],
+              "pairs": 858
+            },
+            {
+              "parts": [
+                "7 · Einar metal_rust",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 1339
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 23,
+      "crossings": [
+        {
+          "hands": [
+            1,
+            2
+          ],
+          "pairs": 648,
+          "materials": [
+            {
+              "parts": [
+                "0 · Einar metal_rust2.002",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 42
+            },
+            {
+              "parts": [
+                "44 · Einar cable_black",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 269
+            },
+            {
+              "parts": [
+                "7 · Einar metal_rust",
+                "4 · Sintel Sintel_Skin1_layer"
+              ],
+              "pairs": 337
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "frame": 36,
+      "crossings": []
+    },
+    {
+      "frame": 56,
+      "crossings": []
+    }
+  ],
+  "sources": {
+    "StagePlayback.Contact.cs": "bebb0daf8a026d9a5ea999f02c7870a83a5c447d0a35e518e739c0455a2a092e",
+    "ActorHandGrip.Surface.cs": "1de6ef1e2067c4bfd26852de3e4c706a4a7a74fbebc9ca60b7ca0a8b2e6f788c",
+    "ActorHandGrip.PartnerSurface.cs": "1a95d348fc70583d75823b76966c9e4abde6143c27a638c2979cea11480fd5c1",
+    "ActorHandGrip.cs": "fa00eb7744cf82f0f9f2c187d53cb96cf135bb94f7fd8a9c364a3b9ee6aa9bd8",
+    "PalmSurface.cs": "e8a702421480af246995323c8078fe551ddf7678c2b168c97b328e052631c6cd",
+    "PropMeshSurface.cs": "0de1cef3571004951ec61c394d30df9a95211c8b961f5667d32fae38e8625c2e"
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "assemblySha256": "140d9c8ec598d2cd0cfe41eafc0c8e395ece4b0203113f68bdddf0c2170a628d",
+  "projectSha256": "8bc3c1163692be0fa089d5bbcaf8a2f4420b502de7a8e4961411b7e77f6c1746",
+  "contact": {
+    "id": "2324bf248610462382003625ababbece",
+    "actor": "4fff4ca577c44d3b9ea55a86d02295e6",
+    "hand": "Right",
+    "target": "6e713a147834450da20031f853ea341d",
+    "socket": "Tabletop",
+    "targetHand": "Right",
+    "actorTarget": true,
+    "orientToSurface": true,
+    "start": 13,
+    "fadeIn": 8,
+    "hold": 51,
+    "fadeOut": 10,
+    "weight": 1.0,
+    "partnerGrip": 1.0,
+    "targetGrip": 1.0,
+    "gripRoll": 0.0,
+    "partnerLoad": 0.44999998807907104,
+    "loadDelay": 9
+  },
+  "leftArm": {
+    "id": "ca9e22b71912446b9a6518b340e40b4e",
+    "name": "机械左手让位",
+    "start": 12,
+    "fadeIn": 7,
+    "hold": 6,
+    "fadeOut": 8,
+    "weight": 1.0,
+    "joints": [
+      {
+        "joint": "LeftUpperArm",
+        "degrees": {
+          "x": 10.0,
+          "y": -19.0,
+          "z": 26.0
+        },
+        "delayFrames": 0,
+        "curve": []
+      }
+    ]
+  },
+  "galleryFrame": 30,
+  "measureFrame": 36,
+  "measuredDigits": [
+    "拇指",
+    "食指",
+    "中指",
+    "环指",
+    "小指"
+  ],
+  "distalGapMillimetres": [
+    [
+      35.5,
+      2.4,
+      0.3,
+      0.0,
+      0.1
+    ],
+    [
+      0.0,
+      0.2,
+      0.3,
+      3.3,
+      16.0
+    ]
+  ],
+  "wristBendDegrees": [
+    44,
+    32
+  ],
+  "originalProjectReopened": true
+}

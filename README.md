@@ -2,6 +2,8 @@
 
 导演片场是一个独立 Windows x64 剧情编辑器。玩家在同一个客户端摆演员和道具、排时间线、录入表情和对白、试机位与画风，输出视频、静帧或能继续修改的作品包。
 
+在「从示例开始 → 剧情与表演 → 双人牵引 · 握紧与松手」里，选两人何时握住、哪一帧开始拉、怎样松手。把搭档挪远，重放同一段，观察谁还能带动谁。也可以在手部接触轨上说“握住以后晚四帧发力”，按原速试演模型的建议，再决定采用哪一项。[工作台与整段实测](Tools/Verification/PartnerLoad/README.md)
+
 从发行页下载 Windows x64 压缩包，完整解压并启动 `DirectorStudio.exe`。在「从示例开始 → 剧情与表演」选「牵引与抵住」可以直接改两位演员的表演。在空工程里，给两位演员选角，再从「表演 → 双人同期动捕」选搭档和动作，两条身体轨、两人的走位会同时出现在时间线上。[下载 Windows 客户端](https://github.com/caihongqiu417/DirectorStudio/releases) · [独立客户端实拍的双人失足与反应，24 fps 原速](Tools/Verification/PairedMotion/同期失足-原速全身.mp4)
 
 时间线的「动态审片」可以从起势到收势看完整表演，按作品帧设入点、出点，原速循环或半速检查接触。动作库的「看原动捕」按素材自身的采样率播放源骨架，便于裁剪前先看步法和重心。打开「多图与剧本起场」还能把分镜、演员脚点、台词和镜头一并预排，逐镜修改后采用。[动态复拍与原速影片](Tools/Verification/CombatStage/动态复拍.md) · [分镜与剧本](Tools/Verification/SceneBoards) · [视觉模型实测](Tools/Verification/SceneBoardVision/实测.md)

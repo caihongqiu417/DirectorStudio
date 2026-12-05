@@ -1,6 +1,7 @@
 """同步呈现同一表演的两机位原片与复拍。保留导演工程的 82 帧、24 fps。"""
 import argparse
 import subprocess
+from pathlib import Path
 import cv2
 from PIL import Image,ImageDraw,ImageFont
 
@@ -12,9 +13,10 @@ def main():
     parser.add_argument('--before', default='原片')
     parser.add_argument('--after', default='复拍')
     parser.add_argument('--output', default='两机位原片与手部复拍-原速.mp4')
+    parser.add_argument('--recordings',type=Path,default=out)
     args=parser.parse_args()
     names=[name+'-'+angle for name in (args.before,args.after) for angle in ('原机位','反侧')]
-    takes=[cv2.VideoCapture(str(out/(n+'.mp4'))) for n in names]
+    takes=[cv2.VideoCapture(str(args.recordings/(n+'.mp4'))) for n in names]
     assert all(int(c.get(cv2.CAP_PROP_FRAME_COUNT))==82 and abs(c.get(cv2.CAP_PROP_FPS)-24)<.01 for c in takes)
     w,h=1600,972
     fm=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',20)
