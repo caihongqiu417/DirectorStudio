@@ -655,7 +655,7 @@ public sealed partial class StagePlayback : MonoBehaviour
                 foreach(var dest in shape.Value)dest.renderer.SetBlendShapeWeight(dest.shape,100*Mathf.Clamp01(value));
             }
         }
-        public void Dispose(){portrait.Dispose();if(graph.IsValid())graph.Destroy();foreach(var mask in runtimeMasks)if(mask!=null)UnityEngine.Object.Destroy(mask);if(externalRig!=null)UnityEngine.Object.Destroy(asset);if(root!=null){root.SetActive(false);UnityEngine.Object.Destroy(root);}}
+        public void Dispose(){combatSurface?.Dispose();portrait.Dispose();if(graph.IsValid())graph.Destroy();foreach(var mask in runtimeMasks)if(mask!=null)UnityEngine.Object.Destroy(mask);if(externalRig!=null)UnityEngine.Object.Destroy(asset);if(root!=null){root.SetActive(false);UnityEngine.Object.Destroy(root);}}
     }
 
     // 一条混合器的输入按照覆盖顺序叠加。倒拖时每条源动作都重新用绝对秒定位。

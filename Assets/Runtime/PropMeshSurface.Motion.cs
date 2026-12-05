@@ -10,7 +10,7 @@ internal sealed partial class PropMeshSurface
             a=before[i];b=before[j];c=before[k];
             va=after[i]-a;vb=after[j]-b;vc=after[k]-c;
         }
-        MovingTriangle(Vector3 a,Vector3 b,Vector3 c,Vector3 va,Vector3 vb,Vector3 vc){
+        internal MovingTriangle(Vector3 a,Vector3 b,Vector3 c,Vector3 va,Vector3 vb,Vector3 vc){
             this.a=a;this.b=b;this.c=c;this.va=va;this.vb=vb;this.vc=vc;
         }
         internal MovingTriangle Slice(float start,float end)=>new MovingTriangle(a+va*start,b+vb*start,c+vc*start,va*(end-start),vb*(end-start),vc*(end-start));
@@ -19,11 +19,102 @@ internal sealed partial class PropMeshSurface
             low=Vector3.Min(Vector3.Min(a,Vector3.Min(b,c)),Vector3.Min(p,Vector3.Min(q,r)));
             high=Vector3.Max(Vector3.Max(a,Vector3.Max(b,c)),Vector3.Max(p,Vector3.Max(q,r)));
         }
+        // 一个轴上，面的下界必须 <= 手的上界，手的下界也必须 <= 面的上界。
+        // 两帧各自的极值作线性插值包住了实际曲面。六个条件相交给出可能接触的时间区间。
+        internal bool ContactWindow(Vector3 startLow,Vector3 startHigh,Vector3 endLow,Vector3 endHigh,out float first,out float last){
+            first=0;last=1;
+            Vector3 low=Vector3.Min(a,Vector3.Min(b,c)),high=Vector3.Max(a,Vector3.Max(b,c));
+            var p=a+va;var q=b+vb;var r=c+vc;
+            Vector3 nextLow=Vector3.Min(p,Vector3.Min(q,r)),nextHigh=Vector3.Max(p,Vector3.Max(q,r));
+            return Clip(low.x-startHigh.x,nextLow.x-endHigh.x,ref first,ref last) &&
+                Clip(startLow.x-high.x,endLow.x-nextHigh.x,ref first,ref last) &&
+                Clip(low.y-startHigh.y,nextLow.y-endHigh.y,ref first,ref last) &&
+                Clip(startLow.y-high.y,endLow.y-nextHigh.y,ref first,ref last) &&
+                Clip(low.z-startHigh.z,nextLow.z-endHigh.z,ref first,ref last) &&
+                Clip(startLow.z-high.z,endLow.z-nextHigh.z,ref first,ref last);
+        }
+        static bool Clip(float start,float end,ref float first,ref float last){
+            // 宽筛比实际接触容差多留一份，防止极值插值舍入排除临界面。
+            start-=2*TouchTolerance;end-=2*TouchTolerance;
+            if(start>0){
+                if(end>0)return false;
+                first=Mathf.Max(first,start/(start-end));
+            }else if(end>0)last=Mathf.Min(last,start/(start-end));
+            return first<=last;
+        }
         internal float MaxSpeed(Vector3 axis)=>Mathf.Max(Vector3.Dot(va,axis),Mathf.Max(Vector3.Dot(vb,axis),Vector3.Dot(vc,axis)));
     }
     // 0.1 mm 是表面数值容差，世界单位为米，与技能半径无关。
     internal const float TouchTolerance=.0001f;
     static readonly Vector3 touchPad=Vector3.one*TouchTolerance;
+    struct MotionBox
+    {
+        internal Vector3 low,high;
+        internal MotionBox(Vector3 point){low=high=point;}
+        internal void Include(Vector3 p){
+            if(p.x<low.x)low.x=p.x;else if(p.x>high.x)high.x=p.x;
+            if(p.y<low.y)low.y=p.y;else if(p.y>high.y)high.y=p.y;
+            if(p.z<low.z)low.z=p.z;else if(p.z>high.z)high.z=p.z;
+        }
+        internal static MotionBox Union(MotionBox a,MotionBox b)=>new MotionBox {low=Vector3.Min(a.low,b.low),high=Vector3.Max(a.high,b.high)};
+        internal bool Overlaps(Vector3 l,Vector3 h)=>l.x<=high.x && h.x>=low.x && l.y<=high.y && h.y>=low.y && l.z<=high.z && h.z>=low.z;
+    }
+    struct MotionNode{internal MotionBox before,after,slice;internal int stamp;}
+    struct MotionFace{internal MovingTriangle triangle;internal MotionBox box;internal int stamp;}
+    MotionNode[] motionNodes;
+    MotionFace[] motionFaces;
+    int motionStamp;
+    float sliceStart,sliceEnd;
+
+    // 只在作品帧端点量各子树的范围。顶点在子区间内按直线插值，两端包围盒的插值包含同一时刻的所有顶点。
+    internal void MotionFrame(Vector3[] previous,Vector3[] current,int[] corners){
+        if(motionNodes==null){motionNodes=new MotionNode[nodes.Count];motionFaces=new MotionFace[triangles.Length];}
+        for(int k=nodes.Count-1;k>=0;k--){
+            ref var span=ref motionNodes[k];var node=nodes[k];
+            if(node.left!=0){
+                span.before=MotionBox.Union(motionNodes[node.left].before,motionNodes[node.right].before);
+                span.after=MotionBox.Union(motionNodes[node.left].after,motionNodes[node.right].after);
+            }else{
+                int first=corners[triangles[node.begin].first];
+                span.before=new MotionBox(previous[first]);span.after=new MotionBox(current[first]);
+                for(int i=node.begin;i<node.end;i++){
+                    int at=triangles[i].first;
+                    for(int j=0;j<3;j++){
+                        int v=corners[at+j];span.before.Include(previous[v]);span.after.Include(current[v]);
+                    }
+                }
+            }
+        }
+        var bounds=MotionBox.Union(motionNodes[0].before,motionNodes[0].after);
+        var root=nodes[0];root.low=bounds.low;root.high=bounds.high;nodes[0]=root;
+    }
+    internal void MotionInterval(float start,float end){motionStamp++;sliceStart=start;sliceEnd=end;}
+
+    bool SliceOverlaps(int id,Vector3 low,Vector3 high){
+        ref var node=ref motionNodes[id];
+        if(node.stamp!=motionStamp){
+            node.stamp=motionStamp;
+            Vector3 lo=node.before.low,hi=node.before.high;
+            var dl=node.after.low-lo;var dh=node.after.high-hi;
+            // 子区间只量被目标访问到的节点。宽一层表面容差以涵盖不同插值顺序造成的浮点舍入。
+            node.slice.low=lo+Vector3.Min(sliceStart*dl,sliceEnd*dl)-touchPad;
+            node.slice.high=hi+Vector3.Max(sliceStart*dh,sliceEnd*dh)+touchPad;
+        }
+        return node.slice.Overlaps(low,high);
+    }
+    ref MotionFace SliceFace(int face,int[] corners,Vector3[] previous,Vector3[] current){
+        ref var mesh=ref motionFaces[face];if(mesh.stamp==motionStamp)return ref mesh;
+        mesh.stamp=motionStamp;int i=triangles[face].first;
+        int a=corners[i],b=corners[i+1],c=corners[i+2];
+        if(sliceStart==0 && sliceEnd==1)mesh.triangle=new MovingTriangle(a,b,c,previous,current);
+        else{
+            var p=Vector3.LerpUnclamped(previous[a],current[a],sliceStart);var q=Vector3.LerpUnclamped(previous[b],current[b],sliceStart);
+            var r=Vector3.LerpUnclamped(previous[c],current[c],sliceStart);
+            mesh.triangle=new MovingTriangle(p,q,r,Vector3.LerpUnclamped(previous[a],current[a],sliceEnd)-p,
+                Vector3.LerpUnclamped(previous[b],current[b],sliceEnd)-q,Vector3.LerpUnclamped(previous[c],current[c],sliceEnd)-r);
+        }
+        mesh.triangle.Bounds(out mesh.box.low,out mesh.box.high);return ref mesh;
+    }
 
     internal bool QueryBounds(Vector3 low,Vector3 high)=>nodes.Count>0 &&
         low.x<=nodes[0].high.x+TouchTolerance && high.x>=nodes[0].low.x-TouchTolerance &&
@@ -38,12 +129,18 @@ internal sealed partial class PropMeshSurface
         float best=first;Vector3 point=contact,n=normal;
         void Visit(int id){
             var node=nodes[id];
-            if(low.x>node.high.x||high.x<node.low.x||low.y>node.high.y||high.y<node.low.y||low.z>node.high.z||high.z<node.low.z)return;
+            if(motionNodes!=null){if(!SliceOverlaps(id,low,high))return;}
+            else if(low.x>node.high.x||high.x<node.low.x||low.y>node.high.y||high.y<node.low.y||low.z>node.high.z||high.z<node.low.z)return;
             if(node.left!=0){Visit(node.left);if(best>0)Visit(node.right);return;}
             for(int j=node.begin;j<node.end;j++){
-                ref var f=ref triangles[j];if(!f.Overlaps(low,high))continue;
-                int i=f.first;
-                var hand=new MovingTriangle(corners[i],corners[i+1],corners[i+2],old,current);
+                MovingTriangle hand;
+                if(motionNodes!=null){
+                    ref var f=ref SliceFace(j,corners,old,current);if(!f.box.Overlaps(low,high))continue;
+                    hand=f.triangle;
+                }else{
+                    ref var f=ref triangles[j];if(!f.Overlaps(low,high))continue;
+                    int i=f.first;hand=new MovingTriangle(corners[i],corners[i+1],corners[i+2],old,current);
+                }
                 if(FirstTouch(hand,target,best,out float t,out var pt,out var direction)){
                     best=t;point=pt;n=direction;if(best==0)return;
                 }

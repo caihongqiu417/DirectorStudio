@@ -12,27 +12,30 @@ internal sealed class CombatActorSurface : IDisposable
         internal Mesh mesh;
         internal int[] vertices;
         internal int offset,start,end;
-        internal Vector3 low,high;
+        internal Vector3 low,high,lastLow,lastHigh;
     }
     readonly List<Part> parts=new List<Part>();
+    readonly Mesh[] visibleMeshes;
     readonly int[] corners;
     readonly bool[] guards;
+    struct Candidate{internal PropMeshSurface.MovingTriangle triangle;internal float first,last;internal bool guard;}
+    readonly List<Candidate> nearby=new List<Candidate>();
     readonly Mesh baked=new Mesh();
     readonly List<Vector3> positions=new List<Vector3>();
     Vector3[] before,after;
-    Vector3[] sliceStart,sliceEnd;
+    Vector3[] firstHandPose;
     PropMeshSurface tree;
+    Vector3 handLow,handHigh,firstLow,firstHigh,lastLow,lastHigh;
     bool sampled;
     int marker=-1;
 
     internal CombatActorSurface(Renderer[] visible,Transform joint,bool handOnly)
     {
+        visibleMeshes=Array.ConvertAll(visible,VisibleMesh);
         int count=0;var triangles=new List<int>();var guarding=new List<bool>();
-        foreach(var renderer in visible){
-            if(!renderer.enabled || !renderer.gameObject.activeInHierarchy)continue;
+        for(int draw=0;draw<visible.Length;draw++){
+            var renderer=visible[draw];var mesh=visibleMeshes[draw];if(!mesh)continue;
             var skin=renderer as SkinnedMeshRenderer;
-            var mesh=skin?skin.sharedMesh:renderer.GetComponent<MeshFilter>()?.sharedMesh;
-            if(!mesh || !mesh.isReadable)continue;
             bool InLimb(Transform bone)=>joint && bone && (bone==joint || bone.IsChildOf(joint));
             bool rigid=InLimb(renderer.transform);
             var bones=skin?skin.bones:Array.Empty<Transform>();
@@ -66,6 +69,17 @@ internal sealed class CombatActorSurface : IDisposable
         }
         corners=triangles.ToArray();guards=guarding.ToArray();before=new Vector3[count];after=new Vector3[count];
     }
+    static Mesh VisibleMesh(Renderer renderer){
+        if(!renderer.enabled || !renderer.gameObject.activeInHierarchy)return null;
+        var mesh=renderer is SkinnedMeshRenderer skin?skin.sharedMesh:renderer.GetComponent<MeshFilter>()?.sharedMesh;
+        return mesh && mesh.isReadable?mesh:null;
+    }
+    internal bool Matches(Renderer[] visible){
+        if(visible.Length!=visibleMeshes.Length)return false;
+        for(int i=0;i<visible.Length;i++)if(VisibleMesh(visible[i])!=visibleMeshes[i])return false;
+        return true;
+    }
+    internal void Begin(){sampled=false;marker=-1;}
 
     internal void Sample(bool buildTree)
     {
@@ -76,18 +90,28 @@ internal sealed class CombatActorSurface : IDisposable
             mesh.GetVertices(positions);
             var matrix=part.renderer.localToWorldMatrix;
             int first=part.offset;
-            for(int i=0;i<part.vertices.Length;i++)after[first+i]=matrix.MultiplyPoint3x4(positions[part.vertices[i]]);
-            if(!sampled)Array.Copy(after,first,before,first,part.vertices.Length);
-            var low=before[first];var high=low;
-            for(int i=first;i<first+part.vertices.Length;i++){
-                low=Vector3.Min(low,Vector3.Min(before[i],after[i]));
-                high=Vector3.Max(high,Vector3.Max(before[i],after[i]));
+            var low=matrix.MultiplyPoint3x4(positions[part.vertices[0]]);var high=low;
+            for(int i=0;i<part.vertices.Length;i++){
+                var p=matrix.MultiplyPoint3x4(positions[part.vertices[i]]);after[first+i]=p;
+                if(p.x<low.x)low.x=p.x;else if(p.x>high.x)high.x=p.x;
+                if(p.y<low.y)low.y=p.y;else if(p.y>high.y)high.y=p.y;
+                if(p.z<low.z)low.z=p.z;else if(p.z>high.z)high.z=p.z;
             }
-            part.low=low;part.high=high;
+            if(!sampled)Array.Copy(after,first,before,first,part.vertices.Length);
+            part.low=sampled?Vector3.Min(part.lastLow,low):low;part.high=sampled?Vector3.Max(part.lastHigh,high):high;
+            part.lastLow=low;part.lastHigh=high;
         }
         if(buildTree && corners.Length!=0){
-            if(tree==null)tree=new PropMeshSurface(after,corners);
-            else tree.Refit(after,corners,before);
+            firstLow=lastLow;firstHigh=lastHigh;lastLow=parts[0].lastLow;lastHigh=parts[0].lastHigh;
+            for(int i=1;i<parts.Count;i++){lastLow=Vector3.Min(lastLow,parts[i].lastLow);lastHigh=Vector3.Max(lastHigh,parts[i].lastHigh);}
+            if(!sampled){firstLow=lastLow;firstHigh=lastHigh;}
+            handLow=Vector3.Min(firstLow,lastLow);handHigh=Vector3.Max(firstHigh,lastHigh);
+            // 起始手形决定建树次序；几张面在窗首同时相碰时，换动作后也要返回和第一次打开一致的接触点。
+            if(!sampled){
+                bool same=firstHandPose!=null;
+                if(same)for(int i=0;i<after.Length;i++)if(!after[i].Equals(firstHandPose[i])){same=false;break;}
+                if(!same){firstHandPose=(Vector3[])after.Clone();tree=null;}
+            }
         }
         sampled=true;
     }
@@ -105,46 +129,45 @@ internal sealed class CombatActorSurface : IDisposable
 
     internal bool Touch(CombatActorSurface target,bool canBlock,out float time,out bool blocked,out Vector3 point,out Vector3 normal)
     {
-        time=2;blocked=false;point=normal=Vector3.zero;var nearby=new List<int>();
-        if(tree==null)return false;
+        time=2;blocked=false;point=normal=Vector3.zero;nearby.Clear();
+        if(corners.Length==0)return false;
+        bool Near(Vector3 low,Vector3 high)=>low.x<=handHigh.x+PropMeshSurface.TouchTolerance && high.x>=handLow.x-PropMeshSurface.TouchTolerance &&
+            low.y<=handHigh.y+PropMeshSurface.TouchTolerance && high.y>=handLow.y-PropMeshSurface.TouchTolerance &&
+            low.z<=handHigh.z+PropMeshSurface.TouchTolerance && high.z>=handLow.z-PropMeshSurface.TouchTolerance;
         float travel=0;
         foreach(var part in target.parts){
-            if(!tree.QueryBounds(part.low,part.high))continue;
+            if(!Near(part.low,part.high))continue;
             for(int i=part.start;i<part.end;i+=3){
                 var other=target.corners;
                 var triangle=new PropMeshSurface.MovingTriangle(other[i],other[i+1],other[i+2],target.before,target.after);
                 triangle.Bounds(out var low,out var high);
-                if(!tree.QueryBounds(low,high))continue;
-                nearby.Add(i);travel=Mathf.Max(travel,Mathf.Max(triangle.va.sqrMagnitude,Mathf.Max(triangle.vb.sqrMagnitude,triangle.vc.sqrMagnitude)));
+                if(!Near(low,high))continue;
+                // 保留整帧宽筛的最大速度，以便同一对三角形仍按原来的步长进入精查。
+                travel=Mathf.Max(travel,Mathf.Max(triangle.va.sqrMagnitude,Mathf.Max(triangle.vb.sqrMagnitude,triangle.vc.sqrMagnitude)));
+                if(triangle.ContactWindow(firstLow,firstHigh,lastLow,lastHigh,out float first,out float last))
+                    nearby.Add(new Candidate{triangle=triangle,first=first,last=last,guard=canBlock && target.guards[i/3]});
             }
         }
         if(nearby.Count==0)return false;
+        if(tree==null)tree=new PropMeshSurface(firstHandPose,corners,true);
+        tree.MotionFrame(before,after,corners);
         float handMotion=0;
         for(int i=0;i<after.Length;i++)handMotion=Mathf.Max(handMotion,(after[i]-before[i]).sqrMagnitude);
         // 将快速掠过的一帧分成约一厘米的区间以收紧包围盒。每一区间内仍做连续表面判定。
         int steps=Mathf.Clamp(Mathf.CeilToInt((Mathf.Sqrt(travel)+Mathf.Sqrt(handMotion))/.01f),1,32);
-        var p0=before;var p1=after;
-        if(steps>1){
-            if(sliceStart==null){sliceStart=new Vector3[after.Length];sliceEnd=new Vector3[after.Length];}
-            p0=sliceStart;p1=sliceEnd;Array.Copy(before,p0,before.Length);
-        }
         for(int step=0;step<steps;step++){
             float start=(float)step/steps,end=(float)(step+1)/steps;
-            if(steps>1){
-                for(int i=0;i<p1.Length;i++)p1[i]=Vector3.LerpUnclamped(before[i],after[i],end);
-                tree.Refit(p1,corners,p0);
-            }
-            foreach(int i in nearby){
-                bool guard=canBlock && target.guards[i/3];if(time==0 && !guard)continue;
+            tree.MotionInterval(start,end);
+            foreach(var face in nearby){
+                if(end<face.first || start>face.last)continue;
+                bool guard=face.guard;if(time==0 && !guard)continue;
                 // 同时碰到前臂和衣袖时，优先承认导演指定的格挡部位。
                 float limit=guard && !blocked?time+.000001f:time,found=limit;
-                var other=target.corners;
-                var triangle=new PropMeshSurface.MovingTriangle(other[i],other[i+1],other[i+2],target.before,target.after).Slice(start,end);
-                tree.SweepTriangle(triangle,corners,p0,p1,ref found,ref point,ref normal);
+                var triangle=face.triangle.Slice(start,end);
+                tree.SweepTriangle(triangle,corners,before,after,ref found,ref point,ref normal);
                 if(found<limit){time=found;blocked=guard;if(time==0 && blocked)break;}
             }
             if(time<=1){time=(step+time)/steps;return true;}
-            var swap=p0;p0=p1;p1=swap;
         }
         return false;
     }

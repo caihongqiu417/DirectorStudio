@@ -119,13 +119,26 @@ internal sealed partial class PropMeshSurface
     }
 
     PropMeshSurface(Mesh mesh):this(mesh.vertices,mesh.triangles){bounds=mesh.bounds;}
-    internal PropMeshSurface(Vector3[] vertices,int[] indices)
+    internal PropMeshSurface(Vector3[] vertices,int[] indices,bool movingHand=false)
     {
         triangles=new Face[indices.Length/3];
         for(int i=0;i<triangles.Length;i++){
             int at=i*3;triangles[i]=new Face(vertices[indices[at]],vertices[indices[at+1]],vertices[indices[at+2]],at);
         }
-        if(triangles.Length>0){Split(0,triangles.Length);bounds.SetMinMax(nodes[0].low,nodes[0].high);}
+        if(triangles.Length==0)return;
+        if(movingHand){
+            // 动画手会反复重新取姿势。按与 Split 相同的轴和比较次序排列面编号，避免每次比较都复制整张面。
+            var order=new int[triangles.Length];var centers=new Vector3[order.Length];
+            for(int i=0;i<order.Length;i++){order[i]=i;centers[i]=triangles[i].low+triangles[i].high;}
+            var axes=new[]{
+                Comparer<int>.Create((a,b)=>centers[a].x.CompareTo(centers[b].x)),
+                Comparer<int>.Create((a,b)=>centers[a].y.CompareTo(centers[b].y)),
+                Comparer<int>.Create((a,b)=>centers[a].z.CompareTo(centers[b].z))};
+            Split(0,order.Length,order,axes);
+            var arranged=new Face[order.Length];for(int i=0;i<order.Length;i++)arranged[i]=triangles[order[i]];
+            triangles=arranged;
+        }else Split(0,triangles.Length);
+        bounds.SetMinMax(nodes[0].low,nodes[0].high);
     }
     // 对手的手指每帧改变姿势。保留原来的三角形分组，只更新世界坐标和树节点的包围盒。
     internal void Refit(Vector3[] vertices,int[] indices,Vector3[] previous=null)
@@ -148,16 +161,21 @@ internal sealed partial class PropMeshSurface
         }
         if(nodes.Count>0)bounds.SetMinMax(nodes[0].low,nodes[0].high);
     }
-    int Split(int begin,int end)
+    int Split(int begin,int end,int[] order=null,Comparer<int>[] axes=null)
     {
-        var node=new Node{low=triangles[begin].low,high=triangles[begin].high,begin=begin,end=end};
-        for(int i=begin+1;i<end;i++){node.low=Vector3.Min(node.low,triangles[i].low);node.high=Vector3.Max(node.high,triangles[i].high);}
+        ref var first=ref triangles[order==null?begin:order[begin]];
+        var node=new Node{low=first.low,high=first.high,begin=begin,end=end};
+        for(int i=begin+1;i<end;i++){
+            ref var face=ref triangles[order==null?i:order[i]];
+            node.low=Vector3.Min(node.low,face.low);node.high=Vector3.Max(node.high,face.high);
+        }
         int id=nodes.Count;nodes.Add(node);
         if(end-begin>8){
             var size=node.high-node.low;
             int axis=size.x>size.y?(size.x>size.z?0:2):(size.y>size.z?1:2);
-            System.Array.Sort(triangles,begin,end-begin,Comparers[axis]);
-            int mid=(begin+end)/2;node.left=Split(begin,mid);node.right=Split(mid,end);nodes[id]=node;
+            if(order==null)System.Array.Sort(triangles,begin,end-begin,Comparers[axis]);
+            else System.Array.Sort(order,begin,end-begin,axes[axis]);
+            int mid=(begin+end)/2;node.left=Split(begin,mid,order,axes);node.right=Split(mid,end,order,axes);nodes[id]=node;
         }
         return id;
     }

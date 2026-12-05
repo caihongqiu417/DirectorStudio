@@ -34,6 +34,17 @@ public sealed partial class StagePlayback
             }
             return 1-uncovered;
         }
+
+        internal CombatActorSurface combatSurface;
+        Transform combatLimb;bool combatHand;
+        // 每位演员只保留上一种接触用的网格索引。切换攻守、换装、换骨后重新取当前可见面。
+        internal CombatActorSurface BeginCombatSurface(Transform limb,bool handOnly){
+            if(combatSurface==null || combatLimb!=limb || combatHand!=handOnly || !combatSurface.Matches(visible)){
+                combatSurface?.Dispose();combatSurface=new CombatActorSurface(visible,limb,handOnly);
+                combatLimb=limb;combatHand=handOnly;
+            }
+            combatSurface.Begin();return combatSurface;
+        }
     }
     DirectorProject combatProject;
     readonly Dictionary<CombatCue,CombatPath> combatPaths=new Dictionary<CombatCue,CombatPath>();
@@ -246,9 +257,9 @@ public sealed partial class StagePlayback
         if(hand==null || !c.HandContact && body==null)return null;
         var guard=defender.poseRig.Bone(c.guardJoint);
         bool physical=c.HandContact;
-        using var striking=physical?new CombatActorSurface(attacker.visible,hand,true):null;
+        var striking=physical?attacker.BeginCombatSurface(hand,true):null;
         var guarding=physical && c.block?defender.poseRig.Bone(Left(c.guardJoint)?"LeftForearm":"RightForearm")??guard:null;
-        using var receiving=physical?new CombatActorSurface(defender.visible,guarding,false):null;
+        var receiving=physical?defender.BeginCombatSurface(guarding,false):null;
         void Sample(CastActor role,ActorView view,int f){
             SampleBody(project,role,view,f);
             ApplyCombatPose(project,role,view,f,true);
