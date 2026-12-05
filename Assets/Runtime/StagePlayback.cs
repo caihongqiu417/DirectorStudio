@@ -237,10 +237,13 @@ public sealed partial class StagePlayback : MonoBehaviour
     {
         SetCombatActions(project,actor,view,frame);
         Route(actor,frame,out var pos,out float yaw);
+        var combatShift=Quaternion.Euler(0,yaw,0)*view.combatTravel;
+        pos+=combatShift;
         var ground=new StageWalkGround(project.StageAt(frame),groundSet,frame);
         float support=ground.RootHeight(actor,project.fps,pos,view.terrainFeet.FootSupportRadius,out bool onModule);pos.y+=support;
         view.root.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));
         Route(actor,frame+1,out var next,out _);
+        next+=combatShift;
         // 平台升降时，演员仍按路点的水平速度选择待机或走跑。
         if(actor.terrainFollow)next.y=pos.y;
         view.Sample(actor,frame,project.fps,Vector3.Distance(pos,next)*project.fps);

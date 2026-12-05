@@ -1,0 +1,81 @@
+{
+  "fps": 24,
+  "frames": 40,
+  "comparison": {
+    "before": {
+      "near": "Block",
+      "nearImpact": 17,
+      "moved": "Miss",
+      "movedReactionWeight": 0.0,
+      "preparationFrames": [
+        4,
+        14
+      ],
+      "targetJointPeakDegreesVsRest": {
+        "Pelvis": 0.0,
+        "Chest": 0.0,
+        "RightThigh": 0.0,
+        "LeftThigh": 0.0,
+        "LeftFoot": 0.0,
+        "RightFoot": 0.0,
+        "LeftHand": 0.0,
+        "RightHand": 0.0
+      },
+      "pelvisHeadingDeviationDegrees": 0.0,
+      "nearChestPeakDegrees": 0.0,
+      "rightAnkleTravelCm": 22.26842561709857,
+      "feetWindow": [
+        10,
+        28
+      ],
+      "directorRouteAdditionalHipTravelCm": 0.0,
+      "guardHandElevationVsHipsCm": [
+        10.67,
+        46.52,
+        46.68
+      ],
+      "contactOnlyMissPeakDegrees": 2.4148365394514667e-06,
+      "maximumReverseMm": 0.0
+    },
+    "after": {
+      "near": "Block",
+      "nearImpact": 18,
+      "moved": "Miss",
+      "movedReactionWeight": 0.0,
+      "preparationFrames": [
+        4,
+        14
+      ],
+      "targetJointPeakDegreesVsRest": {
+        "Pelvis": 45.41,
+        "Chest": 12.9,
+        "RightThigh": 43.37,
+        "LeftThigh": 50.73,
+        "LeftFoot": 34.25,
+        "RightFoot": 26.56,
+        "LeftHand": 1.78,
+        "RightHand": 9.85
+      },
+      "pelvisHeadingDeviationDegrees": 17.060479921124983,
+      "nearChestPeakDegrees": 28.316201560131514,
+      "rightAnkleTravelCm": 1.117359341439794,
+      "feetWindow": [
+        10,
+        28
+      ],
+      "directorRouteAdditionalHipTravelCm": 0.0,
+      "guardHandElevationVsHipsCm": [
+        10.67,
+        45.58,
+        46.69
+      ],
+      "contactOnlyMissPeakDegrees": 2.4148365394514667e-06,
+      "maximumReverseMm": 0.0
+    }
+  },
+  "sourceRightAnkleTravelCm": 0.6110961855328321,
+  "sourceSamples": [
+    80,
+    173
+  ]
+}

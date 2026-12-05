@@ -2,9 +2,11 @@
 
 导演片场是一个独立 Windows x64 剧情编辑器。玩家在同一个客户端摆演员和道具、排时间线、录入表情和对白、试机位与画风，输出视频、静帧或能继续修改的作品包。
 
+从空片场选 Einar 和旅行装 Sintel，在「双人战斗 · 技能」排一次近身交锋。给搭档选择主动防守，可以在原速下看到他屈膝、挪动骨盆、抬起双手。移动搭档再重放，检查现场是否还能接触。单独排迈步动捕时，动作库的「走位 · 随动捕迈步」会同时写入身体动作和路点。[格挡原速对照与编辑方法](Tools/Verification/CombatStage/防守准备.md) · [两名演员的脚步实测](Tools/Verification/MotionTravel/README.md)
+
 在「从示例开始 → 剧情与表演 → 双人牵引 · 握紧与松手」里，选两人何时握住、哪一帧开始拉、怎样松手。把搭档挪远，重放同一段，观察谁还能带动谁。也可以在手部接触轨上说“握住以后晚四帧发力”，按原速试演模型的建议，再决定采用哪一项。[工作台与整段实测](Tools/Verification/PartnerLoad/README.md)
 
-从发行页下载 Windows x64 压缩包，完整解压并启动 `DirectorStudio.exe`。在「从示例开始 → 剧情与表演」选「牵引与抵住」可以直接改两位演员的表演。在空工程里，给两位演员选角，再从「表演 → 双人同期动捕」选搭档和动作，两条身体轨、两人的走位会同时出现在时间线上。[下载 Windows 客户端](https://github.com/caihongqiu417/DirectorStudio/releases) · [独立客户端实拍的双人失足与反应，24 fps 原速](Tools/Verification/PairedMotion/同期失足-原速全身.mp4)
+从发行页下载 Windows x64 压缩包，完整解压并启动 `DirectorStudio.exe`。在空片场点「从示例开始 → 剧情与表演 → 牵引与抵住 · 双人同期动捕」，播放 Einar 和 Sintel 的整段牵引表演。全片 82 帧，24 fps，两人的动作和走位都能单独改。想自己排一段，就在空工程里给两位演员选角，再从「表演 → 双人同期动捕」选搭档和动作。[下载 Windows 客户端](https://github.com/caihongqiu417/DirectorStudio/releases) · [双人牵引的源骨架与片场原速对照](Tools/Verification/PairedMotion/同期源双人和片场-原速.mp4)
 
 时间线的「动态审片」可以从起势到收势看完整表演，按作品帧设入点、出点，原速循环或半速检查接触。动作库的「看原动捕」按素材自身的采样率播放源骨架，便于裁剪前先看步法和重心。打开「多图与剧本起场」还能把分镜、演员脚点、台词和镜头一并预排，逐镜修改后采用。[动态复拍与原速影片](Tools/Verification/CombatStage/动态复拍.md) · [分镜与剧本](Tools/Verification/SceneBoards) · [视觉模型实测](Tools/Verification/SceneBoardVision/实测.md)
 

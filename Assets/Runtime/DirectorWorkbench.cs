@@ -268,7 +268,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         Fill(new Rect(m_Center.x,m_Film.y,m_Film.x-m_Center.x,m_Film.height),Color.black);
         Fill(new Rect(m_Film.xMax,m_Film.y,m_Center.xMax-m_Film.xMax,m_Film.height),Color.black);
         string msg=m_Place==Place.None?(Time.unscaledTime<m_HintUntil?m_Hint:m_App.Status):"在画面中的地面点击放置　·　Esc 取消";
-        if(m_Place==Place.Socket)msg=(m_MissedProp?"未点中，请重新点选表面 · ":"请点选当前道具的表面 · ")+m_PlacingSocket.id+"　·　Esc 取消";
+        if(m_Place==Place.Socket)msg=(m_MissedProp?"未点中，请重新点选表面 · ":"请点选当前道具的表面 · ")+m_PlacingSurface+"　·　Esc 取消";
         if(m_Place==Place.Handoff)msg="点画面定交接位置 · 保持标记到摄影机的深度 · Esc 取消";
         if(m_Place==Place.WholeRoute)msg="点地面水平移动此帧的演员，保留整条走位的高度　·　Esc 取消";
         if(string.IsNullOrEmpty(msg))msg=P.actors.Count==0?"从左侧添加演员，在下方时间线安排第一镜。":"拖动时间尺回看当前场次。";

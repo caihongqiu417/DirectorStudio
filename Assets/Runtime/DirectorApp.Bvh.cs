@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -95,22 +96,60 @@ public sealed partial class DirectorApp
         task.ContinueWith(t=>{var error=t.Exception;},TaskScheduler.Default);
         Status="已取消导入动作";
     }
-    internal ActionCue AddBvhRange(string actorId,string key,int frame,int first,int last)
+    internal ActionCue AddBvhRange(string actorId,string key,int frame,int first,int last,bool travel=false)
     {
         if(Exporting||Tracing)return null;
         var actor=Project.actors.Find(a=>a.id==actorId);var item=MotionBvhMedia.Settings(Project,key);
         if(actor==null||item==null){Status="请先选择演员和动作素材。";return null;}
         if(!Stage.CanUseBvh(actorId,key,out var why)){Status=why;return null;}
-        var clip=MotionBvhMedia.Get(key);
+        return PlaceMotionRange(actor,item,frame,first,last,0,travel);
+    }
+
+    internal ActionCue PlaceMotionRange(CastActor actor,ProjectMotion item,int frame,int first,int last,int blend,bool travel)
+    {
+        var clip=MotionBvhMedia.Get(item.asset);
         if(first<0||last<first||last>=clip.FrameCount){Status="动作的起止采样帧无效。";return null;}
         // BVH 的末帧是一次有效采样，时间线上保留能到达末采样的那一帧。
         long length=1+(long)Math.Ceiling(Math.Max(0,(last-first)*(double)clip.FrameTime*Project.fps-.0001));
         if(frame<0||frame+length>86400){Status="片段超出工程可编辑的 86400 帧，请缩短所选范围。";return null;}
-        var cue=new ActionCue{clip=key,start=frame,length=(int)length,sourceSeconds=first*clip.FrameTime,
-            trimSourceEnd=true,sourceEndSeconds=last*clip.FrameTime,blend=0};
-        Edit("添加外部动作 "+item.name,()=>{
+        var cue=new ActionCue{clip=item.asset,start=frame,length=(int)length,sourceSeconds=first*clip.FrameTime,
+            trimSourceEnd=true,sourceEndSeconds=last*clip.FrameTime,blend=Math.Min(blend,(int)length-1)};
+        var binding=Stage.BindRehearsal(actor,item);
+        if(!binding.available){Status=binding.summary;return null;}
+        // 起点之后已经排过走位时继续用导演的轨道。这个入口用于追加一个动作。
+        List<MoveKey> route=null;
+        if(travel && binding.HasWalkingLegs && !actor.path.Exists(k=>k.frame>frame))
+            route=MotionRoute(actor,cue,binding);
+        Edit("排入 "+item.name,()=>{
+            if(MotionBvhMedia.Settings(Project,item.asset)==null)Project.importedMotions.Add(item);
             actor.actions.Add(cue);Project.duration=Math.Max(Project.duration,frame+cue.length);
+            if(route!=null)WriteMotionRoute(actor,cue,route);
         });
+        if(travel && !binding.HasWalkingLegs)Status="已排入身体动作。要提取走位，请在动作库对应髋部、双侧大腿和脚踝。";
         return cue;
+    }
+
+    List<MoveKey> MotionRoute(CastActor actor,ActionCue cue,ActorMotionRetarget.Binding binding)
+    {
+        var travel=binding.CaptureTravel(cue,Project.fps,out cue.sourceYawDegrees);
+        StagePlayback.Route(actor,cue.start,out var start,out float yaw);
+        return PairedPerformance.Route(travel,start,yaw,cue.start);
+    }
+
+    static void WriteMotionRoute(CastActor actor,ActionCue cue,List<MoveKey> route)
+    {
+        // 已有起点可能用缓入曲线与上一段衔接，保留这一枚原键。
+        if(actor.path.Exists(k=>k.frame==cue.start))route.RemoveAt(0);
+        actor.path.RemoveAll(k=>k.frame>cue.start && k.frame<cue.start+cue.length);
+        actor.path.AddRange(route);
+        actor.path.Sort((a,b)=>a.frame.CompareTo(b.frame));
+    }
+
+    internal void RebuildMotionRoute(CastActor actor,ActionCue cue)
+    {
+        if(!Stage.CanUseBvh(actor.id,cue.clip,out var why)){Status=why;return;}
+        var binding=Stage.BindRehearsal(actor,MotionBvhMedia.Settings(Project,cue.clip));
+        if(!binding.HasWalkingLegs){Status="请先在动捕库对应髋部和双腿。";return;}
+        Edit("用所选动作重排这段走位",()=>WriteMotionRoute(actor,cue,MotionRoute(actor,cue,binding)));
     }
 }

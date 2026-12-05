@@ -60,11 +60,11 @@ public sealed partial class StagePlayback
     }
 
     static void PerformTimedTake(List<ActionCue> clips,CombatTakeTiming take,string clip,int begin,int end,
-        int displayedEnd,int sourceFrame,int fps,float duration,float weight,bool splitUpper)
+        int displayedEnd,int sourceFrame,int fps,float duration,float weight,bool splitUpper,float sourceYaw=0)
     {
         void Add(ActionRegion region,bool delayed){
             clips.Add(new ActionCue{clip=clip,start=begin,length=displayedEnd-begin+1,blend=0,layerWeight=weight,
-                region=region,speed=0,sourceSeconds=CombatPerformance.SourceTime(take,sourceFrame-begin,end-begin,fps,duration,delayed)});
+                region=region,speed=0,sourceYawDegrees=sourceYaw,sourceSeconds=CombatPerformance.SourceTime(take,sourceFrame-begin,end-begin,fps,duration,delayed)});
         }
         if(take.upperBodyOnly){Add(ActionRegion.UpperBody,take.shoulderDelay>0);return;}
         if(!splitUpper){Add(ActionRegion.FullBody,false);return;}
@@ -87,6 +87,9 @@ public sealed partial class DirectorWorkbench
         if(B(Part(row,1,2),"接招",combatTimingReaction)){combatTimingReaction=true;m_TimingPoint=-1;m_Drafts.Clear();}
         bool reaction=combatTimingReaction;
         var take=reaction?cue.reactionTiming:cue.attackTiming;
+        if(reaction && !string.IsNullOrEmpty(cue.reactionClip) &&
+           B(c.Row(28),cue.defenseFromStart?"主动防守 · 从起势帧开始":"接触反应 · 从实际接触开始",cue.defenseFromStart))
+            Commit("更改接招的起演时刻",()=>cue.defenseFromStart=!cue.defenseFromStart);
         bool on=take!=null && take.enabled;
         if(B(c.Row(28),on?"曲线打点 · 已开启":"原动作时机 · 启用打点",on)){
             Commit("切换表演打点",()=>{
@@ -100,7 +103,7 @@ public sealed partial class DirectorWorkbench
         }
         if(!on)return;
         int begin=cue.start;
-        if(reaction){
+        if(reaction && !cue.defenseFromStart){
             bool resolved=m_App.Stage.TryGetCombat(cue.id,out var hit) && (hit.kind=="Hit" || hit.kind=="Block");
             begin=resolved?hit.impact:cue.impact;
             Small(c,resolved?"接招从第 "+begin+" 帧接触时开始":"接招在实际命中或格挡时起演");

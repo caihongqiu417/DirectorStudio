@@ -12,6 +12,7 @@ public sealed partial class StagePlayback
     sealed partial class ActorView
     {
         internal readonly List<ActionCue> combatActions=new List<ActionCue>();
+        internal Vector3 combatTravel;
     }
     DirectorProject combatProject;
     readonly Dictionary<CombatCue,CombatPath> combatPaths=new Dictionary<CombatCue,CombatPath>();
@@ -42,7 +43,7 @@ public sealed partial class StagePlayback
     }
     void SetCombatActions(DirectorProject project,CastActor actor,ActorView view,int frame)
     {
-        var clips=view.combatActions;clips.Clear();
+        var clips=view.combatActions;clips.Clear();view.combatTravel=Vector3.zero;
         if(project.combatCues==null)return;
         // 四分之一秒的交接窗按作品帧率取样；短片段各保留至少半段原动作。
         int blendFrames=Mathf.Max(1,Mathf.RoundToInt(project.fps*.25f));
@@ -50,15 +51,28 @@ public sealed partial class StagePlayback
             if(frame<cue.start || frame>cue.recover+blendFrames)continue;
             string clip="";int begin=cue.start;
             if(cue.attacker==actor.id)clip=cue.sourceClip;
-            else if(cue.defender==actor.id && combatPaths.TryGetValue(cue,out var path) &&
-                    (path.result.kind=="Hit" || path.result.kind=="Block")){
-                begin=path.result.impact;clip=cue.reactionClip;
+            else if(cue.defender==actor.id){
+                // 防守先按时表演，同一姿势也供碰撞检测采样。接触后的反应要等实际命中。
+                if(!cue.defenseFromStart){
+                    if(!combatPaths.TryGetValue(cue,out var path) ||
+                       (path.result.kind!="Hit" && path.result.kind!="Block"))continue;
+                    begin=path.result.impact;
+                }
+                clip=cue.reactionClip;
             }
             if(string.IsNullOrEmpty(clip) || frame<begin)continue;
             float duration=CombatClipDuration(view,clip);
             if(duration<=0)continue;
             var timing=actor.id==cue.attacker?cue.attackTiming:cue.reactionTiming;
             bool timed=timing!=null && timing.enabled;
+            float sourceYaw=0;
+            ActorMotionRetarget.Binding defense=null;
+            float sourceIn=timed?Mathf.Clamp(timing.sourceIn,0,duration):0;
+            if(actor.id==cue.defender && cue.defenseFromStart && MotionBvhMedia.IsReference(clip)){
+                // 录制棚与片场朝向不同。用裁剪起点对准导演的站位，保留之后的转身。
+                var binding=view.retarget.Find(clip);
+                if(binding.HasWalkingLegs){defense=binding;sourceYaw=defense.EntryHeading(sourceIn);}
+            }
             int end=cue.recover;
             if(!timed && MotionBvhMedia.IsReference(clip))
                 end=Math.Min(end,begin+Mathf.Max(1,Mathf.RoundToInt(duration*project.fps))-1);
@@ -72,14 +86,30 @@ public sealed partial class StagePlayback
             float exit=1-Mathf.SmoothStep(0,1,Mathf.Clamp01((frame-exitStart)/(float)fade));
             float weight=end==begin?1:enter*exit;
             int sourceFrame=Math.Min(frame,end);
+            int firstLayer=clips.Count;
             if(timed){
                 PerformTimedTake(clips,timing,clip,begin,end,displayedEnd,sourceFrame,project.fps,duration,weight,
-                    timing.shoulderDelay>0 && view.Supports(ActionRegion.UpperBody));
+                    timing.shoulderDelay>0 && view.Supports(ActionRegion.UpperBody),sourceYaw);
             }else{
                 clips.Add(new ActionCue{clip=clip,start=begin,length=displayedEnd-begin+1,blend=0,layerWeight=weight,
-                    region=ActionRegion.FullBody,speed=0,sourceSeconds=(sourceFrame-begin)/(float)project.fps});
+                    region=ActionRegion.FullBody,speed=0,sourceYawDegrees=sourceYaw,sourceSeconds=(sourceFrame-begin)/(float)project.fps});
             }
+            var lower=clips[firstLayer];
+            if(lower.region==ActionRegion.UpperBody)continue;
+            // 实录中的骨盆移动与两脚摆动互相抵消。导演已安排平面走位时，直接使用路点。
+            Vector3 travel=Vector3.zero;
+            if(defense!=null && !HasPlanarTravel(actor,begin,end))
+                travel=defense.TravelFromEntry(sourceIn,lower.sourceSeconds);
+            view.combatTravel=Vector3.Lerp(view.combatTravel,travel,weight);
         }
+    }
+    static bool HasPlanarTravel(CastActor actor,int begin,int end)
+    {
+        Route(actor,begin,out var first,out _);
+        bool Moved(Vector3 p)=>Mathf.Abs(p.x-first.x)>.0001f || Mathf.Abs(p.z-first.z)>.0001f;
+        foreach(var key in actor.path)if(key.frame>begin && key.frame<end && Moved(key.position))return true;
+        Route(actor,end,out var last,out _);
+        return Moved(last);
     }
     static int NextCombatTake(DirectorProject project,string actor,CombatCue previous,int end,int fade)
     {
@@ -87,7 +117,7 @@ public sealed partial class StagePlayback
         foreach(var c in project.combatCues){
             if(c==previous || c.start<=previous.start || c.start<end-fade+1 || c.start>end+1)continue;
             // 主动出手和已排好的举臂格挡都从起势帧开始。尚未接触的受击不应让人物提前反应。
-            if(c.attacker==actor || c.defender==actor && c.block)next=Math.Min(next,c.start);
+            if(c.attacker==actor || c.defender==actor && (c.block||c.defenseFromStart))next=Math.Min(next,c.start);
         }
         return next==int.MaxValue?-1:next;
     }
@@ -124,7 +154,8 @@ public sealed partial class StagePlayback
                 }
             }
             if(cue.defender!=actor.id)continue;
-            if(cue.block){
+            bool hasDefenseTake=cue.defenseFromStart && CombatClipDuration(view,cue.reactionClip)>0;
+            if(cue.block && !hasDefenseTake){
                 float ready=Mathf.SmoothStep(0,1,CombatPerformance.Progress(cue.reactionTiming,Mathf.InverseLerp(cue.start,cue.launch,frame)));
                 float release=frame<=cue.impact?1:1-Mathf.SmoothStep(0,1,CombatPerformance.Progress(cue.reactionTiming,Mathf.InverseLerp(cue.impact,cue.recover,frame)));
                 string side=Left(cue.guardJoint)?"Left":"Right";
@@ -136,7 +167,7 @@ public sealed partial class StagePlayback
             }
             if(!reactions || !combatPaths.TryGetValue(cue,out var solved) || frame<solved.result.impact)continue;
             var hit=solved.result;
-            if(hit.kind!="Hit" && hit.kind!="Block" || (hit.kind=="Hit"&&CombatClipDuration(view,cue.reactionClip)>0))continue;
+            if(hit.kind!="Hit" && hit.kind!="Block" || (hit.kind=="Hit" && !hasDefenseTake && CombatClipDuration(view,cue.reactionClip)>0))continue;
             var force=-Vector3.ProjectOnPlane(hit.normal,Vector3.up);
             float reaction=Reaction(cue,hit,frame);
             SwingBody(view,cue.guardJoint,force,reaction,(Left(cue.guardJoint)?1:-1)*reaction*11);

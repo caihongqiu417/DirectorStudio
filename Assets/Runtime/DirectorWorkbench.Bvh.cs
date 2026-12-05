@@ -9,6 +9,14 @@ public sealed partial class DirectorWorkbench
     Vector2 motionListScroll,motionDetailScroll;
     float motionListHeight=250,motionDetailHeight=420;
     int motionPage,motionLimit=18;
+    bool motionTravel=true;
+
+    bool MotionTravelControl(DirectorDeskColumn c,CastActor actor)
+    {
+        if(actor.path.Exists(k=>k.frame>Frame)){Small(c,"走位沿用已排的路点");return false;}
+        if(B(c.Row(27),motionTravel?"走位 · 随动捕迈步":"走位 · 保持片场位置",motionTravel))motionTravel=!motionTravel;
+        return motionTravel;
+    }
 
     void SelectMotion(ProjectMotion item)
     {
@@ -100,9 +108,10 @@ public sealed partial class DirectorWorkbench
             Small(c,first+"–"+last+" 采样帧　·　"+(first*source.FrameTime).ToString("0.###")+"–"+(last*source.FrameTime).ToString("0.###")+" 秒");
         else Small(c,"范围需要在 0 至 "+(source.FrameCount-1)+" 内，且末帧不早于首帧。");
         var enabled=GUI.enabled;GUI.enabled=enabled&&usable&&valid;
+        bool travel=MotionTravelControl(c,actor);
         if(B(c.Row(33),"在第 "+Frame+" 帧插入所选范围",false,true))
         {
-            var cue=m_App.AddBvhRange(actor.id,item.asset,Frame,first,last);
+            var cue=m_App.AddBvhRange(actor.id,item.asset,Frame,first,last,travel);
             if(cue!=null){m_Action=actor.actions.IndexOf(cue);m_Tab="表演";m_Modal=Modal.None;m_Drafts.Clear();m_App.Seek(cue.start);}
             else motionIssue=m_App.Status;
         }

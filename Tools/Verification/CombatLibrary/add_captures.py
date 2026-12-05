@@ -22,7 +22,7 @@ captures += [
     ("stumbleA","失足相撞 · 演员 A","022","22_12","5a0106657cd39d31b3104239d485a8674d1ed99a52df1b3c2eeec0aeb91bc7de"),
     ("stumbleB","失足相撞 · 演员 B","023","23_12","e8fff3de8e6baa3df6db5b54e0a3aa98efd0d4b630f4ba60592c2cfb57ade688"),
 ]
-ranges={"cmuBoxing":(215,365),"cmuGuard":(1,67),"pullA":(1,405),"pullB":(1,405),
+ranges={"cmuBoxing":(215,365),"cmuGuard":(49,205),"pullA":(1,405),"pullB":(1,405),
         "disputeA":(1,1805),"disputeB":(1,1805),"stumbleA":(1,304),"stumbleB":(1,304)}
 for role,name,subject,trial,digest in captures:
     file=out/(digest+".bvh")
@@ -40,6 +40,8 @@ for role,name,subject,trial,digest in captures:
     data["moves"]=[m for m in data["moves"] if m["role"]!=role]
     entry=dict(role=role,motion=dict(name=name,asset="bvh:"+digest,credit=credit,joints=[dict(semantic="Neck",source="Neck1")]))
     entry["firstSample"],entry["lastSample"]=ranges.get(role,(1,0))
+    if role in ("cmuGuard","cmuDodge"):
+        entry["defenseFromStart"]=True
     data["moves"].append(entry)
 catalog.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n","utf8")
 

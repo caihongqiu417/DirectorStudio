@@ -246,6 +246,30 @@ internal sealed class ActorMotionRetarget
         }
         internal int SourceJointCount=>source.Names.Length;
 
+        float headingTime=-1,headingCorrection;
+        Vector3 entryRoot;
+        Quaternion entryFacing;
+        Vector3[] entryPositions;
+        internal float EntryHeading(float seconds)
+        {
+            if(seconds!=headingTime){
+                if(entryPositions==null)entryPositions=new Vector3[SourceJointCount];
+                MeasureGait(seconds,entryPositions,out entryRoot,out _,out _,out entryFacing);
+                headingCorrection=Vector3.SignedAngle(entryFacing*Vector3.forward,
+                    Vector3.ProjectOnPlane(sourceBody*Vector3.forward,Vector3.up),Vector3.up);
+                headingTime=seconds;
+            }
+            return headingCorrection;
+        }
+
+        // 舞台上的路点是演员的锚点。这里量同一表演中髋相对入点挪了几米。
+        internal Vector3 TravelFromEntry(float start,float seconds)
+        {
+            EntryHeading(start);
+            MeasureGait(seconds,entryPositions,out var root,out _,out _,out _);
+            return Quaternion.Inverse(entryFacing)*Vector3.ProjectOnPlane(root-entryRoot,Vector3.up);
+        }
+
         // 为源动作的承重脚保留足踝的滚动。两副骨架的大腿与小腿比例不同，
         // 即使整条腿等长，同样的转角也会让目标鞋底在承重期间滑走。
         float SupportInterval=>Mathf.Max(1f/30f,source.FrameTime);
@@ -316,17 +340,24 @@ internal sealed class ActorMotionRetarget
             =>Blend(seconds,weight,region,Quaternion.AngleAxis(sourceYawDegrees,Vector3.up),0);
 
         internal Vector3[] CaptureTravel(float start,int frames,int fps,out float sourceYawDegrees)
+            =>CaptureTravel(frames,frame=>start+frame/(float)fps,out sourceYawDegrees);
+
+        internal Vector3[] CaptureTravel(ActionCue cue,int fps,out float sourceYawDegrees)
+            =>CaptureTravel(cue.length,frame=>{
+                float time=(float)ActionTiming.Seconds(cue,frame,fps);
+                return cue.trimSourceEnd?Mathf.Min(cue.sourceEndSeconds,time):time;
+            },out sourceYawDegrees);
+
+        Vector3[] CaptureTravel(int frames,Func<int,float> sourceTime,out float sourceYawDegrees)
         {
             var positions=new Vector3[source.Names.Length];
-            MeasureGait(start,positions,out var origin,out _,out _,out var facing);
-            sourceYawDegrees=Vector3.SignedAngle(facing*Vector3.forward,
-                Vector3.ProjectOnPlane(sourceBody*Vector3.forward,Vector3.up),Vector3.up);
-            var toLocal=Quaternion.Inverse(facing);
+            sourceYawDegrees=EntryHeading(sourceTime(0));
+            var toLocal=Quaternion.Inverse(entryFacing);
             var travel=new Vector3[frames];
             for(int frame=1;frame<frames;frame++){
-                MeasureGait(start+frame/(float)fps,positions,out var root,out _,out _,out _);
+                MeasureGait(sourceTime(frame),positions,out var root,out _,out _,out _);
                 // 地表高度仍由走位轨决定，竖直起伏已经写入重定向后的骨盆。
-                travel[frame]=toLocal*Vector3.ProjectOnPlane(root-origin,Vector3.up);
+                travel[frame]=toLocal*Vector3.ProjectOnPlane(root-entryRoot,Vector3.up);
             }
             return travel;
         }

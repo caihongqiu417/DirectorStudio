@@ -150,6 +150,7 @@
     },
     {
       "role": "block",
+      "defenseFromStart": true,
       "motion": {
         "asset": "bvh:0650bacf603c249dd2a890d4ae370585e410fff696fbe8fba1512146f1356efb",
         "name": "格挡",
@@ -298,6 +299,7 @@
     },
     {
       "role": "dodge",
+      "defenseFromStart": true,
       "motion": {
         "asset": "bvh:54d7d7218c45a0e71266a43c59e8527e7c62b2f0253c5c41728b81687ceb9f69",
         "name": "侧闪",
@@ -684,6 +686,7 @@
     },
     {
       "role": "cmuDodge",
+      "defenseFromStart": true,
       "motion": {
         "name": "躲避 · 真人动捕",
         "asset": "bvh:ee3c4f559ad2fde91b40b77b076d149c2269e33da4acd6c87bfa03d596f1104a",
@@ -716,6 +719,7 @@
     },
     {
       "role": "cmuGuard",
+      "defenseFromStart": true,
       "motion": {
         "name": "防守准备 · 真人独演",
         "asset": "bvh:d27e9f73ef5925e8bc68dedd732659db83c0fa00b0f11d613bfade1259815dad",
@@ -727,8 +731,8 @@
           }
         ]
       },
-      "firstSample": 1,
-      "lastSample": 67
+      "firstSample": 49,
+      "lastSample": 205
     },
     {
       "role": "pullA",

@@ -54,7 +54,13 @@ public sealed partial class StagePlayback
             if(propOwners.TryGetValue(item.prop,out var currentOwner) && currentOwner!=item.giver){
                 contactsNow[item.id]=new ContactReport{description="当前持有人不是指定给出者",owner=currentOwner};continue;
             }
-            var exchange=EvaluateExchange(project,item);
+            var prop=project.props.Find(p=>p.id==item.prop);
+            string missing=prop==null?null:PropSockets.MissingPalm(prop,item);
+            if(missing!=null){
+                contactsNow[item.id]=new ContactReport{description="交接缺少掌面接点 · "+missing,owner=currentOwner};
+                continue;
+            }
+            var exchange=EvaluateExchange(project,item,prop);
             exchanges[item]=exchange;activeTransfers[item.prop]=item;
             propOwners[item.prop]=frame>=item.frame && exchange.valid?item.receiver:item.giver;
             if(frame<item.frame)approaching.Add(item.prop);
@@ -328,14 +334,13 @@ public sealed partial class StagePlayback
     {
         var root=actors[id].root.transform;return (side=="Left"?-1:1)*root.right-root.up*.4f;
     }
-    Exchange EvaluateExchange(DirectorProject project,PropHandoff cue)
+    Exchange EvaluateExchange(DirectorProject project,PropHandoff cue,StageProp authored)
     {
         var a=project.actors.Find(x=>x.id==cue.giver);var b=project.actors.Find(x=>x.id==cue.receiver);
         if(a==null || b==null || a==b || !Arm(cue.giver,cue.giverHand,out var giver) || !Arm(cue.receiver,cue.receiverHand,out var receiver))
             return new Exchange{failure="交接演员或手骨缺失"};
         // 直接跳到交换后的帧也要知道交换有没有成功。先求交换帧、实测两掌距离，再重新求显示帧。
         SampleBody(project,a,actors[a.id],cue.frame);SampleBody(project,b,actors[b.id],cue.frame);
-        var authored=project.props.Find(v=>v.id==cue.prop);
         // 交接时的两握点间距来自保存的道具姿态。接收人可以握住盒子的另一边。
         var orientation=authored==null?Quaternion.identity:Quaternion.Euler(authored.rotation);
         if(authored!=null && PropPhysics.TryPose(authored,cue.carryStart,out var baked))orientation=baked.rotation;
@@ -461,7 +466,8 @@ public sealed partial class StagePlayback
         if(blend>0){
             float effort=Mathf.Clamp01(cue.bodyWeight);
             float giving=Mathf.Lerp(blend,t<0?Mathf.SmoothStep(0,1,blend*1.22f):blend,effort);
-            float receiving=Mathf.Lerp(blend,t<0?blend*blend:Mathf.SmoothStep(0,1,blend*1.18f),effort);
+            // 接到道具后，按导演给的收势区间逐渐还给原动作。再做一次缓动会把手锁在交接点数帧。
+            float receiving=t<0?Mathf.Lerp(blend,blend*blend,effort):blend;
             TransferPalm(giver,exchange.point,exchange.giverNormal,giving,Outside(cue.giver,cue.giverHand));
             TransferPalm(receiver,exchange.receiverPoint,exchange.receiverNormal,receiving,Outside(cue.receiver,cue.receiverHand));
         }

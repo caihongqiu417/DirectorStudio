@@ -11,6 +11,7 @@ internal sealed class CombatMotionLibrary
     {
         public string role;public ProjectMotion motion;
         public int firstSample,lastSample;
+        public bool defenseFromStart;
     }
     public Entry[] moves;
     static Entry[] installed;
@@ -28,6 +29,7 @@ internal sealed class CombatMotionLibrary
     {
         if(attacking)cue.sourceClip=key;else cue.reactionClip=key;
         var entry=Installed.FirstOrDefault(e=>e.motion.asset==key);
+        if(!attacking)cue.defenseFromStart=entry!=null && entry.defenseFromStart;
         var take=attacking?cue.attackTiming:cue.reactionTiming;
         if(entry==null||entry.firstSample==0&&entry.lastSample==0){
             if(take!=null){take.sourceIn=0;take.sourceOut=0;}
@@ -60,23 +62,14 @@ public sealed partial class DirectorApp
             ready(prepared);
         });
     }
-    internal void PlaceCombatMove(CastActor actor,ProjectMotion motion,int frame,int first=0,int last=-1)
+    internal void PlaceCombatMove(CastActor actor,ProjectMotion motion,int frame,int first=0,int last=-1,bool travel=false)
     {
         PrepareCombatMoves(new[]{motion},prepared=>{
             if(!Project.actors.Contains(actor))return;
-            var item=prepared[0];var binding=Stage.BindRehearsal(actor,item);
-            if(!binding.available)throw new InvalidDataException(binding.summary);
+            var item=prepared[0];
             var source=MotionBvhMedia.Get(item.asset);
             if(last<0)last=source.FrameCount-1;
-            if(first<0||last<first||last>=source.FrameCount)throw new InvalidDataException("请输入动作原件范围内的起止采样帧。");
-            int length=1+(int)Math.Ceiling(Math.Max(0,(last-first)*(double)source.FrameTime*Project.fps-.0001));
-            if(frame+length>86400)throw new InvalidDataException("片段超过工程时长上限，请缩短源区间。");
-            Edit("排入 "+item.name,()=>{
-                if(MotionBvhMedia.Settings(Project,item.asset)==null)Project.importedMotions.Add(item);
-                actor.actions.Add(new ActionCue{clip=item.asset,start=frame,length=length,blend=Math.Min(3,length-1),
-                    sourceSeconds=first*source.FrameTime,trimSourceEnd=true,sourceEndSeconds=last*source.FrameTime});
-                Project.duration=Math.Max(Project.duration,frame+length);
-            });
+            PlaceMotionRange(actor,item,frame,first,last,3,travel);
         });
     }
 }
@@ -101,7 +94,8 @@ public sealed partial class DirectorWorkbench
             first=I(id+"First",first,0,int.MaxValue);last=I(id+"Last",last,0,int.MaxValue);
             Small(c,"CMU 真人动捕 · 120 Hz · 可修改源区间");
         }
+        bool travel=MotionTravelControl(c,actor);
         if(B(c.Row(26),"在当前帧排入"+chosen.motion.name) && !m_App.ImportingBvh)
-            m_App.PlaceCombatMove(actor,chosen.motion,Frame,first,chosen.lastSample>0?last:-1);
+            m_App.PlaceCombatMove(actor,chosen.motion,Frame,first,chosen.lastSample>0?last:-1,travel);
     }
 }

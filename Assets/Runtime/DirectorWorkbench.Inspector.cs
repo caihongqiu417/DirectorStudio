@@ -276,6 +276,9 @@ public sealed partial class DirectorWorkbench
             }
         }
         TimingGraph(c,q1);
+        if(MotionBvhMedia.Settings(P,q1.clip)!=null && (q1.Region==ActionRegion.FullBody || q1.Region==ActionRegion.RootAndLegs)){
+            if(B(c.Row(28),"按当前动作速度重排本段路点"))m_App.RebuildMotionRoute(a,q1);
+        }
         RetakeInspector(c,a,q1,null,null);
         if(B(c.Row(26),"移除所选动作"))Commit("已移除动作",()=>{a.actions.Remove(q1);m_Action=-1;});
     }
@@ -408,6 +411,7 @@ public sealed partial class DirectorWorkbench
     {
         SurfaceGripInspector(c,p);
         if(heldProp==p)return;
+        PropReplacementInspector(c,p);
         if(B(c.Row(30),"交给…"))OpenHandoffDraft(p,null);
         if(B(c.Row(28),"可行走表面",p.walkSurface))Commit("切换道具行走表面",()=>p.walkSurface=!p.walkSurface);
         if(p.walkSurface)Small(c,"开启地表跟随的演员可踩上模型。");

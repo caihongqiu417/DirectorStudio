@@ -24,7 +24,8 @@ public static class PropSockets
     static readonly PropSocket[] crate={new PropSocket("Tabletop","箱顶",new Vector3(0,.70f,-.15f),Vector3.up)};
     static readonly PropSocket[] bench={new PropSocket("Tabletop","凳面",new Vector3(0,.50f,-.12f),Vector3.up)};
     static readonly PropSocket[] empty=Array.Empty<PropSocket>();
-    public static string Title(string asset){switch(asset){case "Wall":return "木墙";case "WindowWall":return "窗墙";case "WindowShutters":return "百叶窗墙";case "FloorTile":return "木地板";case "Table":return "木桌";default:return asset;}}
+    public static string Title(string asset){switch(asset){case "Wall":return "木墙";case "WindowWall":return "窗墙";case "WindowShutters":return "百叶窗墙";case "FloorTile":return "木地板";case "Table":return "木桌";
+        case "Crate":return "木箱";case "Bench":return "长凳";case "Boat":return "小船";case "Lantern":return "灯笼";case "ClothFlag":return "旗布";case "Rock":return "岩块";case "Grass":return "岸草";default:return asset;}}
     public static IReadOnlyList<PropSocket> For(string asset)
     {
         switch(asset){case "Wall":return wall;case "WindowWall":return window;case "WindowShutters":return shutters;case "FloorTile":return floor;case "Table":return table;case "Crate":return crate;case "Bench":return bench;default:return PropGlb.IsReference(asset)?PropGlb.Sockets(asset):empty;}
@@ -51,6 +52,13 @@ public static class PropSockets
         if(prop.sockets!=null)foreach(var point in prop.sockets)
             if(point.id==id){socket=point;return true;}
         return Find(prop.asset,id,out socket);
+    }
+    // 空名字表示沿用交接片段里的局部握点。填了名字的掌面必须能从当前道具解析。
+    internal static string MissingPalm(StageProp prop,PropHandoff cue)
+    {
+        if(!string.IsNullOrEmpty(cue.giverPalmSocket)&&!Find(prop,cue.giverPalmSocket,out _))return cue.giverPalmSocket;
+        if(!string.IsNullOrEmpty(cue.receiverPalmSocket)&&!Find(prop,cue.receiverPalmSocket,out _))return cue.receiverPalmSocket;
+        return null;
     }
     public static void Set(StageProp prop,PropSocket point)
     {

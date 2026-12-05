@@ -1,21 +1,18 @@
-using System.Linq;
+using System;
 using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
     bool m_PropSocketPanel,m_NewSocket,m_SocketIsJoin;
     string m_SocketId="Grip",m_SocketLabel="手扶点";
-    PropSocket m_PlacingSocket;
+    string m_PlacingSurface;
+    Action<Vector3,Vector3> m_ApplySurface;
     bool m_MissedProp;
 
     void NewSocketInspector(DirectorDeskColumn c,StageProp prop)
     {
         if(B(c.Row(27),"＋ 在此道具上添加接点",m_NewSocket))m_NewSocket=!m_NewSocket;
         if(!m_NewSocket)return;
-        // 替换构件后，仍有演员引用的缺失键可以原样补回。
-        if(P.contacts!=null)foreach(var id in P.contacts.Where(k=>!k.actorTarget&&k.target==prop.id).Select(k=>k.socket).Distinct())
-            if(!string.IsNullOrEmpty(id)&&!PropSockets.Find(prop,id,out _)&&B(c.Row(26),"补回演员使用的接点 · "+id))
-                BeginSocketPlacement(new PropSocket(id,id,Vector3.zero,Vector3.up));
         Small(c,"引用名称（如 Sill），保存后固定");
         m_SocketId=GUI.TextField(c.Row(26),m_SocketId,64,m_Skin.Field);
         Small(c,"显示名称");m_SocketLabel=GUI.TextField(c.Row(26),m_SocketLabel,64,m_Skin.Field);
@@ -32,7 +29,16 @@ public sealed partial class DirectorWorkbench
     }
     void BeginSocketPlacement(PropSocket socket)
     {
-        m_PlacingSocket=socket;m_Place=Place.Socket;m_ShowSockets=true;m_MissedProp=false;
+        BeginSurfacePlacement(socket.id,(point,normal)=>{
+            socket.position=point;socket.forward=normal;
+            Commit("已标记接点 "+socket.id,()=>PropSockets.Set(Prop,socket));
+            m_InspectSocket=socket.id;m_NewSocket=false;
+        });
+    }
+    void BeginSurfacePlacement(string label,Action<Vector3,Vector3> apply)
+    {
+        m_PlacingSurface=label;m_ApplySurface=apply;
+        m_Place=Place.Socket;m_ShowSockets=true;m_MissedProp=false;
         m_ShowTrace=false;storyboardView=0;GUI.FocusControl(null);
     }
     void ViewportSocket()
@@ -43,8 +49,6 @@ public sealed partial class DirectorWorkbench
         bool hit=m_App.TryPickSocketSurface(Prop.id,ViewRay(evt.mousePosition),out var p,out var n);
         evt.Use();
         if(!hit){m_MissedProp=true;return;}
-        var socket=m_PlacingSocket;socket.position=p;socket.forward=n;
-        Commit("已标记接点 "+socket.id,()=>PropSockets.Set(Prop,socket));
-        m_InspectSocket=socket.id;m_NewSocket=false;m_Place=Place.None;
+        m_ApplySurface(p,n);m_ApplySurface=null;m_Place=Place.None;
     }
 }

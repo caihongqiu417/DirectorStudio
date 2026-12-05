@@ -11,6 +11,8 @@ public sealed partial class CombatCue
     public float reach=1.1f,radius=.13f,arcHeight,strength=1;
     public Vector3 aimOffset;
     public bool block,projectile;
+    // 主动防守从起势帧演到收势；受击片段等到现场真的发生接触才开始。
+    public bool defenseFromStart;
 }
 
 public struct CombatResult

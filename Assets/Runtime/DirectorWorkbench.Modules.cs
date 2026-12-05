@@ -1,11 +1,13 @@
-using System;
+using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 public sealed partial class DirectorWorkbench
 {
     bool m_ModulesOpen,m_ShowSockets=true,m_AlignSurfaces;
-    string m_ModuleSource,m_ModuleTarget,m_ModuleOther,m_Replacement,m_InspectSocket,m_InspectModule;
+    string m_ModuleSource,m_ModuleTarget,m_ModuleOther,m_InspectSocket,m_InspectModule;
+    string m_ReplacementProp,m_ReplacementAsset;
+    static readonly string[] PropModels={"Crate","Bench","Boat","Lantern","ClothFlag","Rock","Grass"};
     float m_ModuleGrid=.5f;int m_ModuleCorner;
     void ModulePalette(DirectorDeskColumn c)
     {
@@ -14,16 +16,71 @@ public sealed partial class DirectorWorkbench
         for(int i=0;i<PropSockets.Modules.Length;i+=2){Rect row=c.Row(27);for(int j=0;j<2 && i+j<PropSockets.Modules.Length;j++){
             string asset=PropSockets.Modules[i+j];if(B(Part(row,j,2),PropSockets.Title(asset)))AddProp(asset,PropSockets.Title(asset));}}
     }
+
+    void PropReplacementInspector(DirectorDeskColumn c,StageProp prop)
+    {
+        bool open=m_ReplacementProp==prop.id;
+        if(B(c.Row(29),"更换道具模型",open)){
+            open=!open;m_ReplacementProp=open?prop.id:null;m_ReplacementAsset=prop.asset;
+        }
+        // 关上选型面板后仍显示缺少的接点；同一个名字可能同时被两只手和多个片段引用。
+        foreach(var id in UsedSocketNames(prop.id).Distinct()){
+            if(string.IsNullOrEmpty(id)||PropSockets.Find(prop,id,out _))continue;
+            if(B(c.Row(27),"缺少 "+id+" · 点表面补回"))BeginSocketPlacement(new PropSocket(id,id,Vector3.zero,Vector3.up));
+        }
+        if(!open)return;
+
+        var assets=P.props.Select(p=>p.asset).Concat(PropModels).Concat(PropSockets.Modules).Distinct().ToArray();
+        if(!assets.Contains(m_ReplacementAsset))m_ReplacementAsset=prop.asset;
+        string ModelName(string asset){
+            if(!PropGlb.IsReference(asset))return PropSockets.Title(asset);
+            var source=P.props.FirstOrDefault(p=>p.id!=prop.id&&p.asset==asset);
+            return source==null?"外部模型 "+asset.Substring(4,8):source.name+" 的模型";
+        }
+        Small(c,"当前模型 · "+ModelName(prop.asset));
+        Choose(c,"片场与内置模型",m_ReplacementAsset,assets,ModelName,x=>m_ReplacementAsset=x);
+        if(m_ReplacementAsset!=prop.asset&&B(c.Row(28),"使用「"+ModelName(m_ReplacementAsset)+"」")){
+            m_Place=Place.None;m_Drafts.Clear();m_App.ReplacePropAsset(prop.id,m_ReplacementAsset);
+        }
+        if(B(c.Row(28),"从文件选择模型")){m_Place=Place.None;m_App.ReplacePropModel(prop);}
+        if(prop.sockets?.Count>0)Small(c,"已保留 "+prop.sockets.Count+" 个实例接点，可在「接点与拼装」中校准。");
+        if(prop.bake?.poses?.Length>0 || prop.clothBake!=null)Small(c,"更换几何后，请在对应物理或布料面板检查烘焙。");
+        if(prop.wear!=null)foreach(var grip in prop.wear.Where(w=>w.surfaceGrip)){
+            if(B(c.Row(26),"检查持握 · "+grip.start+"–"+grip.end+" 帧"))OpenSurfaceGrip(prop,grip);
+        }
+        if(P.handoffs==null)return;
+        foreach(var cue in P.handoffs.Where(q=>q.prop==prop.id)){
+            Small(c,"第 "+cue.frame+" 帧 · "+ContactActorName(cue.giver)+" → "+ContactActorName(cue.receiver));
+            if(string.IsNullOrEmpty(cue.giverPalmSocket)||string.IsNullOrEmpty(cue.receiverPalmSocket))
+                Small(c,"原局部握点随道具保留，可点新模型重选握面。");
+            var row=c.Row(27);
+            void Pick(bool giver){
+                m_App.Seek(cue.frame);
+                BeginSurfacePlacement(giver?"给方握面":"收方握面",(position,normal)=>{
+                    m_Drafts.Clear();m_App.SetHandoffGripSurface(cue.id,giver,position,normal);
+                });
+            }
+            if(B(Part(row,0,2),"点给方握面"))Pick(true);
+            if(B(Part(row,1,2),"点收方握面"))Pick(false);
+        }
+    }
+
+    IEnumerable<string> UsedSocketNames(string propId)
+    {
+        if(P.contacts!=null)foreach(var touch in P.contacts)
+            if(!touch.actorTarget&&touch.target==propId)yield return touch.socket;
+        if(P.handoffs!=null)foreach(var cue in P.handoffs){
+            if(cue.prop!=propId)continue;
+            yield return cue.giverPalmSocket;yield return cue.receiverPalmSocket;
+            yield return cue.giverThumbSocket;yield return cue.giverIndexSocket;
+            yield return cue.receiverThumbSocket;yield return cue.receiverIndexSocket;
+        }
+    }
+
     void ModuleInspector(DirectorDeskColumn c,StageProp p)
     {
-        var points=PropSockets.For(p);bool module=Array.IndexOf(PropSockets.Modules,p.asset)>=0;
-        if(m_InspectModule!=p.id){m_InspectModule=p.id;m_Replacement=p.asset;m_InspectSocket=null;m_ModuleSource=null;m_NewSocket=false;}
-        if(module){
-            if(Array.IndexOf(PropSockets.Modules,m_Replacement)<0)m_Replacement=p.asset;
-            Choose(c,"替换构件",m_Replacement,PropSockets.Modules,PropSockets.Title,s=>m_Replacement=s);
-            if(m_Replacement!=p.asset && B(c.Row(28),"替换并保留道具编号"))Commit("替换布景构件",()=>p.asset=m_Replacement);
-        }
-        if(B(c.Row(27),"用外部模型替换此件"))m_App.ReplacePropModel(p);
+        var points=PropSockets.For(p);
+        if(m_InspectModule!=p.id){m_InspectModule=p.id;m_InspectSocket=null;m_ModuleSource=null;m_NewSocket=false;}
         Section(c,"接点与拼装");if(B(c.Row(26),"在画面显示接点",m_ShowSockets))m_ShowSockets=!m_ShowSockets;
         NewSocketInspector(c,p);
         if(points.Count==0)return;
@@ -84,15 +141,4 @@ public sealed partial class DirectorApp
 {
     public bool TrySocketPose(string id,string socket,out Vector3 position,out Vector3 forward) => scenery.TryGetSocketPose(id,socket,out position,out forward);
     public bool TryPickSocketSurface(string id,Ray ray,out Vector3 localPoint,out Vector3 localNormal) => scenery.TryPickPropSurface(id,ray,out localPoint,out localNormal);
-    public void ReplacePropModel(StageProp prop)
-    {
-        if(prop==null)return;
-        string id=prop.id;
-        ChooseModel("替换布景模型",result=>{
-            var current=Project.props.Find(p=>p.id==id);
-            if(current==null){Status="原道具已移除";return;}
-            string asset=PropGlb.Import(result.glbPath);
-            Edit("替换道具模型",()=>current.asset=asset);
-        });
-    }
 }

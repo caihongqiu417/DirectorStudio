@@ -78,5 +78,7 @@ for role,label,clip in moves:
             "Evaluated at the original FBX cadence, Y-up BVH with 16 deform joints; converted for Director Studio.")
     entries.append(dict(role=role,motion=dict(asset="bvh:"+key,name=label,credit=credit,
                         joints=[dict(semantic=n,source=bindings[n]) for n,_,_ in order])))
+    if role in ("block","dodge"):
+        entries[-1]["defenseFromStart"]=True
     print("DIRECTOR_COMBAT_MOTION",role,len(frames),key)
 (folder/"combat.json").write_text(json.dumps(dict(moves=entries),ensure_ascii=False,indent=2)+"\n",encoding="utf8")

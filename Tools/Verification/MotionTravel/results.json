@@ -1,0 +1,132 @@
+[
+  {
+    "actor": "Einar",
+    "frames": 109,
+    "fps": 24,
+    "routeKeys": 20,
+    "rootTravelM": 3.348,
+    "plants": [
+      {
+        "foot": "Left",
+        "first": 0,
+        "last": 28,
+        "sourceCM": 3.11,
+        "fixedCM": 22.84,
+        "travelCM": 3.36
+      },
+      {
+        "foot": "Left",
+        "first": 49,
+        "last": 63,
+        "sourceCM": 2.0,
+        "fixedCM": 51.09,
+        "travelCM": 1.71
+      },
+      {
+        "foot": "Left",
+        "first": 82,
+        "last": 92,
+        "sourceCM": 1.53,
+        "fixedCM": 39.61,
+        "travelCM": 2.24
+      },
+      {
+        "foot": "Right",
+        "first": 0,
+        "last": 11,
+        "sourceCM": 0.18,
+        "fixedCM": 6.01,
+        "travelCM": 0.84
+      },
+      {
+        "foot": "Right",
+        "first": 31,
+        "last": 45,
+        "sourceCM": 1.35,
+        "fixedCM": 43.98,
+        "travelCM": 2.72
+      },
+      {
+        "foot": "Right",
+        "first": 66,
+        "last": 76,
+        "sourceCM": 1.1,
+        "fixedCM": 40.18,
+        "travelCM": 2.45
+      },
+      {
+        "foot": "Right",
+        "first": 98,
+        "last": 108,
+        "sourceCM": 1.31,
+        "fixedCM": 36.84,
+        "travelCM": 2.0
+      }
+    ]
+  },
+  {
+    "actor": "Sintel",
+    "frames": 109,
+    "fps": 24,
+    "routeKeys": 18,
+    "rootTravelM": 3.069,
+    "plants": [
+      {
+        "foot": "Left",
+        "first": 0,
+        "last": 28,
+        "sourceCM": 2.85,
+        "fixedCM": 20.73,
+        "travelCM": 2.61
+      },
+      {
+        "foot": "Left",
+        "first": 49,
+        "last": 63,
+        "sourceCM": 1.83,
+        "fixedCM": 46.74,
+        "travelCM": 1.47
+      },
+      {
+        "foot": "Left",
+        "first": 82,
+        "last": 93,
+        "sourceCM": 2.03,
+        "fixedCM": 39.65,
+        "travelCM": 2.85
+      },
+      {
+        "foot": "Right",
+        "first": 0,
+        "last": 11,
+        "sourceCM": 0.16,
+        "fixedCM": 5.48,
+        "travelCM": 0.79
+      },
+      {
+        "foot": "Right",
+        "first": 31,
+        "last": 45,
+        "sourceCM": 1.24,
+        "fixedCM": 40.19,
+        "travelCM": 2.05
+      },
+      {
+        "foot": "Right",
+        "first": 66,
+        "last": 78,
+        "sourceCM": 1.14,
+        "fixedCM": 43.79,
+        "travelCM": 1.66
+      },
+      {
+        "foot": "Right",
+        "first": 97,
+        "last": 108,
+        "sourceCM": 1.21,
+        "fixedCM": 38.1,
+        "travelCM": 1.29
+      }
+    ]
+  }
+]
