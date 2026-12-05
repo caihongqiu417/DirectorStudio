@@ -165,6 +165,23 @@ internal sealed class ActorTerrainFeet
         if(!movedPelvis){originalPelvis=pelvis.localPosition;movedPelvis=true;}
         pelvis.position+=offset;
     }
+    // 搭档拉住或推开时，保留这一帧原动作的两个踝点。沿受力方向量支撑范围，避免换脚时突然换到另一条腿上。
+    internal void LeanOnFeet(Vector3 direction,float weight)
+    {
+        if(legs==null)return;
+        var left=legs[0];var right=legs[1];
+        left.Capture(actor);right.Capture(actor);
+        float length=Mathf.Min(left.length,right.length);
+        float stance=Mathf.Max(Vector3.Dot(left.goal-pelvis.position,direction),
+                               Vector3.Dot(right.goal-pelvis.position,direction));
+        // 踝点前留出约半个脚掌的支撑余量，满幅时骨盆最多移十分之一腿长。
+        float travel=Mathf.Clamp(stance+.12f*length,0,.10f*length);
+        MovePelvis((direction*travel-Vector3.up*(length*.022f))*weight);
+        float drop=Mathf.Max(left.NeededDrop(),right.NeededDrop());
+        if(drop>0)MovePelvis(Vector3.down*drop);
+        left.Solve(actor.forward);right.Solve(actor.forward);
+    }
+
     // 重心移向承重脚，另一只脚按需要迈半步。目标从本帧的源动作取，拖回任意帧都能重算。
     internal void TransferSupport(Vector3 direction,bool rightHand,float load,float advance,float stepPhase,StageWalkGround ground)
     {

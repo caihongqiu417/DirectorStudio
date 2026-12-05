@@ -1,0 +1,42 @@
+{
+  "fps": 24,
+  "frames": 82,
+  "measures": {
+    "pull": {
+      "peakDirectionalHipMM": [
+        88.47908833901297,
+        81.12307055750722
+      ],
+      "maxAddedAnkleDriftMM": 0.545203685760498,
+      "maxScrubDeltaMM": 0.0,
+      "maxHipOffsetOutsideLoadMM": 0.0
+    },
+    "push": {
+      "peakDirectionalHipMM": [
+        88.47909795317577,
+        81.12307055750722
+      ],
+      "maxAddedAnkleDriftMM": 0.24232441333631274,
+      "maxScrubDeltaMM": 0.0,
+      "maxHipOffsetOutsideLoadMM": 0.0
+    },
+    "delayed": {
+      "peakDirectionalHipMM": [
+        88.47908833901297,
+        81.12306798990065
+      ],
+      "maxAddedAnkleDriftMM": 0.545203685760498,
+      "maxScrubDeltaMM": 0.0,
+      "maxHipOffsetOutsideLoadMM": 0.0
+    },
+    "far-pull": {
+      "peakDirectionalHipMM": [
+        0.0,
+        0.0
+      ],
+      "maxAddedAnkleDriftMM": 0.0,
+      "maxScrubDeltaMM": 0.0,
+      "maxHipOffsetOutsideLoadMM": 0.0
+    }
+  }
+}

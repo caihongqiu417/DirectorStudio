@@ -26,9 +26,9 @@ public sealed partial class DirectorWorkbench
         retakeReply=null;retakeChanges=null;retake=null;retakeSelection=null;retakeMessage="";
         ClearRetakePictures();
     }
-    void RetakeInspector(DirectorDeskColumn c,CastActor actor,ActionCue action,FaceKey face,PropHandoff transfer,string[] channels=null)
+    void RetakeInspector(DirectorDeskColumn c,CastActor actor,ActionCue action,FaceKey face,PropHandoff transfer,string[] channels=null,HandContactKey contact=null)
     {
-        object selected=(object)action??(object)face??transfer;
+        object selected=(object)action??(object)face??(object)transfer??contact;
         if(B(c.Row(28),"用一句话改演",retakeSelection==selected)){
             bool closing=retakeSelection==selected;CloseRetake();
             if(closing)return;
@@ -61,7 +61,7 @@ public sealed partial class DirectorWorkbench
         }
         if(B(c.Row(28),"生成局部改演建议",false,true)){
             ClearRetakePictures();retakeChanges=null;retakeMessage="";
-            retake=new DirectorRetake(P,actor,action,face,transfer,channels??Array.Empty<string>());
+            retake=new DirectorRetake(P,actor,action,face,transfer,channels??Array.Empty<string>(),contact);
             retakeCancel=new CancellationTokenSource();
             PlayerPrefs.SetString("director.retake.url",retakeEndpoint);PlayerPrefs.SetString("director.retake.model",retakeModel);
             retakeReply=RetakeService.Ask(retakeEndpoint.Trim(),retakeModel.Trim(),retakeKey.Trim(),retake,
@@ -77,13 +77,21 @@ public sealed partial class DirectorWorkbench
             string issue=retake.Problem(P,change);
             if(!string.IsNullOrEmpty(issue)){Small(c,issue);continue;}
             var buttons=c.Row(28);
-            if(B(Part(buttons,0,2),"对比此项")){
+            if(B(Part(buttons,0,2),"同帧对比")){
                 ClearRetakePictures();
                 retakePictures=m_App.CompareRetake(retake,change);
             }
             if(B(Part(buttons,1,2),"采用此项")){
                 m_App.AcceptRetake(retake,change);m_Drafts.Clear();ClearRetakePictures();
                 Remember("已修改"+change.field.title);
+            }
+            if(!change.accepted && B(c.Row(26),"原速看整段建议")){
+                retake.PerformanceRange(change,out int first,out int last);
+                OpenClipReview();
+                if(m_App.Reviewing){
+                    m_App.SetReviewRange(first,last);
+                    m_App.CacheClipReview(retake.PreviewCopy(change));
+                }
             }
         }
         if(retakePictures!=null && retakePictures.Count==2){

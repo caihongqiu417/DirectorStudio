@@ -184,8 +184,9 @@ public sealed partial class StagePlayback : MonoBehaviour
             SampleBody(project,actor,view,frame);
             if(performHandoffs)ApplyActiveExchangeBodies(project,actor,view,frame);
             if(performHandoffs)ApplyCombatPose(project,actor,view,frame,true);
-            gazeTargets[actor.id]=view.AimPoint;
         }
+        if(performHandoffs)ApplyPartnerLoads(project,frame);
+        foreach(var pair in actors)gazeTargets[pair.Key]=pair.Value.AimPoint;
         // 在转头前保存对手眼睛与当前镜位，互看时两个演员都读取同一帧的身体姿态。
         EvaluateCamera(project, frame);
         gazeTargets[CameraGazeTarget]=FilmCamera.transform.position;
@@ -193,6 +194,44 @@ public sealed partial class StagePlayback : MonoBehaviour
             if (actors.TryGetValue(actor.id, out var view)){
                 ApplyFace(actor, view, frame);view.ApplyCapture(actor.faceCurves,frame);ApplyLips(project,actor,view,frame);view.secondary?.Apply(frame);
             }
+    }
+    readonly Dictionary<string,Vector3> partnerLoads=new Dictionary<string,Vector3>();
+    void ApplyPartnerLoads(DirectorProject project,int frame)
+    {
+        partnerLoads.Clear();
+        if(project.contacts==null)return;
+        foreach(var cue in project.contacts){
+            if(!cue.actorTarget || !cue.orientToSurface || cue.partnerLoad==0 || cue.actor==cue.target)continue;
+            float contact=Mathf.Clamp01(cue.LoadWeightAt(frame));
+            if(contact<=0 || !Arm(cue.actor,cue.hand,out var hand) || !Arm(cue.target,cue.targetHand,out var other))continue;
+
+            // 两个身体已取到同一作品帧。对手移出臂展后不再传力，两条手部约束也不会让身体倾两次。
+            float reach=hand.Reach;
+            float distance=Vector3.Distance(hand.shoulder.position,other.Palm);
+            float available=1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(reach*.92f,reach*1.04f,distance));
+            var away=Vector3.ProjectOnPlane(actors[cue.actor].root.transform.position-
+                                            actors[cue.target].root.transform.position,Vector3.up).normalized;
+            var force=away*(Mathf.Clamp(cue.partnerLoad,-1,1)*available);
+            AddLoad(cue.actor,force*contact);
+            AddLoad(cue.target,force*(contact*contact));
+        }
+        foreach(var pair in partnerLoads){
+            var view=actors[pair.Key];
+            float weight=Mathf.Min(1,pair.Value.magnitude);
+            if(weight<=0)continue;
+            var direction=pair.Value.normalized;
+            view.terrainFeet.LeanOnFeet(direction,weight);
+            var axis=Vector3.Cross(Vector3.up,direction);
+            var spine=view.poseRig.Bone("Spine");var chest=view.poseRig.Bone("Chest");
+            // 满幅时躯干倾八度，分到胸腰两节。原动捕的背弓与转肩仍随时间线变化。
+            if(spine!=null)spine.rotation=Quaternion.AngleAxis((chest==null?8f:3f)*weight,axis)*spine.rotation;
+            if(chest!=null)chest.rotation=Quaternion.AngleAxis((spine==null?8f:5f)*weight,axis)*chest.rotation;
+        }
+    }
+    void AddLoad(string actor,Vector3 force)
+    {
+        partnerLoads.TryGetValue(actor,out var previous);
+        partnerLoads[actor]=previous+force;
     }
     void SampleBody(DirectorProject project,CastActor actor,ActorView view,int frame)
     {

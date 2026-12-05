@@ -47,6 +47,22 @@ public sealed partial class DirectorApp
 
     internal void ReviewStep(int frames)=>Seek(Mathf.Clamp(Frame+frames,ReviewIn,ReviewOut));
 
+    // 接触可能只占两人全身动作中的几帧。审片也包括相交的原动作片段，以及两端半秒的余量。
+    internal static void BodyReviewRange(DirectorProject project,string actor,string partner,ref int first,ref int last)
+    {
+        int start=first,end=last;
+        foreach(var performer in project.actors){
+            if(performer.id!=actor && performer.id!=partner)continue;
+            foreach(var clip in performer.actions){
+                int finish=clip.start+clip.length-1;
+                if(clip.Region!=ActionRegion.FullBody || clip.start>end || finish<start)continue;
+                first=Mathf.Min(first,clip.start);last=Mathf.Max(last,finish);
+            }
+        }
+        int handles=Mathf.Max(1,project.fps/2);
+        first=Mathf.Max(0,first-handles);last=Mathf.Min(project.duration-1,last+handles);
+    }
+
     internal void EndClipReview()
     {
         if(!Reviewing)return;
@@ -117,7 +133,8 @@ public sealed partial class DirectorWorkbench
         if(B(new Rect(x,y0,135,27),"逐帧生成预演",tip:"按作品帧缓存当前机位，最长边 960 像素，保留选段原声。"))m_App.CacheClipReview();
         float next=x+142;
         if(m_App.PlayblastReady){
-            if(B(new Rect(next,y0,87,27),m_App.WatchingPlayblast?"看实时":"看预演",m_App.WatchingPlayblast))
+            string toggle=m_App.ReviewingSuggestion?(m_App.WatchingPlayblast?"看原表演":"看建议"):(m_App.WatchingPlayblast?"看实时":"看预演");
+            if(B(new Rect(next,y0,87,27),toggle,m_App.WatchingPlayblast))
                 m_App.SwitchPlayblast(!m_App.WatchingPlayblast);
             if(B(new Rect(next+91,y0,108,27),"保存本段 MP4"))m_App.ChoosePlayblastMovie();
             next+=205;
@@ -127,7 +144,7 @@ public sealed partial class DirectorWorkbench
                 next+=135;
             }
         }
-        string context=m_App.WatchingPlayblast?"缓存 "+m_App.CachedFrames+" 帧":"实时视口";
+        string context=m_App.WatchingPlayblast?(m_App.ReviewingSuggestion?"改演建议　":"缓存 ")+m_App.CachedFrames+" 帧":"实时视口";
         Text(new Rect(next,y0,Mathf.Max(1,x+w-next),29),m_App.PlayblastIssue.Length==0?
             context+"　·　本轮播放跳过 "+m_App.ReviewSkipped+" 帧":m_App.PlayblastIssue,m_Skin.Detail);
         float y=area.y+7;

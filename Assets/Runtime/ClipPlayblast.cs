@@ -72,6 +72,8 @@ internal sealed class ClipPlayblast : IDisposable
 public sealed partial class DirectorApp
 {
     ClipPlayblast playblast;
+    DirectorProject playblastSuggestion;
+    internal bool ReviewingSuggestion=>playblastSuggestion!=null;
     FilmExport playblastWriter;
     int playblastReturn,playblastRevision;
     bool playblastView,cameraWasEnabled;
@@ -86,7 +88,7 @@ public sealed partial class DirectorApp
     internal string PlayblastProgress=>playblastWriter!=null?"保存 MP4　"+playblastWriter.NextFrame+" / "+CachedFrames:
         "正在逐帧预演　"+CachedFrames+" / "+(ReviewOut-ReviewIn+1);
 
-    internal void CacheClipReview()
+    internal void CacheClipReview(DirectorProject suggestion=null)
     {
         if(!Reviewing||Exporting||Tracing||PlayblastBusy)return;
         StopPlayback();DiscardPlayblast();PlayblastIssue="";
@@ -96,6 +98,7 @@ public sealed partial class DirectorApp
             int w=Mathf.Max(2,Mathf.RoundToInt(Project.canvasWidth*scale*.5f)*2);
             int h=Mathf.Max(2,Mathf.RoundToInt(Project.canvasHeight*scale*.5f)*2);
             playblast=new ClipPlayblast(ReviewIn,ReviewOut,w,h,InCombatRehearsal);
+            playblastSuggestion=suggestion;
             playblastReturn=Frame;playblastRevision=Revision;
         }catch(Exception ex){Status=PlayblastIssue=ex.Message;}
     }
@@ -124,6 +127,7 @@ public sealed partial class DirectorApp
         if(playblastView)Stage.FilmCamera.enabled=cameraWasEnabled;
         playblastView=false;ReviewEveryFrame=false;playblastWriter?.Dispose();playblastWriter=null;
         playblast.Dispose();playblast=null;
+        playblastSuggestion=null;
     }
 
     internal void CancelPlayblast()
@@ -164,7 +168,7 @@ public sealed partial class DirectorApp
                 }
             }else{
                 Frame=playblast.first+CachedFrames;
-                EvaluateScene(Project,Frame);
+                EvaluateScene(playblastSuggestion??Project,Frame);
                 var body=playblast.fullBody?CombatRehearsalImage(playblast.width,playblast.height):null;
                 playblast.Capture(Stage.FilmCamera,body);
                 if(playblast.Complete){

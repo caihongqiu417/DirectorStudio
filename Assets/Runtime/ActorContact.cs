@@ -9,8 +9,24 @@ public class HandContactKey
     public bool orientToSurface=true;
     public int start,fadeIn=5,hold=18,fadeOut=5;
     public float weight=1;
+    // 握力从 0 到 1，分别属于伸手演员与目标演员。0 保留原有手指表演。
+    public float partnerGrip,targetGrip;
+    // 沿对手掌面法线调整相握时的腕向，单位为度。零度沿用自动选出的握向。
+    public float gripRoll;
+    // 身体参与量，正值拉近对手，负值推开。延迟从本次接触的开始帧算起。
+    public float partnerLoad;
+    public int loadDelay;
     public int Length=>Mathf.Max(0,fadeIn)+Mathf.Max(1,hold)+Mathf.Max(0,fadeOut);
     public float WeightAt(int frame)=>ActorPoseKey.Envelope(frame-start,fadeIn,hold,fadeOut,weight);
+
+    public float LoadWeightAt(int frame)
+    {
+        int reach=Mathf.Max(0,fadeIn), release=reach+Mathf.Max(1,hold);
+        int delay=Mathf.Clamp(loadDelay,0,release-1);
+        // 晚发力仍在同一帧松手。保持段太短时，缩短起力过程并保留一帧峰值。
+        int rise=Mathf.Min(reach,release-delay-1);
+        return ActorPoseKey.Envelope(frame-start-delay,rise,release-delay-rise,fadeOut,weight);
+    }
 }
 
 [Serializable]
