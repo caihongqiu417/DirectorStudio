@@ -1,0 +1,1716 @@
+{
+  "pull/before": {
+    "Einar-raw": {
+      "leftElbow": {
+        "medianDeg": 1.738457040545427e-05,
+        "p95Deg": 5.740881723674818e-05,
+        "maxDeg": 8.495093929639097e-05
+      },
+      "rightElbow": {
+        "medianDeg": 2.218123329100763e-05,
+        "p95Deg": 5.374358974528094e-05,
+        "maxDeg": 7.937017081616204e-05
+      },
+      "leftKnee": {
+        "medianDeg": 1.2010438503295973e-05,
+        "p95Deg": 3.622254485904364e-05,
+        "maxDeg": 5.14728614575688e-05
+      },
+      "rightKnee": {
+        "medianDeg": 6.896476687501263e-06,
+        "p95Deg": 2.8645621882716917e-05,
+        "maxDeg": 3.343402853772659e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.6249546141467577,
+        "p95DirectionDeg": 1.6690899453502241
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 0.7769448292719521,
+        "p95DirectionDeg": 1.671502157869202
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.495749081963897,
+        "p95DirectionDeg": 1.6585094797909865
+      },
+      "spine": {
+        "p50DirectionDeg": 2.7134092367997775,
+        "p95DirectionDeg": 3.768485794541036
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 4.431246367747902,
+        "targetMaxDegPerFrame": 4.415964526616,
+        "maxVelocityDifferenceDegPerFrame": 0.1684161967898189
+      },
+      "pelvisYRangeCM": {
+        "source": 15.72868165770246,
+        "target": 27.297407388687134
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 6,
+          "sourceDriftCM": 0.7538372306460196,
+          "targetDriftCM": 4.789303217764432,
+          "minAnkleHeightCM": 15.365800261497498
+        },
+        {
+          "foot": "RightFoot",
+          "start": 7,
+          "end": 18,
+          "sourceDriftCM": 2.1244075981295336,
+          "targetDriftCM": 20.628423904702416,
+          "minAnkleHeightCM": 10.08215844631195
+        },
+        {
+          "foot": "RightFoot",
+          "start": 28,
+          "end": 37,
+          "sourceDriftCM": 1.058872865037283,
+          "targetDriftCM": 14.496523454985857,
+          "minAnkleHeightCM": 4.4698987156152725
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-raw": {
+      "leftElbow": {
+        "medianDeg": 2.109841239317234e-05,
+        "p95Deg": 5.753625700215537e-05,
+        "maxDeg": 7.191320553090463e-05
+      },
+      "rightElbow": {
+        "medianDeg": 2.0544751510698234e-05,
+        "p95Deg": 6.18429096403972e-05,
+        "maxDeg": 7.231599721535531e-05
+      },
+      "leftKnee": {
+        "medianDeg": 1.0062355562112657e-05,
+        "p95Deg": 2.854803820504515e-05,
+        "maxDeg": 3.860393570676024e-05
+      },
+      "rightKnee": {
+        "medianDeg": 5.350727500719188e-05,
+        "p95Deg": 7.023518502684567e-05,
+        "maxDeg": 8.82918260067811e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.402672289356062,
+        "p95DirectionDeg": 4.491533303826397
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 2.260961168782324,
+        "p95DirectionDeg": 4.264507882821753
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 4.042712301680774,
+        "p95DirectionDeg": 4.532111696777662
+      },
+      "spine": {
+        "p50DirectionDeg": 3.464936468026223,
+        "p95DirectionDeg": 5.458684649886134
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 4.431234559390396,
+        "targetMaxDegPerFrame": 4.421422866666128,
+        "maxVelocityDifferenceDegPerFrame": 0.19534741611297912
+      },
+      "pelvisYRangeCM": {
+        "source": 14.421038921795294,
+        "target": 21.129566431045532
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 6,
+          "sourceDriftCM": 0.6911669699878037,
+          "targetDriftCM": 2.3967957500170374,
+          "minAnkleHeightCM": 22.02194631099701
+        },
+        {
+          "foot": "RightFoot",
+          "start": 7,
+          "end": 18,
+          "sourceDriftCM": 1.947789623672963,
+          "targetDriftCM": 12.768651014332338,
+          "minAnkleHeightCM": 17.580190300941467
+        },
+        {
+          "foot": "RightFoot",
+          "start": 28,
+          "end": 37,
+          "sourceDriftCM": 0.97084008774114,
+          "targetDriftCM": 9.21716809818108,
+          "minAnkleHeightCM": 14.496639370918274
+        }
+      ],
+      "rewindMM": 0.0
+    }
+  },
+  "pull/raw": {
+    "Einar-raw": {
+      "leftElbow": {
+        "medianDeg": 1.7748977676035338e-05,
+        "p95Deg": 5.767450672991004e-05,
+        "maxDeg": 6.814975765223608e-05
+      },
+      "rightElbow": {
+        "medianDeg": 2.1197404517891982e-05,
+        "p95Deg": 5.5547016982870915e-05,
+        "maxDeg": 7.200613062607886e-05
+      },
+      "leftKnee": {
+        "medianDeg": 1.2757955410336308e-05,
+        "p95Deg": 3.381481736468573e-05,
+        "maxDeg": 5.378629148822256e-05
+      },
+      "rightKnee": {
+        "medianDeg": 6.046692410777155e-06,
+        "p95Deg": 2.3188004017526965e-05,
+        "maxDeg": 3.182463838413696e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.624947299784794,
+        "p95DirectionDeg": 1.6690843144805205
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 0.7769483385303642,
+        "p95DirectionDeg": 1.6715022085968145
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.4957495700382708,
+        "p95DirectionDeg": 1.6585088588126125
+      },
+      "spine": {
+        "p50DirectionDeg": 2.713411882531278,
+        "p95DirectionDeg": 3.7684881029344424
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 4.431246367747902,
+        "targetMaxDegPerFrame": 4.415965818975046,
+        "maxVelocityDifferenceDegPerFrame": 0.16842266767961112
+      },
+      "pelvisYRangeCM": {
+        "source": 15.72868165770246,
+        "target": 15.72868824005127
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 6,
+          "sourceDriftCM": 0.7538372306460196,
+          "targetDriftCM": 1.5157219841568859,
+          "minAnkleHeightCM": 15.527006983757019
+        },
+        {
+          "foot": "RightFoot",
+          "start": 7,
+          "end": 18,
+          "sourceDriftCM": 2.1244075981295336,
+          "targetDriftCM": 6.268938613031272,
+          "minAnkleHeightCM": 13.98949921131134
+        },
+        {
+          "foot": "RightFoot",
+          "start": 28,
+          "end": 37,
+          "sourceDriftCM": 1.058872865037283,
+          "targetDriftCM": 3.6673368724986632,
+          "minAnkleHeightCM": 13.806357979774475
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Einar-supported": {
+      "leftElbow": {
+        "medianDeg": 1.9791610899488887e-05,
+        "p95Deg": 5.602675014877434e-05,
+        "maxDeg": 6.798048163858539e-05
+      },
+      "rightElbow": {
+        "medianDeg": 2.0505926013214548e-05,
+        "p95Deg": 4.852383405538064e-05,
+        "maxDeg": 6.026679547233016e-05
+      },
+      "leftKnee": {
+        "medianDeg": 0.007890049549452272,
+        "p95Deg": 0.5690395730046717,
+        "maxDeg": 0.8418728986192789
+      },
+      "rightKnee": {
+        "medianDeg": 2.3138787234699976e-05,
+        "p95Deg": 4.325938810642383,
+        "maxDeg": 13.12214357268255
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.6249494405336364,
+        "p95DirectionDeg": 1.6690753104486522
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 0.7769478241778409,
+        "p95DirectionDeg": 1.67149625700393
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.5077579901274896,
+        "p95DirectionDeg": 2.3006324020019804
+      },
+      "spine": {
+        "p50DirectionDeg": 2.713397918514627,
+        "p95DirectionDeg": 3.7684949130076824
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 4.431239652967897,
+        "targetMaxDegPerFrame": 4.415965818975046,
+        "maxVelocityDifferenceDegPerFrame": 0.16842317384470484
+      },
+      "pelvisYRangeCM": {
+        "source": 15.728687312868473,
+        "target": 15.72868824005127
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 6,
+          "sourceDriftCM": 0.7538424062114278,
+          "targetDriftCM": 0.9744492941536115,
+          "minAnkleHeightCM": 15.550097823143005
+        },
+        {
+          "foot": "RightFoot",
+          "start": 7,
+          "end": 18,
+          "sourceDriftCM": 2.1244104461762765,
+          "targetDriftCM": 2.288241747192706,
+          "minAnkleHeightCM": 13.804575800895691
+        },
+        {
+          "foot": "RightFoot",
+          "start": 28,
+          "end": 37,
+          "sourceDriftCM": 1.0588724075815454,
+          "targetDriftCM": 1.6329857689358886,
+          "minAnkleHeightCM": 13.83371651172638
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-raw": {
+      "leftElbow": {
+        "medianDeg": 1.9895012851378624e-05,
+        "p95Deg": 5.3855024962956586e-05,
+        "maxDeg": 6.392983091529914e-05
+      },
+      "rightElbow": {
+        "medianDeg": 2.186837572004663e-05,
+        "p95Deg": 5.9534811774497614e-05,
+        "maxDeg": 8.794710849358012e-05
+      },
+      "leftKnee": {
+        "medianDeg": 1.0407847943483262e-05,
+        "p95Deg": 3.049278791671384e-05,
+        "maxDeg": 4.0051276329222674e-05
+      },
+      "rightKnee": {
+        "medianDeg": 5.3967242282126904e-05,
+        "p95Deg": 6.783216721828467e-05,
+        "maxDeg": 9.14142448813493e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.40267978476259,
+        "p95DirectionDeg": 4.491531576883509
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 2.260967817320897,
+        "p95DirectionDeg": 4.264503080916829
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 4.042712107279631,
+        "p95DirectionDeg": 4.532111961866295
+      },
+      "spine": {
+        "p50DirectionDeg": 3.4649369028053365,
+        "p95DirectionDeg": 5.4586934834848195
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 4.431234559390396,
+        "targetMaxDegPerFrame": 4.421423664372263,
+        "maxVelocityDifferenceDegPerFrame": 0.19536223166632727
+      },
+      "pelvisYRangeCM": {
+        "source": 14.421038921795294,
+        "target": 14.421039819717407
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 6,
+          "sourceDriftCM": 0.6911669699878037,
+          "targetDriftCM": 1.3403002894682088,
+          "minAnkleHeightCM": 22.112569212913513
+        },
+        {
+          "foot": "RightFoot",
+          "start": 7,
+          "end": 18,
+          "sourceDriftCM": 1.947789623672963,
+          "targetDriftCM": 5.073433108937771,
+          "minAnkleHeightCM": 19.84599530696869
+        },
+        {
+          "foot": "RightFoot",
+          "start": 28,
+          "end": 37,
+          "sourceDriftCM": 0.97084008774114,
+          "targetDriftCM": 3.8760306761371592,
+          "minAnkleHeightCM": 19.9017733335495
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-supported": {
+      "leftElbow": {
+        "medianDeg": 1.647032834739548e-05,
+        "p95Deg": 4.770919504402118e-05,
+        "maxDeg": 7.28716829030418e-05
+      },
+      "rightElbow": {
+        "medianDeg": 2.2193201234088633e-05,
+        "p95Deg": 6.165323236917433e-05,
+        "maxDeg": 8.648646935682791e-05
+      },
+      "leftKnee": {
+        "medianDeg": 3.161285672348413e-05,
+        "p95Deg": 0.3920388547170953,
+        "maxDeg": 0.5826057878468092
+      },
+      "rightKnee": {
+        "medianDeg": 7.110270386334605e-05,
+        "p95Deg": 4.189824904236205,
+        "maxDeg": 11.84504407245639
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.402681565379677,
+        "p95DirectionDeg": 4.491532178834371
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 2.260974380817484,
+        "p95DirectionDeg": 4.264495082985752
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 4.064910861048619,
+        "p95DirectionDeg": 4.835018417921448
+      },
+      "spine": {
+        "p50DirectionDeg": 3.464937834708537,
+        "p95DirectionDeg": 5.458685927287475
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 4.431238825523242,
+        "targetMaxDegPerFrame": 4.421423664372263,
+        "maxVelocityDifferenceDegPerFrame": 0.19537059699185733
+      },
+      "pelvisYRangeCM": {
+        "source": 14.421038815121767,
+        "target": 14.421039819717407
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 6,
+          "sourceDriftCM": 0.6911636187729915,
+          "targetDriftCM": 0.8818427629982117,
+          "minAnkleHeightCM": 22.15956747531891
+        },
+        {
+          "foot": "RightFoot",
+          "start": 7,
+          "end": 18,
+          "sourceDriftCM": 1.9477896092650142,
+          "targetDriftCM": 2.176972132310854,
+          "minAnkleHeightCM": 19.47765052318573
+        },
+        {
+          "foot": "RightFoot",
+          "start": 28,
+          "end": 37,
+          "sourceDriftCM": 0.9708408664165389,
+          "targetDriftCM": 2.156411083005261,
+          "minAnkleHeightCM": 19.843360781669617
+        }
+      ],
+      "rewindMM": 0.0
+    }
+  },
+  "pull/after": {
+    "Einar-supported": {
+      "leftElbow": {
+        "medianDeg": 1.9075285763392458e-05,
+        "p95Deg": 5.435493819554438e-05,
+        "maxDeg": 6.494258327904845e-05
+      },
+      "rightElbow": {
+        "medianDeg": 2.1652856915466145e-05,
+        "p95Deg": 4.639551749079374e-05,
+        "maxDeg": 6.0266795458119304e-05
+      },
+      "leftKnee": {
+        "medianDeg": 0.028842965327008585,
+        "p95Deg": 4.040778676286443,
+        "maxDeg": 8.012586143594948
+      },
+      "rightKnee": {
+        "medianDeg": 0.2071337959259445,
+        "p95Deg": 4.533861581438093,
+        "maxDeg": 4.9878236310199995
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.6249494405337486,
+        "p95DirectionDeg": 1.6690774383017186
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 0.7769498423101675,
+        "p95DirectionDeg": 1.671496257003788
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.4999343070508862,
+        "p95DirectionDeg": 3.951131221356155
+      },
+      "spine": {
+        "p50DirectionDeg": 2.7133995903310786,
+        "p95DirectionDeg": 3.7684949483342556
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 4.4312396529679035,
+        "targetMaxDegPerFrame": 4.415969662003102,
+        "maxVelocityDifferenceDegPerFrame": 0.16842952880149153
+      },
+      "pelvisYRangeCM": {
+        "source": 15.728687983361011,
+        "target": 15.785986185073853
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 6,
+          "sourceDriftCM": 0.7538424383467037,
+          "targetDriftCM": 0.9744384167818938,
+          "minAnkleHeightCM": 15.679892897605896,
+          "shoeClearanceCM": {
+            "min": -0.049934908747673035,
+            "median": -0.027369707822799683,
+            "max": -0.0263117253780365
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 7,
+          "end": 18,
+          "sourceDriftCM": 2.1244105367370065,
+          "targetDriftCM": 2.288244551277312,
+          "minAnkleHeightCM": 16.031119227409363,
+          "shoeClearanceCM": {
+            "min": -0.09702220559120178,
+            "median": -0.0865105539560318,
+            "max": -0.08199848234653473
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 28,
+          "end": 37,
+          "sourceDriftCM": 1.058872452719836,
+          "targetDriftCM": 1.6329968224649822,
+          "minAnkleHeightCM": 14.926078915596008,
+          "shoeClearanceCM": {
+            "min": -0.15196725726127625,
+            "median": -0.1459602266550064,
+            "max": -0.12367181479930878
+          }
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-supported": {
+      "leftElbow": {
+        "medianDeg": 1.759377745003121e-05,
+        "p95Deg": 6.135312424220274e-05,
+        "maxDeg": 8.263000970032408e-05
+      },
+      "rightElbow": {
+        "medianDeg": 1.9374229694335554e-05,
+        "p95Deg": 6.225062379847661e-05,
+        "maxDeg": 8.445111546251383e-05
+      },
+      "leftKnee": {
+        "medianDeg": 4.585550443181319e-05,
+        "p95Deg": 7.779052483469486,
+        "maxDeg": 13.81192751880637
+      },
+      "rightKnee": {
+        "medianDeg": 0.1916080511032625,
+        "p95Deg": 7.464494008829184,
+        "maxDeg": 10.611071088086863
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.4026822427131815,
+        "p95DirectionDeg": 4.491536561888787
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 2.2609701430135836,
+        "p95DirectionDeg": 4.264511132652674
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 4.216587487086248,
+        "p95DirectionDeg": 8.278158521072557
+      },
+      "spine": {
+        "p50DirectionDeg": 3.464934371224401,
+        "p95DirectionDeg": 5.458681637306442
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 4.4312400681542705,
+        "targetMaxDegPerFrame": 4.421423664372263,
+        "maxVelocityDifferenceDegPerFrame": 0.19536536823513329
+      },
+      "pelvisYRangeCM": {
+        "source": 14.421039548326487,
+        "target": 13.68444561958313
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 6,
+          "sourceDriftCM": 0.6911641617109487,
+          "targetDriftCM": 0.8818490745376747,
+          "minAnkleHeightCM": 15.826383233070374,
+          "shoeClearanceCM": {
+            "min": -0.13443119823932648,
+            "median": -0.1208912581205368,
+            "max": -0.10799318552017212
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 7,
+          "end": 18,
+          "sourceDriftCM": 1.9477912285146715,
+          "targetDriftCM": 2.176979405900009,
+          "minAnkleHeightCM": 15.805003046989441,
+          "shoeClearanceCM": {
+            "min": -0.22735856473445892,
+            "median": -0.12224819511175156,
+            "max": -0.07447078824043274
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 28,
+          "end": 37,
+          "sourceDriftCM": 0.970843627325395,
+          "targetDriftCM": 2.1564020217918882,
+          "minAnkleHeightCM": 16.268858313560486,
+          "shoeClearanceCM": {
+            "min": -0.18825717270374298,
+            "median": -0.18360838294029236,
+            "max": -0.16471855342388153
+          }
+        }
+      ],
+      "rewindMM": 0.0
+    }
+  },
+  "talk/before": {
+    "Einar-raw": {
+      "leftElbow": {
+        "medianDeg": 2.304015191612052e-05,
+        "p95Deg": 4.713011519186239e-05,
+        "maxDeg": 7.120754210987457e-05
+      },
+      "rightElbow": {
+        "medianDeg": 3.161882834845642e-05,
+        "p95Deg": 5.401790996906186e-05,
+        "maxDeg": 6.300760659172511e-05
+      },
+      "leftKnee": {
+        "medianDeg": 5.9940616878861874e-06,
+        "p95Deg": 1.9129593813005386e-05,
+        "maxDeg": 3.702206021927168e-05
+      },
+      "rightKnee": {
+        "medianDeg": 5.1616790184283445e-06,
+        "p95Deg": 1.895867429446696e-05,
+        "maxDeg": 2.0507337348263377e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.6238324773248565,
+        "p95DirectionDeg": 1.6618772198728242
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 1.6827291015208976,
+        "p95DirectionDeg": 1.7136819727025934
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.7031153935271282,
+        "p95DirectionDeg": 1.72139201988992
+      },
+      "spine": {
+        "p50DirectionDeg": 3.272846098870919,
+        "p95DirectionDeg": 3.773769220567227
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.1953630877924506,
+        "targetMaxDegPerFrame": 2.271886475755326,
+        "maxVelocityDifferenceDegPerFrame": 0.0765233879628755
+      },
+      "pelvisYRangeCM": {
+        "source": 1.0415786707667962,
+        "target": 1.8076837062835693
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.512216400570216,
+          "targetDriftCM": 11.076709509361672,
+          "minAnkleHeightCM": 10.237222909927368
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.8084776696138875,
+          "targetDriftCM": 10.515487841608772,
+          "minAnkleHeightCM": 9.229767322540283
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 2.0927903621100747,
+          "targetDriftCM": 18.06577428466797,
+          "minAnkleHeightCM": 9.528958797454834
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.6488354625053524,
+          "targetDriftCM": 2.1828528251787773,
+          "minAnkleHeightCM": 9.549754858016968
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Einar-supported": {
+      "leftElbow": {
+        "medianDeg": 2.304015191612052e-05,
+        "p95Deg": 4.713011519186239e-05,
+        "maxDeg": 7.120754210987457e-05
+      },
+      "rightElbow": {
+        "medianDeg": 3.161882834845642e-05,
+        "p95Deg": 5.401790996906186e-05,
+        "maxDeg": 6.300760659172511e-05
+      },
+      "leftKnee": {
+        "medianDeg": 5.9940616878861874e-06,
+        "p95Deg": 1.9129593813005386e-05,
+        "maxDeg": 3.702206021927168e-05
+      },
+      "rightKnee": {
+        "medianDeg": 5.1616790184283445e-06,
+        "p95Deg": 1.895867429446696e-05,
+        "maxDeg": 2.0507337348263377e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.6238324773248565,
+        "p95DirectionDeg": 1.6618772198728242
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 1.6827291015208976,
+        "p95DirectionDeg": 1.7136819727025934
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.7031153935271282,
+        "p95DirectionDeg": 1.72139201988992
+      },
+      "spine": {
+        "p50DirectionDeg": 3.272846098870919,
+        "p95DirectionDeg": 3.773769220567227
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.1953630877924506,
+        "targetMaxDegPerFrame": 2.271886475755326,
+        "maxVelocityDifferenceDegPerFrame": 0.0765233879628755
+      },
+      "pelvisYRangeCM": {
+        "source": 1.0415786707667962,
+        "target": 1.8076837062835693
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.512216400570216,
+          "targetDriftCM": 11.076709509361672,
+          "minAnkleHeightCM": 10.237222909927368
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.8084776696138875,
+          "targetDriftCM": 10.515487841608772,
+          "minAnkleHeightCM": 9.229767322540283
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 2.0927903621100747,
+          "targetDriftCM": 18.06577428466797,
+          "minAnkleHeightCM": 9.528958797454834
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.6488354625053524,
+          "targetDriftCM": 2.1828528251787773,
+          "minAnkleHeightCM": 9.549754858016968
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-raw": {
+      "leftElbow": {
+        "medianDeg": 1.774756825767554e-05,
+        "p95Deg": 4.257628200754482e-05,
+        "maxDeg": 5.7335828472560024e-05
+      },
+      "rightElbow": {
+        "medianDeg": 1.3524113152030282e-05,
+        "p95Deg": 3.45701600066306e-05,
+        "maxDeg": 5.365102588328341e-05
+      },
+      "leftKnee": {
+        "medianDeg": 8.851837278278651e-06,
+        "p95Deg": 2.159936754697611e-05,
+        "maxDeg": 3.059657237969304e-05
+      },
+      "rightKnee": {
+        "medianDeg": 2.355103288209648e-05,
+        "p95Deg": 5.29354727634157e-05,
+        "maxDeg": 6.49810662167738e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.421125365493032,
+        "p95DirectionDeg": 4.4452203662143415
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 4.427070502243565,
+        "p95DirectionDeg": 4.433781841557565
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 4.422218327064381,
+        "p95DirectionDeg": 4.434542066825921
+      },
+      "spine": {
+        "p50DirectionDeg": 4.48842461782206,
+        "p95DirectionDeg": 5.145814703032254
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.195360027398143,
+        "targetMaxDegPerFrame": 2.2987437183886184,
+        "maxVelocityDifferenceDegPerFrame": 0.10408317489582952
+      },
+      "pelvisYRangeCM": {
+        "source": 0.9549822776127148,
+        "target": 1.3992369174957275
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.4696289870397199,
+          "targetDriftCM": 6.396870123441205,
+          "minAnkleHeightCM": 16.991055011749268
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.7412658812024925,
+          "targetDriftCM": 6.255889341503537,
+          "minAnkleHeightCM": 15.714645385742188
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 1.9187956605714762,
+          "targetDriftCM": 10.722758159952338,
+          "minAnkleHeightCM": 15.77027440071106
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.5948960954878332,
+          "targetDriftCM": 1.3749085943068906,
+          "minAnkleHeightCM": 16.482603549957275
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-supported": {
+      "leftElbow": {
+        "medianDeg": 1.774756825767554e-05,
+        "p95Deg": 4.257628200754482e-05,
+        "maxDeg": 5.7335828472560024e-05
+      },
+      "rightElbow": {
+        "medianDeg": 1.3524113152030282e-05,
+        "p95Deg": 3.45701600066306e-05,
+        "maxDeg": 5.365102588328341e-05
+      },
+      "leftKnee": {
+        "medianDeg": 8.851837278278651e-06,
+        "p95Deg": 2.159936754697611e-05,
+        "maxDeg": 3.059657237969304e-05
+      },
+      "rightKnee": {
+        "medianDeg": 2.355103288209648e-05,
+        "p95Deg": 5.29354727634157e-05,
+        "maxDeg": 6.49810662167738e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.421125365493032,
+        "p95DirectionDeg": 4.4452203662143415
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 4.427070502243565,
+        "p95DirectionDeg": 4.433781841557565
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 4.422218327064381,
+        "p95DirectionDeg": 4.434542066825921
+      },
+      "spine": {
+        "p50DirectionDeg": 4.48842461782206,
+        "p95DirectionDeg": 5.145814703032254
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.195360027398143,
+        "targetMaxDegPerFrame": 2.2987437183886184,
+        "maxVelocityDifferenceDegPerFrame": 0.10408317489582952
+      },
+      "pelvisYRangeCM": {
+        "source": 0.9549822776127148,
+        "target": 1.3992369174957275
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.4696289870397199,
+          "targetDriftCM": 6.396870123441205,
+          "minAnkleHeightCM": 16.991055011749268
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.7412658812024925,
+          "targetDriftCM": 6.255889341503537,
+          "minAnkleHeightCM": 15.714645385742188
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 1.9187956605714762,
+          "targetDriftCM": 10.722758159952338,
+          "minAnkleHeightCM": 15.77027440071106
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.5948960954878332,
+          "targetDriftCM": 1.3749085943068906,
+          "minAnkleHeightCM": 16.482603549957275
+        }
+      ],
+      "rewindMM": 0.0
+    }
+  },
+  "talk/raw": {
+    "Einar-raw": {
+      "leftElbow": {
+        "medianDeg": 2.9441516955941438e-05,
+        "p95Deg": 4.865459740610589e-05,
+        "maxDeg": 5.792157801209896e-05
+      },
+      "rightElbow": {
+        "medianDeg": 4.053091786637708e-05,
+        "p95Deg": 6.233757122675598e-05,
+        "maxDeg": 8.524619135741318e-05
+      },
+      "leftKnee": {
+        "medianDeg": 6.937174481080888e-06,
+        "p95Deg": 1.9918597813806116e-05,
+        "maxDeg": 3.6737777904249924e-05
+      },
+      "rightKnee": {
+        "medianDeg": 7.282821211873625e-06,
+        "p95Deg": 1.4889809563989331e-05,
+        "maxDeg": 2.1484952604566843e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.6238360285180833,
+        "p95DirectionDeg": 1.6618803389678085
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 1.682722619874992,
+        "p95DirectionDeg": 1.7136822900648079
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.7031090639576614,
+        "p95DirectionDeg": 1.7213925533612116
+      },
+      "spine": {
+        "p50DirectionDeg": 3.272844570124874,
+        "p95DirectionDeg": 3.773775016398436
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.1953525808353644,
+        "targetMaxDegPerFrame": 2.271886634552013,
+        "maxVelocityDifferenceDegPerFrame": 0.07653405371664856
+      },
+      "pelvisYRangeCM": {
+        "source": 1.041579271385995,
+        "target": 1.041579246520996
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.5122164341147392,
+          "targetDriftCM": 1.682846665122516,
+          "minAnkleHeightCM": 10.420966148376465
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.808480086043595,
+          "targetDriftCM": 1.7905586164247516,
+          "minAnkleHeightCM": 9.401500225067139
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 2.092785576113683,
+          "targetDriftCM": 3.0707806377117706,
+          "minAnkleHeightCM": 9.84613299369812
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.6488358189408623,
+          "targetDriftCM": 1.203764306732661,
+          "minAnkleHeightCM": 9.81629490852356
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Einar-supported": {
+      "leftElbow": {
+        "medianDeg": 2.9441516955941438e-05,
+        "p95Deg": 4.865459740610589e-05,
+        "maxDeg": 5.792157801209896e-05
+      },
+      "rightElbow": {
+        "medianDeg": 4.053091786637708e-05,
+        "p95Deg": 6.233757122675598e-05,
+        "maxDeg": 8.524619135741318e-05
+      },
+      "leftKnee": {
+        "medianDeg": 6.937174481080888e-06,
+        "p95Deg": 1.9918597813806116e-05,
+        "maxDeg": 3.6737777904249924e-05
+      },
+      "rightKnee": {
+        "medianDeg": 7.282821211873625e-06,
+        "p95Deg": 1.4889809563989331e-05,
+        "maxDeg": 2.1484952604566843e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.6238360285180833,
+        "p95DirectionDeg": 1.6618803389678085
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 1.682722619874992,
+        "p95DirectionDeg": 1.7136822900648079
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.7031090639576614,
+        "p95DirectionDeg": 1.7213925533612116
+      },
+      "spine": {
+        "p50DirectionDeg": 3.272844570124874,
+        "p95DirectionDeg": 3.773775016398436
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.1953525808353644,
+        "targetMaxDegPerFrame": 2.271886634552013,
+        "maxVelocityDifferenceDegPerFrame": 0.07653405371664856
+      },
+      "pelvisYRangeCM": {
+        "source": 1.041579271385995,
+        "target": 1.041579246520996
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.5122164341147392,
+          "targetDriftCM": 1.682846665122516,
+          "minAnkleHeightCM": 10.420966148376465
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.808480086043595,
+          "targetDriftCM": 1.7905586164247516,
+          "minAnkleHeightCM": 9.401500225067139
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 2.092785576113683,
+          "targetDriftCM": 3.0707806377117706,
+          "minAnkleHeightCM": 9.84613299369812
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.6488358189408623,
+          "targetDriftCM": 1.203764306732661,
+          "minAnkleHeightCM": 9.81629490852356
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-raw": {
+      "leftElbow": {
+        "medianDeg": 1.4962576543098294e-05,
+        "p95Deg": 4.034051897772173e-05,
+        "maxDeg": 5.4953083008513204e-05
+      },
+      "rightElbow": {
+        "medianDeg": 1.0513871757211746e-05,
+        "p95Deg": 3.608439561464394e-05,
+        "maxDeg": 5.733599832069558e-05
+      },
+      "leftKnee": {
+        "medianDeg": 8.545315719032942e-06,
+        "p95Deg": 2.1276862595343005e-05,
+        "maxDeg": 2.9677689788343287e-05
+      },
+      "rightKnee": {
+        "medianDeg": 2.3644619668417022e-05,
+        "p95Deg": 5.380795932197202e-05,
+        "maxDeg": 6.334983054756549e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.42112241154701,
+        "p95DirectionDeg": 4.445220311180263
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 4.427075411892533,
+        "p95DirectionDeg": 4.433779400863509
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 4.422215511845444,
+        "p95DirectionDeg": 4.434542819942263
+      },
+      "spine": {
+        "p50DirectionDeg": 4.488429818344763,
+        "p95DirectionDeg": 5.145815908269191
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.1953597519480095,
+        "targetMaxDegPerFrame": 2.298746428239235,
+        "maxVelocityDifferenceDegPerFrame": 0.10406291407492363
+      },
+      "pelvisYRangeCM": {
+        "source": 0.9549856597654394,
+        "target": 0.9549856185913086
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.46963311559163223,
+          "targetDriftCM": 1.151763183148846,
+          "minAnkleHeightCM": 17.095988988876343
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.7412654808695323,
+          "targetDriftCM": 1.6147666610155553,
+          "minAnkleHeightCM": 15.67726731300354
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 1.918799414113538,
+          "targetDriftCM": 2.798262907286497,
+          "minAnkleHeightCM": 15.954196453094482
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.5948925188551535,
+          "targetDriftCM": 0.9414815851534223,
+          "minAnkleHeightCM": 16.575950384140015
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-supported": {
+      "leftElbow": {
+        "medianDeg": 1.4962576543098294e-05,
+        "p95Deg": 4.034051897772173e-05,
+        "maxDeg": 5.4953083008513204e-05
+      },
+      "rightElbow": {
+        "medianDeg": 1.0513871757211746e-05,
+        "p95Deg": 3.608439561464394e-05,
+        "maxDeg": 5.733599832069558e-05
+      },
+      "leftKnee": {
+        "medianDeg": 8.545315719032942e-06,
+        "p95Deg": 2.1276862595343005e-05,
+        "maxDeg": 2.9677689788343287e-05
+      },
+      "rightKnee": {
+        "medianDeg": 2.3644619668417022e-05,
+        "p95Deg": 5.380795932197202e-05,
+        "maxDeg": 6.334983054756549e-05
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.42112241154701,
+        "p95DirectionDeg": 4.445220311180263
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 4.427075411892533,
+        "p95DirectionDeg": 4.433779400863509
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 4.422215511845444,
+        "p95DirectionDeg": 4.434542819942263
+      },
+      "spine": {
+        "p50DirectionDeg": 4.488429818344763,
+        "p95DirectionDeg": 5.145815908269191
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.1953597519480095,
+        "targetMaxDegPerFrame": 2.298746428239235,
+        "maxVelocityDifferenceDegPerFrame": 0.10406291407492363
+      },
+      "pelvisYRangeCM": {
+        "source": 0.9549856597654394,
+        "target": 0.9549856185913086
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.46963311559163223,
+          "targetDriftCM": 1.151763183148846,
+          "minAnkleHeightCM": 17.095988988876343
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.7412654808695323,
+          "targetDriftCM": 1.6147666610155553,
+          "minAnkleHeightCM": 15.67726731300354
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 1.918799414113538,
+          "targetDriftCM": 2.798262907286497,
+          "minAnkleHeightCM": 15.954196453094482
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.5948925188551535,
+          "targetDriftCM": 0.9414815851534223,
+          "minAnkleHeightCM": 16.575950384140015
+        }
+      ],
+      "rewindMM": 0.0
+    }
+  },
+  "talk/horizontal": {
+    "Einar-supported": {
+      "leftElbow": {
+        "medianDeg": 2.9568915982380872e-05,
+        "p95Deg": 5.213022326433503e-05,
+        "maxDeg": 5.964657310997268e-05
+      },
+      "rightElbow": {
+        "medianDeg": 3.09680070404994e-05,
+        "p95Deg": 5.064293809819986e-05,
+        "maxDeg": 5.9461155327511506e-05
+      },
+      "leftKnee": {
+        "medianDeg": 0.14951586005541273,
+        "p95Deg": 0.3947499636398657,
+        "maxDeg": 0.6858185744579224
+      },
+      "rightKnee": {
+        "medianDeg": 0.2798458126944787,
+        "p95Deg": 1.5765371549568594,
+        "maxDeg": 1.7906619349824275
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.6238384152884762,
+        "p95DirectionDeg": 1.6618663567540286
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 1.682724916975777,
+        "p95DirectionDeg": 1.7136742460337584
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.678671633839927,
+        "p95DirectionDeg": 2.13215428582636
+      },
+      "spine": {
+        "p50DirectionDeg": 3.2728518573616094,
+        "p95DirectionDeg": 3.7737776657133497
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.195362525800633,
+        "targetMaxDegPerFrame": 2.2718890687921536,
+        "maxVelocityDifferenceDegPerFrame": 0.07652654299152051
+      },
+      "pelvisYRangeCM": {
+        "source": 1.041579260419656,
+        "target": 1.041579246520996
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.5122165618798403,
+          "targetDriftCM": 0.8285199315148292,
+          "minAnkleHeightCM": 13.902655243873596,
+          "shoeClearanceCM": {
+            "min": -2.229797840118408,
+            "median": -2.050678990781307,
+            "max": -1.436050795018673
+          }
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.808479891030588,
+          "targetDriftCM": 1.0997124260514592,
+          "minAnkleHeightCM": 12.926796078681946,
+          "shoeClearanceCM": {
+            "min": -2.8734106570482254,
+            "median": -2.7480419725179672,
+            "max": -2.0535266026854515
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 2.092789269454246,
+          "targetDriftCM": 1.9765142416951087,
+          "minAnkleHeightCM": 13.357385993003845,
+          "shoeClearanceCM": {
+            "min": -2.350567653775215,
+            "median": -2.072669565677643,
+            "max": -1.6414426267147064
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.6488364693428036,
+          "targetDriftCM": 1.008147778715339,
+          "minAnkleHeightCM": 13.303455710411072,
+          "shoeClearanceCM": {
+            "min": -2.8541872277855873,
+            "median": -2.8003144077956676,
+            "max": -2.6125216856598854
+          }
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-supported": {
+      "leftElbow": {
+        "medianDeg": 1.2171992342047133e-05,
+        "p95Deg": 3.798487153972019e-05,
+        "maxDeg": 5.74295249364809e-05
+      },
+      "rightElbow": {
+        "medianDeg": 1.674158871445286e-05,
+        "p95Deg": 4.214407731684133e-05,
+        "maxDeg": 5.7158028234027825e-05
+      },
+      "leftKnee": {
+        "medianDeg": 0.12332176404592232,
+        "p95Deg": 0.23788710070855856,
+        "maxDeg": 0.4017689689699857
+      },
+      "rightKnee": {
+        "medianDeg": 0.19223758783437184,
+        "p95Deg": 0.9150620705091379,
+        "maxDeg": 1.124244591676618
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.421123316079109,
+        "p95DirectionDeg": 4.445218991708034
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 4.427074292069762,
+        "p95DirectionDeg": 4.433783235712823
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 4.409033921013778,
+        "p95DirectionDeg": 4.699606008600156
+      },
+      "spine": {
+        "p50DirectionDeg": 4.488431993703902,
+        "p95DirectionDeg": 5.145819518599286
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.1953594907256933,
+        "targetMaxDegPerFrame": 2.2987511791631206,
+        "maxVelocityDifferenceDegPerFrame": 0.10406714468770106
+      },
+      "pelvisYRangeCM": {
+        "source": 0.9549856777036791,
+        "target": 0.9549856185913086
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.46963340261097664,
+          "targetDriftCM": 0.7827934609086981,
+          "minAnkleHeightCM": 20.563730597496033,
+          "shoeClearanceCM": {
+            "min": 4.370163008570671,
+            "median": 4.7042351216077805,
+            "max": 4.856160655617714
+          }
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.7412654171204784,
+          "targetDriftCM": 0.8405468977861869,
+          "minAnkleHeightCM": 19.17726695537567,
+          "shoeClearanceCM": {
+            "min": 3.2544802874326706,
+            "median": 3.5563740879297256,
+            "max": 3.6680232733488083
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 1.9187999692354245,
+          "targetDriftCM": 1.6523427060013622,
+          "minAnkleHeightCM": 19.468829035758972,
+          "shoeClearanceCM": {
+            "min": 3.715256229043007,
+            "median": 4.030359908938408,
+            "max": 4.574279859662056
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.5948925104990833,
+          "targetDriftCM": 0.9145950953764714,
+          "minAnkleHeightCM": 20.073607563972473,
+          "shoeClearanceCM": {
+            "min": 4.13978211581707,
+            "median": 4.254654794931412,
+            "max": 4.358435794711113
+          }
+        }
+      ],
+      "rewindMM": 0.0
+    }
+  },
+  "talk/after": {
+    "Einar-supported": {
+      "leftElbow": {
+        "medianDeg": 2.228056914432841e-05,
+        "p95Deg": 5.2882689601574384e-05,
+        "maxDeg": 6.992284592399756e-05
+      },
+      "rightElbow": {
+        "medianDeg": 1.5991589705777187e-05,
+        "p95Deg": 4.0084002684181996e-05,
+        "maxDeg": 6.690136098441712e-05
+      },
+      "leftKnee": {
+        "medianDeg": 0.2824643836176506,
+        "p95Deg": 2.9192396641097806,
+        "maxDeg": 5.0690101121701225
+      },
+      "rightKnee": {
+        "medianDeg": 0.7717715847591142,
+        "p95Deg": 3.2598973920990373,
+        "maxDeg": 6.728212710164243
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 1.6238359309294963,
+        "p95DirectionDeg": 1.661873254142344
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 1.68272552791736,
+        "p95DirectionDeg": 1.7136730643290916
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 1.660144214541314,
+        "p95DirectionDeg": 2.3147601652004353
+      },
+      "spine": {
+        "p50DirectionDeg": 3.2728502584327326,
+        "p95DirectionDeg": 3.7737737036023304
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.1953542266126673,
+        "targetMaxDegPerFrame": 2.2718852510358727,
+        "maxVelocityDifferenceDegPerFrame": 0.07653102442320536
+      },
+      "pelvisYRangeCM": {
+        "source": 1.0415792046203798,
+        "target": 1.165008544921875
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.5122165344394649,
+          "targetDriftCM": 0.8285188445515221,
+          "minAnkleHeightCM": 15.68363606929779,
+          "shoeClearanceCM": {
+            "min": -0.18460601568222046,
+            "median": -0.08281096816062927,
+            "max": -0.06574615836143494
+          }
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.8084798477188454,
+          "targetDriftCM": 1.0997173773259066,
+          "minAnkleHeightCM": 15.026041865348816,
+          "shoeClearanceCM": {
+            "min": -0.06412714719772339,
+            "median": -0.051925331354141235,
+            "max": -0.022901594638824463
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 2.092786308434616,
+          "targetDriftCM": 1.9352518740655542,
+          "minAnkleHeightCM": 15.188899636268616,
+          "shoeClearanceCM": {
+            "min": -0.10393671691417694,
+            "median": -0.03700666129589081,
+            "max": -0.010599568486213684
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.6488397507091923,
+          "targetDriftCM": 0.9920892196007944,
+          "minAnkleHeightCM": 15.946677327156067,
+          "shoeClearanceCM": {
+            "min": -0.3331255167722702,
+            "median": -0.03939978778362274,
+            "max": -0.015839561820030212
+          }
+        }
+      ],
+      "rewindMM": 0.0
+    },
+    "Sintel-supported": {
+      "leftElbow": {
+        "medianDeg": 1.2799001979146851e-05,
+        "p95Deg": 3.532007232465162e-05,
+        "maxDeg": 4.839159956304684e-05
+      },
+      "rightElbow": {
+        "medianDeg": 1.652995242196198e-05,
+        "p95Deg": 4.2703114223385796e-05,
+        "maxDeg": 5.472446449061863e-05
+      },
+      "leftKnee": {
+        "medianDeg": 2.2833102759434105,
+        "p95Deg": 6.586299370080547,
+        "maxDeg": 10.345656000727402
+      },
+      "rightKnee": {
+        "medianDeg": 3.948054452614561,
+        "p95Deg": 11.019930537285036,
+        "maxDeg": 12.423436800521685
+      },
+      "leftUpper": {
+        "p50DirectionDeg": 4.421114790269952,
+        "p95DirectionDeg": 4.44521430806012
+      },
+      "rightUpper": {
+        "p50DirectionDeg": 4.427074497053638,
+        "p95DirectionDeg": 4.433776883489289
+      },
+      "leftThigh": {
+        "p50DirectionDeg": 3.584135415741444,
+        "p95DirectionDeg": 7.446663290534465
+      },
+      "spine": {
+        "p50DirectionDeg": 4.488428014047311,
+        "p95DirectionDeg": 5.145818817475645
+      },
+      "torsoYaw": {
+        "sourceMaxDegPerFrame": 2.1953652723424715,
+        "targetMaxDegPerFrame": 2.298752011409984,
+        "maxVelocityDifferenceDegPerFrame": 0.10407494548708662
+      },
+      "pelvisYRangeCM": {
+        "source": 0.9549856778488741,
+        "target": 1.5944480895996094
+      },
+      "footplants": [
+        {
+          "foot": "LeftFoot",
+          "start": 0,
+          "end": 12,
+          "sourceDriftCM": 0.46963340268237774,
+          "targetDriftCM": 0.7827840142952341,
+          "minAnkleHeightCM": 16.134044528007507,
+          "shoeClearanceCM": {
+            "min": -0.09885430335998535,
+            "median": -0.07903650403022766,
+            "max": 3.3527612686157227e-06
+          }
+        },
+        {
+          "foot": "LeftFoot",
+          "start": 24,
+          "end": 95,
+          "sourceDriftCM": 0.741265417233178,
+          "targetDriftCM": 0.8405462115188006,
+          "minAnkleHeightCM": 14.860495924949646,
+          "shoeClearanceCM": {
+            "min": -0.9102459996938705,
+            "median": -0.09968932718038559,
+            "max": -0.061821192502975464
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 2,
+          "end": 35,
+          "sourceDriftCM": 1.9187969309894775,
+          "targetDriftCM": 1.620956364279243,
+          "minAnkleHeightCM": 15.708866715431213,
+          "shoeClearanceCM": {
+            "min": -0.13072937726974487,
+            "median": -0.07675178349018097,
+            "max": 0.11990703642368317
+          }
+        },
+        {
+          "foot": "RightFoot",
+          "start": 42,
+          "end": 95,
+          "sourceDriftCM": 0.594894435288592,
+          "targetDriftCM": 0.9339643393295842,
+          "minAnkleHeightCM": 15.939071774482727,
+          "shoeClearanceCM": {
+            "min": -0.1359499990940094,
+            "median": -0.05039870738983154,
+            "max": 0.8084483444690704
+          }
+        }
+      ],
+      "rewindMM": 0.0
+    }
+  },
+  "inputs": {
+    "fps": 24,
+    "pull": {
+      "capture": "CMU 18_04",
+      "firstSeconds": 0.18,
+      "frames": 72
+    },
+    "talk": {
+      "capture": "CMU 18_08",
+      "firstSeconds": 0.6,
+      "frames": 96
+    },
+    "formula": "Footplant: source ankle speed < 0.16 m/s and height below source ankle tenth percentile + 0.045 m for 4+ adjacent frames. Drift: max XZ displacement from interval entry in cm."
+  }
+}

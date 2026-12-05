@@ -36,7 +36,8 @@ def main():
         try:
             win.capture(out / "01-空片场.png")
             def saved(field, count):
-                for _ in range(20):
+                deadline = time.monotonic() + 60
+                while time.monotonic() < deadline:
                     time.sleep(.5)
                     click(win, 941, 28)
                     for _ in range(12):
@@ -53,12 +54,17 @@ def main():
             def pick(index, count):
                 click(win, 104, 357)
                 chooser = out / "02-选角.png"
-                win.capture(chooser)
-                with Image.open(chooser) as img:
-                    # 找到角色弹窗内浅绿色的导入按钮。片库角色数会改变弹窗布局。
-                    bar = [y for y in range(150, 460) if (lambda rgb: rgb[1]>170 and rgb[1]>rgb[0]+15 and rgb[2]>145)(img.getpixel((782, y)))]
+                for _ in range(60):
+                    win.capture(chooser)
+                    with Image.open(chooser) as img:
+                        # 弹窗和高质量导出按钮使用同一填色。横跨弹窗的整条色带可与摄影棚的浅色天空区分。
+                        fill = img.getpixel((1168, 19))
+                        bar = [y for y in range(120, 440) if all(img.getpixel((x, y)) == fill for x in (473, 782))]
+                    if len(bar) >= 18:
+                        break
+                    time.sleep(.25)
                 assert bar, "未打开角色库"
-                click(win, 620, max(bar) + 24 + 38*index)
+                click(win, 620, max(bar) + 24 + 34*index)
                 saved("actors", count)
 
             pick(0, 1)
@@ -99,17 +105,53 @@ def main():
             assert second["start"] > first["recover"]
             assert first["attacker"] == second["defender"] and first["defender"] == second["attacker"]
             win.capture(out / "06-交换攻守.png")
+            click(win, 1188, 402)
+            win.capture(out / "07-攻守连排.png")
+            click(win, 1190, 364)  # 从收势接，对手接演
+            click(win, 1128, 491)
+            doc = saved("combatCues", 3)
+            third = doc["combatCues"][2]
+            assert third["start"] == second["recover"] and third["attacker"] == second["defender"]
+            assert third["sourceClip"] != second["sourceClip"]
+            click(win, 1190, 591)
+            for _ in range(48):
+                win.capture(out / "08-连排素排.png")
+                with Image.open(out / "08-连排素排.png") as screen:
+                    # 等素排的转角按钮实际绘出。蒙皮初次测量时窗口有可能暂时保留上一幅画面。
+                    r, g, b = screen.convert("RGB").getpixel((350, 116))
+                    if g < 85 and r < 85 and b < 85:
+                        break
+                time.sleep(.25)
+            click(win, 730, 490)  # 停在同一帧，检查反面
+            time.sleep(.65)
+            win.capture(out / "08-连排素排.png")
+            with Image.open(out / "08-连排素排.png") as screen:
+                before = screen.crop((385, 160, 862, 395)).tobytes()
+                heading = screen.crop((227, 65, 420, 99)).tobytes()
+                timecode = screen.crop((355, 445, 512, 478)).tobytes()
+            click(win, 469, 124)
+            for _ in range(48):
+                win.capture(out / "09-素排反面.png")
+                with Image.open(out / "09-素排反面.png") as screen:
+                    if heading != screen.crop((227, 65, 420, 99)).tobytes() and before != screen.crop((385, 160, 862, 395)).tobytes():
+                        assert timecode == screen.crop((355, 445, 512, 478)).tobytes()
+                        break
+                time.sleep(.25)
+            else:
+                raise AssertionError("未在暂停帧看到角度和演员投影同时改变")
+            assert saved("combatCues", 3)["shots"] == doc["shots"]
         finally:
             close(run, win)
         run, win = start(exe, source, out / "重新打开.log")
         try:
             click(win, 94, 289)
-            win.capture(out / "07-复开.png")
-            assert [c["id"] for c in saved("combatCues", 2)["combatCues"]] == [first["id"], second["id"]]
+            win.capture(out / "10-复开.png")
+            assert [c["id"] for c in saved("combatCues", 3)["combatCues"]] == [first["id"], second["id"], third["id"]]
         finally:
             close(run, win)
         result = dict(actors=[a["name"] for a in doc["actors"]], firstFrame=first["start"],
-                      secondFrame=second["start"], swapped=True, cameraKeys=len(shot["keys"]),
+                      secondFrame=second["start"], thirdFrame=third["start"], queuedFromRecovery=True,
+                      reverseAngleSameFrame=True, swapped=True, cameraKeys=len(shot["keys"]),
                       launchBefore=first["launch"], launchAfter=moved["launch"], undoRestored=True,
                       savedAndReopened=True, assembly=digest(data/"Managed/Assembly-CSharp.dll"))
         (out/"正式窗口复测.json").write_text(json.dumps(result, ensure_ascii=False, indent=2), "utf-8")

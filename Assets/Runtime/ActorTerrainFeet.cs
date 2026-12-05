@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /* 从当前动作的双脚姿势，求它们在真实地形网格上的高度和坡向。双腿共用一次骨盆调整。 */
@@ -12,6 +13,8 @@ internal sealed class ActorTerrainFeet
     {
         internal readonly Transform thigh,knee,ankle;
         internal readonly Vector3 sole;
+        readonly List<Vector3> shoeSole=new List<Vector3>();
+        Vector3 surfacePoint,surfaceNormal;
         internal readonly float length;
         internal Vector3 goal,pole;
         internal Quaternion rotation;
@@ -23,6 +26,43 @@ internal sealed class ActorTerrainFeet
             length=Vector3.Distance(thigh.position,knee.position)+Vector3.Distance(knee.position,ankle.position);
             // 根节点平面是素材的落脚基准。把踝下参考点存为踝局部坐标，抬脚时跟随原动作。
             var point=ankle.position;point.y=actor.position.y;sole=ankle.InverseTransformPoint(point);
+        }
+        internal void MeasureShoe(GameObject model,Transform actor)
+        {
+            // 只取该脚及脚趾主导的网格。九个方向的支撑点保留靴跟、鞋尖与内外缘；
+            // 此后每帧从这些局部点找最低处，脚掌滚动时接点可沿鞋底移动。
+            var directions=new Vector3[9];var nearest=new float[9];var local=new Vector3[9];
+            for(int i=0;i<9;i++){
+                directions[i]=actor.up+actor.right*((i%3-1)*.55f)+actor.forward*((i/3-1)*.55f);
+                nearest[i]=float.PositiveInfinity;
+            }
+            foreach(var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(true)){
+                var mesh=skin.sharedMesh;if(!skin.enabled || !mesh || !mesh.isReadable)continue;
+                var bones=skin.bones;var footBones=new bool[bones.Length];bool usesFoot=false;
+                for(int i=0;i<bones.Length;i++)if(bones[i] && (bones[i]==ankle || bones[i].IsChildOf(ankle))){footBones[i]=true;usesFoot=true;}
+                if(!usesFoot)continue;
+                var weights=mesh.boneWeights;var points=mesh.vertices;var bind=mesh.bindposes;
+                for(int j=0;j<weights.Length;j++){
+                    var w=weights[j];if(w.weight0<.45f || !footBones[w.boneIndex0])continue;
+                    var v=bones[w.boneIndex0].TransformPoint(bind[w.boneIndex0].MultiplyPoint3x4(points[j]));
+                    for(int k=0;k<9;k++){
+                        float distance=Vector3.Dot(v-ankle.position,directions[k]);
+                        if(distance<nearest[k]){nearest[k]=distance;local[k]=ankle.InverseTransformPoint(v);}
+                    }
+                }
+            }
+            for(int k=0;k<9;k++)if(!float.IsInfinity(nearest[k]) && !shoeSole.Contains(local[k]))shoeSole.Add(local[k]);
+        }
+        internal float FitShoe(float weight)
+        {
+            if(!sampled || weight<=0 || shoeSole.Count==0)return 0;
+            float gap=float.PositiveInfinity;
+            var turn=rotation*Quaternion.Inverse(ankle.rotation);
+            foreach(var local in shoeSole){
+                var point=goal+turn*(ankle.TransformPoint(local)-ankle.position);
+                gap=Mathf.Min(gap,Vector3.Dot(point-surfacePoint,surfaceNormal)/surfaceNormal.y);
+            }
+            return -weight*Mathf.Clamp(gap,-length*.25f,length*.25f);
         }
         internal void Capture(Transform actor){
             goal=ankle.position;rotation=ankle.rotation;
@@ -43,6 +83,7 @@ internal sealed class ActorTerrainFeet
             if(faceNormal==Vector3.zero && grid.TerrainSample(point.x+r,point.z,out float east) && grid.TerrainSample(point.x-r,point.z,out float west) &&
                grid.TerrainSample(point.x,point.z+r,out float north) && grid.TerrainSample(point.x,point.z-r,out float south))
                 normal=new Vector3(west-east,2*r,south-north).normalized;
+            surfacePoint=new Vector3(point.x,actualSurface,point.z);surfaceNormal=normal;
             if(stride.sqrMagnitude>.00001f){
                 // 上台阶前先收起摆动腿，下台阶后再送到低面。采样窗口沿实际走位，横走也会预先抬脚。
                 float ahead=y,behind=y;
@@ -90,7 +131,7 @@ internal sealed class ActorTerrainFeet
         }
     }
 
-    internal ActorTerrainFeet(Transform actor,ActorPoseRig rig){
+    internal ActorTerrainFeet(Transform actor,ActorPoseRig rig,GameObject model){
         this.actor=actor;pelvis=rig.Bone("Pelvis");
         if(!pelvis)return;
         var mapped=new Leg[2];
@@ -100,7 +141,7 @@ internal sealed class ActorTerrainFeet
             if(!thigh || !knee || !ankle || !thigh.IsChildOf(pelvis) || !knee.IsChildOf(thigh) || !ankle.IsChildOf(knee))return;
             mapped[i]=new Leg(actor,thigh,knee,ankle);
         }
-        legs=mapped;
+        legs=mapped;foreach(var leg in legs)leg.MeasureShoe(model,actor);
     }
     internal bool Available=>legs!=null;
     internal float FootSupportRadius=>legs==null?.035f:Mathf.Min(legs[0].length,legs[1].length)*.035f;
@@ -155,16 +196,29 @@ internal sealed class ActorTerrainFeet
         if(drop>0)MovePelvis(Vector3.down*(drop+.0001f));
         left.Solve(actor.forward);right.Solve(actor.forward);
     }
-    internal void Apply(StageWalkGround grid,float ground,bool rootOnModule,Vector3 stride){
-        if(legs==null || !grid.Active)return;
+    internal void Apply(StageWalkGround grid,float ground,bool rootOnModule,Vector3 stride,Vector3 leftOffset,Vector3 rightOffset,Vector2 footWeight){
+        if(legs==null || (!grid.Active && leftOffset==Vector3.zero && rightOffset==Vector3.zero && footWeight==Vector2.zero))return;
         float drop=0;
-        foreach(var leg in legs)leg.Plan(grid,ground,actor,rootOnModule,stride);
+        for(int i=0;i<legs.Length;i++){
+            var leg=legs[i];leg.Plan(grid,ground,actor,rootOnModule,stride);
+            var offset=actor.rotation*(i==0?leftOffset:rightOffset);
+            if(leg.sampled && offset.sqrMagnitude>1e-10f){leg.goal+=offset;leg.changed=true;}
+        }
         if(grid.HasModules && stride.sqrMagnitude>.00001f && legs[0].sampled && legs[1].sampled){
             // 窄阶可能同时进入两脚的前视范围。留下离真实踏面较近的脚承重，源动作原有的腾空量仍可保留。
             float sourceGap=Mathf.Max(0,Mathf.Min(legs[0].sourceClearance,legs[1].sourceClearance));
             var support=legs[0].soleGap<=legs[1].soleGap?legs[0]:legs[1];
             float correction=support.soleGap-sourceGap;
             if(correction>.0001f){support.goal-=Vector3.up*correction;support.changed=true;}
+        }
+        if(footWeight.sqrMagnitude>0){
+            float l=legs[0].FitShoe(footWeight.x),r=legs[1].FitShoe(footWeight.y);
+            // 承重鞋决定髋高。腾空脚随髋一起升降，保留原片的抬脚弧和屈膝量。
+            float sum=footWeight.x+footWeight.y;
+            float shift=(l*footWeight.x+r*footWeight.y)/sum;
+            MovePelvis(Vector3.up*shift);
+            legs[0].goal.y+=l+shift*(1-footWeight.x);legs[1].goal.y+=r+shift*(1-footWeight.y);
+            legs[0].changed=legs[1].changed=true;
         }
         foreach(var leg in legs)if(leg.changed)drop=Mathf.Max(drop,leg.NeededDrop());
         if(drop>0){

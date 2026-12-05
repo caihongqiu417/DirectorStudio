@@ -11,6 +11,7 @@ internal sealed class PairedPerformance
     public string name;
     public ProjectMotion a,b;
     public int firstA,firstB;
+    public float metersPerUnit;
 
     [Serializable] internal sealed class Library {public PairedPerformance[] takes;}
     static Library library;
@@ -40,11 +41,11 @@ internal sealed class PairedPerformance
 
 public sealed partial class DirectorApp
 {
-    internal void RehearsePair(CastActor a,CastActor b,PairedPerformance take,int frame,bool writeTravel,bool installed)
+    internal void RehearsePair(CastActor a,CastActor b,PairedPerformance take,int frame,bool writeTravel,bool installed,bool matchSpacing=false)
     {
         if(a==null||b==null||a==b||take.a==null||take.b==null){Status="请选择两位演员和两条同步动捕。";return;}
         if(Exporting||Tracing||ImportingBvh)return;
-        if(!installed){Run(()=>PlacePairedTakes(a,b,take,frame,writeTravel));return;}
+        if(!installed){Run(()=>PlacePairedTakes(a,b,take,frame,writeTravel,matchSpacing));return;}
 
         string folder=Path.Combine(Application.streamingAssetsPath,"Examples");
         var entries=new[]{take.a,take.b};
@@ -55,11 +56,11 @@ public sealed partial class DirectorApp
                 if(files[i].key!=entries[i].asset)throw new InvalidDataException("双人动捕与片库记录不符。");
                 MotionBvhMedia.Accept(files[i]);
             }
-            PlacePairedTakes(a,b,take,frame,writeTravel);
+            PlacePairedTakes(a,b,take,frame,writeTravel,matchSpacing);
         });
     }
 
-    void PlacePairedTakes(CastActor a,CastActor b,PairedPerformance take,int frame,bool writeTravel)
+    void PlacePairedTakes(CastActor a,CastActor b,PairedPerformance take,int frame,bool writeTravel,bool matchSpacing)
     {
         var entries=new[]{take.a,take.b};
         var actors=new[]{a,b};
@@ -73,6 +74,10 @@ public sealed partial class DirectorApp
         if(frame<0||frame+length>86400)throw new InvalidDataException("同期动捕超出作品的可编辑帧数。");
         var cues=new ActionCue[2];
         var routes=new List<MoveKey>[2];
+        bool match=writeTravel&&matchSpacing&&take.metersPerUnit>0;
+        Quaternion studioFromSource=Quaternion.identity;
+        Vector3 sourceStart=default,studioStart=default;
+        MoveKey previousPartner=null;
         for(int i=0;i<2;i++){
             var actor=actors[i];
             var motion=MotionBvhMedia.Settings(Project,entries[i].asset)??entries[i];
@@ -85,6 +90,24 @@ public sealed partial class DirectorApp
                 trimSourceEnd=true,sourceEndSeconds=starts[i]+duration,sourceYawDegrees=yawCorrection};
             if(writeTravel){
                 StagePlayback.Route(actor,frame,out var position,out var yaw);
+                if(match){
+                    var sample=new Vector3[binding.SourceJointCount];
+                    binding.MeasureGait(starts[i],sample,out _,out _,out _,out var facing);
+                    if(i==0){
+                        studioStart=position;sourceStart=sample[0];
+                        studioFromSource=Quaternion.Euler(0,yaw,0)*Quaternion.Inverse(facing);
+                    }else{
+                        // 两份录制共用同一原点。使用本方演员作锚，保留同场对手原有的相对站位与朝向。
+                        var offset=studioFromSource*Vector3.ProjectOnPlane(sample[0]-sourceStart,Vector3.up)*take.metersPerUnit;
+                        position=new Vector3(studioStart.x+offset.x,position.y,studioStart.z+offset.z);
+                        var forward=studioFromSource*facing*Vector3.forward;
+                        yaw=Mathf.Atan2(forward.x,forward.z)*Mathf.Rad2Deg;
+                        if(frame>0&&!actor.path.Any(k=>k.frame==frame-1)){
+                            StagePlayback.Route(actor,frame-1,out var oldPosition,out var oldYaw);
+                            previousPartner=new MoveKey{frame=frame-1,position=oldPosition,yaw=oldYaw};
+                        }
+                    }
+                }
                 routes[i]=PairedPerformance.Route(travel,position,yaw,frame);
             }
         }
@@ -95,8 +118,10 @@ public sealed partial class DirectorApp
                     Project.importedMotions.Add(JsonUtility.FromJson<ProjectMotion>(JsonUtility.ToJson(entries[i])));
                 actor.actions.Add(cues[i]);
                 if(routes[i]!=null){
-                    // 同帧原有的起点保持原位置、朝向和缓动方式。
-                    if(actor.path.Any(k=>k.frame==frame))routes[i].RemoveAt(0);
+                    if(match&&i==1){
+                        actor.path.RemoveAll(k=>k.frame==frame);
+                        if(previousPartner!=null)actor.path.Add(previousPartner);
+                    }else if(actor.path.Any(k=>k.frame==frame))routes[i].RemoveAt(0);
                     actor.path.AddRange(routes[i]);actor.path.Sort((x,y)=>x.frame.CompareTo(y.frame));
                 }
             }
@@ -107,7 +132,7 @@ public sealed partial class DirectorApp
 
 public sealed partial class DirectorWorkbench
 {
-    bool pairOpen,pairTravel=true,pairCustom;
+    bool pairOpen,pairTravel=true,pairCustom,pairSpacing=true;
     string pairPartner,pairTake,pairFirst,pairSecond;
     void PairedMotionControls(DirectorDeskColumn c,CastActor actor)
     {
@@ -140,7 +165,9 @@ public sealed partial class DirectorWorkbench
             selected=Array.Find(installed,t=>t.name==pairTake);
         }
         if(B(c.Row(26),pairTravel?"走位 · 写入实录路点":"走位 · 保留导演走位"))pairTravel=!pairTravel;
+        if(pairTravel&&selected.metersPerUnit>0&&B(c.Row(26),pairSpacing?"两人起点 · 还原实录间距与朝向":"两人起点 · 保留片场站位"))
+            pairSpacing=!pairSpacing;
         if(B(c.Row(28),"在当前帧给两人排入表演") && !m_App.ImportingBvh)
-            m_App.RehearsePair(actor,P.actors.Find(p=>p.id==pairPartner),selected,Frame,pairTravel,!custom);
+            m_App.RehearsePair(actor,P.actors.Find(p=>p.id==pairPartner),selected,Frame,pairTravel,!custom,pairSpacing);
     }
 }

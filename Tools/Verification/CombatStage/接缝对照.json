@@ -1,0 +1,220 @@
+{
+  "fps": 24,
+  "frames": 126,
+  "window": "交界前5帧至后6帧；位移量为世界厘米，倒拖误差为毫米",
+  "routeShiftZMetres": 0.1,
+  "baseline": {
+    "results": [
+      "近身/Block/19",
+      "反击/Miss/71",
+      "再接/Miss/111"
+    ],
+    "moved": [
+      "近身/Block/24",
+      "反击/Miss/71",
+      "再接/Hit/111"
+    ],
+    "reverseMM": 0.0,
+    "actors": {
+      "Einar": {
+        "48": {
+          "cut": {
+            "peakStepCM": 39.89461052207912,
+            "peakStepChangeCM": 25.869668063297812,
+            "rmsStepCM": 32.034989086057834
+          },
+          "wrists": {
+            "peakStepCM": 39.89461052207912,
+            "peakStepChangeCM": 45.83259841595392,
+            "rmsStepCM": 13.228817598253858
+          },
+          "ankles": {
+            "peakStepCM": 11.30055869215686,
+            "peakStepChangeCM": 10.747795353429497,
+            "rmsStepCM": 5.500658317874858
+          },
+          "pelvis": {
+            "peakStepCM": 0.3934025764465332,
+            "peakStepChangeCM": 0.20208358764648438,
+            "rmsStepCM": 0.17193605071895698
+          }
+        },
+        "81": {
+          "cut": {
+            "peakStepCM": 19.453754115915952,
+            "peakStepChangeCM": 10.780523065713025,
+            "rmsStepCM": 18.73584861235735
+          },
+          "wrists": {
+            "peakStepCM": 19.453754115915952,
+            "peakStepChangeCM": 19.453754115915952,
+            "rmsStepCM": 7.713666345648831
+          },
+          "ankles": {
+            "peakStepCM": 10.602286422823935,
+            "peakStepChangeCM": 9.890390383426846,
+            "rmsStepCM": 3.7168153819175354
+          },
+          "pelvis": {
+            "peakStepCM": 0.6649255752563477,
+            "peakStepChangeCM": 0.5722761154174805,
+            "rmsStepCM": 0.3048973584097288
+          }
+        }
+      },
+      "Sintel": {
+        "48": {
+          "cut": {
+            "peakStepCM": 36.431360995938036,
+            "peakStepChangeCM": 35.36380626561556,
+            "rmsStepCM": 28.655819960044195
+          },
+          "wrists": {
+            "peakStepCM": 36.431360995938036,
+            "peakStepChangeCM": 36.431360995938036,
+            "rmsStepCM": 11.134496504123451
+          },
+          "ankles": {
+            "peakStepCM": 12.1617953519764,
+            "peakStepChangeCM": 12.165458872294149,
+            "rmsStepCM": 4.580232262653101
+          },
+          "pelvis": {
+            "peakStepCM": 0.010859966278076172,
+            "peakStepChangeCM": 0.00921487808227539,
+            "rmsStepCM": 0.004964354894492455
+          }
+        },
+        "81": {
+          "cut": {
+            "peakStepCM": 0.0,
+            "peakStepChangeCM": 2.441005907637648,
+            "rmsStepCM": 0.0
+          },
+          "wrists": {
+            "peakStepCM": 50.06645142771264,
+            "peakStepChangeCM": 50.52124321712347,
+            "rmsStepCM": 16.21639672948809
+          },
+          "ankles": {
+            "peakStepCM": 20.540850630767903,
+            "peakStepChangeCM": 21.05539818128896,
+            "rmsStepCM": 7.354827130457817
+          },
+          "pelvis": {
+            "peakStepCM": 0.18078088760375977,
+            "peakStepChangeCM": 0.05295276641845703,
+            "rmsStepCM": 0.09339201433551587
+          }
+        }
+      }
+    }
+  },
+  "blended": {
+    "results": [
+      "近身/Block/19",
+      "反击/Miss/71",
+      "再接/Miss/111"
+    ],
+    "moved": [
+      "近身/Miss/31",
+      "反击/Miss/71",
+      "再接/Hit/111"
+    ],
+    "reverseMM": 0.0,
+    "actors": {
+      "Einar": {
+        "48": {
+          "cut": {
+            "peakStepCM": 0.0,
+            "peakStepChangeCM": 0.6177047459729332,
+            "rmsStepCM": 0.0
+          },
+          "wrists": {
+            "peakStepCM": 22.841620047587288,
+            "peakStepChangeCM": 12.916980099744654,
+            "rmsStepCM": 9.000001344648775
+          },
+          "ankles": {
+            "peakStepCM": 12.72869845930194,
+            "peakStepChangeCM": 6.76114966176366,
+            "rmsStepCM": 5.234973550756939
+          },
+          "pelvis": {
+            "peakStepCM": 0.4204750061035156,
+            "peakStepChangeCM": 0.2238750457763672,
+            "rmsStepCM": 0.16756160203863413
+          }
+        },
+        "81": {
+          "cut": {
+            "peakStepCM": 0.0,
+            "peakStepChangeCM": 1.8127249047920666,
+            "rmsStepCM": 0.0
+          },
+          "wrists": {
+            "peakStepCM": 15.031569102132996,
+            "peakStepChangeCM": 6.397655841711562,
+            "rmsStepCM": 6.89167960264625
+          },
+          "ankles": {
+            "peakStepCM": 6.907057044685881,
+            "peakStepChangeCM": 3.1934668900922802,
+            "rmsStepCM": 2.7190709108686
+          },
+          "pelvis": {
+            "peakStepCM": 0.3867626190185547,
+            "peakStepChangeCM": 0.17850399017333984,
+            "rmsStepCM": 0.2133577358603624
+          }
+        }
+      },
+      "Sintel": {
+        "48": {
+          "cut": {
+            "peakStepCM": 0.0,
+            "peakStepChangeCM": 2.013824355989937,
+            "rmsStepCM": 0.0
+          },
+          "wrists": {
+            "peakStepCM": 16.93402367411442,
+            "peakStepChangeCM": 10.86926063666156,
+            "rmsStepCM": 7.630348327447713
+          },
+          "ankles": {
+            "peakStepCM": 8.074439465025405,
+            "peakStepChangeCM": 3.7585278879587993,
+            "rmsStepCM": 3.3507935952676786
+          },
+          "pelvis": {
+            "peakStepCM": 0.0062465667724609375,
+            "peakStepChangeCM": 0.00286102294921875,
+            "rmsStepCM": 0.0034756476416231167
+          }
+        },
+        "81": {
+          "cut": {
+            "peakStepCM": 0.0,
+            "peakStepChangeCM": 2.441005907637648,
+            "rmsStepCM": 0.0
+          },
+          "wrists": {
+            "peakStepCM": 30.46919044814199,
+            "peakStepChangeCM": 24.947688662250695,
+            "rmsStepCM": 13.335030162018755
+          },
+          "ankles": {
+            "peakStepCM": 12.233692637317624,
+            "peakStepChangeCM": 9.11534248935343,
+            "rmsStepCM": 5.914640830370523
+          },
+          "pelvis": {
+            "peakStepCM": 0.22197961807250977,
+            "peakStepChangeCM": 0.09644031524658203,
+            "rmsStepCM": 0.10405886413733377
+          }
+        }
+      }
+    }
+  }
+}

@@ -13,7 +13,7 @@ public sealed partial class DirectorApp
             var target=replaceId==null?null:Project.actors.Find(x=>x.id==replaceId);
             if(replaceId!=null && target==null)throw new InvalidOperationException("所选演员已经移除，未应用替换。");
             string asset=ImportedCastGlb.Import(result.glbPath),name=Path.GetFileNameWithoutExtension(result.sourceName);
-            var actor=target??new CastActor{id=DirectorProject.Id(),asset=asset,name=name,position=new Vector3(Project.actors.Count*1.25f,0,0)};
+            var actor=target??new CastActor{id=DirectorProject.Id(),asset=asset,name=name,terrainFollow=true,position=new Vector3(Project.actors.Count*1.25f,0,0)};
             Edit((replace==null?"导入演员 ":"替换演员模型 ")+name,()=>{
                 if(Project.importedCast==null)Project.importedCast=new List<ImportedActorSettings>();
                 if(!Project.importedCast.Any(x=>x.asset==asset))Project.importedCast.Add(new ImportedActorSettings{asset=asset,name=name,sourceName=Path.GetFileName(result.sourceName)});

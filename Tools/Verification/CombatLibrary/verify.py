@@ -4,6 +4,7 @@ import json
 import os
 import runpy
 import shutil
+import subprocess
 import sys
 import tempfile
 import zipfile
@@ -21,10 +22,12 @@ with tempfile.TemporaryDirectory(prefix="DirectorCombatMotions-") as temp:
     streaming.mkdir(exist_ok=True,parents=True)
     published=root/"Assets/StreamingAssets/Examples/Motions"
     catalog=json.loads((published/"combat.json").read_text("utf8"))
-    for filename in ["combat.json"]+[x["motion"]["asset"][4:]+".bvh" for x in catalog["moves"]]:
+    for filename in ["combat.json","paired.json"]+[x["motion"]["asset"][4:]+".bvh" for x in catalog["moves"]]:
         shutil.copyfile(published/filename,streaming/filename)
     bundle=next((root/"Tools/Guide/练习作品").glob("*Sintel*.directorpack"))
     with zipfile.ZipFile(bundle) as z:z.extractall(work/"project")
-    lib["command"](exe,[work/"project/project.director"],out/(probe.stem+".log"),
-                   dict(os.environ,DIRECTOR_COMBAT_LIBRARY=str(out)))
+    log=out/(probe.stem+".log");project=work/"project/project.director"
+    subprocess.run([str(exe),"-batchmode","-force-d3d11","-screen-width","640","-screen-height","360","-logFile",str(log),str(project)],
+        cwd=exe.parent,check=True,timeout=600,env=dict(os.environ,DIRECTOR_COMBAT_LIBRARY=str(out)))
+
 print(out/(probe.stem+".log"))

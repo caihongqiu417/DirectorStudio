@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using UnityEngine;
 
@@ -129,6 +130,66 @@ public sealed class CombatBlankProbe : MonoBehaviour
         Check(app.Project.combatCues.Count==0&&app.Project.shots.Count==0&&app.Project.importedMotions.Count==0,
             "跨工程套用只需一次撤销，源演员和场景保留");
         app.Redo();app.SavePath(Path.Combine(folder,"换场换角复用.director"));
+        CheckSequence();
+    }
+
+    void CheckSequence()
+    {
+        var source=app.Project.combatCues.Single();
+        var motions=new[]{source.sourceClip,source.reactionClip}.Select(id=>MotionBvhMedia.Settings(app.Project,id)).ToArray();
+        var raw=MotionBvhMedia.Get(source.sourceClip);
+        var sourceView=new MotionSourceView(raw,1,raw.FrameCount-1);
+        var startPose=sourceView.joints.ToArray();
+        sourceView.Toggle(10);sourceView.Tick(10+Math.Min(9,raw.FrameCount-2)*raw.FrameTime+.000001);
+        Check(sourceView.Frame>1&&sourceView.bounds.size.y>0&&startPose.Where((p,j)=>Vector3.Distance(p,sourceView.joints[j])>.001f).Any(),
+            "素材库原动捕按采样时钟推进全身，保留不同关节的运动");
+        var previousShot=JsonUtility.ToJson(app.Project.shots[0]);
+        app.Seek(source.recover);
+        int contact=app.CombatAnchor(source,false);
+        app.Seek(0);
+        Check(app.CombatAnchor(source,false)==contact&&app.Frame==0,"从片段之前查询接触落点，光标恢复");
+        var second=app.AppendCombat(source,true,false,2,"practical",true,motions);
+        var third=app.AppendCombat(second,false,true,-3,"storm",true,motions);
+        Check(second.attacker==source.defender&&second.start==contact+2&&third.attacker==second.attacker&&
+            third.start==second.recover-3&&third.projectile,"反向接演与同人续演均按选定落点和提前量写入");
+        Check(JsonUtility.ToJson(app.Project.shots[0])==previousShot,"连排保留导演已有镜头");
+        app.Undo();Check(app.Project.combatCues.Count==2,"单次撤销只移除第三段");
+        app.Redo();
+        source=app.Project.combatCues[0];third=app.Project.combatCues[2];
+        Place("Knight");
+        var other=app.MakeCombat(app.Project.actors[0],app.Project.actors[2],source.start+1,false);
+        app.AddCombat(other,false,motions);
+        var pair=app.CombatPair(source);
+        Check(pair.Length==3&&pair[0]==source&&pair[2]==third,"回看选定的两人，另一组的片段保留在工程");
+        app.PlayCombatRange(pair,true);
+        Check(app.Playing&&app.Frame==source.start,"整段素排从最早起势开始");
+        app.Seek(third.launch);
+        var film=app.Stage.FilmCamera.transform.localToWorldMatrix;
+        var buffers=new[]{0,45,180}.Select(angle=>{
+            app.SetRehearsalAngle(angle);
+            var rt=app.CombatRehearsalImage(640,360);var previous=RenderTexture.active;
+            var image=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+            try{
+                RenderTexture.active=rt;image.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);image.Apply();
+                var bytes=image.EncodeToPNG();File.WriteAllBytes(Path.Combine(folder,"连排素排-"+angle+".png"),bytes);
+                return bytes;
+            }finally{RenderTexture.active=previous;Destroy(image);}
+        }).ToArray();
+        Check(!buffers[0].SequenceEqual(buffers[1])&&!buffers[1].SequenceEqual(buffers[2])&&
+            app.Frame==third.launch&&!app.Playing&&film==app.Stage.FilmCamera.transform.localToWorldMatrix,
+            "同一帧侧面、斜面与反面的实际像素不同，拍摄机位不动");
+        app.EndCombatRehearsal();
+        string file=Path.Combine(folder,"双人连排.director");app.SavePath(file);app.OpenPath(file);
+        Check(app.CombatPair(app.Project.combatCues[0]).Length==3&&app.Project.combatCues.Count==4&&
+            previousShot==JsonUtility.ToJson(app.Project.shots[0]),"复开源工程保留两组演员的各段与自定镜头");
+        source=app.Project.combatCues[0];
+        app.Seek(source.start);
+        Check(app.Stage.MeasureActorBounds(source.attacker,out var a)&&a.size.y>0,"在这帧测量发起演员全身");
+        Check(app.Stage.MeasureActorBounds(source.defender,out var b)&&b.size.y>0,"在这帧测量对手全身");
+        app.Seek(source.recover);
+        var shot=app.AddCombatCamera(source);
+        Check(app.Frame==source.recover&&Vector3.Distance(shot.keys.First(k=>k.frame==source.start).aim,(a.center+b.center)*.5f)<.001f,
+            "横移起点瞄准取景帧的实际蒙皮中心，光标留在导演选择的收势帧");
     }
     void Fail(Exception e){Debug.LogException(e);Application.Quit(2);}
 }

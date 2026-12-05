@@ -1,0 +1,290 @@
+[
+  {
+    "images": [
+      {
+        "format": "data:image/png;base64",
+        "bytes": 1584,
+        "sha256": "72d7232b968ff42340a0f1a6b13e0e53d13540b89ca78426828a59c39347347f"
+      },
+      {
+        "format": "data:image/png;base64",
+        "bytes": 1586,
+        "sha256": "5d53fae1158362470cb04c05f40197bdc7d139e86d5a9d741e782eb4324da176"
+      }
+    ],
+    "model": "director-local",
+    "reply": {
+      "图1": {
+        "description": "图中有一个红色的雨伞，伞面呈半圆形，伞柄为黑色，背景为浅灰色和深灰色的分界。图中没有可见的人，因此没有脚或靴子。",
+        "feetVisible": false,
+        "candidates": []
+      },
+      "图2": {
+        "description": "图中有一个蓝色的雨伞，伞面呈半圆形，伞柄为黑色，背景为浅灰色和深灰色的分界。图中没有可见的人，因此没有脚或靴子。",
+        "feetVisible": false,
+        "candidates": []
+      }
+    }
+  },
+  {
+    "images": [],
+    "model": "director-local",
+    "reply": {
+      "dialogue": [
+        {
+          "text": "红伞留下。",
+          "actor": "甲",
+          "shot": "图1"
+        },
+        {
+          "text": "蓝伞带走。",
+          "actor": "乙",
+          "shot": "图2"
+        }
+      ],
+      "shots": {
+        "图1": {
+          "title": "红伞静立",
+          "framing": "board",
+          "seconds": 3.5
+        },
+        "图2": {
+          "title": "蓝伞静立",
+          "framing": "board",
+          "seconds": 3.5
+        }
+      }
+    }
+  },
+  {
+    "images": [
+      {
+        "format": "data:image/png;base64",
+        "bytes": 1586,
+        "sha256": "5d53fae1158362470cb04c05f40197bdc7d139e86d5a9d741e782eb4324da176"
+      },
+      {
+        "format": "data:image/png;base64",
+        "bytes": 1584,
+        "sha256": "72d7232b968ff42340a0f1a6b13e0e53d13540b89ca78426828a59c39347347f"
+      }
+    ],
+    "model": "director-local",
+    "reply": {
+      "图1": {
+        "description": "图中有一个蓝色的雨伞，伞面呈半圆形，伞柄为黑色，背景为浅绿色和深灰色的分界。图中没有可见的人，因此没有脚或靴子。",
+        "feetVisible": false,
+        "candidates": []
+      },
+      "图2": {
+        "description": "图中有一个红色的雨伞，伞面呈半圆形，伞柄为黑色，背景为浅绿色和深灰色的分界。图中没有可见的人，因此没有脚或靴子。",
+        "feetVisible": false,
+        "candidates": []
+      }
+    }
+  },
+  {
+    "images": [],
+    "model": "director-local",
+    "reply": {
+      "dialogue": [
+        {
+          "text": "红伞留下。",
+          "actor": "甲",
+          "shot": "图2"
+        },
+        {
+          "text": "蓝伞带走。",
+          "actor": "乙",
+          "shot": "图1"
+        }
+      ],
+      "shots": {
+        "图1": {
+          "title": "蓝伞静立",
+          "framing": "board",
+          "seconds": 4
+        },
+        "图2": {
+          "title": "红伞伫立",
+          "framing": "board",
+          "seconds": 4
+        }
+      }
+    }
+  },
+  {
+    "images": [
+      {
+        "format": "data:image/jpeg;base64",
+        "bytes": 55468,
+        "sha256": "d9b0571b4d8b2c20b08563f15df44fac2f4c70028f5151defdc995903dce1ace"
+      },
+      {
+        "format": "data:image/jpeg;base64",
+        "bytes": 34013,
+        "sha256": "3d41c4b8d0d015b50598a525db16d9bfc9d50b43a05c6fbdfc07fdd5f21f68af"
+      }
+    ],
+    "model": "director-local",
+    "reply": {
+      "图1": {
+        "description": "图中是一位男性角色，他戴着一顶深色的针织帽，留着浓密的胡须，身穿一件深色的夹克，夹克上带有金属质感的肩部护甲，右臂上装有机械臂。背景是海边的岩石和天空，天空中云层较厚。该角色的脚部没有可见的细节。",
+        "feetVisible": false,
+        "candidates": [
+          {
+            "appearance": "该角色穿着深色的夹克，夹克上带有金属质感的肩部护甲，右臂上装有机械臂。背景是海边的岩石和天空，天空中云层较厚。该角色的脚部没有可见的细节。",
+            "bbox_2d": [
+              0,
+              0,
+              1000,
+              1000
+            ]
+          }
+        ]
+      },
+      "图2": {
+        "description": "图中是一位女性角色，她有着红色的短发，眼睛大而明亮，面部表情平静。她穿着一件浅色的上衣，肩部有金属质感的护具。背景是简单的灰色和绿色，没有可见的脚部细节。",
+        "feetVisible": false,
+        "candidates": [
+          {
+            "appearance": "该角色穿着浅色的上衣，肩部有金属质感的护具。背景是简单的灰色和绿色，没有可见的脚部细节。",
+            "bbox_2d": [
+              0,
+              0,
+              1000,
+              1000
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "images": [],
+    "model": "director-local",
+    "reply": {
+      "dialogue": [
+        {
+          "text": "潮水到了。",
+          "actor": "甲",
+          "shot": "图1"
+        },
+        {
+          "text": "我准备好了。",
+          "actor": "乙",
+          "shot": "图2"
+        }
+      ],
+      "shots": {
+        "图1": {
+          "title": "海港告别：潮水涌动",
+          "framing": "board",
+          "seconds": 3.5
+        },
+        "图2": {
+          "title": "海港告别：静待启程",
+          "framing": "board",
+          "seconds": 3.5
+        }
+      }
+    }
+  },
+  {
+    "images": [
+      {
+        "format": "data:image/png;base64",
+        "bytes": 46796,
+        "sha256": "f6cc787916ac1fa019e96dd9d6faf905a2b4e6019c16f801ae026bc7fb372c82"
+      },
+      {
+        "format": "data:image/png;base64",
+        "bytes": 38612,
+        "sha256": "943530ac5198d6b3f53475afbc4af8c22fa76b251d9e38ea0237d9905bfb4112"
+      }
+    ],
+    "model": "director-local",
+    "reply": {
+      "图1": {
+        "description": "图中人物是一位男性，穿着棕色的战术背心和裤子，戴着一顶黑色的帽子，左臂上有一块金属装置，脚上穿着深色的靴子。",
+        "feetVisible": true,
+        "candidates": [
+          {
+            "appearance": "男性",
+            "bbox_2d": [
+              680,
+              840,
+              900,
+              999
+            ]
+          }
+        ]
+      },
+      "图2": {
+        "description": "图中人物是一位女性，穿着棕色的裤子和一件带有金属装饰的上衣，左腿上有一块金属装置，脚上穿着深色的靴子。",
+        "feetVisible": true,
+        "candidates": [
+          {
+            "appearance": "女性",
+            "bbox_2d": [
+              680,
+              840,
+              900,
+              999
+            ]
+          }
+        ]
+      }
+    }
+  },
+  {
+    "images": [],
+    "model": "director-local",
+    "reply": {
+      "dialogue": [
+        {
+          "text": "潮水到了。",
+          "actor": "甲",
+          "shot": "图1"
+        },
+        {
+          "text": "我准备好了。",
+          "actor": "乙",
+          "shot": "图2"
+        }
+      ],
+      "shots": {
+        "图1": {
+          "title": "海港告别：男性在潮水前凝望",
+          "framing": "board",
+          "seconds": 4,
+          "feet": [
+            {
+              "actor": "甲",
+              "mark": "标记1"
+            },
+            {
+              "actor": "甲",
+              "mark": "标记1"
+            }
+          ]
+        },
+        "图2": {
+          "title": "海港告别：女性在潮水前准备",
+          "framing": "board",
+          "seconds": 4,
+          "feet": [
+            {
+              "actor": "乙",
+              "mark": "标记1"
+            },
+            {
+              "actor": "乙",
+              "mark": "标记1"
+            }
+          ]
+        }
+      }
+    }
+  }
+]

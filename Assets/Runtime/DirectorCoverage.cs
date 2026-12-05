@@ -36,49 +36,57 @@ public sealed partial class DirectorApp
             for(int index=0;index<3;index++){
                 int cut=start+index*span;
                 EvaluateScene(Project,cut);
-                if(!Stage.MeasureActorBounds(first.id,out var left)||!Stage.MeasureActorBounds(second.id,out var right))
-                    throw new InvalidOperationException("两位演员都需要有可见的网格。");
-                var line=Vector3.ProjectOnPlane(right.center-left.center,Vector3.up);
-                if(line.sqrMagnitude<.01f)throw new InvalidOperationException("请先把两位演员摆在不同位置，再排正反打。");
-                line.Normalize();
-                var side=Vector3.Cross(line,Vector3.up).normalized;
-                var center=(left.center+right.center)*.5f;
-                if(index==0){
-                    if(Vector3.Dot(side,cameraBefore-center)<0)side=-side;
-                    sideReference=reverseSide?-side:side;
-                }
-                if(Vector3.Dot(side,sideReference)<0)side=-side;
-                var actor=index==1?first:second;
-                Bounds subject=index==1?left:right;
-                Vector3 aim,eye=Vector3.zero,direction;float focal,dist;
-                var shot=new FilmShot{id=DirectorProject.Id(),start=cut};
-                if(index==0){
-                    var both=left;both.Encapsulate(right);
-                    aim=both.center;focal=38;direction=(side+Vector3.up*.045f).normalized;
-                    float width=Mathf.Abs(line.x)*both.size.x+Mathf.Abs(line.z)*both.size.z;
-                    float depth=Mathf.Abs(side.x)*both.size.x+Mathf.Abs(side.z)*both.size.z;
-                    dist=1.22f*Mathf.Max(both.size.y,width/Project.Aspect)*focal/gate+depth*.5f;
-                    shot.name=first.name+" 与 "+second.name+" · 双人";
-                }else{
-                    Stage.TryCameraTarget(actor.id,out eye);
-                    // 无头骨的模型也能从可见外形得到可改的机位；偏移跟随所选演员。
-                    float height=Mathf.Max(.02f,subject.size.y);
-                    var faceCenter=subject.center+Vector3.up*(.28f*height);
-                    if(eye.y>subject.min.y+.5f*height && eye.y<subject.max.y+.08f*height)faceCenter=eye;
-                    var towardPartner=index==1?line:-line;
-                    aim=faceCenter-Vector3.up*.10f*height+towardPartner*.07f*height;
-                    direction=(side*.78f+towardPartner*.63f+Vector3.up*.035f).normalized;
-                    focal=65;dist=.56f*height*focal/gate+Mathf.Max(subject.extents.x,subject.extents.z)*.4f;
-                    shot.name=actor.name+" · 反打";shot.target=actor.id;
-                }
-                shot.keys.Add(new CameraKey{frame=cut,position=aim+direction*dist,aim=aim,targetOffset=aim-eye,
-                    focal=focal,focus=dist,aperture=index==0?8:4.0f});
+                var shot=ConversationCamera(first,second,index,cut,gate,cameraBefore,reverseSide,ref sideReference);
                 shots.Add(shot);
             }
         }catch(Exception e){Status=e.Message;return null;}
         finally{EvaluateScene(Project,Frame);}
         Edit("排双人正反打",()=>{Project.shots.AddRange(shots);Project.duration=Math.Max(Project.duration,start+3*span);});
         return shots[0];
+    }
+
+    // 调用者先评估切点处的两个演员，双人镜和正反打共用同一条轴线。
+    FilmShot ConversationCamera(CastActor first,CastActor second,int index,int cut,float gate,
+        Vector3 cameraBefore,bool reverseSide,ref Vector3 sideReference)
+    {
+        if(!Stage.MeasureActorBounds(first.id,out var left)||!Stage.MeasureActorBounds(second.id,out var right))
+            throw new InvalidOperationException("两位演员都需要有可见的网格。");
+        var line=Vector3.ProjectOnPlane(right.center-left.center,Vector3.up);
+        if(line.sqrMagnitude<.01f)throw new InvalidOperationException("请先把两位演员摆在不同位置，再排正反打。");
+        line.Normalize();
+        var side=Vector3.Cross(line,Vector3.up).normalized;
+        var center=(left.center+right.center)*.5f;
+        if(sideReference==Vector3.zero){
+            if(Vector3.Dot(side,cameraBefore-center)<0)side=-side;
+            sideReference=reverseSide?-side:side;
+        }
+        if(Vector3.Dot(side,sideReference)<0)side=-side;
+        var actor=index==1?first:second;
+        Bounds subject=index==1?left:right;
+        Vector3 aim,eye=Vector3.zero,direction;float focal,dist;
+        var shot=new FilmShot{id=DirectorProject.Id(),start=cut};
+        if(index==0){
+            var both=left;both.Encapsulate(right);
+            aim=both.center;focal=38;direction=(side+Vector3.up*.045f).normalized;
+            float width=Mathf.Abs(line.x)*both.size.x+Mathf.Abs(line.z)*both.size.z;
+            float depth=Mathf.Abs(side.x)*both.size.x+Mathf.Abs(side.z)*both.size.z;
+            dist=1.22f*Mathf.Max(both.size.y,width/Project.Aspect)*focal/gate+depth*.5f;
+            shot.name=first.name+" 与 "+second.name+" · 双人";
+        }else{
+            Stage.TryCameraTarget(actor.id,out eye);
+            // 无头骨的模型也能从可见外形得到可改的机位；偏移跟随所选演员。
+            float height=Mathf.Max(.02f,subject.size.y);
+            var faceCenter=subject.center+Vector3.up*(.28f*height);
+            if(eye.y>subject.min.y+.5f*height && eye.y<subject.max.y+.08f*height)faceCenter=eye;
+            var towardPartner=index==1?line:-line;
+            aim=faceCenter-Vector3.up*.10f*height+towardPartner*.07f*height;
+            direction=(side*.78f+towardPartner*.63f+Vector3.up*.035f).normalized;
+            focal=65;dist=.56f*height*focal/gate+Mathf.Max(subject.extents.x,subject.extents.z)*.4f;
+            shot.name=actor.name+" · 反打";shot.target=actor.id;
+        }
+        shot.keys.Add(new CameraKey{frame=cut,position=aim+direction*dist,aim=aim,targetOffset=aim-eye,
+            focal=focal,focus=dist,aperture=index==0?8:4.0f});
+        return shot;
     }
 }
 

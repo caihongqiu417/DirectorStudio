@@ -55,7 +55,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
     static void Fill(Rect r,Color color) => DirectorWorkbenchSkin.Fill(r,color);
 
     void Awake(){m_App=GetComponent<DirectorApp>();}
-    void OnDestroy(){CloseRetake();CloseHandoffDraft();CloseCastComparison();CloseBodyReview();CloseReactionMonitor();CloseGaze();CloseCapture();CloseSurfaceGrip();ClearJointProof();ClearPropVisibility();EndLimb();CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
+    void OnDestroy(){CloseSceneBoards();CloseRetake();CloseHandoffDraft();CloseCastComparison();CloseBodyReview();CloseReactionMonitor();CloseGaze();CloseCapture();CloseSurfaceGrip();ClearJointProof();ClearPropVisibility();EndLimb();CancelRoute();ClearSilhouette();ClearAngles();CloseExamplePictures();ClearBoardImage();ClearSheet();if(m_Skin!=null)m_Skin.Dispose();}
     void Remember(string message){m_Hint=message;m_HintUntil=Time.unscaledTime+5;}
     void Select(View v,string id="",bool clear=true)
     {
@@ -93,8 +93,9 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         float w=Mathf.Min(space.width,space.height*P.Aspect),h=w/P.Aspect;
         m_Film=new Rect(space.center.x-w/2,space.center.y-h/2,w,h);
         if(m_Bare){
-            w=Mathf.Min(m_Width,m_Height*P.Aspect);h=w/P.Aspect;
-            m_Film=new Rect((m_Width-w)/2,(m_Height-h)/2,w,h);
+            float height=m_Height-(m_App.Reviewing?131:0);
+            w=Mathf.Min(m_Width,height*P.Aspect);h=w/P.Aspect;
+            m_Film=new Rect((m_Width-w)/2,(height-h)/2,w,h);
         }
         var camera=Cam;
         if(camera!=null&&!m_App.Exporting&&camera.targetTexture==null)
@@ -122,6 +123,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         try{
             if(reactionOpen){ReactionWindow();return;}
             if(jointProof.Count>0){JointProofWindow();return;}
+            if(sceneBoardOpen){SceneBoardsWindow();return;}
             if(m_BoardOpen){BoardWindow();return;}
             if(m_LookOpen)
             {
@@ -142,10 +144,14 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
                     if(m_ShowTrace&&Event.current.type==EventType.Repaint)GUI.DrawTexture(m_Film,m_App.TracePreview,ScaleMode.ScaleToFit,false);
                     if(B(new Rect(m_Width-242,12,108,30),m_ShowTrace?"查看实时":"查看校样",m_ShowTrace))m_ShowTrace=!m_ShowTrace;
                 }
-                if(storyboardView!=0)ShowAnimatic(m_Film);
-                DrawCombatRehearsal();
+                if(m_App.WatchingPlayblast)GUI.DrawTexture(m_Film,m_App.PlayblastImage,ScaleMode.ScaleToFit,false);
+                else{
+                    if(storyboardView!=0)ShowAnimatic(m_Film);
+                    if(!m_App.PlayblastBusy)DrawCombatRehearsal();
+                }
                 DrawDialoguePreview();
-                if(B(new Rect(m_Width-126,12,112,30),"返回工作台"))m_Bare=false;
+                if(m_App.Reviewing)ClipReviewControls();
+                else if(B(new Rect(m_Width-126,12,112,30),"返回工作台"))m_Bare=false;
                 return;
             }
             bool panelEnabled=GUI.enabled;GUI.enabled=panelEnabled&&m_Modal==Modal.None&&!m_App.Exporting;
@@ -221,6 +227,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         }else{
             Section(c,"镜头  "+P.shots.Count);
             if(B(c.Row(),"＋ 新增机位",false,P.shots.Count==0))AddShot();
+            if(B(c.Row(),"多图与剧本起场"))OpenSceneBoards();
             ConversationControls(c);
             foreach(var s in P.shots.OrderBy(s=>s.start).ToArray())if(B(c.Row(32),s.start+" f　"+s.name,m_View==View.Shot&&Shot==s)){
                 Select(View.Shot,s.id);m_CamKey=-1;m_App.Seek(s.start);}
@@ -254,7 +261,7 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         var foot=new Rect(m_Center.x,m_Center.yMax-27,m_Center.width,27);
         Fill(top,DirectorWorkbenchSkin.Well);Fill(foot,DirectorWorkbenchSkin.Well);
         var live=LiveShot();
-        Text(new Rect(top.x+12,top.y,top.width-317,38),m_App.InCombatRehearsal?"全身素排 · 固定机位":live==null?"片场视口 · 排练机位":"拍摄视口  /  "+live.name,m_Skin.Heading);
+        Text(new Rect(top.x+12,top.y,top.width-317,38),m_App.InCombatRehearsal?"全身素排 · "+m_App.RehearsalAngle+"°":live==null?"片场视口 · 排练机位":"拍摄视口  /  "+live.name,m_Skin.Heading);
         if(B(new Rect(top.xMax-94,top.y+5,83,28),"全屏预览"))m_Bare=true;
         Fill(new Rect(m_Center.x,top.yMax,m_Center.width,m_Film.y-top.yMax),Color.black);
         Fill(new Rect(m_Center.x,m_Film.yMax,m_Center.width,foot.y-m_Film.yMax),Color.black);
@@ -385,13 +392,17 @@ public sealed partial class DirectorWorkbench : MonoBehaviour
         if(e.keyCode==KeyCode.Escape&&CaptureActive){CloseCapture();m_RightScroll=Vector2.zero;e.Use();return;}
         if(e.keyCode==KeyCode.Escape&&heldDraft!=null){CloseSurfaceGrip();e.Use();return;}
         if(e.keyCode==KeyCode.Escape&&limbOpen){EndLimb();e.Use();return;}
-        if(e.keyCode==KeyCode.Escape){if(m_Bare)m_Bare=false;else m_Place=Place.None;e.Use();return;}
+        if(e.keyCode==KeyCode.Escape){if(m_App.Reviewing)LeaveClipReview();else if(m_Bare)m_Bare=false;else m_Place=Place.None;e.Use();return;}
         if(m_Modal!=Modal.None||m_App.Exporting)return;
         if((e.control||e.command)&&e.keyCode==KeyCode.S){if(e.shift)m_App.SaveAs();else m_App.Save();e.Use();return;}
         if((e.control||e.command)&&e.keyCode==KeyCode.O){RestoreAction(m_App.Open);e.Use();return;}
         if(!string.IsNullOrEmpty(GUI.GetNameOfFocusedControl()))return;
         if((e.control||e.command)&&e.keyCode==KeyCode.Z){if(e.shift)RestoreAction(m_App.Redo);else RestoreAction(m_App.Undo);e.Use();}
         else if(e.keyCode==KeyCode.Space){m_App.TogglePlay();e.Use();}
-        else if(e.keyCode==KeyCode.LeftArrow||e.keyCode==KeyCode.RightArrow){m_App.Seek(Mathf.Clamp(Frame+(e.keyCode==KeyCode.LeftArrow?-1:1)*(e.shift?P.fps:1),0,Last));e.Use();}
+        else if(e.keyCode==KeyCode.LeftArrow||e.keyCode==KeyCode.RightArrow){
+            int frames=(e.keyCode==KeyCode.LeftArrow?-1:1)*(e.shift?P.fps:1);
+            if(m_App.Reviewing)m_App.ReviewStep(frames);else m_App.Seek(Mathf.Clamp(Frame+frames,0,Last));
+            e.Use();
+        }
     }
 }

@@ -130,7 +130,7 @@ public sealed partial class DirectorWorkbench
     {
         string title=preset?.name??AssetDisplayName(asset).Split('·')[0].Trim();
         int n=P.actors.Count;
-        var a=new CastActor{id=DirectorProject.Id(),name=title+" "+(n+1),asset=asset,
+        var a=new CastActor{id=DirectorProject.Id(),name=title+" "+(n+1),asset=asset,terrainFollow=true,
             position=new Vector3(n==0?0:(n%2==1?1:-1)*((n+1)/2)*1.6f,0,0)};
         var facing=Cam!=null?Vector3.ProjectOnPlane(Cam.transform.position-a.position,Vector3.up).normalized:Vector3.back;
         if(n>0){var towardOther=Vector3.ProjectOnPlane(P.actors[0].position-a.position,Vector3.up).normalized;
@@ -179,9 +179,10 @@ public sealed partial class DirectorWorkbench
                 if(start!=null&&position!=a.position)start.position=position;
                 if(start!=null&&yaw!=a.yaw)start.yaw=yaw;
                 a.position=position;a.yaw=yaw;});
-            if(StageTerrainGrid.IsLand(P.StageAt(Frame)) || a.terrainFollow || P.props.Any(p=>p.walkSurface)){
+            bool legs=m_App.Stage.HasTerrainLegs(a.id);
+            if(legs || StageTerrainGrid.IsLand(P.StageAt(Frame)) || a.terrainFollow || P.props.Any(p=>p.walkSurface)){
                 GroundOption(c,a.terrainFollow,v=>a.terrainFollow=v);
-                if(a.terrainFollow && m_App.Stage.HasTerrainLegs(a.id) && B(c.Row(27),"双脚贴合坡面",!a.keepSourceFeet))
+                if(a.terrainFollow && legs && B(c.Row(27),"双脚贴合地面",!a.keepSourceFeet))
                     Commit("切换脚底地形校正",()=>a.keepSourceFeet=!a.keepSourceFeet);
             }
             var controls=c.Row(30);if(B(Part(controls,0,2),"点选起点",m_Place==Place.Actor))m_Place=Place.Actor;
@@ -215,7 +216,8 @@ public sealed partial class DirectorWorkbench
         if(B(c.Row(26),"移除演员")){Commit("已移除演员",()=>{P.actors.Remove(a);
             P.combatCues.RemoveAll(cue=>cue.attacker==a.id||cue.defender==a.id);
             foreach(var s in P.shots)if(s.target==a.id)s.target="";
-            foreach(var d in P.dialogue)if(d.actor==a.id)d.actor="";foreach(var other in P.actors)foreach(var f in other.face)if(f.lookAt==a.id)f.lookAt="";});Select(View.Project);}
+            foreach(var d in P.dialogue){if(d.actor==a.id)d.actor="";if(d.listener==a.id)d.listener="";}
+            foreach(var other in P.actors)foreach(var f in other.face)if(f.lookAt==a.id)f.lookAt="";});Select(View.Project);}
     }
     static int NearestFree(int desired,IEnumerable<int> used,int low,int high)
     {
@@ -366,7 +368,10 @@ public sealed partial class DirectorWorkbench
         string words=GUI.TextArea(r,before,multiline);if(words!=before)m_Drafts["words"]=words;
         var row=c.Row(45);Int(Part(row,0,2),"ds","起点（帧）",d.start);Int(Part(row,1,2),"dl","时长（帧）",d.length);
         Apply(c,"应用对白",()=>{d.text=S("words",d.text);d.start=I("ds",d.start,0,Last);d.length=I("dl",d.length,1,Last-d.start+1);});
-        Choose(c,"说话者",d.actor,new[]{""}.Concat(P.actors.Select(a=>a.id)).ToArray(),v=>P.actors.Find(a=>a.id==v)?.name??"画外音",v=>Commit("已更新说话者",()=>d.actor=v));
+        Choose(c,"说话者",d.actor,new[]{""}.Concat(P.actors.Select(a=>a.id)).ToArray(),v=>P.actors.Find(a=>a.id==v)?.name??"画外音",
+            v=>Commit("已更新说话者",()=>{d.actor=v;if(d.listener==v)d.listener="";}));
+        Choose(c,"说给谁",d.listener,new[]{""}.Concat(P.actors.Where(a=>a.id!=d.actor).Select(a=>a.id)).ToArray(),
+            v=>P.actors.Find(a=>a.id==v)?.name??"未指定",v=>Commit("已更新对白对手",()=>d.listener=v));
         Small(c,string.IsNullOrEmpty(d.audio)?"尚未关联录音":System.IO.Path.GetFileName(d.audio));if(B(c.Row(),"导入对白 WAV"))m_App.AttachAudio(d);
         if(!string.IsNullOrEmpty(d.audio))VoiceCredit(c,d);
         if(!lipFirst)LipInspector(c,d);

@@ -73,7 +73,7 @@ internal sealed class DirectorAudio
         return source;
     }
 
-    internal void Sync(DirectorProject project, string path, int frame, bool playing)
+    internal void Sync(DirectorProject project,string path,int frame,bool playing,float rate)
     {
         if (!playing) { Stop(); return; }
         foreach (var cue in project.dialogue)
@@ -96,7 +96,7 @@ internal sealed class DirectorAudio
                 clips.Add(cue.audio, clip);
             }
             voice = host.AddComponent<AudioSource>();
-            voice.clip = clip; voice.playOnAwake = false;
+            voice.clip = clip; voice.playOnAwake = false;voice.pitch=rate;
             voice.timeSamples = sample;
             voice.Play();
             voices.Add(cue, voice);

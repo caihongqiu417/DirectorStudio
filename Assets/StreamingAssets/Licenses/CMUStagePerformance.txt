@@ -1,0 +1,17 @@
+CMU Graphics Lab Motion Capture Database — selected performances
+
+Carnegie Mellon University Graphics Lab recorded the performers. The database was created with support from NSF EIA-0196217. The laboratory permits using its data in commercial products, and prohibits selling the raw capture data or a converted version of that data directly. This is the source database's permission, separate from the project's software license.
+
+Database and terms: https://mocap.cs.cmu.edu/
+Human interaction trials: https://mocap.cs.cmu.edu/search.php?maincat=1&subcat=1
+Boxing trials: https://mocap.cs.cmu.edu/search.php?maincat=4&subcat=8
+Measured units and capture rate: https://mocap.cs.cmu.edu/faqs.php
+
+13_17 is a solo boxing performance. 76_04 is a separate solo defensive guard. The two performers were not recorded together.
+18_04 and 19_04 are the simultaneous A/B tracks of a pull-and-resist scene. 18_10 and 19_10 are the simultaneous A/B tracks of a quarrel with gestures.
+18_08 and 19_08 (conversation), 18_01 and 19_01 (greeting), 02_07 (theatrical motion) and 76_03 (avoidance) also come from the CMU collection; see the exact trial linked in the motion catalog shipped with each asset.
+
+Source ASF/AMC data converted to BVH by Bruce Hahne (cgspeed).
+https://sites.google.com/a/cgspeed.com/cgspeed/motion-capture/the-motionbuilder-friendly-bvh-conversion-release-of-cmus-motion-capture-database
+Fixed BVH mirror revision: https://github.com/una-dinosauria/cmu-mocap/tree/09a07f54f3bbb58797325f009282d0b2048a2871
+Every selected source file keeps its original bytes. The motion catalogs store content hashes, source links, optional playback windows and retargeting information. Built-in CMU takes start after the BVH converter's added calibration pose. Filed paths: StreamingAssets/Examples/Motions/combat.json and paired.json.

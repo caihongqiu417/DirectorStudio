@@ -12,7 +12,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     public StagePlayback Stage { get; private set; }
     public string Status { get; private set; } = "";
     public string ProjectPath { get; private set; }
-    public bool Exporting => output != null || master!=null;
+    public bool Exporting => output != null || master!=null || PlayblastBusy;
     public int ExportWidth = 1280, ExportHeight = 720;
 
     private StudioLighting studioLighting;
@@ -51,6 +51,10 @@ public sealed partial class DirectorApp : MonoBehaviour
             if (args[i].EndsWith(".director",StringComparison.OrdinalIgnoreCase) && File.Exists(args[i]))
             { OpenPath(args[i]); break; }
         }
+        // 打开源工程时可直接定位到动态回放里记下的帧，供导演复拍或图形调试器复查。
+        int frameArg=Array.IndexOf(args,"--frame");
+        if(ProjectPath!=null && frameArg>=0 && frameArg+1<args.Length && int.TryParse(args[frameArg+1],out int requestedFrame))
+            Seek(requestedFrame);
         if(TryCommandCloth(args)||TryCommandPropVisibility(args))return;
         for (int i=1;i+2<args.Length;i++)
         {
@@ -64,7 +68,6 @@ public sealed partial class DirectorApp : MonoBehaviour
             {
                 if(args[j]=="--dump-hdr")hdrFile=Path.GetFullPath(args[j+1]);
                 if(args[j]=="--samples" && int.TryParse(args[j+1],out int samples))StillSamples=MovieSamples=Mathf.Clamp(samples,1,4096);
-                if(args[j]=="--frame" && int.TryParse(args[j+1],out int frame))Seek(frame);
                 if(args[j]=="--width" && int.TryParse(args[j+1],out int width))
                 {
                     StillWidth=ExportWidth=Mathf.Clamp(width,64,8192)/2*2;
@@ -245,6 +248,8 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     private void Restore(string snapshot)
     {
+        DiscardPlayblast();
+        reviewOwner=null;
         EndCombatRehearsal();
         CancelCloth();
         CancelModelImport();
@@ -256,6 +261,8 @@ public sealed partial class DirectorApp : MonoBehaviour
 
     private void SetProject(DirectorProject project,string path)
     {
+        DiscardPlayblast();
+        reviewOwner=null;
         EndCombatRehearsal();
         CancelBvh();MotionBvhMedia.Retain(project);
         CancelCloth();
@@ -287,16 +294,23 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void StopPlayback() { Playing=false;combatPlayEnd=-1; audioPlayer?.Stop(); }
     public void TogglePlay()
     {
-        if (Exporting) return;
+        if (Exporting||PlayblastBusy) return;
         if (Playing) { StopPlayback(); return; }
         InvalidateTrace();
-        if (Frame>=Project.duration-1) Frame=0;
-        Playing=true; playStart=Time.realtimeSinceStartupAsDouble-Frame/(double)Project.fps;
+        if(Reviewing){
+            if(Frame<ReviewIn||Frame>=ReviewOut)Frame=ReviewIn;
+        }else if(InCombatRehearsal){
+            if(Frame<rehearsalCue.start||Frame>=rehearsalEnd)Frame=rehearsalCue.start;
+            combatPlayEnd=rehearsalEnd;
+        }
+        else if (Frame>=Project.duration-1) Frame=0;
+        Playing=true;ReviewSkipped=0;AlignPlaybackClock();
         Evaluate();
     }
     public void Seek(int frame)
     {
-        if (Exporting) return;
+        if (Exporting||PlayblastBusy) return;
+        if(WatchingPlayblast&&(frame<ReviewIn||frame>ReviewOut))SwitchPlayblast(false);
         if (frame!=Frame) InvalidateTrace();
         StopPlayback(); Frame=Mathf.Clamp(frame,0,Math.Max(0,Project.duration-1)); Evaluate();
     }
@@ -304,8 +318,8 @@ public sealed partial class DirectorApp : MonoBehaviour
     private void Evaluate()
     {
         Frame=Mathf.Clamp(Frame,0,Math.Max(0,Project.duration-1));
-        EvaluateScene(Project,Frame);
-        audioPlayer.Sync(Project,ProjectPath,Frame,Playing);
+        if(WatchingPlayblast)playblast.Read(Frame);else EvaluateScene(Project,Frame);
+        audioPlayer.Sync(Project,ProjectPath,Frame,Playing&&!(WatchingPlayblast&&ReviewEveryFrame),PlayRate);
     }
 
     private void EvaluateScene(DirectorProject doc,int frame)
@@ -327,18 +341,15 @@ public sealed partial class DirectorApp : MonoBehaviour
         PollLook(); PollModel();PollCloth();PollBvh();
         if (Tracing) { Run(AdvanceTrace); return; }
         if (master!=null) { Run(AdvanceMaster); return; }
-        if (Exporting) { Run(WriteOutputFrame); return; }
+        if(AdvancePlayblast())return;
+        if (output!=null) { Run(WriteOutputFrame); return; }
         if (draftPending && Time.realtimeSinceStartupAsDouble>draftTime)
         {
             draftPending=false;
             Run(() => ProjectFiles.Save(Project,ProjectFiles.Draft,ProjectPath));
         }
         if (!Playing) return;
-        int next=(int)((Time.realtimeSinceStartupAsDouble-playStart)*Project.fps);
-        int last=combatPlayEnd>=0?Math.Min(combatPlayEnd,Project.duration-1):Project.duration-1;
-        if (next>=last) { StopPlayback(); next=last; }
-        if (next==Frame) return;
-        Frame=next; Evaluate();
+        AdvancePlayback();
     }
 
     public void Export()
@@ -404,13 +415,14 @@ public sealed partial class DirectorApp : MonoBehaviour
         {
             if(master!=null)EndMaster("母版已暂停");
             else if (Tracing) CancelTrace();
-            if (Exporting) FinishOutput();
+            if (output!=null) FinishOutput();
             Status=e.Message; Debug.LogWarning("导演片场　"+e);
             if(commandRender) Application.Quit(3);
         }
     }
     private void OnApplicationQuit()
     {
+        DiscardPlayblast();
         EndCombatRehearsal();
         StopPackage();
         CancelBvh();

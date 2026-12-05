@@ -1,0 +1,480 @@
+{
+  "film": "storm.director",
+  "frame": 151,
+  "sourceFramesPerSecond": 24,
+  "window": [
+    1280,
+    800
+  ],
+  "sceneBuffer": [
+    543,
+    305
+  ],
+  "GPU": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "driver": "32.0.16.1656",
+  "api": "Direct3D 11",
+  "shipping": {
+    "capture": "effect_frame614.rdc",
+    "draws": 3260,
+    "events": 3283,
+    "msaa": 2,
+    "highSeverityMessages": 0,
+    "sceneDepth": "ResourceId::8310",
+    "sceneColor": "ResourceId::8302",
+    "resolveEvent": 18069,
+    "postProcessEvent": 18096,
+    "postProcessSamples": [
+      {
+        "x": 164,
+        "y": 148,
+        "event": 18096,
+        "HDR": [
+          0.2071533203125,
+          0.2259521484375,
+          1.0009765625,
+          2
+        ]
+      },
+      {
+        "x": 132,
+        "y": 142,
+        "event": 18096,
+        "HDR": [
+          0.8212890625,
+          0.42724609375,
+          0.1812744140625,
+          2
+        ]
+      }
+    ]
+  },
+  "diagnostic": {
+    "capture": "cue_frame192.rdc",
+    "quality": "High",
+    "cameraMSAA": false,
+    "draws": 3243,
+    "events": 3265,
+    "highSeverityMessages": 0,
+    "sceneDepth": "ResourceId::8300",
+    "sceneColor": "ResourceId::8296",
+    "samples": [
+      {
+        "x": 164,
+        "y": 148,
+        "history": [
+          {
+            "event": 13188,
+            "passed": true,
+            "flags": [],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              1
+            ]
+          },
+          {
+            "event": 13188,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              1
+            ]
+          },
+          {
+            "event": 15050,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              1
+            ]
+          },
+          {
+            "event": 15061,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              1
+            ]
+          },
+          {
+            "event": 15061,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              1
+            ]
+          },
+          {
+            "event": 15077,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              1
+            ]
+          },
+          {
+            "event": 15095,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              1
+            ]
+          },
+          {
+            "event": 15138,
+            "passed": true,
+            "flags": [],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              2
+            ]
+          },
+          {
+            "event": 15138,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              2
+            ]
+          },
+          {
+            "event": 17683,
+            "passed": false,
+            "flags": [
+              "scissorClipped",
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              2
+            ]
+          },
+          {
+            "event": 17695,
+            "passed": false,
+            "flags": [
+              "scissorClipped",
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              2
+            ]
+          },
+          {
+            "event": 17695,
+            "passed": false,
+            "flags": [
+              "scissorClipped",
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              2
+            ]
+          },
+          {
+            "event": 17723,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              2
+            ]
+          },
+          {
+            "event": 17748,
+            "passed": false,
+            "flags": [
+              "scissorClipped",
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              2
+            ]
+          },
+          {
+            "event": 17867,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.2071533203125,
+              0.2259521484375,
+              1.0009765625,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "x": 132,
+        "y": 142,
+        "history": [
+          {
+            "event": 13384,
+            "passed": true,
+            "flags": [],
+            "post": [
+              0.017303466796875,
+              0.0181427001953125,
+              0.01898193359375,
+              1
+            ]
+          },
+          {
+            "event": 13384,
+            "passed": true,
+            "flags": [],
+            "post": [
+              0.018463134765625,
+              0.0219573974609375,
+              0.023834228515625,
+              1
+            ]
+          },
+          {
+            "event": 13553,
+            "passed": true,
+            "flags": [],
+            "post": [
+              0.03424072265625,
+              0.026336669921875,
+              0.0188751220703125,
+              1
+            ]
+          },
+          {
+            "event": 13553,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.03424072265625,
+              0.026336669921875,
+              0.0188751220703125,
+              1
+            ]
+          },
+          {
+            "event": 13607,
+            "passed": true,
+            "flags": [],
+            "post": [
+              0.1943359375,
+              0.125,
+              0.07769775390625,
+              1
+            ]
+          },
+          {
+            "event": 13607,
+            "passed": true,
+            "flags": [],
+            "post": [
+              0.1697998046875,
+              0.11785888671875,
+              0.07159423828125,
+              1
+            ]
+          },
+          {
+            "event": 15077,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.1697998046875,
+              0.11785888671875,
+              0.07159423828125,
+              1
+            ]
+          },
+          {
+            "event": 15095,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.1697998046875,
+              0.11785888671875,
+              0.07159423828125,
+              1
+            ]
+          },
+          {
+            "event": 15368,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.1697998046875,
+              0.11785888671875,
+              0.07159423828125,
+              1
+            ]
+          },
+          {
+            "event": 15368,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.1697998046875,
+              0.11785888671875,
+              0.07159423828125,
+              1
+            ]
+          },
+          {
+            "event": 15584,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.1697998046875,
+              0.11785888671875,
+              0.07159423828125,
+              1
+            ]
+          },
+          {
+            "event": 15584,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.1697998046875,
+              0.11785888671875,
+              0.07159423828125,
+              1
+            ]
+          },
+          {
+            "event": 15655,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.1697998046875,
+              0.11785888671875,
+              0.07159423828125,
+              1
+            ]
+          },
+          {
+            "event": 15655,
+            "passed": true,
+            "flags": [],
+            "post": [
+              0.82568359375,
+              0.429931640625,
+              0.182861328125,
+              2
+            ]
+          },
+          {
+            "event": 17723,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.82568359375,
+              0.429931640625,
+              0.182861328125,
+              2
+            ]
+          },
+          {
+            "event": 17748,
+            "passed": false,
+            "flags": [
+              "scissorClipped",
+              "depthTestFailed"
+            ],
+            "post": [
+              0.82568359375,
+              0.429931640625,
+              0.182861328125,
+              2
+            ]
+          },
+          {
+            "event": 17867,
+            "passed": false,
+            "flags": [
+              "depthTestFailed"
+            ],
+            "post": [
+              0.82568359375,
+              0.429931640625,
+              0.182861328125,
+              2
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

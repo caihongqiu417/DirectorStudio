@@ -43,6 +43,7 @@ public sealed partial class DirectorWorkbench
         Surface(a);Surface(z);
         var list=StartScroll(new Rect(8,a.y+7,left-16,a.height-14),ref m_BoardListScroll,m_BoardListH);
         Section(list,"分镜图  "+P.boards.Count);
+        if(B(list.Row(),"多图与剧本起场"))OpenSceneBoards();
         if(B(list.Row(), "＋ 导入 PNG",false,true))m_App.PickBoard(id=>{SelectBoard(P.boards.Find(b=>b.id==id));m_BoardMap=false;});
         foreach(var item in P.boards.ToArray())if(B(list.Row(29,3),item.name+"  ·  "+item.frame+" f",item.id==m_BoardId))SelectBoard(item);
         Section(list,"演员  "+P.actors.Count);

@@ -12,6 +12,7 @@ public sealed partial class DirectorWorkbench
 
     void SelectMotion(ProjectMotion item)
     {
+        motionSourceView=null;
         motionKey=item?.asset??"";motionSearch=motionIssue="";motionLimit=18;motionDetailScroll=Vector2.zero;
         if(item==null)return;
         var motion=MotionBvhMedia.Get(item.asset);
@@ -72,13 +73,14 @@ public sealed partial class DirectorWorkbench
             Section(c,item.name);
             Small(c,source.Names.Length+" 个关节　"+source.FrameCount+" 个采样帧　"+(1f/source.FrameTime).ToString("0.##")+" fps");
             var row=c.Row(29);
-            string[] pages={"排入时间线","骨骼对应","名称与来源"};
+            string[] pages={"排入时间线","看原动捕","骨骼对应","名称与来源"};
             for(int i=0;i<pages.Length;i++)if(B(Part(row,i,pages.Length),pages[i],motionPage==i)&&motionPage!=i)
             {motionPage=i;motionDetailScroll=Vector2.zero;GUI.FocusControl(null);}
             bool usable=m_App.Stage.CanUseBvh(actor.id,item.asset,out var explanation);
             MotionMessage(c,explanation);
             if(motionPage==0)MotionRange(c,actor,item,source,usable);
-            else if(motionPage==1)MotionMapping(c,item);
+            else if(motionPage==1)ShowSourceMotion(c,source);
+            else if(motionPage==2)MotionMapping(c,item);
             else MotionInfo(c,item);
         }
         else MotionMessage(c,"选择左边的一段动捕，可以裁剪源帧、检查骨骼，再排入演员的时间线。");

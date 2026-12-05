@@ -112,7 +112,7 @@ internal static class RetakeService
         public int max_tokens=300;public float temperature=0;public Format response_format=new Format();
     }
     static readonly HttpClient http=new HttpClient{Timeout=TimeSpan.FromSeconds(90)};
-    static XElement Parse(string json)
+    internal static XElement Parse(string json)
     {
         using(var stream=new MemoryStream(Encoding.UTF8.GetBytes(json)))
         using(var reader=JsonReaderWriterFactory.CreateJsonReader(stream,XmlDictionaryReaderQuotas.Max))return XElement.Load(reader);
@@ -120,9 +120,6 @@ internal static class RetakeService
     internal static async Task<List<DirectorRetake.Change>> Ask(string endpoint,string model,string key,
         DirectorRetake target,string direction,CancellationToken cancel)
     {
-        var url=new Uri(endpoint,UriKind.Absolute);
-        if(url.Scheme!="https" && (url.Scheme!="http"||!url.IsLoopback&& !string.IsNullOrEmpty(key)))
-            throw new InvalidDataException("请使用 HTTP(S) 服务地址，向远程服务发送密钥时使用 HTTPS。");
         if(string.IsNullOrWhiteSpace(model)||string.IsNullOrWhiteSpace(direction))throw new InvalidDataException("请填写模型名和改演要求。");
         string system="你是动画导演助理。仅针对下述选中片段给出最小字段改动，输出 JSON 对象，格式为 {\"changes\":[{\"field\":\"字段名\",\"value\":新数值}]}。"
             +"value 为绝对值，只能写给出的字段。指令含糊时可给保守的建议，无法满足用空数组。晚伸手仅平移动作 start；伸手慢一点只降低 speed；表情变化选相应通道。"
@@ -130,6 +127,26 @@ internal static class RetakeService
         string values=string.Join("\n",target.fields.Select(f=>string.Format(CultureInfo.InvariantCulture,"{0}: {1} = {2:R}，范围 {3}…{4}",f.key,f.title,f.before,f.min,f.max)));
         var content=JsonUtility.ToJson(new Request{model=model,messages=new[]{new Message{role="system",content=system},
             new Message{role="user",content=target.context+"\n"+values+"\n导演要求："+direction}}});
+        var text=await Chat(endpoint,key,content,cancel).ConfigureAwait(false);
+        var changes=Parse(text).Element("changes");
+        if((string)changes?.Attribute("type")!="array")throw new InvalidDataException("服务回复缺少 changes 数组。");
+        var list=new List<DirectorRetake.Change>();
+        foreach(var item in changes.Elements()){
+            string name=item.Element("field")?.Value;
+            var field=target.fields.Find(f=>f.key==name);
+            if(field==null||list.Any(c=>c.field==field)||!float.TryParse(item.Element("value")?.Value,NumberStyles.Float,
+                CultureInfo.InvariantCulture,out float v)||float.IsNaN(v)||float.IsInfinity(v))
+                throw new InvalidDataException("服务返回了不属于所选轨道的字段或无效数值。");
+            if(v!=field.before)list.Add(new DirectorRetake.Change{field=field,value=v});
+        }
+        return list;
+    }
+
+    internal static async Task<string> Chat(string endpoint,string key,string content,CancellationToken cancel)
+    {
+        var url=new Uri(endpoint,UriKind.Absolute);
+        if(url.Scheme!="https" && (url.Scheme!="http"||!url.IsLoopback&& !string.IsNullOrEmpty(key)))
+            throw new InvalidDataException("请使用 HTTP(S) 服务地址，向远程服务发送密钥时使用 HTTPS。");
         using(var request=new HttpRequestMessage(HttpMethod.Post,url)){
             if(!string.IsNullOrEmpty(key))request.Headers.Authorization=new AuthenticationHeaderValue("Bearer",key);
             request.Content=new StringContent(content,Encoding.UTF8,"application/json");
@@ -141,18 +158,7 @@ internal static class RetakeService
                 text=text.Trim();
                 if(text.StartsWith("```json",StringComparison.OrdinalIgnoreCase)&&text.EndsWith("```",StringComparison.Ordinal) && text.Length>=10)
                     text=text.Substring(7,text.Length-10).Trim();
-                var changes=Parse(text).Element("changes");
-                if((string)changes?.Attribute("type")!="array")throw new InvalidDataException("服务回复缺少 changes 数组。");
-                var list=new List<DirectorRetake.Change>();
-                foreach(var item in changes.Elements()){
-                    string name=item.Element("field")?.Value;
-                    var field=target.fields.Find(f=>f.key==name);
-                    if(field==null||list.Any(c=>c.field==field)||!float.TryParse(item.Element("value")?.Value,NumberStyles.Float,
-                        CultureInfo.InvariantCulture,out float v)||float.IsNaN(v)||float.IsInfinity(v))
-                        throw new InvalidDataException("服务返回了不属于所选轨道的字段或无效数值。");
-                    if(v!=field.before)list.Add(new DirectorRetake.Change{field=field,value=v});
-                }
-                return list;
+                return text;
             }
         }
     }

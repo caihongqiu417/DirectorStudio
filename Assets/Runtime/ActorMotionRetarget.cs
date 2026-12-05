@@ -29,7 +29,7 @@ internal sealed class ActorMotionRetarget
     readonly bool[] affected=new bool[Roles.Length];
     readonly Dictionary<string,Binding> bindings=new Dictionary<string,Binding>();
     readonly ActionRegions regions;
-    readonly Quaternion targetFrame;
+    readonly Quaternion targetFrame,worldToActor;
     readonly Vector3 pelvisUpLocal;
     Vector3 previousHips,resultHips;
     bool wrote;
@@ -37,7 +37,7 @@ internal sealed class ActorMotionRetarget
 
     internal ActorMotionRetarget(ActorPoseRig rig,Transform actor,ActionRegions regions)
     {
-        this.regions=regions;
+        this.regions=regions;worldToActor=Quaternion.Inverse(actor.rotation);
         for(int i=0;i<Roles.Length;i++){
             var bone=rig.Bone(Roles[i]);
             if(bone!=null)joints[i]=new Joint{bone=bone,position=bone.position,local=bone.localPosition,orientation=bone.rotation,rest=bone.localRotation};
@@ -87,7 +87,10 @@ internal sealed class ActorMotionRetarget
     bool Affects(ActionRegion region,int role)
     {
         // 旧 BVH 上身重定向使用标准躯干、头和双臂编号，包括缺少脊柱根的骨架。
-        return region==ActionRegion.UpperBody?role>0 && role<13:regions.Contains(region,joints[role].bone);
+        bool upper=role>0 && role<13;
+        if(region==ActionRegion.UpperBody)return upper;
+        if(region==ActionRegion.RootAndLegs)return !upper;
+        return regions.Contains(region,joints[role].bone);
     }
     internal void Restore()
     {
@@ -107,7 +110,7 @@ internal sealed class ActorMotionRetarget
     {
         for(int i=0;i<joints.Length;i++)if(joints[i].bone!=null && Affects(region,i))
             result[i]=Quaternion.Slerp(result[i],joints[i].bone.localRotation,weight);
-        if(region==ActionRegion.FullBody && joints[0].bone!=null)resultHips=Vector3.Lerp(resultHips,joints[0].bone.localPosition,weight);
+        if((region==ActionRegion.FullBody || region==ActionRegion.RootAndLegs) && joints[0].bone!=null)resultHips=Vector3.Lerp(resultHips,joints[0].bone.localPosition,weight);
     }
     internal void Write()
     {
@@ -161,12 +164,24 @@ internal sealed class ActorMotionRetarget
             Vector3 Difference(int a,int b)=>indices[a]>=0&&indices[b]>=0?positions[indices[a]]-positions[indices[b]]:Vector3.zero;
             var body=BodyFrame(Difference,Quaternion.identity);
             sourceBody=body;intoTarget=owner.targetFrame*Quaternion.Inverse(body);
-            // 两侧使用同一对关节量尺寸。缺头的半身动作也不会将“胸到髋”当作目标演员的全高。
-            int top=4,bottom=0;
-            if(Difference(top,bottom).sqrMagnitude<1e-10f)top=2;
-            if(Difference(top,bottom).sqrMagnitude<1e-10f){top=10;bottom=6;}
-            float sourceSize=Difference(top,bottom).magnitude;
-            scale=sourceSize>1e-6f?Vector3.Distance(owner.joints[top].position,owner.joints[bottom].position)/sourceSize:0;
+            // 踩住的脚靠腿摆抵消骨盆位移。用两侧对应的大腿与小腿总长换算源距离，
+            // 能使不同头身比的演员保留同一步幅比例；仅有上身映射时仍用头髋、胸髋或肩宽。
+            float sourceSize=0,targetSize=0;
+            for(int thigh=13;thigh<=16;thigh+=3){
+                if(indices[thigh]<0 || indices[thigh+1]<0 || indices[thigh+2]<0)continue;
+                for(int j=thigh;j<thigh+2;j++){
+                    sourceSize+=Difference(j+1,j).magnitude;
+                    targetSize+=Vector3.Distance(owner.joints[j+1].position,owner.joints[j].position);
+                }
+            }
+            if(sourceSize<1e-6f){
+                int top=4,bottom=0;
+                if(Difference(top,bottom).sqrMagnitude<1e-10f)top=2;
+                if(Difference(top,bottom).sqrMagnitude<1e-10f){top=10;bottom=6;}
+                sourceSize=Difference(top,bottom).magnitude;
+                targetSize=Vector3.Distance(owner.joints[top].position,owner.joints[bottom].position);
+            }
+            scale=sourceSize>1e-6f?targetSize/sourceSize:0;
             for(int i=0;i<Roles.Length;i++){
                 int j=indices[i];if(j<0)continue;
                 targetAncestor[i]=-1;
@@ -216,7 +231,7 @@ internal sealed class ActorMotionRetarget
         internal float Duration=>source.Duration;
         internal float FrameTime=>source.FrameTime;
 
-        // 同一份重定向绑定测量原动捕根与两脚。源骨单位按演员躯干比例换成米。
+        // 同一份重定向绑定测量原动捕根与两脚。源骨单位按两副骨架的对应骨段换成米。
         internal void MeasureGait(float seconds,Vector3[] positions,out Vector3 root,out Vector3 left,out Vector3 right,out Quaternion facing)
         {
             source.Sample(seconds,local,translations);BuildWorld();
@@ -230,6 +245,66 @@ internal sealed class ActorMotionRetarget
             facing=front.sqrMagnitude>.001f?Quaternion.LookRotation(front):sourceBody;
         }
         internal int SourceJointCount=>source.Names.Length;
+
+        // 为源动作的承重脚保留足踝的滚动。两副骨架的大腿与小腿比例不同，
+        // 即使整条腿等长，同样的转角也会让目标鞋底在承重期间滑走。
+        float SupportInterval=>Mathf.Max(1f/30f,source.FrameTime);
+        Vector3[,] supportCorrection;
+        float[,] supportWeight;
+        void BuildSupport()
+        {
+            float step=SupportInterval;
+            int count=Mathf.Min(source.FrameCount,Mathf.CeilToInt(source.Duration/step)+1);
+            supportCorrection=new Vector3[2,count];supportWeight=new float[2,count];
+            var positions=new Vector3[SourceJointCount];
+            var feet=new Vector3[2,count];var error=new Vector3[2,count];
+
+            for(int f=0;f<count;f++){
+                MeasureGait(f*step,positions,out var pelvis,out var left,out var right,out _);
+                for(int side=0;side<2;side++){
+                    int thigh=side==0?13:16;
+                    feet[side,f]=side==0?left:right;
+                    Vector3 Segment(int a,int b){
+                        var turn=intoTarget*world[indices[a]]*restCorrection[a]*Quaternion.Inverse(target.joints[a].orientation);
+                        return turn*(target.joints[b].position-target.joints[a].position);
+                    }
+                    var targetFoot=Segment(0,thigh)+Segment(thigh,thigh+1)+Segment(thigh+1,thigh+2);
+                    error[side,f]=Vector3.ProjectOnPlane(intoTarget*(feet[side,f]-pelvis)-targetFoot,Vector3.up);
+                }
+            }
+            for(int side=0;side<2;side++){
+                int thigh=side==0?13:16;
+                float leg=Vector3.Distance(target.joints[thigh].position,target.joints[thigh+1].position)+
+                    Vector3.Distance(target.joints[thigh+1].position,target.joints[thigh+2].position);
+                int plant=0;bool holding=false;Vector3 release=Vector3.zero;
+                for(int f=1;f<count;f++){
+                    var foot=feet[side,f];
+                    // 低于另一只踝或与它等高且每秒移动少于四分之一腿长，视作承重。约 0.1 秒释放到原动作。
+                    bool slow=(foot-feet[side,f-1]).magnitude<step*leg*.25f && foot.y<=feet[1-side,f].y+leg*.09f;
+                    supportWeight[side,f]=Mathf.MoveTowards(supportWeight[side,f-1],slow?1:0,step/.09f);
+                    if(slow){
+                        if(!holding){plant=f-1;release=supportCorrection[side,plant];}
+                        supportCorrection[side,f]=release+error[side,f]-error[side,plant];
+                    }else{
+                        if(holding){plant=f-1;release=supportCorrection[side,plant];}
+                        supportCorrection[side,f]=release*(1-Mathf.SmoothStep(0,1,(f-plant)*step/.1f));
+                    }
+                    holding=slow;
+                }
+            }
+        }
+        internal void SupportOffsets(float seconds,float yaw,out Vector3 left,out Vector3 right,out Vector2 weight)
+        {
+            left=right=Vector3.zero;weight=Vector2.zero;
+            if(!HasWalkingLegs || indices[14]<0 || indices[17]<0)return;
+            if(supportCorrection==null)BuildSupport();
+            float frame=Mathf.Clamp(seconds/SupportInterval,0,supportCorrection.GetLength(1)-1);
+            int a=(int)frame,b=Mathf.Min(a+1,supportCorrection.GetLength(1)-1);
+            Quaternion turn=target.worldToActor*intoTarget*Quaternion.AngleAxis(yaw,Vector3.up)*Quaternion.Inverse(intoTarget);
+            weight=new Vector2(Mathf.Lerp(supportWeight[0,a],supportWeight[0,b],frame-a),Mathf.Lerp(supportWeight[1,a],supportWeight[1,b],frame-a));
+            left=turn*Vector3.Lerp(supportCorrection[0,a],supportCorrection[0,b],frame-a);
+            right=turn*Vector3.Lerp(supportCorrection[1,a],supportCorrection[1,b],frame-a);
+        }
 
         internal void BlendWalking(float time,float weight,Quaternion facing,float floorRise)
         {
@@ -269,7 +344,7 @@ internal sealed class ActorMotionRetarget
                 Quaternion rotation=Quaternion.Inverse(parentGoal)*goal[i];
                 target.result[i]=Quaternion.Slerp(target.result[i],rotation,weight);target.affected[i]=true;
             }
-            if(region==ActionRegion.FullBody && indices[0]>=0){
+            if((region==ActionRegion.FullBody || region==ActionRegion.RootAndLegs) && indices[0]>=0){
                 float rise=(HipHeight()-initialHeight)*scale-floorRise;
                 target.resultHips=Vector3.Lerp(target.resultHips,target.joints[0].local+target.pelvisUpLocal*rise,weight);
             }

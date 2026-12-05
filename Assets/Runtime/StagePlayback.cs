@@ -214,7 +214,7 @@ public sealed partial class StagePlayback : MonoBehaviour
                 stride=Vector3.ProjectOnPlane(ahead-behind,Vector3.up);
                 stride=Vector3.ClampMagnitude(stride,view.terrainFeet.FootSupportRadius*14);
             }
-            view.terrainFeet.Apply(ground,support,onModule,stride);
+            view.terrainFeet.Apply(ground,support,onModule,stride,view.leftSupportOffset,view.rightSupportOffset,view.footSupportWeight);
         }
     }
     internal static void Route(CastActor actor, int frame, out Vector3 pos, out float yaw)
@@ -393,7 +393,7 @@ public sealed partial class StagePlayback : MonoBehaviour
                 if(t.name==entry.rightEyeBone)rightEye=t;
             }
             retarget=new ActorMotionRetarget(poseRig,root.transform,regions);
-            terrainFeet=new ActorTerrainFeet(root.transform,poseRig);
+            terrainFeet=new ActorTerrainFeet(root.transform,poseRig,model);
             BindFingerBones(model);
             if(head!=null){
                 headAimLocal=head.InverseTransformPoint(head.position+Vector3.up*.12f);
@@ -482,17 +482,17 @@ public sealed partial class StagePlayback : MonoBehaviour
             RememberPose(actor,frame);
         }
         internal bool Supports(ActionRegion region)=>regions.Supports(region) ||
-            (region==ActionRegion.UpperBody && asset.upperBody!=null);
+            (region==ActionRegion.UpperBody && asset!=null && asset.upperBody!=null);
         ClipLayer Layer(ActionRegion region)
         {
             if(region==ActionRegion.FullBody)return body;
             int index=(int)region;
             if(regionLayers[index]!=null)return regionLayers[index];
             var layer=new ClipLayer(graph);
-            graph.Connect(layer.mixer,0,layers,index-1);
+            graph.Connect(layer.mixer,0,layers,ActionRegions.LayerIndex(region));
             var mask=region==ActionRegion.UpperBody?asset.upperBody:null;
             if(mask==null)mask=runtimeMasks[index]=regions.CreateMask(animationRoot,region);
-            layers.SetLayerMaskFromAvatarMask((uint)(index-1),mask);
+            layers.SetLayerMaskFromAvatarMask((uint)ActionRegions.LayerIndex(region),mask);
             regionLayers[index]=layer;
             return layer;
         }
@@ -505,7 +505,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         {
             body.End(false);
             for(int i=2;i<regionLayers.Length;i++)
-                if(regionLayers[i]!=null)layers.SetInputWeight(i-1,regionLayers[i].End(true));
+                if(regionLayers[i]!=null)layers.SetInputWeight(ActionRegions.LayerIndex((ActionRegion)i),regionLayers[i].End(true));
             graph.Evaluate(0);
         }
         void SampleNative(CastActor actor,int frame,int fps,float metresPerSecond,bool includeCues)

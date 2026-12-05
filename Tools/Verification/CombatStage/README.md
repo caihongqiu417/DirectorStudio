@@ -39,6 +39,33 @@ python -X utf8 Tools/Verification/CombatStage/verify_styles.py
 python -X utf8 Tools/Verification/CombatStage/verify_styles.py --cue 0
 ```
 
+## 连续攻防的动作交界
+
+[同一工程修正前后，5.25 秒原速 H.264](连续攻防-原速对照.mp4) · [只移动演员 10 厘米的原速对照](侧移十厘米-原速对照.mp4) · [关节位移、倒拖与接触记录](接缝对照.json)
+
+两栏各 640 × 360，同一固定机位和 24 fps，从第 0 帧播至 125 帧。第一条影片关闭特效，方便观察蓄力、伸手、格挡、下一次出手和收势。左右两栏使用同一份导演工程，左侧的动作求值来自 Git 版本 `3a800fe21790f74b9d3fd7ee32e0c860ff9582a6`。第 47 到 48 帧可以看到旧版两人垂手回到基础站姿。新版把前一段的最后姿势带进下一段，在新动作逐渐接管时退出。胸肩和下身分别对底层姿势混合一次。人工加的上身片段仍按作者的权重淡入。
+
+下表在每个交界前五帧到后六帧的整段里选取双腕最大的**单帧位移**。另外记录相邻两段位移向量的变化，包含方向改变。这样既能查出回到站姿的一帧，也能检查突变是否仅被挪到了附近的另一帧。两版骨盆和脚踝的结果另见 JSON。
+
+| 演员与交界 | 双腕最大单帧位移，前 → 后 | 相邻位移向量变化最大值，前 → 后 |
+| --- | ---: | ---: |
+| Einar，第 48 帧 | 39.9 → 22.8 cm | 45.8 → 12.9 cm |
+| Sintel，第 48 帧 | 36.4 → 16.9 cm | 36.4 → 10.9 cm |
+| Einar，第 81 帧 | 19.5 → 15.0 cm | 19.5 → 6.4 cm |
+| Sintel，第 81 帧 | 50.1 → 30.5 cm | 50.5 → 24.9 cm |
+
+第二条影片的两栏都用新版，打开相同的接触效果。两侧的「格挡」「擦过」「命中」标注来自当次求值。原走位的第一段在第 19 帧格挡，第二段和第三段擦过。把 Sintel 沿舞台 Z 方向移 0.10 米以后，第一段擦过，第三段在第 111 帧击中。前后两次倒拖回采样帧，八个关节的位置在此试验中均相同。
+
+连续帧仍能看到，第 81 帧后 Sintel 的快速转身较硬，两人距离近时前臂和衣服轮廓容易叠在一起。Einar 在第一处交界附近的踝关节单帧最大位移从 11.3 厘米升至 12.7 厘米。本次改善的是动作交界；负重、脚掌锁定与接触肌肤的质量需要各自核验。
+
+从仓库根目录复演。基线命令只在临时 Player 中使用旧版的六份动作源文件。
+
+```powershell
+python -X utf8 Tools/Verification/CombatStage/verify_blend.py baseline --baseline-revision 3a800fe21790f74b9d3fd7ee32e0c860ff9582a6
+python -X utf8 Tools/Verification/CombatStage/verify_blend.py blended
+python -X utf8 Tools/Verification/CombatStage/compare_blend.py
+```
+
 ## 复演
 
 在本仓库根目录运行。验证程序使用本机已生成的 Windows Player 并编译当前 C# 源码到临时副本。需要 Unity 6.2 的 Roslyn、Blender 选角练习包以及片库的动捕原件。

@@ -678,7 +678,9 @@
             "source": "Neck1"
           }
         ]
-      }
+      },
+      "firstSample": 1,
+      "lastSample": 0
     },
     {
       "role": "cmuDodge",
@@ -692,7 +694,105 @@
             "source": "Neck1"
           }
         ]
-      }
+      },
+      "firstSample": 1,
+      "lastSample": 0
+    },
+    {
+      "role": "cmuBoxing",
+      "motion": {
+        "name": "拳击排练 · 真人独演",
+        "asset": "bvh:5eba9811c5031d661f013e7269233c21878a9b70be0a1a4bed49baaec0161634",
+        "credit": "CMU Graphics Lab Motion Capture Database, 13_17, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/013/13_17.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "firstSample": 215,
+      "lastSample": 365
+    },
+    {
+      "role": "cmuGuard",
+      "motion": {
+        "name": "防守准备 · 真人独演",
+        "asset": "bvh:d27e9f73ef5925e8bc68dedd732659db83c0fa00b0f11d613bfade1259815dad",
+        "credit": "CMU Graphics Lab Motion Capture Database, 76_04, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/076/76_04.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "firstSample": 1,
+      "lastSample": 67
+    },
+    {
+      "role": "pullA",
+      "motion": {
+        "name": "拉扯 · 牵引方 A",
+        "asset": "bvh:cd677a3640061bb0c7d921d4ff0a1a6dad3dc4932ca9cfb09f7a461d72810d9d",
+        "credit": "CMU Graphics Lab Motion Capture Database, 18_04, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/018/18_04.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "firstSample": 1,
+      "lastSample": 405
+    },
+    {
+      "role": "pullB",
+      "motion": {
+        "name": "拉扯 · 抵住方 B",
+        "asset": "bvh:f9265ea493c0b4dbe9ccee098a8ee636f32a49d37f6377eaba2cd04c399d6f94",
+        "credit": "CMU Graphics Lab Motion Capture Database, 19_04, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/019/19_04.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "firstSample": 1,
+      "lastSample": 405
+    },
+    {
+      "role": "disputeA",
+      "motion": {
+        "name": "争执 · 同期演员 A",
+        "asset": "bvh:5dd2d8c4985e0b56c352f1276a428bf10f81f698baa791840ef10528b7d093a8",
+        "credit": "CMU Graphics Lab Motion Capture Database, 18_10, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/018/18_10.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "firstSample": 1,
+      "lastSample": 1805
+    },
+    {
+      "role": "disputeB",
+      "motion": {
+        "name": "争执 · 同期演员 B",
+        "asset": "bvh:12634f85d73a5790752a94f3d8112d14971dae88405fce792436696aff7dd63c",
+        "credit": "CMU Graphics Lab Motion Capture Database, 19_10, NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion: Bruce Hahne / cgspeed. https://github.com/una-dinosauria/cmu-mocap/blob/09a07f54f3bbb58797325f009282d0b2048a2871/data/019/19_10.bvh . CMU permits inclusion in products but prohibits direct resale of its source data or conversions.",
+        "joints": [
+          {
+            "semantic": "Neck",
+            "source": "Neck1"
+          }
+        ]
+      },
+      "firstSample": 1,
+      "lastSample": 1805
     }
   ]
 }

@@ -14,7 +14,7 @@ public sealed class ConceptBoard
     public int cut;
     public float zoomIn=1,zoomOut=1;
     public Vector2 pan;
-    public float groundY, focal;
+    public float groundY, focal,focus,aperture;
     public Vector2 sensor, lower, upper;
     public string gateFit="";
     public Vector3 cameraPosition;
@@ -31,7 +31,7 @@ public sealed class ConceptBoard
         upper=new Vector2((projection.m02+1)/projection.m00,(projection.m12+1)/projection.m11);
         cameraPosition=cam.transform.position;cameraRotation=cam.transform.rotation;
         canvasWidth=width;canvasHeight=height;
-        focal=cam.focalLength;sensor=cam.sensorSize;gateFit=cam.gateFit.ToString();
+        focal=cam.focalLength;focus=cam.focusDistance;aperture=cam.aperture;sensor=cam.sensorSize;gateFit=cam.gateFit.ToString();
     }
     internal static Rect Fit(Rect area,float aspect)
     {

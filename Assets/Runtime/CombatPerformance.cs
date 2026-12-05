@@ -21,10 +21,14 @@ public static class CombatPerformance
     public static void SetStyle(CombatCue cue,string style)
     {
         bool storm=style=="storm";
-        cue.attackTiming=new CombatTakeTiming{enabled=true,shoulderDelay=storm?3:2,timing=new List<ActionTimingPoint>{
+        var attack=cue.attackTiming;var reaction=cue.reactionTiming;
+        // 改演出节奏时仍拍导演已剪下的那一段实录。
+        cue.attackTiming=new CombatTakeTiming{enabled=true,sourceIn=attack?.sourceIn??0,sourceOut=attack?.sourceOut??0,
+            shoulderDelay=storm?3:2,timing=new List<ActionTimingPoint>{
             new ActionTimingPoint(storm?.53f:.40f,storm?.19f:.24f),
             new ActionTimingPoint(storm?.70f:.59f,storm?.80f:.74f)}};
-        cue.reactionTiming=new CombatTakeTiming{enabled=true,shoulderDelay=storm?2:1,timing=new List<ActionTimingPoint>{
+        cue.reactionTiming=new CombatTakeTiming{enabled=true,sourceIn=reaction?.sourceIn??0,sourceOut=reaction?.sourceOut??0,
+            shoulderDelay=storm?2:1,timing=new List<ActionTimingPoint>{
             new ActionTimingPoint(.17f,storm?.42f:.34f),new ActionTimingPoint(.53f,storm?.84f:.74f)}};
     }
 
@@ -55,25 +59,18 @@ public sealed partial class StagePlayback
         return view.externalAnimation!=null?view.externalAnimation.Duration(clip):view.asset.FindClip(clip)?.length??0;
     }
 
-    static bool ManualUpper(CastActor actor,int frame)
+    static void PerformTimedTake(List<ActionCue> clips,CombatTakeTiming take,string clip,int begin,int end,
+        int displayedEnd,int sourceFrame,int fps,float duration,float weight,bool splitUpper)
     {
-        foreach(var a in actor.actions){
-            if(a.Region==ActionRegion.UpperBody && a.Weight>0 && frame>=a.start && frame<a.start+a.length+a.blend)return true;
+        void Add(ActionRegion region,bool delayed){
+            clips.Add(new ActionCue{clip=clip,start=begin,length=displayedEnd-begin+1,blend=0,layerWeight=weight,
+                region=region,speed=0,sourceSeconds=CombatPerformance.SourceTime(take,sourceFrame-begin,end-begin,fps,duration,delayed)});
         }
-        return false;
-    }
-
-    static void PerformTimedTake(List<ActionCue> clips,CastActor actor,CombatTakeTiming take,string clip,int begin,int end,
-        int frame,int fps,float duration)
-    {
-        int span=end-begin,fade=Mathf.Min(3,(span+1)/2);
-        void Add(ActionRegion region,bool shoulders){
-            clips.Add(new ActionCue{clip=clip,start=begin,length=span+1-fade,blend=fade,region=region,speed=0,
-                sourceSeconds=CombatPerformance.SourceTime(take,frame-begin,span,fps,duration,shoulders)});
-        }
-        bool manual=ManualUpper(actor,frame);
-        if(!take.upperBodyOnly)Add(ActionRegion.FullBody,false);
-        if(!manual && (take.upperBodyOnly || take.shoulderDelay>0))Add(ActionRegion.UpperBody,take.shoulderDelay>0);
+        if(take.upperBodyOnly){Add(ActionRegion.UpperBody,take.shoulderDelay>0);return;}
+        if(!splitUpper){Add(ActionRegion.FullBody,false);return;}
+        // 同一动作的胸肩另取源时间，胸肩和腿各自与底层混合一次。
+        Add(ActionRegion.RootAndLegs,false);
+        Add(ActionRegion.UpperBody,true);
     }
 }
 

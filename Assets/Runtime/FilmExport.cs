@@ -18,11 +18,12 @@ internal sealed class FilmExport : IDisposable
     private readonly RenderTexture target;
     private readonly Texture2D pixels;
     private IntPtr writer;
+    private readonly int firstFrame;
     internal int NextFrame { get; private set; }
 
-    internal FilmExport(string path, int width, int height, int fps)
+    internal FilmExport(string path,int width,int height,int fps,int firstFrame=0)
     {
-        final = path;
+        final = path;this.firstFrame=firstFrame;
         temporary = Path.Combine(Path.GetDirectoryName(path), "." + Guid.NewGuid().ToString("N") + ".mp4");
         Check(FilmOpen(temporary, width, height, fps, out writer));
         target = new RenderTexture(width, height, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -55,7 +56,7 @@ internal sealed class FilmExport : IDisposable
         SendPixels(doc,projectPath,audio);
     }
 
-    internal void WriteImage(RenderTexture texture,DirectorProject doc,string projectPath,DirectorAudio audio)
+    internal void WriteImage(Texture texture,DirectorProject doc,string projectPath,DirectorAudio audio)
     {
         var previous=RenderTexture.active;
         try {
@@ -69,7 +70,8 @@ internal sealed class FilmExport : IDisposable
     {
         long start = (long)NextFrame * DirectorAudio.Rate / doc.fps;
         int n = (int)(((long)NextFrame + 1) * DirectorAudio.Rate / doc.fps - start);
-        byte[] pcm = audio.Mix(doc, projectPath, start, n);
+        long sourceStart=(long)firstFrame*DirectorAudio.Rate/doc.fps;
+        byte[] pcm = audio.Mix(doc, projectPath, sourceStart+start, n);
         Check(FilmFrame(writer, pixels.GetRawTextureData(), NextFrame, pcm, pcm.Length, start));
         NextFrame++;
     }
@@ -77,7 +79,7 @@ internal sealed class FilmExport : IDisposable
     internal void Finish(DirectorProject doc)
     {
         int result = FilmClose(writer); writer = IntPtr.Zero; Check(result);
-        string captions=Captions(doc);
+        string captions=Captions(doc,firstFrame,NextFrame);
         string subtitle = Path.ChangeExtension(final, ".srt");
         if (File.Exists(final)) File.Replace(temporary, final, null); else File.Move(temporary, final);
         if (captions.Length > 0)
@@ -88,16 +90,20 @@ internal sealed class FilmExport : IDisposable
         }
     }
 
-    internal static string Captions(DirectorProject doc)
+    internal static string Captions(DirectorProject doc)=>Captions(doc,0,doc.duration);
+
+    static string Captions(DirectorProject doc,int first,int duration)
     {
         var captions = new StringBuilder();
-        var ordered = doc.dialogue.FindAll(c => !string.IsNullOrWhiteSpace(c.text) && c.start < doc.duration && c.length > 0);
+        var ordered=doc.dialogue.FindAll(c=>!string.IsNullOrWhiteSpace(c.text)&&c.start<first+duration&&
+            (long)c.start+c.length>first&&c.length>0);
         ordered.Sort((a,b) => a.start.CompareTo(b.start));
         for (int i=0; i<ordered.Count; i++)
         {
             var c = ordered[i];
             captions.AppendLine((i+1).ToString());
-            captions.AppendLine(TimeCode(c.start, doc.fps) + " --> " + TimeCode(Math.Min(doc.duration, (long)c.start+c.length), doc.fps));
+            captions.AppendLine(TimeCode(Math.Max(0,c.start-first),doc.fps)+" --> "+
+                TimeCode(Math.Min(duration,(long)c.start+c.length-first),doc.fps));
             captions.AppendLine(c.text);
             captions.AppendLine();
         }

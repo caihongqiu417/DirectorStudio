@@ -30,6 +30,8 @@ public sealed partial class StagePlayback
     sealed partial class ActorView
     {
         internal readonly ActorMotionRetarget retarget;
+        internal Vector3 leftSupportOffset,rightSupportOffset;
+        internal Vector2 footSupportWeight;
         internal readonly TerrainMocapMatcher terrainMocap=new TerrainMocapMatcher();
         readonly List<WeightedAction> orderedSources=new List<WeightedAction>();
         static float CueWeight(ActionCue cue,int elapsed)
@@ -41,7 +43,7 @@ public sealed partial class StagePlayback
         bool HasNative(string key)=>externalRig!=null?Array.IndexOf(externalRig.clips,key)>=0:asset.FindClip(key)!=null;
         void SampleTimeline(CastActor actor,int frame,int fps,float speed)
         {
-            orderedSources.Clear();
+            orderedSources.Clear();leftSupportOffset=rightSupportOffset=Vector3.zero;footSupportWeight=Vector2.zero;
             bool hasExternal=false,hasNative=false,manual=false;
             bool terrainBase=false;
             if(externalRig!=null){
@@ -52,15 +54,15 @@ public sealed partial class StagePlayback
                 var cue=i<actor.actions.Count?actor.actions[i]:combatActions[i-actor.actions.Count];
                 int elapsed=frame-cue.start;float weight=cue.Weight*CueWeight(cue,elapsed);
                 if(weight<=0 || !Supports(cue.Region))continue;
-                var sample=new WeightedAction{cue=cue,weight=weight,order=i,time=(float)ActionTiming.Seconds(cue,elapsed,fps)};
+                var sample=new WeightedAction{cue=cue,weight=weight,order=i,fromCombat=i>=actor.actions.Count,time=(float)ActionTiming.Seconds(cue,elapsed,fps)};
                 if(MotionBvhMedia.IsReference(cue.clip)){
                     sample.external=retarget.Find(cue.clip);
                     if(!sample.external.available)continue;
                     if(cue.trimSourceEnd)sample.time=Mathf.Min(sample.time,cue.sourceEndSeconds);
-                    hasExternal=true;manual|=cue.Region==ActionRegion.FullBody;
+                    hasExternal=true;manual|=cue.Region==ActionRegion.FullBody || cue.Region==ActionRegion.RootAndLegs;
                 }else{
                     if(!HasNative(cue.clip))continue;
-                    hasNative=true;manual|=cue.Region==ActionRegion.FullBody;
+                    hasNative=true;manual|=cue.Region==ActionRegion.FullBody || cue.Region==ActionRegion.RootAndLegs;
                 }
                 orderedSources.Add(sample);
             }
@@ -77,6 +79,14 @@ public sealed partial class StagePlayback
             retarget.Begin();
             if(terrainBase)terrainMocap.Apply();
             foreach(var sample in orderedSources){
+                var region=sample.cue.Region;
+                if(actor.terrainFollow && !actor.keepSourceFeet && (region==ActionRegion.FullBody || region==ActionRegion.RootAndLegs || region==ActionRegion.Legs)){
+                    Vector3 left=Vector3.zero,right=Vector3.zero;Vector2 weight=Vector2.zero;
+                    if(sample.external!=null)sample.external.SupportOffsets(sample.time,sample.cue.sourceYawDegrees,out left,out right,out weight);
+                    footSupportWeight=Vector2.Lerp(footSupportWeight,weight,sample.weight);
+                    leftSupportOffset=Vector3.Lerp(leftSupportOffset,left,sample.weight);
+                    rightSupportOffset=Vector3.Lerp(rightSupportOffset,right,sample.weight);
+                }
                 if(sample.external!=null)sample.external.Blend(sample.time,sample.weight,sample.cue.Region,sample.cue.sourceYawDegrees);
                 else if(SampleSingleNative(sample.cue.clip,sample.time))retarget.BlendNative(sample.weight,sample.cue.Region);
             }
@@ -86,7 +96,7 @@ public sealed partial class StagePlayback
             if(terrainBase && !actor.keepSourceFeet){
                 float weight=terrainMocap.Weight;
                 foreach(var sample in orderedSources)
-                    if(sample.cue.Region==ActionRegion.FullBody || sample.cue.Region==ActionRegion.Legs)weight*=1-sample.weight;
+                    if(sample.cue.Region==ActionRegion.FullBody || sample.cue.Region==ActionRegion.RootAndLegs || sample.cue.Region==ActionRegion.Legs)weight*=1-sample.weight;
                 terrainFeet.AlignWalkingSupport(weight,motionState.leftContact||motionState.rightContact);
             }
             if(manual)motionState.manualOverride=true;

@@ -47,6 +47,13 @@ public class DirectorProject
         return copy;
     }
 
+    internal DirectorProject PreviewWithActorPaths(HashSet<string> actorsWithMarks)
+    {
+        var copy=(DirectorProject)MemberwiseClone();
+        copy.actors=actors.ConvertAll(a=>actorsWithMarks.Contains(a.id)?a.CopyForNewRouteKeys():a);
+        return copy;
+    }
+
     internal DirectorProject PreviewWithHandoff(PropHandoff trial)
     {
         var copy=(DirectorProject)MemberwiseClone();
@@ -112,6 +119,13 @@ public class CastActor
     public ActorPortraitSettings portrait;
     public string partSource;
     public List<int> hiddenParts=new List<int>();
+
+    internal CastActor CopyForNewRouteKeys()
+    {
+        var copy=(CastActor)MemberwiseClone();
+        copy.path=new List<MoveKey>(path);
+        return copy;
+    }
 }
 
 [Serializable]
@@ -187,7 +201,7 @@ public class CameraKey
 [Serializable]
 public class DialogueCue
 {
-    public string id = "", actor = "", text = "", audio = "";
+    public string id = "", actor = "", listener = "", text = "", audio = "";
     public DialogueLipTrack lips;
     public string audioCredit="";
     public int start, length = 48;

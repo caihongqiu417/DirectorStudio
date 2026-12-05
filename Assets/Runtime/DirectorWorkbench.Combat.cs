@@ -29,7 +29,10 @@ public sealed partial class DirectorApp
         Edit("排入双人战斗",()=>{
             foreach(var m in motions)if(MotionBvhMedia.Settings(Project,m.asset)==null)
                 Project.importedMotions.Add(JsonUtility.FromJson<ProjectMotion>(JsonUtility.ToJson(m)));
-            if(assignPair&&motions.Length==2){cue.sourceClip=motions[0].asset;cue.reactionClip=motions[1].asset;}
+            if(assignPair&&motions.Length==2){
+                CombatMotionLibrary.SetClip(cue,true,motions[0].asset,!cue.projectile);
+                CombatMotionLibrary.SetClip(cue,false,motions[1].asset,!cue.projectile);
+            }
             var dir=Vector3.ProjectOnPlane(second-first,Vector3.up);
             if(facePartner && dir.sqrMagnitude>.0001f){
                 float yaw=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
@@ -56,21 +59,34 @@ public sealed partial class DirectorApp
         int nextCut=Project.shots.Where(s=>s.start>cue.start).Select(s=>s.start).DefaultIfEmpty(cue.impact+1).Min();
         int end=Math.Min(cue.impact,nextCut-1);
         if(end<=cue.start){Status="起势后紧接一个切点；将切点后移一帧以上可拍横移。";return null;}
-        StagePlayback.Route(a,cue.start,out var a0,out _);StagePlayback.Route(b,cue.start,out var b0,out _);
-        StagePlayback.Route(a,end,out var a1,out _);StagePlayback.Route(b,end,out var b1,out _);
-        float height=1.7f;
-        if(Stage.MeasureActorBounds(a.id,out var ba)&&Stage.MeasureActorBounds(b.id,out var bb))
-            height=Mathf.Max(.2f,Mathf.Max(ba.size.y,bb.size.y));
-        Vector3 along=Vector3.ProjectOnPlane(b0-a0,Vector3.up);
+        // 在机位的两个键上量实际蒙皮。演员站上台阶或动作压低重心时，摄影机跟随画面里的身体。
+        int originalFrame=Frame;
+        Bounds a0,b0,a1,b1;
+        Vector3 cameraPosition;
+        try{
+            Seek(cue.start);
+            cameraPosition=Stage.FilmCamera.transform.position;
+            if(!Stage.MeasureActorBounds(a.id,out a0)||!Stage.MeasureActorBounds(b.id,out b0)){
+                Status="等两名演员的模型就位后再拍横移。";return null;
+            }
+            Seek(end);
+            if(!Stage.MeasureActorBounds(a.id,out a1)||!Stage.MeasureActorBounds(b.id,out b1)){
+                Status="等两名演员的模型就位后再拍横移。";return null;
+            }
+        }finally{Seek(originalFrame);}
+        float height=Mathf.Max(a0.size.y,b0.size.y);
+        Vector3 along=Vector3.ProjectOnPlane(b0.center-a0.center,Vector3.up);
         if(along.sqrMagnitude<.0001f)along=Vector3.right;
         along.Normalize();
         var side=Vector3.Cross(along,Vector3.up);
-        Vector3 center=(a0+b0)*.5f+Vector3.up*(height*.49f);
-        if(Vector3.Dot(Stage.FilmCamera.transform.position-center,side)<0)side=-side;
-        float width=Mathf.Max(height*Project.Aspect*1.15f,Vector3.Distance(a0,b0)+height*.8f);
+        Vector3 center=(a0.center+b0.center)*.5f;
+        if(Vector3.Dot(cameraPosition-center,side)<0)side=-side;
+        var twoBodies=a0;twoBodies.Encapsulate(b0);
+        float bodyWidth=Vector3.Dot(twoBodies.size,new Vector3(Mathf.Abs(along.x),0,Mathf.Abs(along.z)));
+        float width=Mathf.Max(twoBodies.size.y*Project.Aspect,bodyWidth)*1.15f;
         float distance=width*40/Stage.FilmCamera.sensorSize.x;
         var p0=center+side*distance-along*(.22f*distance)+Vector3.up*(height*.12f);
-        var aim=Vector3.Lerp(a1,b1,.58f)+Vector3.up*(height*.54f);
+        var aim=Vector3.Lerp(a1.center,b1.center,.58f)+Vector3.up*(height*.04f);
         var p1=aim+side*(.88f*distance)+along*(.18f*distance);
         var shot=existing??new FilmShot{id=DirectorProject.Id(),name=a.name+" 与 "+b.name+" · 横移",start=cue.start};
         var first=new CameraKey{frame=cue.start,position=p0,aim=center,focal=40,focus=Vector3.Distance(p0,center),
@@ -111,7 +127,8 @@ public sealed partial class DirectorWorkbench
             if(combatDetailView=="表演"){
                 CombatPerformanceInspector(c,editing);
                 CombatClips(c,editing,true);CombatClips(c,editing,false);
-            }else CombatEffectsInspector(c,editing);
+            }else if(combatDetailView=="连排")CombatSequenceInspector(c,editing);
+            else CombatEffectsInspector(c,editing);
             return;
         }
         var cast=P.actors.Where(a=>!string.IsNullOrEmpty(a.asset)).ToArray();
@@ -157,7 +174,9 @@ public sealed partial class DirectorWorkbench
             return;
         }
         combatSelection=cue.id;
-        Section(c,"战斗片段");
+        row=c.Row(28,2);
+        Text(Part(row,0,2),"战斗片段",m_Skin.Heading);
+        if(B(Part(row,1,2),"攻守连排")){combatDetailView="连排";m_RightScroll=Vector2.zero;m_Drafts.Clear();return;}
         Choose(c,"当前片段",cue.id,P.combatCues.Select(s=>s.id).ToArray(),
             id=>{var s=P.combatCues.Find(k=>k.id==id);return s.start+" f　"+Name(s.attacker)+" → "+Name(s.defender);},
             id=>{m_App.EndCombatRehearsal();combatSelection=id;m_Drafts.Clear();m_App.Seek(P.combatCues.Find(s=>s.id==id).start);});
@@ -244,7 +263,7 @@ public sealed partial class DirectorWorkbench
                     if(owner!=P||!P.combatCues.Contains(cue))return;
                     Commit("更换交锋动作",()=>{
                         if(motion!=null&&MotionBvhMedia.Settings(P,key)==null)P.importedMotions.Add(motion);
-                        if(source)cue.sourceClip=key;else cue.reactionClip=key;
+                        CombatMotionLibrary.SetClip(cue,source,key);
                     });
                 }
                 var stock=library.FirstOrDefault(entry=>entry.motion.asset==key);
