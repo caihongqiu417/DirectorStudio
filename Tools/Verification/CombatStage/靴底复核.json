@@ -1,0 +1,98 @@
+{
+  "combat": {
+    "Sintel · 旅行装 1": {
+      "before": {
+        "frames": 40,
+        "bothAbove2cm": 21,
+        "bothAbove5cm": 18,
+        "maxLowerSoleCM": 14.37,
+        "maxLowerSoleFrame": 27,
+        "lowestCM": -0.676,
+        "f18LeftRightCM": [
+          10.167,
+          19.163
+        ],
+        "reversePoseErrorMM": 0.0
+      },
+      "outsole": {
+        "frames": 40,
+        "bothAbove2cm": 10,
+        "bothAbove5cm": 0,
+        "maxLowerSoleCM": 4.497,
+        "maxLowerSoleFrame": 27,
+        "lowestCM": -0.676,
+        "f18LeftRightCM": [
+          2.221,
+          11.217
+        ],
+        "reversePoseErrorMM": 0.0
+      }
+    },
+    "Einar 2": {
+      "before": {
+        "frames": 40,
+        "bothAbove2cm": 0,
+        "bothAbove5cm": 0,
+        "maxLowerSoleCM": -0.076,
+        "maxLowerSoleFrame": 28,
+        "lowestCM": -3.467,
+        "f18LeftRightCM": [
+          -0.041,
+          -0.187
+        ],
+        "reversePoseErrorMM": 0.0
+      },
+      "outsole": {
+        "frames": 40,
+        "bothAbove2cm": 0,
+        "bothAbove5cm": 0,
+        "maxLowerSoleCM": -0.076,
+        "maxLowerSoleFrame": 28,
+        "lowestCM": -3.467,
+        "f18LeftRightCM": [
+          -0.041,
+          -0.187
+        ],
+        "reversePoseErrorMM": 0.0
+      }
+    },
+    "file": {
+      "name": "双人迎招-靴底修正原速对照.mp4",
+      "sha256": "46f5ada6c873bcc34d768d9722ce861521f7ea364db654ccbebb0cf66c80df23"
+    }
+  },
+  "jump": {
+    "Sintel · 旅行装 1": {
+      "before": {
+        "frames": 84,
+        "bothAbove2cm": 14,
+        "bothAbove5cm": 11,
+        "maxLowerSoleCM": 22.69,
+        "maxLowerSoleFrame": 51,
+        "lowestCM": -0.148,
+        "f18LeftRightCM": [
+          0.201,
+          0.246
+        ],
+        "reversePoseErrorMM": 0.0
+      },
+      "outsole": {
+        "frames": 84,
+        "bothAbove2cm": 9,
+        "bothAbove5cm": 9,
+        "maxLowerSoleCM": 14.826,
+        "maxLowerSoleFrame": 54,
+        "lowestCM": -0.148,
+        "f18LeftRightCM": [
+          0.201,
+          0.246
+        ],
+        "reversePoseErrorMM": 0.0
+      }
+    },
+    "file": {
+      "name": "独立向前跳-靴底修正原速对照.mp4",
+      "sha256": "c0e52fe229dff122244f0a856b7072b402f4c922036ed0ebf3d2366887d2e372"
+    }
+  }
+}

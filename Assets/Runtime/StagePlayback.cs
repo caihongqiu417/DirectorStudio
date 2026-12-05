@@ -256,7 +256,8 @@ public sealed partial class StagePlayback : MonoBehaviour
                 stride=Vector3.ProjectOnPlane(ahead-behind,Vector3.up);
                 stride=Vector3.ClampMagnitude(stride,view.terrainFeet.FootSupportRadius*14);
             }
-            view.terrainFeet.Apply(ground,support,onModule,stride,view.leftSupportOffset,view.rightSupportOffset,view.footSupportWeight);
+            view.terrainFeet.Apply(ground,support,onModule,stride,view.leftSupportOffset,view.rightSupportOffset,
+                view.footSupportWeight,view.footCaptureWeight,view.footClearance);
         }
     }
     internal static void Route(CastActor actor, int frame, out Vector3 pos, out float yaw)

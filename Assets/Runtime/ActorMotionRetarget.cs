@@ -275,6 +275,7 @@ internal sealed class ActorMotionRetarget
         float SupportInterval=>Mathf.Max(1f/30f,source.FrameTime);
         Vector3[,] supportCorrection;
         float[,] supportWeight;
+        Vector2[] recordedClearance;
         void BuildSupport()
         {
             float step=SupportInterval;
@@ -282,12 +283,28 @@ internal sealed class ActorMotionRetarget
             supportCorrection=new Vector3[2,count];supportWeight=new float[2,count];
             var positions=new Vector3[SourceJointCount];
             var feet=new Vector3[2,count];var error=new Vector3[2,count];
+            var soles=new Vector3[2,count];
+            var footNodes=new List<int>[] {new List<int>(),new List<int>()};
+            for(int j=0;j<source.Names.Length;j++){
+                for(int p=j;p>=0;p=source.Parents[p]){
+                    if(p==indices[15]){footNodes[0].Add(j);break;}
+                    if(p==indices[18]){footNodes[1].Add(j);break;}
+                }
+            }
 
             for(int f=0;f<count;f++){
                 MeasureGait(f*step,positions,out var pelvis,out var left,out var right,out _);
                 for(int side=0;side<2;side++){
                     int thigh=side==0?13:16;
                     feet[side,f]=side==0?left:right;
+                    Vector3 lowest=feet[side,f];
+                    foreach(int joint in footNodes[side]){
+                        Vector3 point=positions[joint]*scale;
+                        var tip=point+world[joint]*source.EndOffsets[joint]*scale;
+                        if(point.y<lowest.y)lowest=point;
+                        if(tip.y<lowest.y)lowest=tip;
+                    }
+                    soles[side,f]=lowest;
                     Vector3 Segment(int a,int b){
                         var turn=intoTarget*world[indices[a]]*restCorrection[a]*Quaternion.Inverse(target.joints[a].orientation);
                         return turn*(target.joints[b].position-target.joints[a].position);
@@ -296,13 +313,19 @@ internal sealed class ActorMotionRetarget
                     error[side,f]=Vector3.ProjectOnPlane(intoTarget*(feet[side,f]-pelvis)-targetFoot,Vector3.up);
                 }
             }
+            // 地面高度取录制中持续承重的低脚中位数。脚尖可作支点，此时踝骨仍会前移。
+            var standing=new List<float>();
             for(int side=0;side<2;side++){
                 int thigh=side==0?13:16;
                 float leg=Vector3.Distance(target.joints[thigh].position,target.joints[thigh+1].position)+
                     Vector3.Distance(target.joints[thigh+1].position,target.joints[thigh+2].position);
                 int plant=0;bool holding=false;Vector3 release=Vector3.zero;
+                int quiet=0;
                 for(int f=1;f<count;f++){
                     var foot=feet[side,f];
+                    var sole=soles[side,f];
+                    quiet=(sole-soles[side,f-1]).magnitude<step*leg*.25f && sole.y<=soles[1-side,f].y+.005f?quiet+1:0;
+                    if(quiet*step>=.1f)standing.Add(sole.y);
                     // 低于另一只踝或与它等高且每秒移动少于四分之一腿长，视作承重。约 0.1 秒释放到原动作。
                     bool slow=(foot-feet[side,f-1]).magnitude<step*leg*.25f && foot.y<=feet[1-side,f].y+leg*.09f;
                     supportWeight[side,f]=Mathf.MoveTowards(supportWeight[side,f-1],slow?1:0,step/.09f);
@@ -316,18 +339,29 @@ internal sealed class ActorMotionRetarget
                     holding=slow;
                 }
             }
+            if(standing.Count>0){
+                standing.Sort();
+                float leg=Vector3.Distance(target.joints[13].position,target.joints[14].position)+Vector3.Distance(target.joints[14].position,target.joints[15].position);
+                // 平地上脚尖滚动也有高度差。持续支撑点跨过超过腿长 8% 的高度，就让原有踏面求解接管。
+                if(standing[standing.Count-1]-standing[0]>leg*.08f)return;
+                float floor=standing[standing.Count/2];
+                recordedClearance=new Vector2[count];
+                for(int f=0;f<count;f++)recordedClearance[f]=new Vector2(Mathf.Max(0,soles[0,f].y-floor),Mathf.Max(0,soles[1,f].y-floor));
+            }
         }
-        internal void SupportOffsets(float seconds,float yaw,out Vector3 left,out Vector3 right,out Vector2 weight)
+        internal bool SupportOffsets(float seconds,float yaw,out Vector3 left,out Vector3 right,out Vector2 weight,out Vector2 clearance)
         {
-            left=right=Vector3.zero;weight=Vector2.zero;
-            if(!HasWalkingLegs || indices[14]<0 || indices[17]<0)return;
+            left=right=Vector3.zero;weight=clearance=Vector2.zero;
+            if(!HasWalkingLegs || indices[14]<0 || indices[17]<0)return false;
             if(supportCorrection==null)BuildSupport();
             float frame=Mathf.Clamp(seconds/SupportInterval,0,supportCorrection.GetLength(1)-1);
             int a=(int)frame,b=Mathf.Min(a+1,supportCorrection.GetLength(1)-1);
+            if(recordedClearance!=null)clearance=Vector2.Lerp(recordedClearance[a],recordedClearance[b],frame-a);
             Quaternion turn=target.worldToActor*intoTarget*Quaternion.AngleAxis(yaw,Vector3.up)*Quaternion.Inverse(intoTarget);
             weight=new Vector2(Mathf.Lerp(supportWeight[0,a],supportWeight[0,b],frame-a),Mathf.Lerp(supportWeight[1,a],supportWeight[1,b],frame-a));
             left=turn*Vector3.Lerp(supportCorrection[0,a],supportCorrection[0,b],frame-a);
             right=turn*Vector3.Lerp(supportCorrection[1,a],supportCorrection[1,b],frame-a);
+            return recordedClearance!=null;
         }
 
         internal void BlendWalking(float time,float weight,Quaternion facing,float floorRise)

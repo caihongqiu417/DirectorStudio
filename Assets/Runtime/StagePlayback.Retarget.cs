@@ -32,6 +32,8 @@ public sealed partial class StagePlayback
         internal readonly ActorMotionRetarget retarget;
         internal Vector3 leftSupportOffset,rightSupportOffset;
         internal Vector2 footSupportWeight;
+        internal Vector2 footClearance;
+        internal float footCaptureWeight;
         internal readonly TerrainMocapMatcher terrainMocap=new TerrainMocapMatcher();
         readonly List<WeightedAction> orderedSources=new List<WeightedAction>();
         static float CueWeight(ActionCue cue,int elapsed)
@@ -44,6 +46,7 @@ public sealed partial class StagePlayback
         void SampleTimeline(CastActor actor,int frame,int fps,float speed)
         {
             orderedSources.Clear();leftSupportOffset=rightSupportOffset=Vector3.zero;footSupportWeight=Vector2.zero;
+            footClearance=Vector2.zero;footCaptureWeight=0;
             bool hasExternal=false,hasNative=false,manual=false;
             bool terrainBase=false;
             if(externalRig!=null){
@@ -82,7 +85,10 @@ public sealed partial class StagePlayback
                 var region=sample.cue.Region;
                 if(actor.terrainFollow && !actor.keepSourceFeet && (region==ActionRegion.FullBody || region==ActionRegion.RootAndLegs || region==ActionRegion.Legs)){
                     Vector3 left=Vector3.zero,right=Vector3.zero;Vector2 weight=Vector2.zero;
-                    if(sample.external!=null)sample.external.SupportOffsets(sample.time,sample.cue.sourceYawDegrees,out left,out right,out weight);
+                    Vector2 clearance=Vector2.zero;
+                    bool measured=sample.external!=null && sample.external.SupportOffsets(sample.time,sample.cue.sourceYawDegrees,out left,out right,out weight,out clearance);
+                    footClearance=Vector2.Lerp(footClearance,clearance,sample.weight);
+                    footCaptureWeight=Mathf.Lerp(footCaptureWeight,measured?1:0,sample.weight);
                     footSupportWeight=Vector2.Lerp(footSupportWeight,weight,sample.weight);
                     leftSupportOffset=Vector3.Lerp(leftSupportOffset,left,sample.weight);
                     rightSupportOffset=Vector3.Lerp(rightSupportOffset,right,sample.weight);
