@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导演片场 · 试用与评片</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:850px;padding:26px 20px 60px;font:18px/1.55 "Microsoft YaHei UI",sans-serif;color:#202a30;background:#f6f7f5}h1{font-size:1.7rem}h2{font-size:1.35rem;margin-bottom:8px}label{display:block;margin:12px 0 4px}input,select,textarea,button,a{font:inherit}input:not([type=checkbox]),textarea,select{max-width:100%;width:100%;padding:8px;border:1px solid #859497;border-radius:4px;background:white}textarea{min-height:62px}button{padding:7px 14px;border-radius:5px;margin:4px 6px 4px 0;background:white;color:#19373b;border:1px solid #64797c;cursor:pointer}button[aria-pressed=true],button.primary{background:#164e50;color:white}button:disabled{background:#eee;color:#657376;cursor:default}section{border-top:1px solid #bec9c8;padding:10px 0 18px}small{display:block;color:#49575a;font-size:.9rem}a{color:#0c6468}video{width:100%;max-height:350px;background:#192225;display:block}fieldset{border:1px solid #b9c7c5;padding:10px 16px;margin:18px 0}legend{font-weight:bold}p{margin:8px 0}strong#clock{font-variant-numeric:tabular-nums}[hidden]{display:none!important}.row{display:flex;gap:18px;flex-wrap:wrap}.row>label{flex:1;min-width:185px}#status{min-height:1.6em}.nav{margin:12px 0}footer{border-top:1px solid #bec9c8;margin-top:14px;padding-top:14px}
+</style>
+<main>
+<h1>导演片场 · 试用与评片</h1>
+<div class="row"><label>参与者代号<input id="person" placeholder="例如 P03，无需填写姓名"></label>
+<label>参与身份<select id="role"><option value="">请选择</option><option>首次使用的创作者</option><option>用过片场的创作者</option><option>观众</option><option>动画或影视专业评审</option><option>试用记录员</option></select></label></div>
+<p>一份记录对应一位参与者。可以只做其中一项。完成后下载记录，把文件交给试用组织者。</p>
+<nav class="nav"><button id="navReview" type="button">原速评片</button><button id="navTrial" type="button">从零试用</button></nav>
+<section id="review">
+<h2>看两段原速表演</h2>
+<p>两段都是 06 版中的同一场戏，比较演员站位改变后，观众读到了什么。演员、机位、片长和帧率相同。07 与 06 的比较要另外评片。先以 1 倍速度看完 A、B，写下第一眼的判断。可重复观看。</p>
+<div id="clips"></div>
+<label>从动作的重量、连续性和人物回应来看，你的整体判断<select id="preference"><option value="">请选择</option><option>A 更自然</option><option>B 更自然</option><option>两段都自然</option><option>两段都生硬</option><option>难以分辨</option></select></label>
+<label>依据与仍让你出戏的位置<textarea id="reason" placeholder="例如某段收手时，胸口和后脚怎样移动。如要定位，填写片段字母和帧号。"></textarea></label>
+<button id="saveReview" class="primary">下载本次评片记录</button>
+</section>
+<section id="trial" hidden>
+<h2>从空工程排一段双方攻守</h2>
+<p>完整解压 Windows 06，启动 DirectorStudio.exe，进入空工程。计时从点「开始」起算。首次创作者独立操作，旁观者只记录实际发生的提示和代操作。此环节可以只用工作台里已有的演员和动作。</p>
+<p><a href="https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-performance-preview-06/DirectorStudio-Windows-x64-performance-preview-06.zip">下载 Windows 06 客户端</a></p>
+<label>是否用过导演片场<select id="experience"><option value="">请选择</option><option>第一次使用</option><option>之前用过</option></select></label>
+<label>使用的电脑或机器代号<input id="machine" placeholder="例如 会议室 Windows 电脑 2"></label>
+<button id="start" class="primary">开始空工程计时</button><strong id="clock">00:00</strong>
+<fieldset><legend>核心任务</legend>
+<p>排一段甲先出手、乙再反击的戏。让观众看见至少一次接触或技能的场景反馈，给这段戏安排一次运镜。用自己的角色、动作和机位即可。</p>
+<div id="tasks"></div>
+<label>两名演员、动作和可见反馈<textarea id="what" placeholder="写你实际使用的演员、动作，以及画面发生了什么。"></textarea></label>
+<label>求助情况<select id="help"><option value="">请选择</option><option>独立完成</option><option>接受了操作提示</option><option>有人代为操作</option></select></label>
+<label>卡点、帮助或中断<textarea id="stuck" placeholder="在哪个操作卡住、谁做了什么。中断也记在这里，计时连续。"></textarea></label>
+<button id="done">记录核心完成时间</button><button id="stop">结束并保留未完成进度</button></fieldset>
+<fieldset><legend>改戏、保存与交接</legend><p>移开一位演员，再看一次结果。保存可编辑作品包，重新打开，交给下一人继续改。</p>
+<label>作品文件名或交给同事的位置<input id="project" placeholder="例如 P03-雨后台阶.directorpack"></label>
+<label>改了什么、复开结果及接手者代号<textarea id="changes" placeholder="可以记录未成功的步骤。"></textarea></label></fieldset>
+<button id="saveTrial" class="primary">下载本次首用记录</button></section>
+<footer><span id="status" role="status" aria-live="polite"></span><p><button id="new">新建另一位参与者的记录</button></p><small>当前浏览器在本机保留草稿。下载的 JSON 可用记事本打开。评片片段来自导演片场 06，演员与原动作的署名随同版本的可编辑作品包提供。</small></footer>
+</main>
+<script>
+"use strict";
+const id=name=>document.getElementById(name);
+const storageKey="director-studio-study-06-v1";
+const fields=["person","role","experience","machine","what","help","stuck","project","changes","preference","reason"];
+const milestones=[["actionA","甲先出手"],["actionB","乙反击"],["feedback","可见接触或场景反馈"],["camera","有一段运镜"]];
+const labels=["A","B"];
+function emptyRecord(){
+ const entropy=new Uint8Array(1);crypto.getRandomValues(entropy);
+ return {schema:1,build:"performance-preview-06",startProject:"空工程",tab:"review",identity:{},milestones:{},
+  order:entropy[0]%2?["q7","k4"]:["k4","q7"],watched:{A:0,B:0},observations:{},started:null,ended:null,outcome:null};
+}
+function load(){try{return JSON.parse(localStorage.getItem(storageKey))||emptyRecord()}catch{return emptyRecord()}}
+let data=load();
+function store(){try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{id("status").textContent="本浏览器无法保留草稿，请在关闭前下载记录。"}}
+function notify(message){id("status").textContent=message;store()}
+function setTab(name){data.tab=name;for(const tab of ["review","trial"])id(tab).hidden=tab!==name;
+ id("navReview").setAttribute("aria-pressed",name==="review");id("navTrial").setAttribute("aria-pressed",name==="trial");store()}
+function elapsed(){return data.started?Math.max(0,Math.floor(((data.ended||Date.now())-data.started)/1000)):0}
+function display(){const s=elapsed();id("clock").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+ id("start").disabled=!!data.started;id("done").disabled=!data.started||!!data.ended;id("stop").disabled=id("done").disabled;
+ for(const [key] of milestones){const mark=id(key);mark.disabled=!data.started||!!data.ended;mark.checked=data.milestones[key]!=null}}
+function identified(){if(id("person").value.trim()&&id("role").value)return true;notify("请先填参与者代号并选择身份。");return false}
+for(const field of fields){const el=id(field);el.value=data.identity[field]||"";el.addEventListener("input",()=>{data.identity[field]=el.value;store()})}
+for(const [key,label] of milestones){const wrap=document.createElement("label"),mark=document.createElement("input");mark.type="checkbox";mark.id=key;
+ mark.addEventListener("change",()=>{if(mark.checked)data.milestones[key]=elapsed();else delete data.milestones[key];store()});wrap.append(mark," "+label);id("tasks").append(wrap)}
+for(const [i,label] of labels.entries()){
+ const box=document.createElement("fieldset");box.innerHTML='<legend>片段 '+label+'</legend><video playsinline preload="metadata"></video><button type="button">从头原速播放</button><span></span><label>谁先动作、对方怎么回应？你从哪里看出来？<textarea></textarea></label>';
+ const movie=box.querySelector("video"),note=box.querySelector("textarea"),state=box.querySelector("span");
+ movie.src="media/"+data.order[i]+".mp4";
+ note.value=data.observations[label]||"";note.oninput=()=>{data.observations[label]=note.value;store()};
+ function count(){state.textContent="完整看过 "+data.watched[label]+" 次"}count();
+ box.querySelector("button").onclick=async()=>{document.querySelectorAll("video").forEach(v=>v.pause());movie.currentTime=0;movie.playbackRate=1;
+   try{await movie.play()}catch{notify("影片无法打开。请完整解压试用包，保留 media 文件夹。")}};
+ movie.onended=()=>{data.watched[label]++;count();store()};id("clips").append(box)
+}
+id("navReview").onclick=()=>setTab("review");id("navTrial").onclick=()=>setTab("trial");
+id("start").onclick=()=>{if(!identified())return;if(!id("experience").value){notify("请选择是否第一次使用。");return}
+ data.started=Date.now();notify("已开始计时。");display()};
+id("done").onclick=()=>{if(!milestones.every(([k])=>data.milestones[k]!=null)||!id("help").value){notify("请按实情勾选已完成的四项并选择求助情况，也可结束为未完成。");return}
+ data.ended=Date.now();data.outcome="已完成";notify("已记下核心完成时间，可以继续改戏和交接。");display()};
+id("stop").onclick=()=>{data.ended=Date.now();data.outcome="未完成";notify("已保留停止时间和已经完成的步骤。");display()};
+function download(type){
+ if(!identified())return;
+ let entry={schema:1,build:data.build,kind:type,participant:id("person").value.trim(),role:id("role").value,recordedAt:new Date().toISOString()};
+ if(type==="review"){
+  if(labels.some(k=>!data.watched[k]||!data.observations[k]?.trim())||!id("preference").value){notify("请完整看两段、分别填写观察，并选择整体判断。");return}
+  Object.assign(entry,{clipSet:"guard06-front-40-24",mapping:{A:data.order[0],B:data.order[1]},completedViews:data.watched,observations:data.observations,preference:id("preference").value,reason:id("reason").value});
+ }else{
+  if(!data.ended){notify("请先记录核心完成时间，或结束为未完成。");return}
+  Object.assign(entry,{initialProject:data.startProject,priorExperience:id("experience").value,machine:id("machine").value,
+   startedAt:new Date(data.started).toISOString(),endedAt:new Date(data.ended).toISOString(),elapsedSeconds:elapsed(),milestoneSeconds:data.milestones,
+   outcome:data.outcome,help:id("help").value,performance:id("what").value,obstacles:id("stuck").value,project:id("project").value,retakeAndHandoff:id("changes").value});
+ }
+ const blob=new Blob([JSON.stringify(entry,null,2)],{type:"application/json"}),link=document.createElement("a");link.href=URL.createObjectURL(blob);
+ link.download=entry.participant.replace(/[\\/:*?"<>|]/g,"_")+"-"+type+"-06.json";link.click();setTimeout(()=>URL.revokeObjectURL(link.href),2000);
+ notify("已下载 "+link.download+"。请交给试用组织者。");
+}
+id("saveReview").onclick=()=>download("review");id("saveTrial").onclick=()=>download("first-use");
+id("new").onclick=()=>{if(confirm("先下载需要的记录。新建记录会清空本页草稿，继续吗？")){try{localStorage.removeItem(storageKey)}catch{}location.reload()}};
+setTab(data.tab);display();setInterval(display,500);
+</script></html>
