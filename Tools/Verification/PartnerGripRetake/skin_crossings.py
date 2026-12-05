@@ -22,7 +22,7 @@ SURFACE = TOOL.parent / "SurfaceGrip" / "GripProbe.cs"
 STOCK = ROOT / "Build/Windows/DirectorStudio.exe"
 
 
-def build_probe(work, revision):
+def build_probe(work, revision, overlay):
     # 直接沿用 SurfaceGrip 对演员手腕、五指各三节的权重映射，保持与旧的罗盘测量相同的选区。
     old = SURFACE.read_text("utf-8-sig")
     roles = old[old.index("public sealed partial class StagePlayback") : old.index("// 独立 Player")]
@@ -47,14 +47,24 @@ def build_probe(work, revision):
             target.mkdir(parents=True)
             for file in (ROOT / group).glob("*.cs"):
                 shutil.copyfile(file, target / file.name)
-    runtime=source/"Assets/Runtime"
-    use_weights="bool rendered=false" in (runtime/"PalmSurface.cs").read_text("utf-8-sig")
-    define="#define QA_RENDER_SKIN_WEIGHTS\n" if use_weights else ""
-    combined.write_text(define+"using System.Reflection;\n" + probe + "\n" + roles, "utf8")
+    runtime = source / "Assets/Runtime"
+    if overlay:
+        for file in overlay.glob("*.cs"):
+            shutil.copyfile(file, runtime / file.name)
+    use_weights = "bool rendered=false" in (runtime / "PalmSurface.cs").read_text("utf-8-sig")
+    define = "#define QA_RENDER_SKIN_WEIGHTS\n" if use_weights else ""
+    combined.write_text(define + "using System.Reflection;\n" + probe + "\n" + roles, "utf8")
     sources = {
         name: hashlib.sha256((source / "Assets/Runtime" / name).read_bytes()).hexdigest()
-        for name in ("StagePlayback.Contact.cs", "ActorHandGrip.Surface.cs", "ActorHandGrip.PartnerSurface.cs",
-                     "ActorHandGrip.cs","PalmSurface.cs","PropMeshSurface.cs") if (runtime/name).is_file()
+        for name in (
+            "StagePlayback.Contact.cs",
+            "ActorHandGrip.Surface.cs",
+            "ActorHandGrip.PartnerSurface.cs",
+            "ActorHandGrip.cs",
+            "PalmSurface.cs",
+            "PropMeshSurface.cs",
+        )
+        if (runtime / name).is_file()
     }
     library = source / "Library"
     subprocess.run(
@@ -157,7 +167,17 @@ def nearest_vertex_face(source, target, faces, source_roles, target_roles):
 def joint_poses(samples, previous, prior_step):
     joints = {}
     steps = {}
-    for name, pose in zip(("Einar.wrist", "Einar.forearm", "Sintel.wrist", "Sintel.forearm"), samples):
+    for name, pose in zip(
+        (
+            "Einar.wrist",
+            "Einar.forearm",
+            "Einar.shoulder",
+            "Sintel.wrist",
+            "Sintel.forearm",
+            "Sintel.shoulder",
+        ),
+        samples,
+    ):
         position, rotation = pose[:3], pose[3:]
         joint = dict(worldM=position.round(7).tolist(), worldQuaternion=rotation.round(7).tolist())
         if previous is not None:
@@ -208,7 +228,7 @@ def measure(path):
         rows = []
         previous = prior_step = None
         for frame in range(frames):
-            samples = np.frombuffer(data.read(4 * 7 * 4), dtype="<f4").astype("d").reshape(4, 7)
+            samples = np.frombuffer(data.read(6 * 7 * 4), dtype="<f4").astype("d").reshape(6, 7)
             joints, prior_step = joint_poses(samples, previous, prior_step)
             previous = joints
             anchors = np.frombuffer(data.read(2 * 3 * 4), dtype="<f4").astype("d").reshape(2, 3)
@@ -233,6 +253,28 @@ def measure(path):
                 round(float(np.linalg.norm(v - ref) * 1000), 4)
                 for v, ref in zip(seed_points, reference_points)
             ]
+            wrist, elbow, shoulder = samples[:3, :3]
+            target = seed_points[1]
+            vector = target - shoulder
+            upper = np.linalg.norm(elbow - shoulder)
+            forearm = np.linalg.norm(wrist - elbow)
+            hand = np.linalg.norm(pad_points[0] - wrist, axis=1).max()
+            target_patch_distance = np.sqrt(
+                igl.point_mesh_squared_distance(shoulder.reshape(1, 3), pad_points[1], pads[1][2])[0][0]
+            )
+            reach = dict(
+                shoulderWorldM=shoulder.round(7).tolist(),
+                receiverPadWorldM=target.round(7).tolist(),
+                shoulderToReceiverPadM=vector.round(7).tolist(),
+                upperArmMm=round(upper * 1000, 3),
+                forearmMm=round(forearm * 1000, 3),
+                wristToOuterPadMm=round(hand * 1000, 3),
+                shoulderToReceiverPadMm=round(np.linalg.norm(vector) * 1000, 3),
+                shoulderToReceiverPatchMm=round(target_patch_distance * 1000, 3),
+                receiverPatchShortfallLowerMm=max(
+                    0, round((target_patch_distance - upper - forearm - hand) * 1000, 3)
+                ),
+            )
             hits = []
             gap = np.inf
             for (an, ar, af), av in zip(left, a):
@@ -271,6 +313,7 @@ def measure(path):
                     directionalGapUpperBoundsMm=upper,
                     directionalNearestRegions=nearest,
                     middlePalms=middle,
+                    reach=reach,
                     calibratedPalmAnchorSeparationMm=anchor_gap,
                     joints=joints,
                 )
@@ -297,15 +340,28 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--original", type=Path, default=TOOL / "03原版工作台保存.director")
     parser.add_argument("--retake", type=Path, default=TOOL / "牵引与抵住-手部复拍.directorpack")
+    parser.add_argument(
+        "--asset-pack", type=Path, help="测试另存的 .director 时使用的模型和动捕包。默认采用原复拍包。"
+    )
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument(
         "--only-retake", action="store_true", help="只测有接触的工程，复用前次未编辑原片的证据。"
     )
     parser.add_argument("--revision", help="冻结版的 Git 源码提交。省略时测当前工作树中的候选实现。")
     parser.add_argument(
+        "--runtime-overlay",
+        type=Path,
+        help="覆盖基准源码中指定的运行时 .cs 文件，用于重测已存档的候选。",
+    )
+    parser.add_argument(
         "--baseline-report", type=Path, help="选填。与冻结版逐帧比较相同演员、同一工程的腕肘修正。"
     )
     args = parser.parse_args()
+    asset_pack = args.asset_pack or (
+        args.retake
+        if args.retake.suffix == ".directorpack"
+        else TOOL / "牵引与抵住-手部复拍.directorpack"
+    )
     output = args.out.resolve()
     output.mkdir(exist_ok=True, parents=True)
     result = {
@@ -317,7 +373,7 @@ def main():
     baseline = json.loads(args.baseline_report.read_text("utf8")) if args.baseline_report else None
     with tempfile.TemporaryDirectory(prefix="PartnerHandsSkin-") as tmp:
         work = Path(tmp)
-        player, result["surfaceSourceSha256"] = build_probe(work, args.revision)
+        player, result["surfaceSourceSha256"] = build_probe(work, args.revision, args.runtime_overlay)
         cases = (
             [("retake", args.retake)]
             if args.only_retake
@@ -326,7 +382,7 @@ def main():
         for name, archive in cases:
             folder = work / name
             # 两个工程使用相同的演员和动捕，可让原版工程直接引用复拍包解出的四份资源。
-            with ZipFile(args.retake if archive.suffix == ".director" else archive) as package:
+            with ZipFile(asset_pack if archive.suffix == ".director" else archive) as package:
                 package.extractall(folder)
             if archive.suffix == ".director":
                 shutil.copyfile(archive, folder / "project.director")

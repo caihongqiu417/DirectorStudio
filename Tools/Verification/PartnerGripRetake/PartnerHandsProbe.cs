@@ -230,6 +230,7 @@ public class PartnerHandsProbe : MonoBehaviour
                     {
                         WriteJoint(file, rig.Bone("RightHand"));
                         WriteJoint(file, rig.Bone("RightForearm"));
+                        WriteJoint(file, rig.Bone("RightUpperArm"));
                     }
                     foreach (var actor in actors)
                     {

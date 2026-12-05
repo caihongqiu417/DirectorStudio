@@ -1,0 +1,367 @@
+{
+  "project": "牵引与抵住-手部复拍.directorpack",
+  "projectSha256": "c051f8e9b34f7a5a5a1c1b530f56e2a59fd3ae318c3cdb17b6b98aa4e498e903",
+  "fps": 24,
+  "frames": 82,
+  "hold": [
+    21,
+    81
+  ],
+  "measurements": {
+    "cpu": "AMD Ryzen 9 8945HX",
+    "player": "Windows Mono, -batchmode -nographics",
+    "unit": "one DirectorApp.Seek in milliseconds; exact single run; excludes drawing; shared workstation under concurrent load"
+  },
+  "sourceSha256": {
+    "ActorContact.cs": "e0dd12c0a8bb366092c72eaff5df066ae57ffcff8eb7549489ad381398ff7dee",
+    "ActorHandGrip.cs": "4623fb28576efaa543ff77796e6c8d194547310c26b83c52866d5a2c677b7967",
+    "ActorHandGrip.PartnerSurface.cs": "f343de43bfb6cc5a5b62d0842194089487640fbaa292799315ef9b5b8d0a8183",
+    "ActorHandGrip.Surface.cs": "1de6ef1e2067c4bfd26852de3e4c706a4a7a74fbebc9ca60b7ca0a8b2e6f788c",
+    "DirectorWorkbench.Contacts.cs": "4b61078caf9542edf1ee7bd031faea5e1e2954d53773f0f38109ee9887754d1f",
+    "PalmSurface.cs": "e8a702421480af246995323c8078fe551ddf7678c2b168c97b328e052631c6cd",
+    "PropMeshSurface.cs": "267737ae7417bd03d49044f121d5894c7c1b53922d492e174aea54fb374f4824",
+    "StagePlayback.Contact.cs": "25b1a7853aed0c1f6825191ad26769878fee24f0f79a4f8ed83c9ab98e637eec"
+  },
+  "beforeVertexAudit": {
+    "17 · Einar einar.skin.fingers": {
+      "frames": [
+        0,
+        21,
+        45,
+        75,
+        81
+      ],
+      "includedFaces": 2776,
+      "omittedFaces": 0,
+      "maxVertexErrorMm": 0.0008
+    },
+    "18 · Einar einar.glove": {
+      "frames": [
+        0,
+        21,
+        45,
+        75,
+        81
+      ],
+      "includedFaces": 911,
+      "omittedFaces": 25,
+      "maxVertexErrorMm": 14.3812
+    },
+    "4 · Sintel Sintel_Skin1_layer": {
+      "frames": [
+        0,
+        21,
+        45,
+        75,
+        81
+      ],
+      "includedFaces": 23711,
+      "omittedFaces": 0,
+      "maxVertexErrorMm": 0.0007
+    },
+    "26 · Sintel leatherGloves": {
+      "frames": [
+        0,
+        21,
+        45,
+        75,
+        81
+      ],
+      "includedFaces": 3282,
+      "omittedFaces": 3061,
+      "maxVertexErrorMm": 9.8449
+    }
+  },
+  "afterVertexAudit": {
+    "17 · Einar einar.skin.fingers": {
+      "frames": [
+        0,
+        21,
+        45,
+        75,
+        81
+      ],
+      "includedFaces": 2776,
+      "omittedFaces": 0,
+      "maxVertexErrorMm": 0.0008
+    },
+    "18 · Einar einar.glove": {
+      "frames": [
+        0,
+        21,
+        45,
+        75,
+        81
+      ],
+      "includedFaces": 936,
+      "omittedFaces": 0,
+      "maxVertexErrorMm": 0.0007
+    },
+    "4 · Sintel Sintel_Skin1_layer": {
+      "frames": [
+        0,
+        21,
+        45,
+        75,
+        81
+      ],
+      "includedFaces": 23711,
+      "omittedFaces": 0,
+      "maxVertexErrorMm": 0.0007
+    },
+    "26 · Sintel leatherGloves": {
+      "frames": [
+        0,
+        21,
+        45,
+        75,
+        81
+      ],
+      "includedFaces": 6343,
+      "omittedFaces": 0,
+      "maxVertexErrorMm": 0.0006
+    }
+  },
+  "runs": {
+    "points": {
+      "calibratedBothHands": true,
+      "reverseWristMaxMm": 0.0,
+      "reverseWristMaxDegrees": 0.0,
+      "upperArmLengthRangeMm": 0.000358,
+      "forearmLengthRangeMm": 0.000328,
+      "holdSeekMsMedian": 1.463,
+      "holdSeekMsP95": 1.946,
+      "holdSeekMsMax": 2.445,
+      "examples": [
+        {
+          "f": 20,
+          "reportedMm": 24.2209,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 49.5401
+        },
+        {
+          "f": 21,
+          "reportedMm": 0.0003,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 63.1525
+        },
+        {
+          "f": 29,
+          "reportedMm": 0.0002,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 45.264
+        },
+        {
+          "f": 45,
+          "reportedMm": 0.0001,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 58.055
+        },
+        {
+          "f": 78,
+          "reportedMm": 0.0,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 58.247
+        },
+        {
+          "f": 79,
+          "reportedMm": 0.0001,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 57.6607
+        },
+        {
+          "f": 80,
+          "reportedMm": 0.0001,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 59.306
+        },
+        {
+          "f": 81,
+          "reportedMm": 0.0001,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 59.3958
+        }
+      ]
+    },
+    "surfaces": {
+      "calibratedBothHands": true,
+      "reverseWristMaxMm": 0.0,
+      "reverseWristMaxDegrees": 0.0,
+      "upperArmLengthRangeMm": 0.000298,
+      "forearmLengthRangeMm": 0.000358,
+      "holdSeekMsMedian": 212.079,
+      "holdSeekMsP95": 239.88,
+      "holdSeekMsMax": 252.949,
+      "examples": [
+        {
+          "f": 20,
+          "reportedMm": 24.6223,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 24.6223
+        },
+        {
+          "f": 21,
+          "reportedMm": 1.9354,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 1.9354
+        },
+        {
+          "f": 29,
+          "reportedMm": 2.0247,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 2.0247
+        },
+        {
+          "f": 45,
+          "reportedMm": 3.5012,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 3.5012
+        },
+        {
+          "f": 78,
+          "reportedMm": 5.1821,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 5.1821
+        },
+        {
+          "f": 79,
+          "reportedMm": 22.6946,
+          "reachShortfallMm": 15.6708,
+          "mmBetweenCalibratedPads": 22.6946
+        },
+        {
+          "f": 80,
+          "reportedMm": 58.6403,
+          "reachShortfallMm": 41.4477,
+          "mmBetweenCalibratedPads": 58.6403
+        },
+        {
+          "f": 81,
+          "reportedMm": 66.315,
+          "reachShortfallMm": 47.7683,
+          "mmBetweenCalibratedPads": 66.315
+        }
+      ]
+    },
+    "swapped": {
+      "calibratedBothHands": true,
+      "reverseWristMaxMm": 0.0,
+      "reverseWristMaxDegrees": 0.0,
+      "upperArmLengthRangeMm": 0.000268,
+      "forearmLengthRangeMm": 0.000298,
+      "holdSeekMsMedian": 1.531,
+      "holdSeekMsP95": 1.981,
+      "holdSeekMsMax": 555.558,
+      "examples": [
+        {
+          "f": 20,
+          "reportedMm": 149.8648,
+          "reachShortfallMm": 131.2484,
+          "mmBetweenCalibratedPads": 149.8648
+        },
+        {
+          "f": 21,
+          "reportedMm": 242.7151,
+          "reachShortfallMm": 236.0309,
+          "mmBetweenCalibratedPads": 242.7151
+        },
+        {
+          "f": 29,
+          "reportedMm": 1214.5022,
+          "reachShortfallMm": 1214.4822,
+          "mmBetweenCalibratedPads": 1214.5023
+        },
+        {
+          "f": 45,
+          "reportedMm": 1036.992,
+          "reachShortfallMm": 1036.9718,
+          "mmBetweenCalibratedPads": 1036.9919
+        },
+        {
+          "f": 78,
+          "reportedMm": 1175.687,
+          "reachShortfallMm": 1175.6668,
+          "mmBetweenCalibratedPads": 1175.687
+        },
+        {
+          "f": 79,
+          "reportedMm": 1143.2418,
+          "reachShortfallMm": 1143.2217,
+          "mmBetweenCalibratedPads": 1143.2417
+        },
+        {
+          "f": 80,
+          "reportedMm": 1105.1586,
+          "reachShortfallMm": 1105.1387,
+          "mmBetweenCalibratedPads": 1105.1586
+        },
+        {
+          "f": 81,
+          "reportedMm": 1067.9432,
+          "reachShortfallMm": 1067.9231,
+          "mmBetweenCalibratedPads": 1067.9433
+        }
+      ]
+    },
+    "swapped-near": {
+      "calibratedBothHands": true,
+      "reverseWristMaxMm": 0.0,
+      "reverseWristMaxDegrees": 0.0,
+      "upperArmLengthRangeMm": 0.000328,
+      "forearmLengthRangeMm": 0.000283,
+      "holdSeekMsMedian": 343.468,
+      "holdSeekMsP95": 608.986,
+      "holdSeekMsMax": 636.69,
+      "examples": [
+        {
+          "f": 20,
+          "reportedMm": 767.7041,
+          "reachShortfallMm": 766.3025,
+          "mmBetweenCalibratedPads": 767.704
+        },
+        {
+          "f": 21,
+          "reportedMm": 677.768,
+          "reachShortfallMm": 677.7481,
+          "mmBetweenCalibratedPads": 677.768
+        },
+        {
+          "f": 29,
+          "reportedMm": 9.0354,
+          "reachShortfallMm": 0.0,
+          "mmBetweenCalibratedPads": 9.0354
+        },
+        {
+          "f": 45,
+          "reportedMm": 204.914,
+          "reachShortfallMm": 39.1859,
+          "mmBetweenCalibratedPads": 204.914
+        },
+        {
+          "f": 78,
+          "reportedMm": 143.2523,
+          "reachShortfallMm": 143.1914,
+          "mmBetweenCalibratedPads": 143.2523
+        },
+        {
+          "f": 79,
+          "reportedMm": 179.5318,
+          "reachShortfallMm": 102.1984,
+          "mmBetweenCalibratedPads": 179.5318
+        },
+        {
+          "f": 80,
+          "reportedMm": 100.7029,
+          "reachShortfallMm": 43.0507,
+          "mmBetweenCalibratedPads": 100.7029
+        },
+        {
+          "f": 81,
+          "reportedMm": 53.3331,
+          "reachShortfallMm": 19.9196,
+          "mmBetweenCalibratedPads": 53.3331
+        }
+      ]
+    }
+  }
+}
