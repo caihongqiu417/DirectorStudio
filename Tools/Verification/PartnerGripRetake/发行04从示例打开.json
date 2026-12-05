@@ -1,0 +1,36 @@
+{
+  "title": "牵引与抵住 · 手部接触",
+  "frames": 82,
+  "fps": 24,
+  "actors": [
+    "Einar 1",
+    "Sintel · 旅行装 2"
+  ],
+  "routes": [
+    22,
+    17
+  ],
+  "takes": [
+    "拉扯 · 牵引方 A",
+    "拉扯 · 抵住方 B"
+  ],
+  "executable": "e991e9a65d6f38e70cb190fec87f2401b8578a29db7bf0c2d60131665dac1d7d",
+  "assembly": "f7193527219daa16185c64fb4537d9fcb61976978cf9712315bba7c0110a0911",
+  "cover": "2b736afa38b74bba239b1463de0c1e352c8b0b6c2abb98e070a169af90e6848e",
+  "source": "独立空缓存，从示例开始打开，在本机新建一份可编辑草稿",
+  "contact": {
+    "id": "2324bf248610462382003625ababbece",
+    "actor": "4fff4ca577c44d3b9ea55a86d02295e6",
+    "hand": "Right",
+    "target": "6e713a147834450da20031f853ea341d",
+    "socket": "Tabletop",
+    "targetHand": "Right",
+    "actorTarget": true,
+    "orientToSurface": true,
+    "start": 13,
+    "fadeIn": 8,
+    "hold": 61,
+    "fadeOut": 0,
+    "weight": 1.0
+  }
+}

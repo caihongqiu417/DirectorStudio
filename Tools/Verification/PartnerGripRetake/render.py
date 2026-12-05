@@ -28,8 +28,9 @@ def main():
     ap.add_argument('do',choices=['windows','movies','measure'])
     ap.add_argument('--release', help='只复拍保存的接触工程，使用版本名标记两条实拍')
     ap.add_argument('--exe', type=Path, default=film)
+    ap.add_argument('--project', type=Path, default=out/'牵引与抵住-手部复拍.director')
     args=ap.parse_args()
-    take=out/'牵引与抵住-手部复拍.director';new=json.loads(take.read_text('utf-8-sig'))
+    new=json.loads(args.project.read_text('utf-8-sig'))
     if args.do=='windows':
         for name,w in [('同走位无接触',0),('同走位有接触',1)]:
             p=deepcopy(new);p['contacts'][0]['weight']=w
