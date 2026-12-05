@@ -14,7 +14,7 @@ public sealed partial class DirectorApp
         StagePlayback.Route(defender,frame,out var b,out _);
         return new CombatCue{id=DirectorProject.Id(),attacker=attacker.id,defender=defender.id,
             start=frame,launch=launch,impact=impact,recover=impact+Math.Max(3,Mathf.RoundToInt(.55f*fps)),
-            projectile=projectile,reach=projectile?Mathf.Max(2.5f,Vector3.Distance(a,b)+.8f):1.1f};
+            projectile=projectile,reach=projectile?Mathf.Max(2.5f,Vector3.Distance(a,b)+.8f):0};
     }
 
     internal void AddCombat(CombatCue cue,bool facePartner,ProjectMotion[] motions,FilmShot camera=null,
@@ -219,27 +219,38 @@ public sealed partial class DirectorWorkbench
         if(!combatDetails)return;
         if(B(c.Row(26),"新片段起势时转向对手",combatFacing))combatFacing=!combatFacing;
         if(B(c.Row(27),"对手可格挡",cue.block))Commit("改变格挡意图",()=>cue.block=!cue.block);
-        if(B(c.Row(27),"重新瞄准对手"))m_App.Edit("重新瞄准对手",()=>{
+        if(!cue.projectile){
+            row=c.Row(27);
+            if(B(Part(row,0,2),"徒手 · 按表面",cue.HandContact) && !cue.HandContact)
+                Commit("改按徒手表面判定",()=>{cue.reach=0;m_Drafts.Clear();});
+            if(B(Part(row,1,2),"按技能范围",!cue.HandContact) && cue.HandContact)
+                Commit("改按技能范围判定",()=>{cue.reach=1.1f;m_Drafts.Clear();});
+        }
+        if(!cue.HandContact && B(c.Row(27),"重新瞄准对手"))m_App.Edit("重新瞄准对手",()=>{
             if(!m_App.Stage.TryAimCombat(P,cue,out var offset))throw new InvalidOperationException("请先对应发起手与对手的目标骨骼。");
             cue.aimOffset=offset;
         });
         row=c.Row(43);Int(Part(row,0,2),"battleStart","起势帧",cue.start);Int(Part(row,1,2),"battleLaunch","发出帧",cue.launch);
         row=c.Row(43);Int(Part(row,0,2),"battleImpact","行程结束帧",cue.impact);Int(Part(row,1,2),"battleRecover","收势帧",cue.recover);
-        row=c.Row(43);Num(Part(row,0,2),"battleReach","行程（米）",cue.reach);Num(Part(row,1,2),"battleRadius","接触半径（米）",cue.radius);
-        row=c.Row(43);Num(Part(row,0,2),"battleArc","弧高（米）",cue.arcHeight);Num(Part(row,1,2),"battleStrength","受力强度",cue.strength);
-        Vector(c,"battleAim","瞄准偏移（演员局部米）",cue.aimOffset);
+        if(!cue.HandContact){
+            row=c.Row(43);Num(Part(row,0,2),"battleReach","行程（米）",cue.reach);Num(Part(row,1,2),"battleRadius","接触半径（米）",cue.radius);
+            row=c.Row(43);Num(Part(row,0,2),"battleArc","弧高（米）",cue.arcHeight);Num(Part(row,1,2),"battleStrength","受力强度",cue.strength);
+            Vector(c,"battleAim","瞄准偏移（演员局部米）",cue.aimOffset);
+        }else Num(c.Row(43),"battleStrength","受力强度",cue.strength);
         Apply(c,"应用时间与轨迹",()=>{
             int start=I("battleStart",cue.start,0,86396),launch=I("battleLaunch",cue.launch,1,86397);
             int impact=I("battleImpact",cue.impact,2,86398),recover=I("battleRecover",cue.recover,3,86399);
             if(start>=launch||launch>=impact||impact>=recover)throw new ArgumentException("需要起势、发出、行程结束、收势依次递增。");
             cue.start=start;cue.launch=launch;cue.impact=impact;cue.recover=recover;
-            cue.reach=F("battleReach",cue.reach,.01f,200);cue.radius=F("battleRadius",cue.radius,.001f,20);
-            cue.arcHeight=F("battleArc",cue.arcHeight,-100,100);cue.strength=F("battleStrength",cue.strength,0,3);
-            cue.aimOffset=ReadVector("battleAim",cue.aimOffset);P.duration=Math.Max(P.duration,recover+1);
+            if(!cue.HandContact){
+                cue.reach=F("battleReach",cue.reach,.01f,200);cue.radius=F("battleRadius",cue.radius,.001f,20);
+                cue.arcHeight=F("battleArc",cue.arcHeight,-100,100);cue.aimOffset=ReadVector("battleAim",cue.aimOffset);
+            }
+            cue.strength=F("battleStrength",cue.strength,0,3);P.duration=Math.Max(P.duration,recover+1);
         });
         Choose(c,"发起手",cue.sourceJoint,new[]{"RightHand","LeftHand"},JointName,
             joint=>Commit("更换发起手",()=>cue.sourceJoint=joint));
-        Choose(c,"瞄准部位",cue.targetJoint,new[]{"Chest","Head","Pelvis"},JointName,
+        if(!cue.HandContact)Choose(c,"瞄准部位",cue.targetJoint,new[]{"Chest","Head","Pelvis"},JointName,
             joint=>Commit("更换瞄准部位",()=>cue.targetJoint=joint));
         Choose(c,"格挡手",cue.guardJoint,new[]{"LeftHand","RightHand"},JointName,
             joint=>Commit("更换格挡手",()=>cue.guardJoint=joint));

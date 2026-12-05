@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using UnityEngine;
 
-internal sealed class PropMeshSurface
+internal sealed partial class PropMeshSurface
 {
     readonly struct Face
     {
@@ -12,6 +12,11 @@ internal sealed class PropMeshSurface
         internal Face(Vector3 a,Vector3 b,Vector3 c,int first){
             this.first=first;
             this.a=a;ab=b-a;ac=c-a;low=Vector3.Min(a,Vector3.Min(b,c));high=Vector3.Max(a,Vector3.Max(b,c));
+        }
+        internal Face(Face current,Vector3 p,Vector3 q,Vector3 r){
+            this=current;
+            low=Vector3.Min(low,Vector3.Min(p,Vector3.Min(q,r)));
+            high=Vector3.Max(high,Vector3.Max(p,Vector3.Max(q,r)));
         }
         internal bool Overlaps(Vector3 p,Vector3 q)=>
             p.x<=high.x && q.x>=low.x && p.y<=high.y && q.y>=low.y && p.z<=high.z && q.z>=low.z;
@@ -123,10 +128,13 @@ internal sealed class PropMeshSurface
         if(triangles.Length>0){Split(0,triangles.Length);bounds.SetMinMax(nodes[0].low,nodes[0].high);}
     }
     // 对手的手指每帧改变姿势。保留原来的三角形分组，只更新世界坐标和树节点的包围盒。
-    internal void Refit(Vector3[] vertices,int[] indices)
+    internal void Refit(Vector3[] vertices,int[] indices,Vector3[] previous=null)
     {
         for(int i=0;i<triangles.Length;i++){
-            int at=triangles[i].first;triangles[i]=new Face(vertices[indices[at]],vertices[indices[at+1]],vertices[indices[at+2]],at);
+            int at=triangles[i].first;
+            int a=indices[at],b=indices[at+1],c=indices[at+2];
+            var surface=new Face(vertices[a],vertices[b],vertices[c],at);
+            triangles[i]=previous==null?surface:new Face(surface,previous[a],previous[b],previous[c]);
         }
         for(int i=nodes.Count-1;i>=0;i--){
             var n=nodes[i];

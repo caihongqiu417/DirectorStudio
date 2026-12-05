@@ -8,7 +8,9 @@ public sealed partial class CombatCue
     public string id="",attacker="",defender="",sourceJoint="RightHand",targetJoint="Chest",guardJoint="LeftHand";
     public string sourceClip="",reactionClip="";
     public int start,launch=10,impact=18,recover=34;
+    // 一个旧作品中明确保存的正行程仍表示技能范围。徒手片段的零行程表示从手的实际表面取接触。
     public float reach=1.1f,radius=.13f,arcHeight,strength=1;
+    internal bool HandContact=>!projectile && reach==0;
     public Vector3 aimOffset;
     public bool block,projectile;
     // 主动防守从起势帧演到收势；受击片段等到现场真的发生接触才开始。

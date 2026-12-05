@@ -26,7 +26,8 @@ public sealed partial class StagePlayback
         var a=project.actors.Find(x=>x.id==cue.attacker);var b=project.actors.Find(x=>x.id==cue.defender);
         if(a==null || b==null || !actors.TryGetValue(a.id,out var attacker) || !actors.TryGetValue(b.id,out var defender))return false;
         var hand=attacker.poseRig.Bone(cue.sourceJoint);var body=defender.poseRig.Bone(cue.targetJoint);
-        if(hand==null || body==null)return false;
+        if(hand==null || !cue.HandContact && body==null)return false;
+        if(cue.HandContact)return true;
         int f=cue.projectile?cue.launch:cue.impact;
         SampleBody(project,a,attacker,f);ApplyCombatPose(project,a,attacker,f,false);
         SampleBody(project,b,defender,cue.launch);ApplyCombatPose(project,b,defender,cue.launch,false);
@@ -205,8 +206,12 @@ public sealed partial class StagePlayback
         var a=project.actors.Find(x=>x.id==c.attacker);var b=project.actors.Find(x=>x.id==c.defender);
         if(a==null || b==null || !actors.TryGetValue(a.id,out var attacker) || !actors.TryGetValue(b.id,out var defender))return null;
         var hand=attacker.poseRig.Bone(c.sourceJoint);var body=defender.poseRig.Bone(c.targetJoint);
-        if(hand==null || body==null)return null;
+        if(hand==null || !c.HandContact && body==null)return null;
         var guard=defender.poseRig.Bone(c.guardJoint);
+        bool physical=c.HandContact;
+        using var striking=physical?new CombatActorSurface(attacker.visible,hand,true):null;
+        var guarding=physical && c.block?defender.poseRig.Bone(Left(c.guardJoint)?"LeftForearm":"RightForearm")??guard:null;
+        using var receiving=physical?new CombatActorSurface(defender.visible,guarding,false):null;
         void Sample(CastActor role,ActorView view,int f){
             SampleBody(project,role,view,f);
             ApplyCombatPose(project,role,view,f,true);
@@ -221,14 +226,23 @@ public sealed partial class StagePlayback
         using var obstacles=new CombatProps(this,project,props,anchor);
         for(int i=0;i<=duration;i++){
             int f=c.launch+i;float t=i/(float)duration;
-            Vector3 tip;
-            if(c.projectile)tip=FlightPoint(origin,end,c.arcHeight,t);
+            Vector3 tip;bool hasSurface=true;
+            if(physical){
+                // 走工作台同一条最终姿势路径，含导演的 IK、分层动作和关节修形。
+                EvaluateContacts(project,f,props,anchor);
+                striking.Sample(true);receiving.Sample(false);
+                var palm=hand.position;
+                if(TryGetHandPoint(a.id,Left(c.sourceJoint)?"Left":"Right",out var pad))palm=pad;
+                hasSurface=striking.PalmPoint(palm,out tip);
+                if(i==0){last=tip;state.origin=tip;}
+                state.end=tip;
+            }else if(c.projectile)tip=FlightPoint(origin,end,c.arcHeight,t);
             else{
                 Sample(a,attacker,f);
                 tip=hand.position+root.rotation*(c.aimOffset+Vector3.forward*Mathf.Max(0,c.reach))*t;
             }
-            path.tips[i]=tip;Sample(b,defender,f);
-            float nearest=2;string kind="",surface="",other="";Vector3 normal=Vector3.up;
+            path.tips[i]=tip;if(!physical)Sample(b,defender,f);
+            float nearest=2;string kind="",surface="",other="";Vector3 normal=Vector3.up,skinPoint=default;
             void Register(float distance,string result,string material,string id,Vector3 n){
                 if(distance>=nearest)return;
                 nearest=distance;kind=result;surface=material;other=id;normal=n;
@@ -242,13 +256,19 @@ public sealed partial class StagePlayback
                     Register(k,result,"Actor",b.id,n.sqrMagnitude>1e-8f?n.normalized:-root.forward);
                 }
             }
-            if(c.block && guard!=null){
-                CharacterSphere(i==0?guard.position:previousGuard,guard.position,size*.81f,"Block");
-                previousGuard=guard.position;
+            if(physical){
+                if(striking.Touch(receiving,c.block,out float contactTime,out bool blocked,out skinPoint,out var skinNormal))
+                    Register(contactTime,blocked?"Block":"Hit","Actor",b.id,skinNormal.sqrMagnitude>0?skinNormal:-root.forward);
+            }else{
+                if(c.block && guard!=null){
+                    CharacterSphere(i==0?guard.position:previousGuard,guard.position,size*.81f,"Block");
+                    previousGuard=guard.position;
+                }
+                CharacterSphere(i==0?body.position:previousChest,body.position,size,"Hit");
+                previousChest=body.position;
             }
-            CharacterSphere(i==0?body.position:previousChest,body.position,size,"Hit");
-            previousChest=body.position;
-            if(obstacles.Sweep(f,last,tip,c.radius,out var obstacle,out var propNormal,out float at))
+            float radius=physical?0:c.radius;
+            if(hasSurface && obstacles.Sweep(f,last,tip,radius,out var obstacle,out var propNormal,out float at))
                 Register(at,"Environment","Prop",obstacle,propNormal);
             var stage=project.StageAt(f);bool sea=stage.set=="Harbor" || stage.set=="Cabin";
             float y=sea?-.64f:0;var terrain=StageTerrainGrid.Read(stage);var groundNormal=Vector3.up;
@@ -260,14 +280,14 @@ public sealed partial class StagePlayback
                 scenery.TrySandSurface(stage,tip,out float sand,out var sandNormal) && sand>=y){
                 y=sand;groundNormal=sandNormal;sea=false;
             }
-            if(tip.y-c.radius<=y){
-                float k=last.y<=y+c.radius?0:Mathf.InverseLerp(last.y,tip.y,y+c.radius);
+            if(hasSurface && tip.y-radius<=y){
+                float k=last.y<=y+radius?0:Mathf.InverseLerp(last.y,tip.y,y+radius);
                 Register(k,"Environment",sea?"Water":"Ground","",groundNormal);
             }
             if(nearest<=1){
                 state.kind=kind;state.surface=surface;state.other=other;state.impact=f;
                 path.tips[i]=Vector3.Lerp(last,tip,nearest);state.normal=normal;
-                state.point=path.tips[i]-normal*c.radius;break;
+                state.point=physical && surface=="Actor"?skinPoint:path.tips[i]-normal*radius;break;
             }
             last=tip;state.point=tip;
         }
