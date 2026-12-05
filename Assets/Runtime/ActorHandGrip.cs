@@ -138,6 +138,20 @@ internal sealed partial class ActorHandGrip
             }
         }
     }
+    internal bool Thumb(out Vector3 tip)
+    {
+        var thumb=fingers[0];tip=thumb==null?wrist.position:thumb.Tip;return thumb!=null;
+    }
+    internal void MakeThumbRoom(Vector3 pad,Vector3 away,float weight)
+    {
+        var thumb=fingers[0];if(thumb==null)return;
+        var baseJoint=thumb.joints[0];var delta=thumb.Tip-baseJoint.position;
+        // 掌面相向时为两侧拇指留出指腹厚度。只动拇指根部，禁用接触后恢复原来的指形。
+        float recess=thumb.length*.24f-Vector3.Dot(thumb.Tip-pad,away);
+        if(recess<=0 || delta.sqrMagnitude<1e-8f)return;
+        var turn=Quaternion.FromToRotation(delta,delta+away*recess);
+        Remember();baseJoint.rotation=Quaternion.RotateTowards(Quaternion.identity,turn,38f*weight)*baseJoint.rotation;
+    }
     internal Vector3 TipPoint(int digit)=>fingers[digit].Tip;
 
     internal bool Tips(out Vector3 thumb,out Vector3 index)

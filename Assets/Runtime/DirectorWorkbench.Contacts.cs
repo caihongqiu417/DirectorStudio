@@ -14,7 +14,7 @@ public sealed partial class DirectorWorkbench
     {
         if(!m_App.Stage.TryGetContact(id,out var s)){Small(c,"当前帧在作用区间外");return;}
         Small(c,s.description+(String.IsNullOrEmpty(s.owner)?"":" · 持有人 "+ContactActorName(s.owner)));
-        if(s.hasPoint)Small(c,(transfer?"交接帧握点对齐误差 ":"掌心至目标误差 ")+(s.error*100).ToString("0.0")+" cm　"+(s.reachable?"可达":"超出臂长"));
+        if(s.hasPoint)Small(c,(transfer?"交接帧握点对齐误差 ":s.description.Contains("掌面接触")?"两掌垫间距 ":"掌心至目标误差 ")+(s.error*100).ToString("0.0")+" cm　"+(s.reachable?"可达":"超出臂长"));
     }
     void ContactsInspector(DirectorDeskColumn c,CastActor actor)
     {
@@ -46,6 +46,9 @@ public sealed partial class DirectorWorkbench
         if(v1.actorTarget){
             Choose(c,"目标演员",v1.target,others.Select(x=>x.id).ToArray(),ContactActorName,x=>Commit("修改目标演员",()=>v1.target=x));
             Choose(c,"目标手",v1.targetHand,HandSides,HandTitle,x=>Commit("修改目标手",()=>v1.targetHand=x));
+            var mode=c.Row(26);
+            if(B(Part(mode,0,2),"掌面接触",v1.orientToSurface) && !v1.orientToSurface)Commit("两掌表面贴合",()=>v1.orientToSurface=true);
+            if(B(Part(mode,1,2),"仅对齐掌心点",!v1.orientToSurface) && v1.orientToSurface)Commit("对齐掌心点",()=>v1.orientToSurface=false);
         }else{
             Choose(c,"固定道具",v1.target,targets.Select(x=>x.id).ToArray(),ContactPropName,id=>Commit("修改接触道具",()=>{
                 v1.target=id;v1.socket=PropSockets.For(P.props.Find(x=>x.id==id)).First(s=>!s.join).id;}));

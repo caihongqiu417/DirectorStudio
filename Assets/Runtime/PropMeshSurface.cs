@@ -7,8 +7,10 @@ internal sealed class PropMeshSurface
     readonly struct Face
     {
         internal readonly Vector3 a,ab,ac;
+        internal readonly int first;
         internal readonly Vector3 low,high;
-        internal Face(Vector3 a,Vector3 b,Vector3 c){
+        internal Face(Vector3 a,Vector3 b,Vector3 c,int first){
+            this.first=first;
             this.a=a;ab=b-a;ac=c-a;low=Vector3.Min(a,Vector3.Min(b,c));high=Vector3.Max(a,Vector3.Max(b,c));
         }
         internal bool Overlaps(Vector3 p,Vector3 q)=>
@@ -30,7 +32,7 @@ internal sealed class PropMeshSurface
     struct Node{internal Vector3 low,high;internal int begin,end,left,right;}
     readonly Face[] triangles;
     readonly List<Node> nodes=new List<Node>();
-    readonly Bounds bounds;
+    Bounds bounds;
     readonly Vector3[] clipA=new Vector3[8],clipB=new Vector3[8];
 
     // 两个三角形沿 direction 的投影重叠区是凸多边形。最大法向分离量出现在它的顶点。
@@ -79,11 +81,32 @@ internal sealed class PropMeshSurface
         Visit(0);return best;
     }
 
-    PropMeshSurface(Mesh mesh)
+    PropMeshSurface(Mesh mesh):this(mesh.vertices,mesh.triangles){bounds=mesh.bounds;}
+    internal PropMeshSurface(Vector3[] vertices,int[] indices)
     {
-        var v=mesh.vertices;var ix=mesh.triangles;bounds=mesh.bounds;triangles=new Face[ix.Length/3];
-        for(int i=0;i<triangles.Length;i++)triangles[i]=new Face(v[ix[i*3]],v[ix[i*3+1]],v[ix[i*3+2]]);
-        if(triangles.Length>0)Split(0,triangles.Length);
+        triangles=new Face[indices.Length/3];
+        for(int i=0;i<triangles.Length;i++){
+            int at=i*3;triangles[i]=new Face(vertices[indices[at]],vertices[indices[at+1]],vertices[indices[at+2]],at);
+        }
+        if(triangles.Length>0){Split(0,triangles.Length);bounds.SetMinMax(nodes[0].low,nodes[0].high);}
+    }
+    // 对手的手指每帧改变姿势。保留原来的三角形分组，只更新世界坐标和树节点的包围盒。
+    internal void Refit(Vector3[] vertices,int[] indices)
+    {
+        for(int i=0;i<triangles.Length;i++){
+            int at=triangles[i].first;triangles[i]=new Face(vertices[indices[at]],vertices[indices[at+1]],vertices[indices[at+2]],at);
+        }
+        for(int i=nodes.Count-1;i>=0;i--){
+            var n=nodes[i];
+            if(n.left!=0){
+                n.low=Vector3.Min(nodes[n.left].low,nodes[n.right].low);n.high=Vector3.Max(nodes[n.left].high,nodes[n.right].high);
+            }else{
+                n.low=triangles[n.begin].low;n.high=triangles[n.begin].high;
+                for(int j=n.begin+1;j<n.end;j++){n.low=Vector3.Min(n.low,triangles[j].low);n.high=Vector3.Max(n.high,triangles[j].high);}
+            }
+            nodes[i]=n;
+        }
+        if(nodes.Count>0)bounds.SetMinMax(nodes[0].low,nodes[0].high);
     }
     int Split(int begin,int end)
     {

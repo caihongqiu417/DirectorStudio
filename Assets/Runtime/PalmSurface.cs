@@ -89,19 +89,34 @@ internal sealed class PalmSurface
             }
         }
     }
-    Vector3 Skin(Vertex vertex)
+    internal static int RenderInfluences(SkinnedMeshRenderer skin)
+        =>skin.quality==SkinQuality.Auto?(int)QualitySettings.skinWeights:(int)skin.quality;
+
+    // 运行画质可能只启用前一或两个关节。与可见蒙皮使用相同的保留权重及归一化。
+    internal static BoneWeight RenderWeights(BoneWeight w,int count)
+    {
+        if(count==1){w.weight0=1;w.weight1=w.weight2=w.weight3=0;}
+        else if(count==2){
+            float sum=w.weight0+w.weight1;
+            if(sum>0){w.weight0/=sum;w.weight1/=sum;}
+            w.weight2=w.weight3=0;
+        }
+        return w;
+    }
+    Vector3 Skin(Vertex vertex,int influences)
     {
         Vector3 p=Vector3.zero;
         void Add(int i,float w){if(w>0 && bones[i]!=null)p+=bones[i].TransformPoint(bind[i].MultiplyPoint3x4(vertex.point))*w;}
-        var weights=vertex.weights;
+        var weights=RenderWeights(vertex.weights,influences);
         Add(weights.boneIndex0,weights.weight0);Add(weights.boneIndex1,weights.weight1);
         Add(weights.boneIndex2,weights.weight2);Add(weights.boneIndex3,weights.weight3);return p;
     }
-    internal void Read(out Vector3 point,out Vector3 normal,out Vector3 tangent)
+    internal void Read(out Vector3 point,out Vector3 normal,out Vector3 tangent,bool rendered=false)
     {
         normal=wrist.TransformDirection(localNormal);point=arm!=null?arm.Palm:wrist.position;
         if(Calibrated){
-            var x=Skin(a);var y=Skin(b);var z=Skin(c);point=x*bary.x+y*bary.y+z*bary.z;
+            int influences=rendered?RenderInfluences(skin):4;
+            var x=Skin(a,influences);var y=Skin(b,influences);var z=Skin(c,influences);point=x*bary.x+y*bary.y+z*bary.z;
             var n=Vector3.Cross(y-x,z-x);float length=n.magnitude;
             if(length>1e-11f)normal=n*(sign/length);
         }
