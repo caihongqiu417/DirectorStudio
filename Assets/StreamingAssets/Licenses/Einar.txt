@@ -1,0 +1,29 @@
+Einar Rig (CC-BY) Blender Foundation | studio.blender.org
+
+Einar 为 Blender Studio 开放电影《Charge》的角色。Demeter Dzadik 于 2022 年 12 月 14 日发布 v1。
+官方角色页　https://studio.blender.org/characters/einar/v1/
+作品许可　Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+官方原件　https://studio.blender.org/download-source/files/41/419e83fb75f30b989adf7920dec7a21c/419e83fb75f30b989adf7920dec7a21c.zip
+原件 ZIP　579,834,421 字节，SHA-256 3cbb5a1dd9ffd3ca39edab420a83ea7f7db337b435a78ef27a0c87ff3e6977f7
+einar_release_v1.blend　SHA-256 1c6663da0a2e9d6822978467c244e9186edc76083bae2414e02f9e695e711f7b
+
+导演片场的运行时适配
+
+保留作者的全身、衣物、人体手与机械臂几何。曲线发丝、胡须、眉毛和睫毛按作者梳理方向采样，转换成从多个角度可见的三棱发束。保留原始皮肤及眼睛颜色，将衣物、机械臂和手指表面的纹理转换为标准 PBR。贴图分辨率、场景着色器和采样发束的密度与电影制作原件有差异。作者的影片级 Cycles 节点、动态皱纹、布料解算和完整 CloudRig 控件留在原始 Blender 工程。
+
+从作者变形关节和蒙皮重建 165 骨全身骨架，配置 21 个人体通道。肩肘之间的软管按沿途关节分配权重，夹克小件按相邻衣物蒙皮。四个脸部通道从 Face_eyes_closed、Face_content、Face_scared、RIG-Einar_JawOpen 烘焙，后三者分别保留作者微笑、惊讶和张口的组合表情。Resting stance 是本次新增的站姿，走路等动作从导演工程的动作轨道或动捕库取得。
+
+公开分发派生模型或使用角色的作品时，保留上述作者、原页、许可链接及改动说明。客户端导出的作品包会从 GLB 读取署名。发布版 Einar.glb 共 55,817,712 字节，SHA-256 570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239。
+
+重新转换与验证
+
+解压官方 ZIP，保留 textures 和 .blend 的相对路径。在导演片场源码根目录，用 Python + Pillow 准备贴图，再用 Blender 5.0.1 导出。按本机位置修改路径。
+
+python Tools/prepare_einar_textures.py D:/Assets/Einar/textures D:/Work/Einar/maps
+
+blender --background --disable-autoexec D:/Assets/Einar/einar_release_v1.blend --python-exit-code 1 --python Tools/convert_einar.py -- --maps D:/Work/Einar/maps --output D:/Work/Einar/Casting/Einar/Einar.glb
+
+导出器在模型旁生成 Einar.json，其中含本次导出的实际模型哈希、人体关节路径和表情映射。发行客户端把二者放在 StreamingAssets/Casting/Einar。面部和身体可用试镜脚本从 Windows 客户端重新渲染。
+
+python Tools/Verification/FilmCasting/Einar/check.py --player Build/Windows/DirectorStudio.exe --out Evidence/FilmCasting/Einar/review

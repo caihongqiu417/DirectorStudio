@@ -1,0 +1,66 @@
+# CMU Graphics Lab Motion Capture Database — usage terms
+
+The motion in this dataset originates from the **CMU Graphics Lab Motion Capture
+Database** (<https://mocap.cs.cmu.edu/>). EntVista Studio does **not** own it and
+does not license it to you. CMU's terms govern, and they travel with the data to
+you and to anyone you pass it on to.
+
+## CMU's terms, verbatim
+
+From <https://mocap.cs.cmu.edu/> (archived by this project on 2026-08-10):
+
+> This dataset of motions is free for all uses.
+
+> This data is free for use in research projects. You may include this data in
+> commercially-sold products, but you may not resell this data directly, even in
+> converted form. If you publish results obtained using this data, we would
+> appreciate it if you would send the citation to your published paper to
+> jkh+mocap@cs.cmu.edu, and also would add this text to your acknowledgments
+> section: The data used in this project was obtained from mocap.cs.cmu.edu. The
+> database was created with funding from NSF EIA-0196217.
+
+## What that means for this dataset
+
+**You may** use these clips in research, in personal and commercial projects, and
+in commercially-sold products.
+
+**You may not** resell the motion data itself — and note CMU's explicit
+"**even in converted form**". Conversion to BVH, FBX, GLB, or retargeting onto
+another character does not create a work you may sell *as motion data*. Selling a
+product that contains it is fine; selling the data is not.
+
+**The restriction is not ours to waive.** It applies to you exactly as it applies
+to us, and it passes to anyone you redistribute to.
+
+## Required acknowledgment
+
+If you publish work using this data, include:
+
+> The data used in this project was obtained from mocap.cs.cmu.edu. The database
+> was created with funding from NSF EIA-0196217.
+
+## What EntVista Studio contributed
+
+The motion is CMU's. Our contribution is processing only:
+
+- conversion from CMU's ASF/AMC to BVH, via a determinism-checked `amc2bvh`;
+- reduction of high-frequency rotational noise (zero-phase low-pass on quaternion
+  curves, so no phase lag is introduced);
+- removal of foot sliding during ground contact, by nulling the velocity of the
+  contact point and re-solving the legs with analytic two-bone IK;
+- a per-clip `.cleanup.json` recording before/after measurements.
+
+We claim no rights over the motion, and assert no licence of our own over it. The
+processing is offered under the same terms — you may use it freely, subject to
+CMU's conditions above.
+
+## Provenance
+
+- Source archive: `allasfamc.zip`, the official bulk download linked from CMU's
+  FAQ. The database was **not** crawled — CMU asks that it not be.
+- Not included: the C3D, AVI and MPG material CMU also distributes.
+- Terms observed and archived: 2026-08-10T01:28:55Z. That is the date this
+  project observed the pages, not the effective date of CMU's terms.
+
+If CMU's published terms differ from the text above, **CMU's published terms
+govern**.

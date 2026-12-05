@@ -1,0 +1,114 @@
+{
+  "name": "Einar",
+  "sourceName": "Einar.glb",
+  "asset": "castglb:570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239",
+  "yaw": 0,
+  "scale": 1,
+  "idle": "Resting stance",
+  "walk": "Resting stance",
+  "run": "Resting stance",
+  "joints": [
+    {
+      "semantic": "Pelvis",
+      "source": "Einar/DEF-Thighs_Center"
+    },
+    {
+      "semantic": "Spine",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine"
+    },
+    {
+      "semantic": "Chest",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest"
+    },
+    {
+      "semantic": "Neck",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Neck"
+    },
+    {
+      "semantic": "Head",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Neck/DEF-Head"
+    },
+    {
+      "semantic": "LeftEye",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Neck/DEF-Head/DEF-Eye.L"
+    },
+    {
+      "semantic": "LeftShoulder",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.L"
+    },
+    {
+      "semantic": "LeftUpperArm",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.L/DEF-UpperArm.L"
+    },
+    {
+      "semantic": "LeftForearm",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.L/DEF-UpperArm.L/DEF-Forearm.L"
+    },
+    {
+      "semantic": "LeftHand",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.L/DEF-UpperArm.L/DEF-Forearm.L/DEF-Wrist.L"
+    },
+    {
+      "semantic": "LeftThigh",
+      "source": "Einar/DEF-Thighs_Center/DEF-Thigh.L"
+    },
+    {
+      "semantic": "LeftShin",
+      "source": "Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L"
+    },
+    {
+      "semantic": "LeftFoot",
+      "source": "Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L"
+    },
+    {
+      "semantic": "RightEye",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Neck/DEF-Head/DEF-Eye.R"
+    },
+    {
+      "semantic": "RightShoulder",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.R"
+    },
+    {
+      "semantic": "RightUpperArm",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.R/DEF-UpperArm.R"
+    },
+    {
+      "semantic": "RightForearm",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.R/DEF-UpperArm.R/DEF-Forearm.R"
+    },
+    {
+      "semantic": "RightHand",
+      "source": "Einar/DEF-Thighs_Center/DEF-Spine/DEF-RibCage/DEF-Chest/DEF-Shoulder.R/DEF-UpperArm.R/DEF-Forearm.R/DEF-Wrist.R"
+    },
+    {
+      "semantic": "RightThigh",
+      "source": "Einar/DEF-Thighs_Center/DEF-Thigh.R"
+    },
+    {
+      "semantic": "RightShin",
+      "source": "Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R"
+    },
+    {
+      "semantic": "RightFoot",
+      "source": "Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R"
+    }
+  ],
+  "faces": [
+    {
+      "semantic": "blink",
+      "source": "EyeBlink"
+    },
+    {
+      "semantic": "smile",
+      "source": "MouthSmile"
+    },
+    {
+      "semantic": "brow",
+      "source": "BrowRaise"
+    },
+    {
+      "semantic": "mouth",
+      "source": "JawOpen"
+    }
+  ]
+}
