@@ -70,20 +70,29 @@ def fixture(out, source, i):
     return dict(fps=fps,start=start,delay=delay,into=into,hold=hold,fade=fade,span=span,points=points,roles=roles,rotations=rotations,actor=actor,frames=frames,clip=clip)
 
 
-def private_player(stock,work,unity,probe_source=None):
+def private_player(stock,work,unity,probe_source=None,*,revision=None):
     player=work/"sample";shutil.copytree(stock.parent,player)
-    original=ROOT/"Assets/Runtime/DirectorApp.cs";modified=work/"DirectorApp.cs"
+    source=ROOT
+    if revision:
+        # 一起还原当时的演员、贴地和回放代码，避免把不同版本的骨骼求解器拼进同一 Player。
+        folders=["Assets/Runtime","Assets/Art"]
+        names=subprocess.check_output(["git","ls-tree","-r","--name-only",revision,*folders],cwd=ROOT,text=True).splitlines()
+        archive=work/"runtime.zip"
+        subprocess.run(["git","archive","--format=zip","-o",archive,revision,*[n for n in names if n.endswith(".cs")]],cwd=ROOT,check=True)
+        source=work/"revision"
+        with zipfile.ZipFile(archive) as captured:captured.extractall(source)
+    original=source/"Assets/Runtime/DirectorApp.cs";modified=work/"DirectorApp.cs"
     needle="Application.runInBackground = true;"
     text=original.read_text("utf-8-sig");assert text.count(needle)==1
     probe_source=probe_source or TOOL/"PoseTimingProbe.cs"
     modified.write_text(text.replace(needle,"gameObject.AddComponent<"+probe_source.stem+">(); "+needle),"utf-8")
     rsp=max((ROOT/"Library/Bee/artifacts").glob("*P.dag/Assembly-CSharp.rsp"),key=lambda k:k.stat().st_mtime)
     lines=[x for x in rsp.read_text("utf-8-sig").splitlines() if not x.startswith(("-out:","-refout:"))]
-    lines[lines.index('"Assets/Runtime/DirectorApp.cs"')]='"'+modified.as_posix()+'"'
+    lines=[line for line in lines if not line.startswith(('"Assets/Runtime/','"Assets/Art/'))]
+    lines.append('"'+modified.as_posix()+'"')
     for directory in ("Assets/Art","Assets/Runtime"):
-        for p in (ROOT/directory).glob("*.cs"):
-            arg='"'+p.relative_to(ROOT).as_posix()+'"'
-            if p!=original and arg not in lines:lines.append(arg)
+        for p in sorted((source/directory).rglob("*.cs")):
+            if p!=original:lines.append('"'+(p if revision else p.relative_to(ROOT)).as_posix()+'"')
     assembly=player/"DirectorStudio_Data/Managed/Assembly-CSharp.dll"
     lines+=['"'+probe_source.as_posix()+'"','-out:"'+assembly.as_posix()+'"']
     response=work/"timing.rsp";response.write_text("\n".join(lines),"utf8")
