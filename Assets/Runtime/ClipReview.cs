@@ -119,7 +119,19 @@ public sealed partial class DirectorWorkbench
     void OpenTimelineReview()
     {
         OpenClipReview();
-        if(!m_App.Reviewing || m_App.InCombatRehearsal || m_View!=View.Cast || Actor==null)return;
+        if(!m_App.Reviewing || m_App.InCombatRehearsal)return;
+
+        // 成片常在出手时切近景。选中过招再点审片，应当能从起势一路看到收势后的反应。
+        if(m_View==View.Combat){
+            var cue=P.combatCues.Find(item=>item.id==combatSelection);
+            if(cue!=null){
+                int lead=Mathf.Max(1,P.fps/2);
+                m_App.SetReviewRange(cue.start-lead,cue.recover+lead);
+                m_App.Seek(m_App.ReviewIn);
+            }
+            return;
+        }
+        if(m_View!=View.Cast || Actor==null)return;
 
         // 导演选中的表演可以跨过切点。动作、牵引和交接都从准备看到收势。
         int first,last;

@@ -26,6 +26,7 @@ with tempfile.TemporaryDirectory(prefix="DirectorReviewControls-") as temp:
     film="--film" in sys.argv
     cache="--cache" in sys.argv
     performance="--performance" in sys.argv
+    combat="--combat" in sys.argv
     entry,exit_frame,inspection=((140,155,147) if cache else (124,165,147)) if film else (34,48,40)
     if film:
         pack=root/"Tools/Guide/练习作品/潮台·双人战斗.directorpack"
@@ -34,6 +35,11 @@ with tempfile.TemporaryDirectory(prefix="DirectorReviewControls-") as temp:
     if performance:
         doc=json.loads(source.read_text("utf-8-sig"))
         doc["actors"][0]["actions"]=[dict(start=24,length=90,clip="Idle",speed=1,blend=0)]
+        source.write_text(json.dumps(doc,ensure_ascii=False),"utf8")
+    if combat:
+        doc=json.loads(source.read_text("utf-8-sig"))
+        doc["combatCues"]=[dict(id="review-combat",attacker=doc["actors"][0]["id"],defender=doc["actors"][1]["id"],
+                                start=40,launch=48,impact=59,recover=74,reach=1.1,radius=.13,strength=1)]
         source.write_text(json.dumps(doc,ensure_ascii=False),"utf8")
     state=work/"review.txt";os.environ["DIRECTOR_REVIEW_WINDOW"]=str(state)
     process,win=start(exe,source,out/"窗口.log")
@@ -71,10 +77,19 @@ with tempfile.TemporaryDirectory(prefix="DirectorReviewControls-") as temp:
             click(win,498,725)             # 全身动作从 24 到 113，中途第 60 帧切镜
             assert wait_frame(24),observe()
             win.capture(out/"已选跨镜头的身体动作.png")
+        if combat:
+            click(win,445,786)              # 在第 60 帧切点之前选中双人交锋轨
         click(win,655,463 if film else 629) # 潮台工程展开了演员轨道
         deadline=time.monotonic()+8
         while observe()[0]!="True" and time.monotonic()<deadline:time.sleep(.1)
         assert observe()[0]=="True",observe()
+        if combat:
+            assert observe()[1:4]==["28","28","86"],observe()
+            win.capture(out/"跨镜头看双人攻守.png")
+            click(win,457,715)
+            assert observe()[2:4]==["22","59"],observe()
+            print("PASS 选中双人交锋后从第28帧看到第86帧，导演可切回第22–59帧的摄影镜头。")
+            sys.exit(0)
         if performance:
             assert observe()[1:4]==["12","12","125"],observe()
             win.capture(out/"跨镜头看整段动作.png")

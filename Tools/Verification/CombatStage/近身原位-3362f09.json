@@ -1,0 +1,2576 @@
+{
+ "unit": "cm; world-space triangles at integer project frames",
+ "fps": 24,
+ "method": "FCL 0.7.0.11 BVHModel triangle/triangle intersection or minimum surface distance",
+ "sourceFaces": 42422,
+ "targetFaceCounts": {
+  "LeftForearm": 63936,
+  "RightForearm": 3221,
+  "LeftHand": 95426,
+  "RightHand": 3972,
+  "LeftUpperArm": 61674,
+  "RightUpperArm": 2643,
+  "Torso": 28848,
+  "LeftShoulder": 63426,
+  "RightShoulder": 8873,
+  "ArmHardware": 300856,
+  "All": 601624
+ },
+ "frames": [
+  {
+   "frame": 15,
+   "rightHand": {
+    "LeftForearm": {
+     "cm": 39.9321,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 53419
+     },
+     "second": {
+      "role": "LeftForearm",
+      "renderer": "Mesh 258",
+      "mesh": "plate_wrist",
+      "material": "0 · Einar metal_rust2.002",
+      "triangle": 499688
+     },
+     "pointsM": [
+      [
+       -0.022155988961458206,
+       1.2540955543518066,
+       0.06984629482030869
+      ],
+      [
+       0.2566419740744908,
+       1.315566087824128,
+       -0.20935025387955475
+      ]
+     ]
+    },
+    "RightForearm": {
+     "cm": 14.8469,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92001
+     },
+     "second": {
+      "role": "RightForearm",
+      "renderer": "Mesh 43",
+      "mesh": "einar_glove",
+      "material": "18 · Einar einar.glove",
+      "triangle": 179287
+     },
+     "pointsM": [
+      [
+       -0.020678384229540825,
+       1.2793059349060059,
+       0.11208860576152802
+      ],
+      [
+       0.09421738982200623,
+       1.3703949451446533,
+       0.0887482762336731
+      ]
+     ]
+    },
+    "LeftHand": {
+     "cm": 33.245,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43538
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 287",
+      "mesh": "thumb.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 579616
+     },
+     "pointsM": [
+      [
+       -0.022031892091035843,
+       1.256040334701538,
+       0.07115710526704788
+      ],
+      [
+       0.1671893298625946,
+       1.4373693466186523,
+       -0.13338686525821686
+      ]
+     ]
+    },
+    "RightHand": {
+     "cm": 12.885,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 91999
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 43",
+      "mesh": "einar_glove",
+      "material": "18 · Einar einar.glove",
+      "triangle": 179090
+     },
+     "pointsM": [
+      [
+       -0.020678384229540825,
+       1.2793059349060059,
+       0.11208860576152802
+      ],
+      [
+       0.04636555537581444,
+       1.3805066347122192,
+       0.06889408081769943
+      ]
+     ]
+    },
+    "LeftUpperArm": {
+     "cm": 51.3751,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43168
+     },
+     "second": {
+      "role": "LeftUpperArm",
+      "renderer": "Mesh 174",
+      "mesh": "hyd_piston_upper_arm",
+      "material": "7 · Einar metal_rust",
+      "triangle": 411406
+     },
+     "pointsM": [
+      [
+       -0.022003043442964554,
+       1.253798246383667,
+       0.06999816745519638
+      ],
+      [
+       0.4097427097829187,
+       1.3178831653185714,
+       -0.20097891804397633
+      ]
+     ]
+    },
+    "RightUpperArm": {
+     "cm": 25.4869,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 71835
+     },
+     "second": {
+      "role": "RightUpperArm",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 331764
+     },
+     "pointsM": [
+      [
+       -0.033525627106428146,
+       1.2971699237823486,
+       0.15014885365962982
+      ],
+      [
+       0.18572664260864258,
+       1.4226326942443848,
+       0.1839969903230667
+      ]
+     ]
+    },
+    "Torso": {
+     "cm": 28.3316,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92370
+     },
+     "second": {
+      "role": "Chest",
+      "renderer": "Mesh 66",
+      "mesh": "einar_jacket_pocket1",
+      "material": "22 · Einar einar.fabric",
+      "triangle": 249524
+     },
+     "pointsM": [
+      [
+       -0.019544227048754692,
+       1.2774525880813599,
+       0.11172870546579361
+      ],
+      [
+       0.24192199657530672,
+       1.3801510434287187,
+       0.07489945497580786
+      ]
+     ]
+    },
+    "LeftShoulder": {
+     "cm": 43.7652,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43555
+     },
+     "second": {
+      "role": "LeftShoulder",
+      "renderer": "Mesh 64",
+      "mesh": "einar_jacket_main",
+      "material": "21 · Einar einar.jacket.canvas",
+      "triangle": 246206
+     },
+     "pointsM": [
+      [
+       -0.022031892091035843,
+       1.256040334701538,
+       0.07115710526704788
+      ],
+      [
+       0.34088557958602905,
+       1.423384428024292,
+       -0.10724276304244995
+      ]
+     ]
+    },
+    "RightShoulder": {
+     "cm": 28.3316,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92370
+     },
+     "second": {
+      "role": "RightShoulder",
+      "renderer": "Mesh 66",
+      "mesh": "einar_jacket_pocket1",
+      "material": "22 · Einar einar.fabric",
+      "triangle": 249788
+     },
+     "pointsM": [
+      [
+       -0.019544227048754692,
+       1.2774525880813599,
+       0.11172870546579361
+      ],
+      [
+       0.24192199657530672,
+       1.3801510434287187,
+       0.07489945497580786
+      ]
+     ]
+    },
+    "ArmHardware": {
+     "cm": 25.4869,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 71835
+     },
+     "second": {
+      "role": "RightUpperArm",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 331764
+     },
+     "pointsM": [
+      [
+       -0.033525627106428146,
+       1.2971699237823486,
+       0.15014885365962982
+      ],
+      [
+       0.18572664260864258,
+       1.4226326942443848,
+       0.1839969903230667
+      ]
+     ]
+    },
+    "All": {
+     "cm": 12.885,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 91999
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 43",
+      "mesh": "einar_glove",
+      "material": "18 · Einar einar.glove",
+      "triangle": 179090
+     },
+     "pointsM": [
+      [
+       -0.020678384229540825,
+       1.2793059349060059,
+       0.11208860576152802
+      ],
+      [
+       0.04636555537581444,
+       1.3805066347122192,
+       0.06889408081769943
+      ]
+     ]
+    }
+   },
+   "allVisible": {
+    "cm": 12.885,
+    "intersect": false,
+    "first": {
+     "role": "RightHand",
+     "renderer": "Mesh 6",
+     "mesh": "body",
+     "material": "4 · Sintel Sintel_Skin1_layer",
+     "triangle": 91996
+    },
+    "second": {
+     "role": "RightHand",
+     "renderer": "Mesh 43",
+     "mesh": "einar_glove",
+     "material": "18 · Einar einar.glove",
+     "triangle": 179090
+    },
+    "pointsM": [
+     [
+      -0.020678384229540825,
+      1.2793059349060059,
+      0.11208860576152802
+     ],
+     [
+      0.04636555537581444,
+      1.3805066347122192,
+      0.06889408081769943
+     ]
+    ]
+   }
+  },
+  {
+   "frame": 16,
+   "rightHand": {
+    "LeftForearm": {
+     "cm": 36.1368,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43169
+     },
+     "second": {
+      "role": "LeftForearm",
+      "renderer": "Mesh 128",
+      "mesh": "electrical_wires_hand_broken",
+      "material": "45 · Einar rust",
+      "triangle": 358901
+     },
+     "pointsM": [
+      [
+       -0.07106894999742508,
+       1.3353922367095947,
+       -0.03881889954209328
+      ],
+      [
+       0.22076037526130676,
+       1.3273632526397705,
+       -0.25179237127304077
+      ]
+     ]
+    },
+    "RightForearm": {
+     "cm": 14.5292,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 71959
+     },
+     "second": {
+      "role": "RightForearm",
+      "renderer": "Mesh 43",
+      "mesh": "einar_glove",
+      "material": "18 · Einar einar.glove",
+      "triangle": 178907
+     },
+     "pointsM": [
+      [
+       -0.06748068105953475,
+       1.383313983952179,
+       0.038654090966948544
+      ],
+      [
+       0.0757262110710144,
+       1.380225419998169,
+       0.06298461556434631
+      ]
+     ]
+    },
+    "LeftHand": {
+     "cm": 26.3875,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43435
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 251",
+      "mesh": "pinkie.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 491487
+     },
+     "pointsM": [
+      [
+       -0.07221931964159012,
+       1.3355517387390137,
+       -0.03994197025895119
+      ],
+      [
+       0.05470786243677139,
+       1.401979923248291,
+       -0.2615429759025574
+      ]
+     ]
+    },
+    "RightHand": {
+     "cm": 5.9542,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 91999
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 178486
+     },
+     "pointsM": [
+      [
+       -0.06282511353492737,
+       1.3647528886795044,
+       -0.0015239701606333256
+      ],
+      [
+       -0.024075685068964958,
+       1.4028080701828003,
+       -0.02592717669904232
+      ]
+     ]
+    },
+    "LeftUpperArm": {
+     "cm": 49.4202,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43157
+     },
+     "second": {
+      "role": "LeftUpperArm",
+      "renderer": "Mesh 174",
+      "mesh": "hyd_piston_upper_arm",
+      "material": "7 · Einar metal_rust",
+      "triangle": 411298
+     },
+     "pointsM": [
+      [
+       -0.0704958513379097,
+       1.3357648849487305,
+       -0.03765979781746864
+      ],
+      [
+       0.39249157905578613,
+       1.3658781051635742,
+       -0.20786884427070618
+      ]
+     ]
+    },
+    "RightUpperArm": {
+     "cm": 25.7044,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 72016
+     },
+     "second": {
+      "role": "RightUpperArm",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 329459
+     },
+     "pointsM": [
+      [
+       -0.0688742995262146,
+       1.3854610919952393,
+       0.041754789650440216
+      ],
+      [
+       0.15445750951766968,
+       1.433659315109253,
+       0.15953290462493896
+      ]
+     ]
+    },
+    "Torso": {
+     "cm": 29.1278,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92516
+     },
+     "second": {
+      "role": "Chest",
+      "renderer": "Mesh 66",
+      "mesh": "einar_jacket_pocket1",
+      "material": "22 · Einar einar.fabric",
+      "triangle": 249524
+     },
+     "pointsM": [
+      [
+       -0.0610484778881073,
+       1.3612641096115112,
+       0.0008867993019521236
+      ],
+      [
+       0.22456307709217072,
+       1.3782933950424194,
+       0.05546640232205391
+      ]
+     ]
+    },
+    "LeftShoulder": {
+     "cm": 41.355,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92390
+     },
+     "second": {
+      "role": "LeftShoulder",
+      "renderer": "Mesh 71",
+      "mesh": "einar_jacket_zipper_connection",
+      "material": "29 · Einar einar.zipper_textile",
+      "triangle": 259990
+     },
+     "pointsM": [
+      [
+       -0.061184078454971313,
+       1.362007975578308,
+       -0.0012294638436287642
+      ],
+      [
+       0.33819666504859924,
+       1.448243260383606,
+       -0.06512264907360077
+      ]
+     ]
+    },
+    "RightShoulder": {
+     "cm": 28.6018,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 71973
+     },
+     "second": {
+      "role": "RightShoulder",
+      "renderer": "Mesh 64",
+      "mesh": "einar_jacket_main",
+      "material": "21 · Einar einar.jacket.canvas",
+      "triangle": 244451
+     },
+     "pointsM": [
+      [
+       -0.06778699159622192,
+       1.385249376296997,
+       0.0390339270234108
+      ],
+      [
+       0.20681658205247833,
+       1.457507539716813,
+       0.07335545663979699
+      ]
+     ]
+    },
+    "ArmHardware": {
+     "cm": 25.7044,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 72046
+     },
+     "second": {
+      "role": "RightUpperArm",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 329239
+     },
+     "pointsM": [
+      [
+       -0.0688742995262146,
+       1.3854610919952393,
+       0.041754789650440216
+      ],
+      [
+       0.15445750951766968,
+       1.433659315109253,
+       0.15953290462493896
+      ]
+     ]
+    },
+    "All": {
+     "cm": 5.9542,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 91999
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 178488
+     },
+     "pointsM": [
+      [
+       -0.06282511353492737,
+       1.3647528886795044,
+       -0.0015239701606333256
+      ],
+      [
+       -0.024075685068964958,
+       1.4028080701828003,
+       -0.02592717669904232
+      ]
+     ]
+    }
+   },
+   "allVisible": {
+    "cm": 5.9542,
+    "intersect": false,
+    "first": {
+     "role": "RightHand",
+     "renderer": "Mesh 6",
+     "mesh": "body",
+     "material": "4 · Sintel Sintel_Skin1_layer",
+     "triangle": 91996
+    },
+    "second": {
+     "role": "RightHand",
+     "renderer": "Mesh 42",
+     "mesh": "einar_fingers",
+     "material": "17 · Einar einar.skin.fingers",
+     "triangle": 178488
+    },
+    "pointsM": [
+     [
+      -0.06282511353492737,
+      1.3647528886795044,
+      -0.0015239701606333256
+     ],
+     [
+      -0.024075685068964958,
+      1.4028080701828003,
+      -0.02592717669904232
+     ]
+    ]
+   }
+  },
+  {
+   "frame": 17,
+   "rightHand": {
+    "LeftForearm": {
+     "cm": 37.6445,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43029
+     },
+     "second": {
+      "role": "LeftForearm",
+      "renderer": "Mesh 128",
+      "mesh": "electrical_wires_hand_broken",
+      "material": "45 · Einar rust",
+      "triangle": 358745
+     },
+     "pointsM": [
+      [
+       -0.12376561015844345,
+       1.4209089279174805,
+       -0.12410814315080643
+      ],
+      [
+       0.21531793475151062,
+       1.3393495082855225,
+       -0.2658176124095917
+      ]
+     ]
+    },
+    "RightForearm": {
+     "cm": 21.7669,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 56997
+     },
+     "second": {
+      "role": "RightForearm",
+      "renderer": "Mesh 43",
+      "mesh": "einar_glove",
+      "material": "18 · Einar einar.glove",
+      "triangle": 178907
+     },
+     "pointsM": [
+      [
+       -0.11855576932430267,
+       1.4705963134765625,
+       -0.04840817674994469
+      ],
+      [
+       0.06250966340303421,
+       1.381708025932312,
+       0.03340834006667137
+      ]
+     ]
+    },
+    "LeftHand": {
+     "cm": 22.6372,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43174
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 214",
+      "mesh": "middle.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 461962
+     },
+     "pointsM": [
+      [
+       -0.12383794039487839,
+       1.422739028930664,
+       -0.12448561936616898
+      ],
+      [
+       0.06144402176141739,
+       1.4556699991226196,
+       -0.25030431151390076
+      ]
+     ]
+    },
+    "RightHand": {
+     "cm": 6.767,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92500
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 177962
+     },
+     "pointsM": [
+      [
+       -0.11300162971019745,
+       1.4506783485412598,
+       -0.08970296382904053
+      ],
+      [
+       -0.046026369437901116,
+       1.450832743274286,
+       -0.09937195557759387
+      ]
+     ]
+    },
+    "LeftUpperArm": {
+     "cm": 51.9638,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43024
+     },
+     "second": {
+      "role": "LeftUpperArm",
+      "renderer": "Mesh 174",
+      "mesh": "hyd_piston_upper_arm",
+      "material": "7 · Einar metal_rust",
+      "triangle": 411296
+     },
+     "pointsM": [
+      [
+       -0.12333055585622787,
+       1.4210518598556519,
+       -0.12280697375535965
+      ],
+      [
+       0.3830797076225281,
+       1.3583416938781738,
+       -0.2209898829460144
+      ]
+     ]
+    },
+    "RightUpperArm": {
+     "cm": 30.6819,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 72031
+     },
+     "second": {
+      "role": "RightUpperArm",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 328959
+     },
+     "pointsM": [
+      [
+       -0.11881990730762482,
+       1.4729998111724854,
+       -0.04658740386366844
+      ],
+      [
+       0.1354965549658003,
+       1.4652193533616644,
+       0.12487825274198025
+      ]
+     ]
+    },
+    "Torso": {
+     "cm": 33.6581,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 71954
+     },
+     "second": {
+      "role": "Chest",
+      "renderer": "Mesh 61",
+      "mesh": "einar_jacket_collar2",
+      "material": "25 · Einar einar.jacket.collar",
+      "triangle": 243098
+     },
+     "pointsM": [
+      [
+       -0.11750434339046478,
+       1.4745184183120728,
+       -0.04969733580946922
+      ],
+      [
+       0.20799501240253448,
+       1.4963891506195068,
+       0.0331190787255764
+      ]
+     ]
+    },
+    "LeftShoulder": {
+     "cm": 43.1409,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92501
+     },
+     "second": {
+      "role": "LeftShoulder",
+      "renderer": "Mesh 70",
+      "mesh": "einar_jacket_zipper",
+      "material": "23 · Einar einar.metal_rust3.generic",
+      "triangle": 259744
+     },
+     "pointsM": [
+      [
+       -0.11300162971019745,
+       1.4506783485412598,
+       -0.08970296382904053
+      ],
+      [
+       0.3084312081336975,
+       1.5227482318878174,
+       -0.14727282524108887
+      ]
+     ]
+    },
+    "RightShoulder": {
+     "cm": 31.8029,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 72018
+     },
+     "second": {
+      "role": "RightShoulder",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 328756
+     },
+     "pointsM": [
+      [
+       -0.11843957006931305,
+       1.47550630569458,
+       -0.0474923811852932
+      ],
+      [
+       0.16010119020938873,
+       1.531373381614685,
+       0.09546443819999695
+      ]
+     ]
+    },
+    "ArmHardware": {
+     "cm": 22.6372,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43174
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 214",
+      "mesh": "middle.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 461962
+     },
+     "pointsM": [
+      [
+       -0.12383794039487839,
+       1.422739028930664,
+       -0.12448561936616898
+      ],
+      [
+       0.06144402176141739,
+       1.4556699991226196,
+       -0.25030431151390076
+      ]
+     ]
+    },
+    "All": {
+     "cm": 6.767,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92500
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 177861
+     },
+     "pointsM": [
+      [
+       -0.11300162971019745,
+       1.4506783485412598,
+       -0.08970296382904053
+      ],
+      [
+       -0.046026369437901116,
+       1.450832743274286,
+       -0.09937195557759387
+      ]
+     ]
+    }
+   },
+   "allVisible": {
+    "cm": 6.767,
+    "intersect": false,
+    "first": {
+     "role": "RightHand",
+     "renderer": "Mesh 6",
+     "mesh": "body",
+     "material": "4 · Sintel Sintel_Skin1_layer",
+     "triangle": 92500
+    },
+    "second": {
+     "role": "RightHand",
+     "renderer": "Mesh 42",
+     "mesh": "einar_fingers",
+     "material": "17 · Einar einar.skin.fingers",
+     "triangle": 177861
+    },
+    "pointsM": [
+     [
+      -0.11300162971019745,
+      1.4506783485412598,
+      -0.08970296382904053
+     ],
+     [
+      -0.046026369437901116,
+      1.450832743274286,
+      -0.09937195557759387
+     ]
+    ]
+   }
+  },
+  {
+   "frame": 18,
+   "rightHand": {
+    "LeftForearm": {
+     "cm": 43.931,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43035
+     },
+     "second": {
+      "role": "LeftForearm",
+      "renderer": "Mesh 128",
+      "mesh": "electrical_wires_hand_broken",
+      "material": "45 · Einar rust",
+      "triangle": 358745
+     },
+     "pointsM": [
+      [
+       -0.18407738208770752,
+       1.4890391826629639,
+       -0.17237520217895508
+      ],
+      [
+       0.21622809767723083,
+       1.3396224975585938,
+       -0.27447250485420227
+      ]
+     ]
+    },
+    "RightForearm": {
+     "cm": 29.8077,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 56989
+     },
+     "second": {
+      "role": "RightForearm",
+      "renderer": "Mesh 43",
+      "mesh": "einar_glove",
+      "material": "18 · Einar einar.glove",
+      "triangle": 178907
+     },
+     "pointsM": [
+      [
+       -0.18302544951438904,
+       1.5333232879638672,
+       -0.09563947468996048
+      ],
+      [
+       0.05257273465394974,
+       1.3810830116271973,
+       0.005189772229641676
+      ]
+     ]
+    },
+    "LeftHand": {
+     "cm": 26.7643,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43025
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 214",
+      "mesh": "middle.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 461768
+     },
+     "pointsM": [
+      [
+       -0.18415454030036926,
+       1.4896981716156006,
+       -0.17305010557174683
+      ],
+      [
+       0.06787411123514175,
+       1.4645531177520752,
+       -0.259550005197525
+      ]
+     ]
+    },
+    "RightHand": {
+     "cm": 14.4647,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 82273
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 177961
+     },
+     "pointsM": [
+      [
+       -0.1762039065361023,
+       1.5151915550231934,
+       -0.136392280459404
+      ],
+      [
+       -0.042065370827913284,
+       1.4610944986343384,
+       -0.13464471697807312
+      ]
+     ]
+    },
+    "LeftUpperArm": {
+     "cm": 58.131,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92504
+     },
+     "second": {
+      "role": "LeftUpperArm",
+      "renderer": "Mesh 268",
+      "mesh": "shoulder_motor_housing",
+      "material": "0 · Einar metal_rust2.002",
+      "triangle": 519418
+     },
+     "pointsM": [
+      [
+       -0.17574366927146912,
+       1.517332673072815,
+       -0.13827700912952423
+      ],
+      [
+       0.39484966373513675,
+       1.4856901303169767,
+       -0.2447841507241296
+      ]
+     ]
+    },
+    "RightUpperArm": {
+     "cm": 36.2852,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 72030
+     },
+     "second": {
+      "role": "RightUpperArm",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 328959
+     },
+     "pointsM": [
+      [
+       -0.1818285882472992,
+       1.538942575454712,
+       -0.093845434486866
+      ],
+      [
+       0.1335907677240226,
+       1.5023170698726136,
+       0.08174159309321576
+      ]
+     ]
+    },
+    "Torso": {
+     "cm": 39.7793,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 71966
+     },
+     "second": {
+      "role": "Chest",
+      "renderer": "Mesh 61",
+      "mesh": "einar_jacket_collar2",
+      "material": "25 · Einar einar.jacket.collar",
+      "triangle": 243098
+     },
+     "pointsM": [
+      [
+       -0.18095508217811584,
+       1.5382521152496338,
+       -0.0960952416062355
+      ],
+      [
+       0.1961294710636139,
+       1.48065185546875,
+       0.01672498881816864
+      ]
+     ]
+    },
+    "LeftShoulder": {
+     "cm": 47.7493,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92506
+     },
+     "second": {
+      "role": "LeftShoulder",
+      "renderer": "Mesh 70",
+      "mesh": "einar_jacket_zipper",
+      "material": "23 · Einar einar.metal_rust3.generic",
+      "triangle": 259875
+     },
+     "pointsM": [
+      [
+       -0.1755709946155548,
+       1.5179229974746704,
+       -0.13737578690052032
+      ],
+      [
+       0.30089011788368225,
+       1.513173222541809,
+       -0.16839534044265747
+      ]
+     ]
+    },
+    "RightShoulder": {
+     "cm": 36.6418,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 72030
+     },
+     "second": {
+      "role": "RightShoulder",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 328756
+     },
+     "pointsM": [
+      [
+       -0.1818285882472992,
+       1.538942575454712,
+       -0.093845434486866
+      ],
+      [
+       0.1437257081270218,
+       1.519827961921692,
+       0.07322148233652115
+      ]
+     ]
+    },
+    "ArmHardware": {
+     "cm": 26.7643,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43025
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 214",
+      "mesh": "middle.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 461772
+     },
+     "pointsM": [
+      [
+       -0.18415454030036926,
+       1.4896981716156006,
+       -0.17305010557174683
+      ],
+      [
+       0.06787411123514175,
+       1.4645531177520752,
+       -0.259550005197525
+      ]
+     ]
+    },
+    "All": {
+     "cm": 14.4647,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 82273
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 177958
+     },
+     "pointsM": [
+      [
+       -0.1762039065361023,
+       1.5151915550231934,
+       -0.136392280459404
+      ],
+      [
+       -0.042065370827913284,
+       1.4610944986343384,
+       -0.13464471697807312
+      ]
+     ]
+    }
+   },
+   "allVisible": {
+    "cm": 14.4647,
+    "intersect": false,
+    "first": {
+     "role": "RightHand",
+     "renderer": "Mesh 6",
+     "mesh": "body",
+     "material": "4 · Sintel Sintel_Skin1_layer",
+     "triangle": 82274
+    },
+    "second": {
+     "role": "RightHand",
+     "renderer": "Mesh 42",
+     "mesh": "einar_fingers",
+     "material": "17 · Einar einar.skin.fingers",
+     "triangle": 177958
+    },
+    "pointsM": [
+     [
+      -0.1762039065361023,
+      1.5151915550231934,
+      -0.136392280459404
+     ],
+     [
+      -0.042065370827913284,
+      1.4610944986343384,
+      -0.13464471697807312
+     ]
+    ]
+   }
+  },
+  {
+   "frame": 19,
+   "rightHand": {
+    "LeftForearm": {
+     "cm": 50.0303,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 53286
+     },
+     "second": {
+      "role": "LeftForearm",
+      "renderer": "Mesh 128",
+      "mesh": "electrical_wires_hand_broken",
+      "material": "45 · Einar rust",
+      "triangle": 358745
+     },
+     "pointsM": [
+      [
+       -0.2460540384054184,
+       1.5185589790344238,
+       -0.1870056390762329
+      ],
+      [
+       0.20833593606948853,
+       1.338034749031067,
+       -0.29304465651512146
+      ]
+     ]
+    },
+    "RightForearm": {
+     "cm": 35.4408,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 82340
+     },
+     "second": {
+      "role": "RightForearm",
+      "renderer": "Mesh 43",
+      "mesh": "einar_glove",
+      "material": "18 · Einar einar.glove",
+      "triangle": 178907
+     },
+     "pointsM": [
+      [
+       -0.2411777228116989,
+       1.5411133766174316,
+       -0.1471596211194992
+      ],
+      [
+       0.050047945231199265,
+       1.3798863887786865,
+       -0.025511639192700386
+      ]
+     ]
+    },
+    "LeftHand": {
+     "cm": 32.9379,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 52768
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 251",
+      "mesh": "pinkie.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 491381
+     },
+     "pointsM": [
+      [
+       -0.24609898030757904,
+       1.519677758216858,
+       -0.18847540020942688
+      ],
+      [
+       0.05100207030773163,
+       1.437483310699463,
+       -0.30451536178588867
+      ]
+     ]
+    },
+    "RightHand": {
+     "cm": 22.1865,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 53276
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 177863
+     },
+     "pointsM": [
+      [
+       -0.2457606941461563,
+       1.5192352533340454,
+       -0.1852564513683319
+      ],
+      [
+       -0.03132544085383415,
+       1.4645159244537354,
+       -0.1695287674665451
+      ]
+     ]
+    },
+    "LeftUpperArm": {
+     "cm": 63.9624,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43027
+     },
+     "second": {
+      "role": "LeftUpperArm",
+      "renderer": "Mesh 268",
+      "mesh": "shoulder_motor_housing",
+      "material": "0 · Einar metal_rust2.002",
+      "triangle": 519413
+     },
+     "pointsM": [
+      [
+       -0.2455330342054367,
+       1.5209583044052124,
+       -0.18735286593437195
+      ],
+      [
+       0.38646790385246277,
+       1.4663593769073486,
+       -0.26928025484085083
+      ]
+     ]
+    },
+    "RightUpperArm": {
+     "cm": 41.0362,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 56996
+     },
+     "second": {
+      "role": "RightUpperArm",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 328959
+     },
+     "pointsM": [
+      [
+       -0.24602770805358887,
+       1.561579704284668,
+       -0.10643995553255081
+      ],
+      [
+       0.1246279553686217,
+       1.4891406461003664,
+       0.054071741181202664
+      ]
+     ]
+    },
+    "Torso": {
+     "cm": 45.832,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 56997
+     },
+     "second": {
+      "role": "Chest",
+      "renderer": "Mesh 61",
+      "mesh": "einar_jacket_collar2",
+      "material": "25 · Einar einar.jacket.collar",
+      "triangle": 243098
+     },
+     "pointsM": [
+      [
+       -0.24566182494163513,
+       1.561413288116455,
+       -0.10768001526594162
+      ],
+      [
+       0.18953484296798706,
+       1.461066484451294,
+       -0.004766641650348902
+      ]
+     ]
+    },
+    "LeftShoulder": {
+     "cm": 53.6087,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92506
+     },
+     "second": {
+      "role": "LeftShoulder",
+      "renderer": "Mesh 70",
+      "mesh": "einar_jacket_zipper",
+      "material": "23 · Einar einar.metal_rust3.generic",
+      "triangle": 259875
+     },
+     "pointsM": [
+      [
+       -0.2393113225698471,
+       1.5456597805023193,
+       -0.1504317820072174
+      ],
+      [
+       0.2924169600009918,
+       1.4910763502120972,
+       -0.1913587898015976
+      ]
+     ]
+    },
+    "RightShoulder": {
+     "cm": 41.3643,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 57056
+     },
+     "second": {
+      "role": "RightShoulder",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 329249
+     },
+     "pointsM": [
+      [
+       -0.24602770805358887,
+       1.561579704284668,
+       -0.10643995553255081
+      ],
+      [
+       0.13399572670459747,
+       1.5093443393707275,
+       0.048332516103982925
+      ]
+     ]
+    },
+    "ArmHardware": {
+     "cm": 32.9379,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 52768
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 251",
+      "mesh": "pinkie.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 491380
+     },
+     "pointsM": [
+      [
+       -0.24609898030757904,
+       1.519677758216858,
+       -0.18847540020942688
+      ],
+      [
+       0.05100207030773163,
+       1.437483310699463,
+       -0.30451536178588867
+      ]
+     ]
+    },
+    "All": {
+     "cm": 22.1865,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 53276
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 177863
+     },
+     "pointsM": [
+      [
+       -0.2457606941461563,
+       1.5192352533340454,
+       -0.1852564513683319
+      ],
+      [
+       -0.03132544085383415,
+       1.4645159244537354,
+       -0.1695287674665451
+      ]
+     ]
+    }
+   },
+   "allVisible": {
+    "cm": 22.1865,
+    "intersect": false,
+    "first": {
+     "role": "RightHand",
+     "renderer": "Mesh 6",
+     "mesh": "body",
+     "material": "4 · Sintel Sintel_Skin1_layer",
+     "triangle": 53266
+    },
+    "second": {
+     "role": "RightHand",
+     "renderer": "Mesh 42",
+     "mesh": "einar_fingers",
+     "material": "17 · Einar einar.skin.fingers",
+     "triangle": 177863
+    },
+    "pointsM": [
+     [
+      -0.2457606941461563,
+      1.5192352533340454,
+      -0.1852564513683319
+     ],
+     [
+      -0.03132544085383415,
+      1.4645159244537354,
+      -0.1695287674665451
+     ]
+    ]
+   }
+  },
+  {
+   "frame": 20,
+   "rightHand": {
+    "LeftForearm": {
+     "cm": 52.7766,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 53283
+     },
+     "second": {
+      "role": "LeftForearm",
+      "renderer": "Mesh 128",
+      "mesh": "electrical_wires_hand_broken",
+      "material": "45 · Einar rust",
+      "triangle": 358745
+     },
+     "pointsM": [
+      [
+       -0.28407251834869385,
+       1.5063477754592896,
+       -0.18775424361228943
+      ],
+      [
+       0.20037078857421875,
+       1.337641954421997,
+       -0.31181156635284424
+      ]
+     ]
+    },
+    "RightForearm": {
+     "cm": 36.9026,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 82339
+     },
+     "second": {
+      "role": "RightForearm",
+      "renderer": "Mesh 43",
+      "mesh": "einar_glove",
+      "material": "18 · Einar einar.glove",
+      "triangle": 178907
+     },
+     "pointsM": [
+      [
+       -0.2799268960952759,
+       1.5266039371490479,
+       -0.14673520624637604
+      ],
+      [
+       0.04448290169239044,
+       1.377065658569336,
+       -0.05412398278713226
+      ]
+     ]
+    },
+    "LeftHand": {
+     "cm": 36.48,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43035
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 251",
+      "mesh": "pinkie.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 491350
+     },
+     "pointsM": [
+      [
+       -0.28406304121017456,
+       1.5071779489517212,
+       -0.1882939487695694
+      ],
+      [
+       0.05293320119380951,
+       1.4470887184143066,
+       -0.31439778208732605
+      ]
+     ]
+    },
+    "RightHand": {
+     "cm": 26.2876,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 53282
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 177962
+     },
+     "pointsM": [
+      [
+       -0.28387123346328735,
+       1.5067548751831055,
+       -0.1870277374982834
+      ],
+      [
+       -0.024634992703795433,
+       1.4652270078659058,
+       -0.20029546320438385
+      ]
+     ]
+    },
+    "LeftUpperArm": {
+     "cm": 67.0061,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 53284
+     },
+     "second": {
+      "role": "LeftUpperArm",
+      "renderer": "Mesh 174",
+      "mesh": "hyd_piston_upper_arm",
+      "material": "7 · Einar metal_rust",
+      "triangle": 411296
+     },
+     "pointsM": [
+      [
+       -0.28407251834869385,
+       1.5063477754592896,
+       -0.18775424361228943
+      ],
+      [
+       0.35192856192588806,
+       1.3132567405700684,
+       -0.27260592579841614
+      ]
+     ]
+    },
+    "RightUpperArm": {
+     "cm": 42.7239,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 57058
+     },
+     "second": {
+      "role": "RightUpperArm",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 329253
+     },
+     "pointsM": [
+      [
+       -0.28567764163017273,
+       1.5438019037246704,
+       -0.10531051456928253
+      ],
+      [
+       0.1008579620662569,
+       1.4428919771196698,
+       0.04615094064028437
+      ]
+     ]
+    },
+    "Torso": {
+     "cm": 48.6405,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 82334
+     },
+     "second": {
+      "role": "Chest",
+      "renderer": "Mesh 61",
+      "mesh": "einar_jacket_collar2",
+      "material": "25 · Einar einar.jacket.collar",
+      "triangle": 243098
+     },
+     "pointsM": [
+      [
+       -0.2786036431789398,
+       1.5301523208618164,
+       -0.14726585149765015
+      ],
+      [
+       0.18403050303459167,
+       1.4397339820861816,
+       -0.02733108028769493
+      ]
+     ]
+    },
+    "LeftShoulder": {
+     "cm": 57.0159,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92506
+     },
+     "second": {
+      "role": "LeftShoulder",
+      "renderer": "Mesh 70",
+      "mesh": "einar_jacket_zipper",
+      "material": "23 · Einar einar.metal_rust3.generic",
+      "triangle": 259875
+     },
+     "pointsM": [
+      [
+       -0.27827051281929016,
+       1.5310001373291016,
+       -0.15080057084560394
+      ],
+      [
+       0.2845410108566284,
+       1.4668248891830444,
+       -0.21565434336662292
+      ]
+     ]
+    },
+    "RightShoulder": {
+     "cm": 43.3613,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 56996
+     },
+     "second": {
+      "role": "RightShoulder",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 329249
+     },
+     "pointsM": [
+      [
+       -0.2849301295553854,
+       1.5454941778553986,
+       -0.10628443244245128
+      ],
+      [
+       0.12649299204349518,
+       1.4952971935272217,
+       0.02111687697470188
+      ]
+     ]
+    },
+    "ArmHardware": {
+     "cm": 36.48,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43035
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 251",
+      "mesh": "pinkie.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 491350
+     },
+     "pointsM": [
+      [
+       -0.28406304121017456,
+       1.5071779489517212,
+       -0.1882939487695694
+      ],
+      [
+       0.05293320119380951,
+       1.4470887184143066,
+       -0.31439778208732605
+      ]
+     ]
+    },
+    "All": {
+     "cm": 26.2876,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 53282
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 177858
+     },
+     "pointsM": [
+      [
+       -0.28387123346328735,
+       1.5067548751831055,
+       -0.1870277374982834
+      ],
+      [
+       -0.024634992703795433,
+       1.4652270078659058,
+       -0.20029546320438385
+      ]
+     ]
+    }
+   },
+   "allVisible": {
+    "cm": 24.4977,
+    "intersect": false,
+    "first": {
+     "role": "LeftHand",
+     "renderer": "Mesh 6",
+     "mesh": "body",
+     "material": "4 · Sintel Sintel_Skin1_layer",
+     "triangle": 52927
+    },
+    "second": {
+     "role": "RightHand",
+     "renderer": "Mesh 43",
+     "mesh": "einar_glove",
+     "material": "18 · Einar einar.glove",
+     "triangle": 179722
+    },
+    "pointsM": [
+     [
+      -0.21477891504764557,
+      1.503949761390686,
+      -0.015033942647278309
+     ],
+     [
+      -0.009842438623309135,
+      1.4339991807937622,
+      -0.12958431243896484
+     ]
+    ]
+   }
+  },
+  {
+   "frame": 21,
+   "rightHand": {
+    "LeftForearm": {
+     "cm": 52.0664,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43035
+     },
+     "second": {
+      "role": "LeftForearm",
+      "renderer": "Mesh 128",
+      "mesh": "electrical_wires_hand_broken",
+      "material": "45 · Einar rust",
+      "triangle": 359037
+     },
+     "pointsM": [
+      [
+       -0.2993372678756714,
+       1.462249517440796,
+       -0.19360396265983582
+      ],
+      [
+       0.18873459100723267,
+       1.3284211158752441,
+       -0.31594371795654297
+      ]
+     ]
+    },
+    "RightForearm": {
+     "cm": 35.8156,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 82266
+     },
+     "second": {
+      "role": "RightForearm",
+      "renderer": "Mesh 43",
+      "mesh": "einar_glove",
+      "material": "18 · Einar einar.glove",
+      "triangle": 178907
+     },
+     "pointsM": [
+      [
+       -0.29351919889450073,
+       1.4856059551239014,
+       -0.15368330478668213
+      ],
+      [
+       0.03612186014652252,
+       1.3736876249313354,
+       -0.06950108706951141
+      ]
+     ]
+    },
+    "LeftHand": {
+     "cm": 37.5097,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43054
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 251",
+      "mesh": "pinkie.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 491544
+     },
+     "pointsM": [
+      [
+       -0.29945865273475647,
+       1.4637584686279297,
+       -0.1947905421257019
+      ],
+      [
+       0.05400674417614937,
+       1.4580318927764893,
+       -0.3201993703842163
+      ]
+     ]
+    },
+    "RightHand": {
+     "cm": 27.5287,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43039
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 178306
+     },
+     "pointsM": [
+      [
+       -0.29902660846710205,
+       1.4631516933441162,
+       -0.19206330180168152
+      ],
+      [
+       -0.02588365040719509,
+       1.4300364255905151,
+       -0.20097428560256958
+      ]
+     ]
+    },
+    "LeftUpperArm": {
+     "cm": 66.0561,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 53281
+     },
+     "second": {
+      "role": "LeftUpperArm",
+      "renderer": "Mesh 174",
+      "mesh": "hyd_piston_upper_arm",
+      "material": "7 · Einar metal_rust",
+      "triangle": 411296
+     },
+     "pointsM": [
+      [
+       -0.2991196811199188,
+       1.4626765251159668,
+       -0.19289365410804749
+      ],
+      [
+       0.33417901396751404,
+       1.2980724573135376,
+       -0.283331960439682
+      ]
+     ]
+    },
+    "RightUpperArm": {
+     "cm": 42.0648,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 56996
+     },
+     "second": {
+      "role": "RightUpperArm",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 328907
+     },
+     "pointsM": [
+      [
+       -0.2988685071468353,
+       1.5046195983886719,
+       -0.11276452243328094
+      ],
+      [
+       0.08160329610109329,
+       1.4140373468399048,
+       0.0420919694006443
+      ]
+     ]
+    },
+    "Torso": {
+     "cm": 48.8448,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 56997
+     },
+     "second": {
+      "role": "Chest",
+      "renderer": "Mesh 61",
+      "mesh": "einar_jacket_collar2",
+      "material": "25 · Einar einar.jacket.collar",
+      "triangle": 243098
+     },
+     "pointsM": [
+      [
+       -0.2985047996044159,
+       1.5044407844543457,
+       -0.11400347948074341
+      ],
+      [
+       0.1755581796169281,
+       1.4190486669540405,
+       -0.03304613381624222
+      ]
+     ]
+    },
+    "LeftShoulder": {
+     "cm": 57.0756,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 92508
+     },
+     "second": {
+      "role": "LeftShoulder",
+      "renderer": "Mesh 70",
+      "mesh": "einar_jacket_zipper",
+      "material": "23 · Einar einar.metal_rust3.generic",
+      "triangle": 259875
+     },
+     "pointsM": [
+      [
+       -0.2924145460128784,
+       1.4883887767791748,
+       -0.15668191015720367
+      ],
+      [
+       0.2727450132369995,
+       1.4446074962615967,
+       -0.22331804037094116
+      ]
+     ]
+    },
+    "RightShoulder": {
+     "cm": 43.3126,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 57056
+     },
+     "second": {
+      "role": "RightShoulder",
+      "renderer": "Mesh 103",
+      "mesh": "einar_tire_shoulder",
+      "material": "35 · Einar einar.rubber_tires",
+      "triangle": 328867
+     },
+     "pointsM": [
+      [
+       -0.2988685071468353,
+       1.5046195983886719,
+       -0.11276452243328094
+      ],
+      [
+       0.0974080041050911,
+       1.4430001974105835,
+       0.050838492810726166
+      ]
+     ]
+    },
+    "ArmHardware": {
+     "cm": 37.5097,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43054
+     },
+     "second": {
+      "role": "LeftHand",
+      "renderer": "Mesh 251",
+      "mesh": "pinkie.3",
+      "material": "9 · Einar rubber_dark",
+      "triangle": 491333
+     },
+     "pointsM": [
+      [
+       -0.29945865273475647,
+       1.4637584686279297,
+       -0.1947905421257019
+      ],
+      [
+       0.05400674417614937,
+       1.4580318927764893,
+       -0.3201993703842163
+      ]
+     ]
+    },
+    "All": {
+     "cm": 27.5287,
+     "intersect": false,
+     "first": {
+      "role": "RightHand",
+      "renderer": "Mesh 6",
+      "mesh": "body",
+      "material": "4 · Sintel Sintel_Skin1_layer",
+      "triangle": 43039
+     },
+     "second": {
+      "role": "RightHand",
+      "renderer": "Mesh 42",
+      "mesh": "einar_fingers",
+      "material": "17 · Einar einar.skin.fingers",
+      "triangle": 178307
+     },
+     "pointsM": [
+      [
+       -0.29902660846710205,
+       1.4631516933441162,
+       -0.19206330180168152
+      ],
+      [
+       -0.02588365040719509,
+       1.4300364255905151,
+       -0.20097428560256958
+      ]
+     ]
+    }
+   },
+   "allVisible": {
+    "cm": 24.793,
+    "intersect": false,
+    "first": {
+     "role": "LeftHand",
+     "renderer": "Mesh 6",
+     "mesh": "body",
+     "material": "4 · Sintel Sintel_Skin1_layer",
+     "triangle": 53064
+    },
+    "second": {
+     "role": "RightHand",
+     "renderer": "Mesh 43",
+     "mesh": "einar_glove",
+     "material": "18 · Einar einar.glove",
+     "triangle": 179722
+    },
+    "pointsM": [
+     [
+      -0.2334662675857544,
+      1.478379726409912,
+      -0.04488550126552582
+     ],
+     [
+      -0.013021702618283282,
+      1.4290870143628345,
+      -0.14708062621739873
+     ]
+    ]
+   }
+  }
+ ]
+}
