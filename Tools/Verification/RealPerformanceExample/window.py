@@ -88,7 +88,7 @@ class Desk:
             time.sleep(.3)
         raise ValueError("No expected workbench result")
 
-def stage(d,work):
+def stage(d,work,take='拉扯 · 牵引与抵住',capture_name='双人同期编排'):
     d.hit("＋ 镜头")
     d.hit("片场")
     for model in ["Einar","Sintel"]:
@@ -105,17 +105,17 @@ def stage(d,work):
         arrows=[i for i in d.rows("›") if i["y"]>title["y"]-2]
         arrow=min(arrows,key=lambda i:i["y"])
         choices=[i["label"] for i in d.boxes() if i["label"].startswith("label:") and abs(i["y"]-arrow["y"])<3]
-        if "label:拉扯 · 牵引与抵住" in choices:break
+        if 'label:'+take in choices:break
         if arrow["y"]>755:d.scroll(1);continue
         print("双人表演",choices,flush=True)
         click(d.win,round(arrow["x"]),round(arrow["y"]))
         for tick in range(50):
             if all(not d.rows(label) for label in choices):break
             time.sleep(.1)
-    assert d.rows("label:拉扯 · 牵引与抵住"),[(i["label"],round(i["y"])) for i in d.boxes() if 980<i["x"]]
+    assert d.rows('label:'+take),[(i["label"],round(i["y"])) for i in d.boxes() if 980<i["x"]]
     d.select("在当前帧给两人排入表演")
     d.await_doc(lambda p:all(len(a.get("actions",[]))==1 for a in p["actors"]))
-    d.hit("保存");time.sleep(.55);d.capture("双人同期编排")
+    d.hit("保存");time.sleep(.55);d.capture(capture_name)
     return cast
 
 def template(source,destination):
