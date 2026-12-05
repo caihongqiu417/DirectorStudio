@@ -52,18 +52,19 @@ def main():
                 raise RuntimeError("保存后未出现预期记录 " + field)
 
             def pick(index, count):
+                with Image.open(out / "01-空片场.png") as workspace:
+                    fill = workspace.getpixel((1168, 19))
                 click(win, 104, 357)
                 chooser = out / "02-选角.png"
                 for _ in range(60):
                     win.capture(chooser)
                     with Image.open(chooser) as img:
                         # 弹窗和高质量导出按钮使用同一填色。横跨弹窗的整条色带可与摄影棚的浅色天空区分。
-                        fill = img.getpixel((1168, 19))
                         bar = [y for y in range(120, 440) if all(img.getpixel((x, y)) == fill for x in (473, 782))]
                     if len(bar) >= 18:
                         break
                     time.sleep(.25)
-                assert bar, "未打开角色库"
+                assert len(bar) >= 18, "未打开角色库"
                 click(win, 620, max(bar) + 24 + 34*index)
                 saved("actors", count)
 
