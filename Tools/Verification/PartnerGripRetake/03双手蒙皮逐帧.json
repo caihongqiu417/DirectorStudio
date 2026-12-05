@@ -2,6 +2,11 @@
   "revision": "2476126",
   "fps": 24,
   "method": "Private Windows Player, BakeMesh(false) + localToWorldMatrix. CGAL crossing face pairs among skin/glove right-hand triangles with all three vertices at least 0.5 weighted to wrist/fingers. Open surface patches have no signed penetration depth. For separated meshes, directional nearest vertex-to-face distances bound the global surface gap from above, and separation of axis-aligned part boxes bounds it from below. Crossing patches have true minimum distance zero. Joint travel is in mm/frame, turn in degrees/frame and changeInStepMm is the magnitude of the second position difference in mm/frame squared.",
+  "surfaceSourceSha256": {
+    "StagePlayback.Contact.cs": "52ce5da4b321d6882aefb49a6325de955665490637fbb9f1628eed8b149aad81",
+    "ActorHandGrip.Surface.cs": "9078c4de937081e247a59b601cb6373c80fa2701c14c0e4d45c9b23923f7dcc2",
+    "PropMeshSurface.cs": "550f9267d4fa13ba19ede131ce8cfe8de356672afbbd6a33d38eeda104f077aa"
+  },
   "original": {
     "frames": [
       {
@@ -14,6 +19,35 @@
           567.2875,
           567.2875
         ],
+        "directionalNearestRegions": [
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ],
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 747.171,
+          "distanceUpperMm": 748.07,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 768.7918,
+          "bakedPointToManualSkinningMm": [
+            0.0305,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -79,6 +113,35 @@
           533.9423,
           533.9423
         ],
+        "directionalNearestRegions": [
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ],
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 719.842,
+          "distanceUpperMm": 720.714,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 742.3548,
+          "bakedPointToManualSkinningMm": [
+            0.0322,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -152,6 +215,35 @@
           484.6942,
           484.6942
         ],
+        "directionalNearestRegions": [
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ],
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 678.76,
+          "distanceUpperMm": 679.602,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 702.1584,
+          "bakedPointToManualSkinningMm": [
+            0.0447,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -229,6 +321,35 @@
           405.7339,
           405.7339
         ],
+        "directionalNearestRegions": [
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ],
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 615.718,
+          "distanceUpperMm": 616.537,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 640.5409,
+          "bakedPointToManualSkinningMm": [
+            0.0613,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -306,6 +427,35 @@
           312.6876,
           312.6876
         ],
+        "directionalNearestRegions": [
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ],
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 536.727,
+          "distanceUpperMm": 537.546,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 562.8729,
+          "bakedPointToManualSkinningMm": [
+            0.0607,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -383,6 +533,35 @@
           225.8325,
           225.8325
         ],
+        "directionalNearestRegions": [
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ],
+          [
+            "食指",
+            [
+              "食指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 457.229,
+          "distanceUpperMm": 458.146,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 484.4322,
+          "bakedPointToManualSkinningMm": [
+            0.069,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -460,6 +639,35 @@
           135.5486,
           135.5486
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "中指"
+            ]
+          ],
+          [
+            "中指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 363.291,
+          "distanceUpperMm": 364.191,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 392.3926,
+          "bakedPointToManualSkinningMm": [
+            0.0814,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -537,6 +745,35 @@
           89.1856,
           89.1226
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ],
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 285.075,
+          "distanceUpperMm": 285.984,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 314.691,
+          "bakedPointToManualSkinningMm": [
+            0.0934,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -614,6 +851,35 @@
           81.5394,
           81.5366
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 232.194,
+          "distanceUpperMm": 233.114,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 259.7395,
+          "bakedPointToManualSkinningMm": [
+            0.1104,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -691,6 +957,35 @@
           80.6764,
           80.5963
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 206.467,
+          "distanceUpperMm": 207.381,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 231.0167,
+          "bakedPointToManualSkinningMm": [
+            0.1369,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -768,6 +1063,36 @@
           77.8283,
           77.8283
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指",
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 199.009,
+          "distanceUpperMm": 199.972,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 222.2159,
+          "bakedPointToManualSkinningMm": [
+            0.1339,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -845,6 +1170,36 @@
           78.5035,
           78.4225
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "中指",
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 196.828,
+          "distanceUpperMm": 197.818,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 218.1235,
+          "bakedPointToManualSkinningMm": [
+            0.1397,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -922,6 +1277,36 @@
           81.0481,
           81.048
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "小指",
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 194.615,
+          "distanceUpperMm": 195.516,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 213.5957,
+          "bakedPointToManualSkinningMm": [
+            0.1302,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -999,6 +1384,36 @@
           94.4833,
           94.4833
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "小指",
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 205.104,
+          "distanceUpperMm": 205.965,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 223.5116,
+          "bakedPointToManualSkinningMm": [
+            0.1209,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1076,6 +1491,35 @@
           102.741,
           102.741
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 214.699,
+          "distanceUpperMm": 215.548,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 232.6903,
+          "bakedPointToManualSkinningMm": [
+            0.1191,
+            0.0004
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1153,6 +1597,36 @@
           94.2394,
           94.1604
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "小指",
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 206.992,
+          "distanceUpperMm": 207.877,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 225.576,
+          "bakedPointToManualSkinningMm": [
+            0.1211,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1230,6 +1704,35 @@
           102.3099,
           102.2991
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 215.921,
+          "distanceUpperMm": 216.827,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 235.0363,
+          "bakedPointToManualSkinningMm": [
+            0.115,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1307,6 +1810,35 @@
           111.0944,
           111.0047
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 228.178,
+          "distanceUpperMm": 229.116,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 248.4533,
+          "bakedPointToManualSkinningMm": [
+            0.1097,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1384,6 +1916,35 @@
           121.0656,
           121.0656
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 243.279,
+          "distanceUpperMm": 244.247,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 264.7757,
+          "bakedPointToManualSkinningMm": [
+            0.1069,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1461,6 +2022,35 @@
           133.0787,
           133.0787
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 259.51,
+          "distanceUpperMm": 260.506,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 281.9165,
+          "bakedPointToManualSkinningMm": [
+            0.1075,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1538,6 +2128,35 @@
           148.0186,
           148.0186
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 282.407,
+          "distanceUpperMm": 283.397,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 305.7204,
+          "bakedPointToManualSkinningMm": [
+            0.1076,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1615,6 +2234,35 @@
           157.0905,
           157.0971
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 297.847,
+          "distanceUpperMm": 298.835,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 321.9393,
+          "bakedPointToManualSkinningMm": [
+            0.1101,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1692,6 +2340,35 @@
           173.3767,
           173.3767
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 327.105,
+          "distanceUpperMm": 328.104,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 352.5633,
+          "bakedPointToManualSkinningMm": [
+            0.119,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1769,6 +2446,35 @@
           174.1793,
           174.1793
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 334.08,
+          "distanceUpperMm": 335.033,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 360.2956,
+          "bakedPointToManualSkinningMm": [
+            0.1144,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1846,6 +2552,35 @@
           165.1394,
           165.1394
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 334.914,
+          "distanceUpperMm": 335.833,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 362.2671,
+          "bakedPointToManualSkinningMm": [
+            0.1165,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -1923,6 +2658,35 @@
           180.7484,
           180.7426
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 357.493,
+          "distanceUpperMm": 358.359,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 384.7073,
+          "bakedPointToManualSkinningMm": [
+            0.1093,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2000,6 +2764,35 @@
           177.7157,
           177.7157
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "中指"
+            ]
+          ],
+          [
+            "中指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 359.292,
+          "distanceUpperMm": 360.111,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 386.3605,
+          "bakedPointToManualSkinningMm": [
+            0.1098,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2077,6 +2870,35 @@
           170.137,
           170.137
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "中指"
+            ]
+          ],
+          [
+            "中指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 367.653,
+          "distanceUpperMm": 368.456,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 395.5107,
+          "bakedPointToManualSkinningMm": [
+            0.0997,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2154,6 +2976,35 @@
           166.9504,
           166.9504
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "中指"
+            ]
+          ],
+          [
+            "中指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 369.216,
+          "distanceUpperMm": 370.018,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 397.3489,
+          "bakedPointToManualSkinningMm": [
+            0.1042,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2231,6 +3082,35 @@
           167.748,
           167.748
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "中指"
+            ]
+          ],
+          [
+            "中指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 382.203,
+          "distanceUpperMm": 383.017,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 411.0959,
+          "bakedPointToManualSkinningMm": [
+            0.1005,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2308,6 +3188,35 @@
           170.6877,
           170.6877
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "中指"
+            ]
+          ],
+          [
+            "中指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 390.966,
+          "distanceUpperMm": 391.808,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 420.402,
+          "bakedPointToManualSkinningMm": [
+            0.1151,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2385,6 +3294,35 @@
           177.7168,
           177.7168
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 398.862,
+          "distanceUpperMm": 399.764,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 429.1344,
+          "bakedPointToManualSkinningMm": [
+            0.1135,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2462,6 +3400,35 @@
           190.394,
           190.394
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 409.972,
+          "distanceUpperMm": 410.93,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 440.5419,
+          "bakedPointToManualSkinningMm": [
+            0.1185,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2539,6 +3506,35 @@
           198.4238,
           198.4238
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 413.016,
+          "distanceUpperMm": 413.978,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 443.2191,
+          "bakedPointToManualSkinningMm": [
+            0.1218,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2616,6 +3612,35 @@
           205.1493,
           205.1493
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 413.422,
+          "distanceUpperMm": 414.371,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 443.0325,
+          "bakedPointToManualSkinningMm": [
+            0.1112,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2693,6 +3718,35 @@
           204.9735,
           204.9735
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 412.129,
+          "distanceUpperMm": 413.061,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 441.4511,
+          "bakedPointToManualSkinningMm": [
+            0.1158,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2770,6 +3824,35 @@
           215.9346,
           215.9346
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 419.689,
+          "distanceUpperMm": 420.614,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 448.5893,
+          "bakedPointToManualSkinningMm": [
+            0.1224,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2847,6 +3930,35 @@
           212.2774,
           212.2774
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 418.598,
+          "distanceUpperMm": 419.518,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 447.5738,
+          "bakedPointToManualSkinningMm": [
+            0.1213,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -2924,6 +4036,35 @@
           223.0111,
           223.0111
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 428.81,
+          "distanceUpperMm": 429.73,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 457.478,
+          "bakedPointToManualSkinningMm": [
+            0.1284,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3001,6 +4142,35 @@
           223.9773,
           223.9773
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 430.849,
+          "distanceUpperMm": 431.748,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 459.3282,
+          "bakedPointToManualSkinningMm": [
+            0.1319,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3078,6 +4248,35 @@
           218.5173,
           218.5173
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 433.878,
+          "distanceUpperMm": 434.739,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 462.6877,
+          "bakedPointToManualSkinningMm": [
+            0.122,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3155,6 +4354,35 @@
           215.7533,
           215.7533
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 432.476,
+          "distanceUpperMm": 433.345,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 461.4293,
+          "bakedPointToManualSkinningMm": [
+            0.1203,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3232,6 +4460,35 @@
           207.1943,
           207.1943
         ],
+        "directionalNearestRegions": [
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 423.476,
+          "distanceUpperMm": 424.353,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 452.6355,
+          "bakedPointToManualSkinningMm": [
+            0.1218,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3309,6 +4566,35 @@
           205.5524,
           205.5524
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 428.851,
+          "distanceUpperMm": 429.761,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 458.894,
+          "bakedPointToManualSkinningMm": [
+            0.1198,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3386,6 +4672,35 @@
           218.1881,
           218.1881
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 445.456,
+          "distanceUpperMm": 446.403,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 475.8002,
+          "bakedPointToManualSkinningMm": [
+            0.1327,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3463,6 +4778,35 @@
           221.8303,
           221.8296
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 458.173,
+          "distanceUpperMm": 459.156,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 489.1818,
+          "bakedPointToManualSkinningMm": [
+            0.1441,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3540,6 +4884,35 @@
           236.9415,
           236.9415
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 481.915,
+          "distanceUpperMm": 482.898,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 513.5075,
+          "bakedPointToManualSkinningMm": [
+            0.1503,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3617,6 +4990,35 @@
           253.8271,
           253.8271
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 504.387,
+          "distanceUpperMm": 505.329,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 536.5223,
+          "bakedPointToManualSkinningMm": [
+            0.1584,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3694,6 +5096,35 @@
           274.277,
           274.277
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 524.788,
+          "distanceUpperMm": 525.706,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 557.0302,
+          "bakedPointToManualSkinningMm": [
+            0.1614,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3771,6 +5202,35 @@
           285.1245,
           285.1245
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 540.787,
+          "distanceUpperMm": 541.738,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 573.4195,
+          "bakedPointToManualSkinningMm": [
+            0.1518,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3848,6 +5308,35 @@
           291.4637,
           291.4637
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 546.196,
+          "distanceUpperMm": 547.163,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 578.7566,
+          "bakedPointToManualSkinningMm": [
+            0.1449,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -3925,6 +5414,35 @@
           278.8729,
           278.8729
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 531.246,
+          "distanceUpperMm": 532.235,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 563.5289,
+          "bakedPointToManualSkinningMm": [
+            0.1426,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4002,6 +5520,35 @@
           274.6617,
           274.6576
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 529.05,
+          "distanceUpperMm": 530.051,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 561.2905,
+          "bakedPointToManualSkinningMm": [
+            0.1429,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4079,6 +5626,35 @@
           276.9198,
           276.92
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 532.075,
+          "distanceUpperMm": 533.076,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 564.2039,
+          "bakedPointToManualSkinningMm": [
+            0.1427,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4156,6 +5732,35 @@
           286.0576,
           286.0576
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 543.544,
+          "distanceUpperMm": 544.542,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 575.5987,
+          "bakedPointToManualSkinningMm": [
+            0.1383,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4233,6 +5838,35 @@
           293.2489,
           293.2489
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 553.7,
+          "distanceUpperMm": 554.686,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 585.6759,
+          "bakedPointToManualSkinningMm": [
+            0.1396,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4310,6 +5944,35 @@
           301.4904,
           301.4904
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 565.54,
+          "distanceUpperMm": 566.524,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 597.6125,
+          "bakedPointToManualSkinningMm": [
+            0.1434,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4387,6 +6050,35 @@
           313.7651,
           313.7651
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 579.524,
+          "distanceUpperMm": 580.492,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 611.5856,
+          "bakedPointToManualSkinningMm": [
+            0.1452,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4464,6 +6156,35 @@
           310.6332,
           310.6332
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 577.493,
+          "distanceUpperMm": 578.475,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 609.9655,
+          "bakedPointToManualSkinningMm": [
+            0.1478,
+            0.0
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4541,6 +6262,35 @@
           307.8386,
           307.8386
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 574.554,
+          "distanceUpperMm": 575.528,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 607.2223,
+          "bakedPointToManualSkinningMm": [
+            0.1448,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4618,6 +6368,35 @@
           292.5743,
           292.5743
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 560.972,
+          "distanceUpperMm": 561.966,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 594.161,
+          "bakedPointToManualSkinningMm": [
+            0.1425,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4695,6 +6474,35 @@
           293.5357,
           293.5357
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 560.932,
+          "distanceUpperMm": 561.918,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 594.1444,
+          "bakedPointToManualSkinningMm": [
+            0.1494,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4772,6 +6580,35 @@
           308.3411,
           308.3411
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 577.449,
+          "distanceUpperMm": 578.386,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 610.9504,
+          "bakedPointToManualSkinningMm": [
+            0.1664,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4849,6 +6686,35 @@
           308.5086,
           308.5086
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 587.233,
+          "distanceUpperMm": 588.117,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 621.2986,
+          "bakedPointToManualSkinningMm": [
+            0.1782,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -4926,6 +6792,35 @@
           328.8248,
           328.8248
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 607.797,
+          "distanceUpperMm": 608.626,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 641.6647,
+          "bakedPointToManualSkinningMm": [
+            0.1919,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5003,6 +6898,35 @@
           342.8926,
           342.8926
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "小指"
+            ]
+          ],
+          [
+            "小指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 622.349,
+          "distanceUpperMm": 623.151,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 656.0261,
+          "bakedPointToManualSkinningMm": [
+            0.2021,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5080,6 +7004,35 @@
           338.9892,
           338.9892
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 620.13,
+          "distanceUpperMm": 620.953,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 654.0339,
+          "bakedPointToManualSkinningMm": [
+            0.1996,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5157,6 +7110,35 @@
           357.5293,
           357.5293
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 634.005,
+          "distanceUpperMm": 634.869,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 667.6346,
+          "bakedPointToManualSkinningMm": [
+            0.1998,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5234,6 +7216,35 @@
           366.3251,
           366.3251
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 636.549,
+          "distanceUpperMm": 637.458,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 669.7205,
+          "bakedPointToManualSkinningMm": [
+            0.2026,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5311,6 +7322,35 @@
           362.7359,
           362.7359
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 632.356,
+          "distanceUpperMm": 633.299,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 665.4335,
+          "bakedPointToManualSkinningMm": [
+            0.1983,
+            0.0
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5388,6 +7428,35 @@
           351.0841,
           351.0841
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 627.379,
+          "distanceUpperMm": 628.336,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 660.8075,
+          "bakedPointToManualSkinningMm": [
+            0.194,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5465,6 +7534,35 @@
           346.3357,
           346.3357
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 627.883,
+          "distanceUpperMm": 628.859,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 661.5435,
+          "bakedPointToManualSkinningMm": [
+            0.1834,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5542,6 +7640,35 @@
           334.4417,
           334.4417
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 616.737,
+          "distanceUpperMm": 617.714,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 650.3927,
+          "bakedPointToManualSkinningMm": [
+            0.1854,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5619,6 +7746,35 @@
           333.4912,
           333.4912
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 616.04,
+          "distanceUpperMm": 616.999,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 649.7262,
+          "bakedPointToManualSkinningMm": [
+            0.1956,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5696,6 +7852,35 @@
           343.5467,
           343.5467
         ],
+        "directionalNearestRegions": [
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "无名指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 623.236,
+          "distanceUpperMm": 624.191,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 656.6807,
+          "bakedPointToManualSkinningMm": [
+            0.1977,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5773,6 +7958,35 @@
           349.9782,
           349.9782
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 629.998,
+          "distanceUpperMm": 630.922,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 663.6279,
+          "bakedPointToManualSkinningMm": [
+            0.2003,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5850,6 +8064,35 @@
           342.1816,
           342.1816
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 631.58,
+          "distanceUpperMm": 632.44,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 665.9592,
+          "bakedPointToManualSkinningMm": [
+            0.2092,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -5927,6 +8170,35 @@
           311.3501,
           311.3501
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 608.655,
+          "distanceUpperMm": 609.498,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 643.7645,
+          "bakedPointToManualSkinningMm": [
+            0.2066,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6004,6 +8276,35 @@
           337.0135,
           337.0135
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 635.807,
+          "distanceUpperMm": 636.652,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 671.0855,
+          "bakedPointToManualSkinningMm": [
+            0.2168,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6081,6 +8382,35 @@
           364.3122,
           364.3122
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 662.551,
+          "distanceUpperMm": 663.399,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 697.9179,
+          "bakedPointToManualSkinningMm": [
+            0.2197,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6158,6 +8488,35 @@
           394.2501,
           394.2501
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 688.296,
+          "distanceUpperMm": 689.165,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 723.3698,
+          "bakedPointToManualSkinningMm": [
+            0.2221,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6235,6 +8594,35 @@
           414.5987,
           414.5987
         ],
+        "directionalNearestRegions": [
+          [
+            "中指",
+            [
+              "无名指"
+            ]
+          ],
+          [
+            "无名指",
+            [
+              "中指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 701.849,
+          "distanceUpperMm": 702.743,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 736.2324,
+          "bakedPointToManualSkinningMm": [
+            0.2253,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6359,6 +8747,20 @@
         }
       ]
     ],
+    "palmPatches": [
+      {
+        "material": "18 · Einar einar.glove",
+        "triangles": 5,
+        "radiusMm": 12,
+        "seed": "original calibrated bind-pose face and barycentric coordinates"
+      },
+      {
+        "material": "26 · Sintel leatherGloves",
+        "triangles": 30,
+        "radiusMm": 12,
+        "seed": "original calibrated bind-pose face and barycentric coordinates"
+      }
+    ],
     "projectSha256": "3d057b2cb75be42c75cb46fd076c6023ceeb5dc98aac0c2696f1300b98e34698"
   },
   "retake": {
@@ -6373,6 +8775,35 @@
           309.491,
           309.491
         ],
+        "directionalNearestRegions": [
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 506.624,
+          "distanceUpperMm": 507.462,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 534.0022,
+          "bakedPointToManualSkinningMm": [
+            0.0305,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6438,6 +8869,35 @@
           315.2361,
           315.2361
         ],
+        "directionalNearestRegions": [
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 503.474,
+          "distanceUpperMm": 504.336,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 530.3722,
+          "bakedPointToManualSkinningMm": [
+            0.0322,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6511,6 +8971,35 @@
           314.2538,
           314.2538
         ],
+        "directionalNearestRegions": [
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 487.256,
+          "distanceUpperMm": 488.182,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 512.9469,
+          "bakedPointToManualSkinningMm": [
+            0.0447,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6588,6 +9077,35 @@
           335.4493,
           335.4493
         ],
+        "directionalNearestRegions": [
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 475.648,
+          "distanceUpperMm": 476.629,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 498.7308,
+          "bakedPointToManualSkinningMm": [
+            0.0613,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6665,6 +9183,35 @@
           355.7498,
           355.7498
         ],
+        "directionalNearestRegions": [
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 461.574,
+          "distanceUpperMm": 462.498,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 482.2171,
+          "bakedPointToManualSkinningMm": [
+            0.0607,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6742,6 +9289,35 @@
           380.6423,
           380.6423
         ],
+        "directionalNearestRegions": [
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 445.906,
+          "distanceUpperMm": 446.697,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 463.5927,
+          "bakedPointToManualSkinningMm": [
+            0.069,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6819,6 +9395,35 @@
           413.2377,
           413.2377
         ],
+        "directionalNearestRegions": [
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "拇指"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 451.134,
+          "distanceUpperMm": 451.682,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 465.3441,
+          "bakedPointToManualSkinningMm": [
+            0.0814,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6896,6 +9501,35 @@
           438.7541,
           438.7541
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 466.614,
+          "distanceUpperMm": 467.095,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 480.3166,
+          "bakedPointToManualSkinningMm": [
+            0.0934,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -6973,6 +9607,35 @@
           461.8877,
           461.8877
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 484.504,
+          "distanceUpperMm": 484.953,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 500.8955,
+          "bakedPointToManualSkinningMm": [
+            0.1104,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7050,6 +9713,35 @@
           484.9652,
           484.9652
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 505.166,
+          "distanceUpperMm": 505.55,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 524.1706,
+          "bakedPointToManualSkinningMm": [
+            0.1369,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7127,6 +9819,35 @@
           495.2289,
           495.2289
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ],
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 514.625,
+          "distanceUpperMm": 514.98,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 533.1762,
+          "bakedPointToManualSkinningMm": [
+            0.1339,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7204,6 +9925,35 @@
           496.2023,
           496.2023
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ],
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 515.699,
+          "distanceUpperMm": 516.056,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 534.5166,
+          "bakedPointToManualSkinningMm": [
+            0.1397,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7281,6 +10031,35 @@
           500.7884,
           500.7884
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ],
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 520.806,
+          "distanceUpperMm": 521.122,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 538.2772,
+          "bakedPointToManualSkinningMm": [
+            0.1302,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7358,6 +10137,35 @@
           491.9848,
           491.9848
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ],
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 511.594,
+          "distanceUpperMm": 511.917,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 528.0991,
+          "bakedPointToManualSkinningMm": [
+            0.1209,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7435,6 +10243,35 @@
           467.5779,
           467.5779
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ],
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 487.342,
+          "distanceUpperMm": 487.653,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 504.2843,
+          "bakedPointToManualSkinningMm": [
+            0.1191,
+            0.0004
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7512,6 +10349,36 @@
           431.9661,
           431.9661
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "拇指",
+              "掌腕"
+            ]
+          ],
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 450.719,
+          "distanceUpperMm": 451.105,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 469.678,
+          "bakedPointToManualSkinningMm": [
+            0.1211,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7589,6 +10456,36 @@
           353.1229,
           353.1229
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "拇指",
+              "掌腕"
+            ]
+          ],
+          [
+            "掌腕",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 368.977,
+          "distanceUpperMm": 369.47,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 389.1959,
+          "bakedPointToManualSkinningMm": [
+            0.115,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7666,6 +10563,35 @@
           246.024,
           246.024
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 258.855,
+          "distanceUpperMm": 259.47,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 280.6084,
+          "bakedPointToManualSkinningMm": [
+            0.1097,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7743,6 +10669,35 @@
           128.1563,
           128.1743
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 137.209,
+          "distanceUpperMm": 137.949,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 160.1896,
+          "bakedPointToManualSkinningMm": [
+            0.1069,
+            0.0
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7820,6 +10775,35 @@
           18.3848,
           18.4902
         ],
+        "directionalNearestRegions": [
+          [
+            "掌腕",
+            [
+              "拇指"
+            ]
+          ],
+          [
+            "拇指",
+            [
+              "掌腕"
+            ]
+          ]
+        ],
+        "middlePalms": {
+          "distanceLowerMm": 25.495,
+          "distanceUpperMm": 26.188,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 51.344,
+          "bakedPointToManualSkinningMm": [
+            0.1074,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -7944,6 +10928,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 36.958,
+          "distanceUpperMm": 37.902,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 49.5402,
+          "bakedPointToManualSkinningMm": [
+            0.1076,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8090,6 +11090,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 49.087,
+          "distanceUpperMm": 49.952,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 63.1524,
+          "bakedPointToManualSkinningMm": [
+            0.1102,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8218,6 +11234,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 45.518,
+          "distanceUpperMm": 46.275,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 61.5649,
+          "bakedPointToManualSkinningMm": [
+            0.119,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8330,6 +11362,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 38.899,
+          "distanceUpperMm": 39.504,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 56.1714,
+          "bakedPointToManualSkinningMm": [
+            0.1143,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8427,6 +11475,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 34.162,
+          "distanceUpperMm": 34.716,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 52.5305,
+          "bakedPointToManualSkinningMm": [
+            0.1168,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8522,6 +11586,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 30.959,
+          "distanceUpperMm": 31.521,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 50.4488,
+          "bakedPointToManualSkinningMm": [
+            0.1094,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8617,6 +11697,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 31.727,
+          "distanceUpperMm": 32.347,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 51.2144,
+          "bakedPointToManualSkinningMm": [
+            0.1102,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8712,6 +11808,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 29.041,
+          "distanceUpperMm": 29.605,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 49.6089,
+          "bakedPointToManualSkinningMm": [
+            0.0998,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8807,6 +11919,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 27.04,
+          "distanceUpperMm": 27.564,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 47.4895,
+          "bakedPointToManualSkinningMm": [
+            0.1043,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8902,6 +12030,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 24.119,
+          "distanceUpperMm": 24.585,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 45.2639,
+          "bakedPointToManualSkinningMm": [
+            0.1008,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -8996,6 +12140,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 25.381,
+          "distanceUpperMm": 25.879,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 46.9235,
+          "bakedPointToManualSkinningMm": [
+            0.115,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9090,6 +12250,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 26.62,
+          "distanceUpperMm": 27.122,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 48.5162,
+          "bakedPointToManualSkinningMm": [
+            0.1137,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9183,6 +12359,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 29.391,
+          "distanceUpperMm": 29.907,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 51.1674,
+          "bakedPointToManualSkinningMm": [
+            0.1185,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9278,6 +12470,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 32.557,
+          "distanceUpperMm": 33.162,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 53.9714,
+          "bakedPointToManualSkinningMm": [
+            0.1219,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9373,6 +12581,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 32.783,
+          "distanceUpperMm": 33.411,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 54.2548,
+          "bakedPointToManualSkinningMm": [
+            0.111,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9468,6 +12692,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 30.667,
+          "distanceUpperMm": 31.273,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 52.1759,
+          "bakedPointToManualSkinningMm": [
+            0.1159,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9563,6 +12803,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 30.491,
+          "distanceUpperMm": 31.106,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 52.172,
+          "bakedPointToManualSkinningMm": [
+            0.1225,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9656,6 +12912,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 28.549,
+          "distanceUpperMm": 29.149,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 50.8212,
+          "bakedPointToManualSkinningMm": [
+            0.1213,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9749,6 +13021,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 26.063,
+          "distanceUpperMm": 26.6,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 49.2888,
+          "bakedPointToManualSkinningMm": [
+            0.1285,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9842,6 +13130,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 24.226,
+          "distanceUpperMm": 24.735,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 47.7154,
+          "bakedPointToManualSkinningMm": [
+            0.132,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -9935,6 +13239,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 22.519,
+          "distanceUpperMm": 23.03,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 46.1268,
+          "bakedPointToManualSkinningMm": [
+            0.1221,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10031,6 +13351,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 23.147,
+          "distanceUpperMm": 23.651,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 46.7797,
+          "bakedPointToManualSkinningMm": [
+            0.1203,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10124,6 +13460,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 27.077,
+          "distanceUpperMm": 27.656,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 50.2579,
+          "bakedPointToManualSkinningMm": [
+            0.122,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10217,6 +13569,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 30.228,
+          "distanceUpperMm": 30.859,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 53.4405,
+          "bakedPointToManualSkinningMm": [
+            0.1199,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10310,6 +13678,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.042,
+          "distanceUpperMm": 33.701,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 56.4371,
+          "bakedPointToManualSkinningMm": [
+            0.133,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10403,6 +13787,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 34.058,
+          "distanceUpperMm": 34.746,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 58.0549,
+          "bakedPointToManualSkinningMm": [
+            0.1442,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10498,6 +13898,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.005,
+          "distanceUpperMm": 33.679,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 58.0417,
+          "bakedPointToManualSkinningMm": [
+            0.1503,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10591,6 +14007,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 30.508,
+          "distanceUpperMm": 31.107,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 55.5479,
+          "bakedPointToManualSkinningMm": [
+            0.1584,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10685,6 +14117,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 30.976,
+          "distanceUpperMm": 31.568,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 55.0693,
+          "bakedPointToManualSkinningMm": [
+            0.1616,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10779,6 +14227,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 32.171,
+          "distanceUpperMm": 32.767,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 56.3769,
+          "bakedPointToManualSkinningMm": [
+            0.1518,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10872,6 +14336,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 32.844,
+          "distanceUpperMm": 33.441,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 56.99,
+          "bakedPointToManualSkinningMm": [
+            0.1447,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -10965,6 +14445,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 31.99,
+          "distanceUpperMm": 32.581,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 56.4509,
+          "bakedPointToManualSkinningMm": [
+            0.1428,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11058,6 +14554,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 32.034,
+          "distanceUpperMm": 32.644,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 56.7784,
+          "bakedPointToManualSkinningMm": [
+            0.143,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11151,6 +14663,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 32.51,
+          "distanceUpperMm": 33.153,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 57.6705,
+          "bakedPointToManualSkinningMm": [
+            0.1429,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11244,6 +14772,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 32.316,
+          "distanceUpperMm": 32.971,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 57.7705,
+          "bakedPointToManualSkinningMm": [
+            0.1383,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11337,6 +14881,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 31.864,
+          "distanceUpperMm": 32.533,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 57.6025,
+          "bakedPointToManualSkinningMm": [
+            0.1399,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11431,6 +14991,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 29.138,
+          "distanceUpperMm": 29.769,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 54.3515,
+          "bakedPointToManualSkinningMm": [
+            0.1435,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11525,6 +15101,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 29.094,
+          "distanceUpperMm": 29.726,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 54.0118,
+          "bakedPointToManualSkinningMm": [
+            0.1452,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11619,6 +15211,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 28.419,
+          "distanceUpperMm": 29.042,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 51.6903,
+          "bakedPointToManualSkinningMm": [
+            0.148,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11713,6 +15321,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 30.275,
+          "distanceUpperMm": 30.853,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 53.3571,
+          "bakedPointToManualSkinningMm": [
+            0.145,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11807,6 +15431,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 30.125,
+          "distanceUpperMm": 30.681,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 53.2289,
+          "bakedPointToManualSkinningMm": [
+            0.1425,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11900,6 +15540,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.167,
+          "distanceUpperMm": 33.822,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 57.9281,
+          "bakedPointToManualSkinningMm": [
+            0.1494,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -11993,6 +15649,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 35.379,
+          "distanceUpperMm": 36.149,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 60.1107,
+          "bakedPointToManualSkinningMm": [
+            0.1664,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12086,6 +15758,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.38,
+          "distanceUpperMm": 34.238,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 57.7608,
+          "bakedPointToManualSkinningMm": [
+            0.1783,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12179,6 +15867,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.408,
+          "distanceUpperMm": 34.392,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 56.2283,
+          "bakedPointToManualSkinningMm": [
+            0.192,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12273,6 +15977,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.007,
+          "distanceUpperMm": 33.841,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 55.2944,
+          "bakedPointToManualSkinningMm": [
+            0.202,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12366,6 +16086,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.778,
+          "distanceUpperMm": 34.705,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 56.3491,
+          "bakedPointToManualSkinningMm": [
+            0.1996,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12459,6 +16195,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 35.305,
+          "distanceUpperMm": 36.262,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 59.0641,
+          "bakedPointToManualSkinningMm": [
+            0.1998,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12552,6 +16304,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 35.075,
+          "distanceUpperMm": 36.043,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 59.3406,
+          "bakedPointToManualSkinningMm": [
+            0.2027,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12646,6 +16414,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.128,
+          "distanceUpperMm": 33.991,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 55.5134,
+          "bakedPointToManualSkinningMm": [
+            0.1984,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12740,6 +16524,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 31.563,
+          "distanceUpperMm": 32.419,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 51.0803,
+          "bakedPointToManualSkinningMm": [
+            0.1942,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12834,6 +16634,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 29.651,
+          "distanceUpperMm": 30.501,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 49.6293,
+          "bakedPointToManualSkinningMm": [
+            0.1835,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -12928,6 +16744,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 28.339,
+          "distanceUpperMm": 29.156,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 51.438,
+          "bakedPointToManualSkinningMm": [
+            0.1853,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13022,6 +16854,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 29.461,
+          "distanceUpperMm": 30.33,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 53.9081,
+          "bakedPointToManualSkinningMm": [
+            0.1961,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13115,6 +16963,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.649,
+          "distanceUpperMm": 34.643,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 59.4056,
+          "bakedPointToManualSkinningMm": [
+            0.1976,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13208,6 +17072,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 36.373,
+          "distanceUpperMm": 37.26,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 61.8819,
+          "bakedPointToManualSkinningMm": [
+            0.2004,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13301,6 +17181,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 34.815,
+          "distanceUpperMm": 35.673,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 59.2605,
+          "bakedPointToManualSkinningMm": [
+            0.2092,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13394,6 +17290,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.236,
+          "distanceUpperMm": 34.147,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 57.159,
+          "bakedPointToManualSkinningMm": [
+            0.2069,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13487,6 +17399,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 34.448,
+          "distanceUpperMm": 35.284,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 58.2469,
+          "bakedPointToManualSkinningMm": [
+            0.2169,
+            0.0002
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13580,6 +17508,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 33.779,
+          "distanceUpperMm": 34.539,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 57.6605,
+          "bakedPointToManualSkinningMm": [
+            0.2199,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13673,6 +17617,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 34.991,
+          "distanceUpperMm": 35.802,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 59.3058,
+          "bakedPointToManualSkinningMm": [
+            0.2222,
+            0.0001
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13766,6 +17726,22 @@
           0.0,
           0.0
         ],
+        "directionalNearestRegions": [],
+        "middlePalms": {
+          "distanceLowerMm": 35.075,
+          "distanceUpperMm": 35.901,
+          "crosses": false,
+          "areaWithin2mmPercent": [
+            0.0,
+            0.0
+          ],
+          "bakedReferencePointSeparationMm": 59.3961,
+          "bakedPointToManualSkinningMm": [
+            0.2251,
+            0.0003
+          ]
+        },
+        "calibratedPalmAnchorSeparationMm": null,
         "joints": {
           "Einar.wrist": {
             "worldM": [
@@ -13889,6 +17865,20 @@
           ]
         }
       ]
+    ],
+    "palmPatches": [
+      {
+        "material": "18 · Einar einar.glove",
+        "triangles": 5,
+        "radiusMm": 12,
+        "seed": "original calibrated bind-pose face and barycentric coordinates"
+      },
+      {
+        "material": "26 · Sintel leatherGloves",
+        "triangles": 30,
+        "radiusMm": 12,
+        "seed": "original calibrated bind-pose face and barycentric coordinates"
+      }
     ],
     "projectSha256": "329044aeeed73dc854599825ee369e51581a1f083bf88fb5d9ee56fb025dd6f4"
   }
