@@ -49,6 +49,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("project",type=Path);p.add_argument("--frames",nargs="+",type=int)
     p.add_argument("--runtime-overlay",type=Path)
+    p.add_argument("--expect-clear",action="store_true",help="镜头已经定稿时，任意双手三角面相交都让复查返回失败。")
     p.add_argument("--save-arm-study",action="store_true",help="保留网格及左上臂作者坐标系，供筛选局部姿势。")
     p.add_argument("--out",type=Path,required=True)
     a=p.parse_args()
@@ -66,7 +67,10 @@ def main():
         verify.save(a.out/"four-hands.json",result)
         if a.save_arm_study:
             shutil.copyfile(mesh,a.out/"four.bin");shutil.copyfile(basis,a.out/"arm.bin")
-        print([(r["frame"],[(x["hands"],x["pairs"]) for x in r["crossings"]]) for r in result["frames"] if r["crossings"]])
+        crossed=[(r["frame"],[(x["hands"],x["pairs"]) for x in r["crossings"]]) for r in result["frames"] if r["crossings"]]
+        print(crossed)
+        if a.expect_clear and crossed:
+            raise SystemExit(1)
 
 
 if __name__=="__main__":

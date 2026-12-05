@@ -17,3 +17,24 @@
 ```powershell
 python -X utf8 Tools/Verification/PartnerClasp/Authoring/verify.py Evidence/PartnerClasp/工作台握持复验
 ```
+
+## 第 36 帧食指测到哪一层表面
+
+早期验收记录将 Einar 的食指间隙量成约 19.3 毫米。复查时在一次 `Seek(36)` 后同时读取工作台的指尖选区和独立探针的手部网格，两份蒙皮都保留世界坐标。先固定食指末节的顶点，只换对手的三角面。再固定三角面，只换食指顶点。表中每一格都是食指末节顶点到另一人右手三角面的最近距离。
+
+| 食指末节顶点 | 对手的右手表面 | Einar（毫米） | Sintel（毫米） |
+| --- | --- | ---: | ---: |
+| 工作台 | 完整可见手面 | 2.436 | 0.183 |
+| 早期探针 | 完整可见手面 | 2.436 | 0.183 |
+| 工作台 | 仅直接绑定到已登记手骨的区域 | 19.308 | 4.458 |
+| 早期探针 | 仅直接绑定到已登记手骨的区域 | 19.308 | 4.458 |
+
+早期探针遇到未登记的辅助骨便停止匹配，筛掉了受这些骨驱动的部分手面。Einar 的完整右手有 3,947 个可见三角面，旧选区保留 3,712 个。Sintel 的完整右手有 42,325 个可见三角面，旧选区保留 30,054 个。两种选区都包含产生最近距离的食指源顶点。以后做逐帧测量时，沿辅助骨的父链找到所属的手部区域，纳入对手的完整可见表面。四只手之间的穿插检查已经按这个范围取面。
+
+样本来自最终 0° 工程。D3D11 与无图形两次均使用 TwoBones 蒙皮质量，两次独立导出的二进制网格逐字节相同。第 36 帧从工作台连续拖时间线到达时，取整显示的两只食指读数也分别为 2.4 和 0.2 毫米。直接跳到第 36 帧所得的其他手指、腕弯读数与上方交互截图可能略有差别。
+
+从仓库根目录运行以下脚本可用 NumPy 和 libigl 在 CPU 上重算表中四行。[第 36 帧的两份选区](第36帧右手选区.npz)包含双方右手烘焙后的世界坐标（米）、三角形索引和食指末节顶点索引。`visible` 是工作台的可见手面，`direct` 保留早期探针的直接骨骼筛选结果。采样几何取自 Blender Studio 的 Einar 和 Blender Foundation 的 Sintel，动捕取自 CMU 双人同期片段。[Einar 许可](../../../../Assets/StreamingAssets/Licenses/Einar.txt) · [Sintel 许可](../../../../Assets/StreamingAssets/Licenses/Sintel.txt) · [CMU 动捕来源](../../../../Assets/StreamingAssets/Licenses/CMUStagePerformance.txt)
+
+```powershell
+python -X utf8 Tools/Verification/PartnerClasp/Authoring/compare_tip_surfaces.py
+```

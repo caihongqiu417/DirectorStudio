@@ -1608,20 +1608,20 @@
     }
   ],
   "medianHeldWristBendDeg": [
-    31.94,
-    22.5
+    31.41,
+    22.3
   ],
   "maxHeldWristBendDeg": [
-    36.83,
-    42.05
+    37.62,
+    42.27
   ],
   "maxHeldWristTurnDegPerFrame": [
     13.85,
     13.99
   ],
-  "heldFramesWithAllDigitsWithin2mm": 0,
+  "heldFramesWithAllDigitsWithin2mm": 7,
   "minDigitsWithin3mmPerHand": [
-    2,
-    3
+    3,
+    4
   ]
 }

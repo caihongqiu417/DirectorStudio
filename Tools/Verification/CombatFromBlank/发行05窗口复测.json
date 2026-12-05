@@ -1,0 +1,21 @@
+{
+  "actors": [
+    "Einar 1",
+    "Sintel · 旅行装 2"
+  ],
+  "firstFrame": 0,
+  "secondFrame": 62,
+  "thirdFrame": 99,
+  "queuedFromRecovery": true,
+  "reverseAngleSameFrame": true,
+  "swapped": true,
+  "cameraKeys": 2,
+  "launchBefore": 11,
+  "launchAfter": 15,
+  "undoRestored": true,
+  "savedAndReopened": true,
+  "assembly": "140d9c8ec598d2cd0cfe41eafc0c8e395ece4b0203113f68bdddf0c2170a628d",
+  "zipSha256": "e05ee6a0713ef7c58ff6a9a3aa8a2e35fe4809cb560eac541772fdfd762fc697",
+  "gripRoll": 0,
+  "blankProjectVerifiedFromZip": true
+}

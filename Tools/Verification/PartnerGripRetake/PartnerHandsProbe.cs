@@ -45,7 +45,7 @@ public class PartnerHandsProbe : MonoBehaviour
         public Vector3 bary;
     }
 
-    static List<Patch> HandMesh(DirectorApp app, string actor, string side, bool allMaterials)
+    static List<Patch> HandMesh(DirectorApp app, string actor, string side, bool includePalmPatch)
     {
         var parts = new List<Patch>();
         var regions = app.Stage.GripQaRoles(actor, side);
@@ -54,7 +54,6 @@ public class PartnerHandsProbe : MonoBehaviour
             while (bone != null)
             {
                 if (regions.TryGetValue(bone, out int role)) return role;
-                if (!allMaterials) break;
                 bone=bone.parent;
             }
             return -1;
@@ -66,29 +65,17 @@ public class PartnerHandsProbe : MonoBehaviour
             var materials = renderer.sharedMaterials;
             for (int sub = 0; sub < mesh.subMeshCount; ++sub)
             {
-                string name = materials[sub].name.ToLowerInvariant();
-                if (!allMaterials && !name.Contains("skin") && !name.Contains("glove")) continue;
                 var bones = renderer.bones.Select(Region).ToArray();
                 if (!bones.Any(role => role >= 0)) continue;
                 var weights = mesh.boneWeights;
                 int[] roles = new int[weights.Length];
-                float[] scores = new float[16];
                 for (int i = 0; i < weights.Length; ++i)
                 {
-                    Array.Clear(scores, 0, scores.Length);
-                    float handWeight = 0;
-                    void Add(int index, float w)
-                    {
-                        if (w <= 0 || bones[index] < 0) return;
-                        handWeight += w;
-                        scores[bones[index]] += w;
-                    }
                     var w = weights[i];
-                    Add(w.boneIndex0, w.weight0);
-                    Add(w.boneIndex1, w.weight1);
-                    Add(w.boneIndex2, w.weight2);
-                    Add(w.boneIndex3, w.weight3);
-                    roles[i] = handWeight >= .5f ? Array.IndexOf(scores, scores.Max()) : -1;
+                    float handWeight=(bones[w.boneIndex0]>=0?w.weight0:0)+(bones[w.boneIndex1]>=0?w.weight1:0)+
+                        (bones[w.boneIndex2]>=0?w.weight2:0)+(bones[w.boneIndex3]>=0?w.weight3:0);
+                    // 手套、指尖与金属指节的辅助骨也属于腕骨子树。指节归属沿用导演面板的最大权重骨。
+                    roles[i] = handWeight >= .5f ? Math.Max(0,bones[w.boneIndex0]) : -1;
                 }
 
                 var source = mesh.GetTriangles(sub);
@@ -117,7 +104,7 @@ public class PartnerHandsProbe : MonoBehaviour
             }
         }
         if (parts.Count == 0) throw new InvalidDataException("没有找到手部蒙皮：" + actor + " / " + side);
-        if (!allMaterials) parts.Add(PalmPatch(app.Stage.QaPalmPatch(actor)));
+        if (includePalmPatch) parts.Add(PalmPatch(app.Stage.QaPalmPatch(actor)));
         return parts;
     }
 
@@ -253,7 +240,7 @@ public class PartnerHandsProbe : MonoBehaviour
             string otherHands = Environment.GetEnvironmentVariable("PARTNER_OTHER_HANDS");
             if (!String.IsNullOrEmpty(otherHands))
             {
-                var surfaces=actors.SelectMany(actor=>new[]{"Right","Left"}.Select(side=>HandMesh(app,actor.id,side,true))).ToArray();
+                var surfaces=actors.SelectMany(actor=>new[]{"Right","Left"}.Select(side=>HandMesh(app,actor.id,side,false))).ToArray();
                 string basisFile=Environment.GetEnvironmentVariable("PARTNER_LEFT_ARM_BASIS");
                 var leftRig=app.Stage.PoseRigForActor(actors[0].id);
                 using (var basis=String.IsNullOrEmpty(basisFile)?null:new BinaryWriter(File.Create(basisFile)))
@@ -294,7 +281,7 @@ public class PartnerHandsProbe : MonoBehaviour
                 Application.Quit(0);
                 yield break;
             }
-            var hands = actors.Select(a => HandMesh(app, a.id, "Right", false)).ToArray();
+            var hands = actors.Select(a => HandMesh(app, a.id, "Right", true)).ToArray();
             var rigs = actors.Select(a => app.Stage.PoseRigForActor(a.id)).ToArray();
             using (var rotations = fingerJoints == null ? null : new BinaryWriter(File.Create(fingerFile)))
             using (var file = new BinaryWriter(File.Create(Environment.GetEnvironmentVariable("PARTNER_HANDS"))))

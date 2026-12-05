@@ -119,6 +119,13 @@ def inspect_geometry(path, selection=None, detail_frames=(), only_detail=False):
     return rows
 
 
+def hand_regions(path):
+    with path.open("rb") as stream:
+        hands = [skin.read_hand(stream), skin.read_hand(stream)]
+    return [dict(triangles=sum(len(faces) for _,_,faces in hand[:-1]),
+                 materials=[name for name,_,_ in hand[:-1]]) for hand in hands]
+
+
 def capture(args):
     folder = args.out.resolve()
     folder.mkdir(parents=True, exist_ok=True)
@@ -161,6 +168,8 @@ def capture(args):
         crossed = [r["frame"] for r in frames if r["crossingFacePairs"]]
         header = dict(fps=document["fps"], cue=cues[0], actors=[a["name"] for a in document["actors"]],
                       actorOrder="director actors array; digits thumb,index,middle,ring,little",
+                      handRegions=hand_regions(output),
+                      regionRule="All worn materials. At least half the skin weights of each corner belong to wrist or descendants. The dominant rendered bone classifies distal vertices.",
                       probeAssemblySha256=hashlib.sha256((player.parent/"DirectorStudio_Data/Managed/Assembly-CSharp.dll").read_bytes()).hexdigest(),
                       source=sources, gitRevision=args.revision, projectSha256=hashlib.sha256((folder/"project.director").read_bytes()).hexdigest(),
                       maxReverseLocalRotationDeg=round(float(reverse_error.max()),5),
