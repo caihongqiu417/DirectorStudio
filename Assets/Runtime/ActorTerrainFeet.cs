@@ -18,10 +18,20 @@ internal sealed class ActorTerrainFeet
         readonly Matrix4x4[] bind;
         readonly int[] used;
         readonly Vector4[] heights;
+        readonly Matrix4x4[] toWorld;
+        const int PatchSize=64; // 每组最多 64 个蒙皮点，组大小只影响剔除开销。
+        readonly KeyValuePair<int,Bounds>[][] patches;
 
         internal ShoeSurface(Vector3[] vertices,BoneWeight[] source,List<int> indices,Transform[] bones,Matrix4x4[] bind)
         {
             this.bones=bones;this.bind=bind;
+            // UV 缝两侧可能重复同一蒙皮点。权重也相同才能复用它到地表的距离。
+            var shared=new HashSet<(Vector3,BoneWeight)>();
+            indices=indices.FindAll(index=>shared.Add((vertices[index],source[index])));
+            indices.Sort((a,b)=>{
+                int order=source[a].boneIndex0.CompareTo(source[b].boneIndex0);
+                return order!=0?order:vertices[a].y.CompareTo(vertices[b].y);
+            });
             points=new Vector3[indices.Count];weights=new BoneWeight[indices.Count];
             var usedBones=new HashSet<int>();
             for(int i=0;i<indices.Count;i++){
@@ -33,6 +43,24 @@ internal sealed class ActorTerrainFeet
             }
             used=new int[usedBones.Count];usedBones.CopyTo(used);
             heights=new Vector4[bones.Length];
+            toWorld=new Matrix4x4[bones.Length];
+            patches=new KeyValuePair<int,Bounds>[(points.Length+PatchSize-1)/PatchSize][];
+            for(int j=0;j<patches.Length;j++){
+                var boxes=new Dictionary<int,Bounds>();
+                for(int i=j*PatchSize;i<Mathf.Min((j+1)*PatchSize,points.Length);i++){
+                    var p=points[i];var w=weights[i];
+                    void Include(int bone){
+                        if(boxes.TryGetValue(bone,out var box))box.Encapsulate(p);
+                        else box=new Bounds(p,Vector3.zero);
+                        boxes[bone]=box;
+                    }
+                    Include(w.boneIndex0);
+                    if(w.weight1>0)Include(w.boneIndex1);
+                    if(w.weight2>0)Include(w.boneIndex2);
+                    if(w.weight3>0)Include(w.boneIndex3);
+                }
+                patches[j]=new List<KeyValuePair<int,Bounds>>(boxes).ToArray();
+            }
         }
 
         internal float Clearance(Vector3 surface,Vector3 normal,float limit)
@@ -43,12 +71,51 @@ internal sealed class ActorTerrainFeet
             float lowest=float.PositiveInfinity;
             for(int i=0;i<points.Length;i++){
                 var v=points[i];var p=new Vector4(v.x,v.y,v.z,1);var w=weights[i];
-                var h=heights[w.boneIndex0]*w.weight0+heights[w.boneIndex1]*w.weight1
-                    +heights[w.boneIndex2]*w.weight2+heights[w.boneIndex3]*w.weight3;
-                lowest=Mathf.Min(lowest,Vector4.Dot(p,h));
+                float y=Vector4.Dot(p,heights[w.boneIndex0])*w.weight0;
+                if(w.weight1>0)y+=Vector4.Dot(p,heights[w.boneIndex1])*w.weight1;
+                if(w.weight2>0)y+=Vector4.Dot(p,heights[w.boneIndex2])*w.weight2;
+                if(w.weight3>0)y+=Vector4.Dot(p,heights[w.boneIndex3])*w.weight3;
+                lowest=Mathf.Min(lowest,y);
                 if(lowest<=limit)break;
             }
             return lowest;
+        }
+
+        bool CouldLower(int patch,StageTerrainGrid terrain,float gap)
+        {
+            float lowY=float.PositiveInfinity,x0=lowY,z0=lowY,x1=-lowY,z1=-lowY;
+            // 蒙皮点是各骨骼所变换位置的加权平均。只会排除整体高于当前最低点的分块。
+            foreach(var part in patches[patch]){
+                var m=toWorld[part.Key];var e=part.Value.extents;
+                var c=m.MultiplyPoint3x4(part.Value.center);
+                lowY=Mathf.Min(lowY,c.y-Mathf.Abs(m.m10)*e.x-Mathf.Abs(m.m11)*e.y-Mathf.Abs(m.m12)*e.z);
+                if(terrain==null)continue;
+                float dx=Mathf.Abs(m.m00)*e.x+Mathf.Abs(m.m01)*e.y+Mathf.Abs(m.m02)*e.z;
+                float dz=Mathf.Abs(m.m20)*e.x+Mathf.Abs(m.m21)*e.y+Mathf.Abs(m.m22)*e.z;
+                x0=Mathf.Min(x0,c.x-dx);x1=Mathf.Max(x1,c.x+dx);
+                z0=Mathf.Min(z0,c.z-dz);z1=Mathf.Max(z1,c.z+dz);
+            }
+            float high=terrain!=null?terrain.HighestVertex(x0,z0,x1,z1):0;
+            return lowY-high<=gap+.00001f;
+        }
+
+        internal float GroundClearance(StageTerrainGrid terrain,float gap)
+        {
+            foreach(int i in used)toWorld[i]=bones[i].localToWorldMatrix*bind[i];
+            for(int j=0;j<patches.Length;j++){
+                if(!CouldLower(j,terrain,gap))continue;
+                int end=Mathf.Min((j+1)*PatchSize,points.Length);
+                for(int i=j*PatchSize;i<end;i++){
+                    var p=points[i];var w=weights[i];
+                    Vector3 v=toWorld[w.boneIndex0].MultiplyPoint3x4(p)*w.weight0;
+                    if(w.weight1>0)v+=toWorld[w.boneIndex1].MultiplyPoint3x4(p)*w.weight1;
+                    if(w.weight2>0)v+=toWorld[w.boneIndex2].MultiplyPoint3x4(p)*w.weight2;
+                    if(w.weight3>0)v+=toWorld[w.boneIndex3].MultiplyPoint3x4(p)*w.weight3;
+                    float y=0;
+                    if(terrain==null || terrain.Sample(v.x,v.z,out y))gap=Mathf.Min(gap,v.y-y);
+                }
+            }
+            return gap;
         }
     }
 
@@ -60,6 +127,7 @@ internal sealed class ActorTerrainFeet
         readonly List<ShoeSurface> surfaces=new List<ShoeSurface>();
         Vector3 surfacePoint,surfaceNormal;
         internal readonly float length;
+        internal float shoeRadius;
         internal Vector3 goal,pole;
         internal Quaternion rotation;
         internal bool changed,sampled;
@@ -101,6 +169,7 @@ internal sealed class ActorTerrainFeet
                 if(indices.Count>0)surfaces.Add(new ShoeSurface(points,weights,indices,bones,bind));
             }
             for(int k=0;k<9;k++)if(!float.IsInfinity(nearest[k]) && !shoeSole.Contains(local[k]))shoeSole.Add(local[k]);
+            foreach(var p in shoeSole)shoeRadius=Mathf.Max(shoeRadius,ankle.TransformVector(p).magnitude);
         }
         internal float FitShoe(float weight,float clearance)
         {
@@ -122,6 +191,23 @@ internal sealed class ActorTerrainFeet
                 if(gap<=target)return 0;
             }
             return gap-target;
+        }
+
+        internal void LiftShoe(StageTerrainGrid terrain,float floor,float weight,float swing,Transform actor)
+        {
+            if(!sampled || surfaces.Count==0)return;
+            // 摆动靴在离目标净距 8% 腿长时开始过渡。恰到目标时最多多抬 2% 腿长，支撑脚归零。
+            float margin=length*.08f*swing;
+            float gap=floor+margin;
+            foreach(var surface in surfaces)gap=surface.GroundClearance(terrain,gap);
+            if(gap>=floor+margin)return;
+            float lift=floor-gap;
+            if(lift<margin)lift=(lift+margin)*(lift+margin)/(4*margin);
+
+            // 摆动脚也可能在重定向后穿入踏面。只屈这一条腿，保留骨盆、支撑脚和脚掌的滚动。
+            Capture(actor);
+            goal.y+=lift*weight;
+            Solve(actor.forward);
         }
 
         internal void Capture(Transform actor){
@@ -313,6 +399,15 @@ internal sealed class ActorTerrainFeet
             float extra=legs[0].AvailableDrop(target);
             if(extra>0)extra=Mathf.Min(extra,legs[1].AvailableDrop(target));
             if(extra>0)MovePelvis(Vector3.down*(Mathf.Min(extra,.25f*Mathf.Min(legs[0].length,legs[1].length))*supplement));
+        }
+        if(captureWeight<=0)return;
+        float continuous=grid.ContinuousWeight(legs[0].ankle.position,legs[1].ankle.position,stride,
+            Mathf.Max(legs[0].shoeRadius,legs[1].shoeRadius),Mathf.Min(legs[0].length,legs[1].length));
+        if(continuous<=0)return;
+        for(int i=0;i<legs.Length;i++){
+            // 原片有脚承重时，以卸重脚的录制净距保留摆腿弧。双脚离地时只修鞋穿面。
+            float swing=footWeight.sqrMagnitude>0?1-footWeight[i]:0;
+            legs[i].LiftShoe(grid.HeightField,authorY+clearance[i]*swing/captureWeight,captureWeight*continuous,swing,actor);
         }
     }
 }

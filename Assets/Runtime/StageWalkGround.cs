@@ -14,6 +14,16 @@ internal readonly struct StageWalkGround
     }
     internal bool HasModules=>scenery!=null && scenery.HasWalkSurfaces;
     internal bool Active=>terrain!=null || HasModules;
+    internal StageTerrainGrid HeightField=>terrain;
+    internal float ContinuousWeight(Vector3 left,Vector3 right,Vector3 stride,float shoeRadius,float legLength)
+    {
+        if(!HasModules)return 1;
+        // 双踝间的走廊沿实际走位向前后延伸；再给鞋尖和鞋跟留出模型量得的半径。
+        var sweep=new Bounds(left,Vector3.zero);sweep.Encapsulate(right);
+        sweep.Expand(new Vector3(2*(shoeRadius+Mathf.Abs(stride.x)),0,2*(shoeRadius+Mathf.Abs(stride.z))));
+        float distance=scenery.WalkSurfaceDistance(stage,frame,sweep);
+        return Mathf.SmoothStep(0,1,Mathf.Clamp01(distance/legLength));
+    }
     internal bool TerrainSample(float x,float z,out float y)
     {
         y=0;return terrain!=null && terrain.Sample(x,z,out y);
@@ -142,6 +152,18 @@ public sealed partial class SetDesigner
                 if(t<=1)distance*=t;
             }
         }
+        internal void DistanceXZ(StageProp prop,StageSettings stage,int frame,Bounds sweep,ref float squared)
+        {
+            UpdatePose(prop,stage,frame);
+            var low=sweep.min;var high=sweep.max;
+            foreach(var part in parts){
+                var a=part.bounds.min;var b=part.bounds.max;
+                float x=Mathf.Max(0,Mathf.Max(a.x-high.x,low.x-b.x));
+                float z=Mathf.Max(0,Mathf.Max(a.z-high.z,low.z-b.z));
+                squared=Mathf.Min(squared,x*x+z*z);
+                if(squared<=0)return;
+            }
+        }
         internal void Sample(StageProp prop,StageSettings stage,int frame,float x,float z,ref float top,ref Vector3 normal)
         {
             UpdatePose(prop,stage,frame);
@@ -171,5 +193,14 @@ public sealed partial class SetDesigner
         height=float.NegativeInfinity;normal=Vector3.zero;
         foreach(var item in walkingProps)item.walk.Sample(item.descriptor,stage,frame,x,z,ref height,ref normal);
         return !float.IsNegativeInfinity(height);
+    }
+    internal float WalkSurfaceDistance(StageSettings stage,int frame,Bounds sweep)
+    {
+        float squared=float.PositiveInfinity;
+        foreach(var item in walkingProps){
+            item.walk.DistanceXZ(item.descriptor,stage,frame,sweep,ref squared);
+            if(squared<=0)break;
+        }
+        return Mathf.Sqrt(squared);
     }
 }

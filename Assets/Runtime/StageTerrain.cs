@@ -96,4 +96,16 @@ public sealed class StageTerrainGrid
     {
         if(follow&&Read(stage) is StageTerrainGrid grid&&grid.Sample(point.x,point.z,out float y))point.y+=y;
     }
+    internal float HighestVertex(float x0,float z0,float x1,float z1)
+    {
+        if(x1<minX || z1<minZ || x0>minX+width || z0>minZ+depth)return float.NegativeInfinity;
+        int a=Mathf.Clamp(Mathf.FloorToInt((x0-minX)*Cells/width),0,Cells);
+        int b=Mathf.Clamp(Mathf.CeilToInt((x1-minX)*Cells/width),0,Cells);
+        int c=Mathf.Clamp(Mathf.FloorToInt((z0-minZ)*Cells/depth),0,Cells);
+        int d=Mathf.Clamp(Mathf.CeilToInt((z1-minZ)*Cells/depth),0,Cells);
+        float highest=float.NegativeInfinity;
+        // 每个渲染三角形内线性插值的高度不超过它的三个顶点。
+        for(int j=c;j<=d;j++)for(int i=a;i<=b;i++)highest=Mathf.Max(highest,vertices[j*Side+i].y);
+        return highest;
+    }
 }
