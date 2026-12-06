@@ -1,0 +1,85 @@
+"""在独立 Player 中逐帧测量可见鞋面到地面的有符号垂直距离。"""
+import argparse
+import copy
+import json
+import os
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+
+
+def load(path):
+    return json.loads(path.read_text("utf-8-sig"))
+
+
+def fixtures(inputs, folder):
+    folder.mkdir(parents=True, exist_ok=True)
+    walk = inputs / "MotionTravel"
+    jump = inputs / "GuardTakeFinal/Candidate"
+    terrain = load(inputs / "TerrainFeet/横坡.director")["stage"]["terrain"]
+    for actor in ("Einar", "Sintel"):
+        take = load(walk / (actor+"-travel.director"))
+        for kind in ("studio", "slope"):
+            stage = take["stage"]
+            if kind == "slope":
+                stage["set"] = "Terrain"
+                stage["terrain"] = copy.deepcopy(terrain)
+            (folder/(actor+"-"+kind+".director")).write_text(json.dumps(take, ensure_ascii=False), "utf8")
+            if kind=="studio":
+                native=copy.deepcopy(take);native["actors"][0]["keepSourceFeet"]=True
+                (folder/(actor+"-source.director")).write_text(json.dumps(native,ensure_ascii=False),"utf8")
+                if actor=="Sintel":
+                    deck=copy.deepcopy(take)
+                    deck["props"]=[dict(id="deck",name="木阶",asset="FloorTile",position=dict(x=0,y=.24,z=0),
+                        scale=dict(x=.65,y=1,z=1),walkSurface=True)]
+                    (folder/"Sintel-module.director").write_text(json.dumps(deck,ensure_ascii=False),"utf8")
+        if actor=="Sintel":
+            loft=take["actors"][0]
+            loft["position"]["y"]+=.42
+            for key in loft["path"]: key["position"]["y"]+=.42
+            (folder/"Sintel-slope-raised.director").write_text(json.dumps(take,ensure_ascii=False),"utf8")
+    shutil.copyfile(jump / "真实跳跃.director", folder / "Sintel-jump.director")
+    for scope in ("Models","Motions"):
+        dest = folder / scope
+        dest.mkdir(exist_ok=True)
+        required=set()
+        for p in folder.glob("*.director"):
+            take=load(p)
+            group="importedCast" if scope=="Models" else "importedMotions"
+            for item in take[group]:
+                required.add(item["asset"].split(":",1)[-1]+(".glb" if scope=="Models" else ".bvh"))
+        for name in required:
+            src=next((d/scope/name for d in (walk,jump) if (d/scope/name).exists()),None)
+            if src and not (dest/name).is_file(): shutil.copyfile(src,dest/name)
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser()
+    ap.add_argument("output",type=Path)
+    ap.add_argument("--inputs",type=Path,required=True)
+    ap.add_argument("--player",type=Path,required=True)
+    ap.add_argument("--revision")
+    ap.add_argument("--film",action="store_true")
+    ap.add_argument("--timing",action="store_true")
+    ap.add_argument("--contact-packs",type=Path)
+    ap.add_argument("--pattern",default="*.director")
+    ap.add_argument("--unity",type=Path,default=Path("D:/ProgramFiles/Unity6.2/Editor/Data"))
+    opt=ap.parse_args()
+    out=opt.output.resolve()
+    out.mkdir(exist_ok=True,parents=True)
+    fixtures(opt.inputs.resolve(),out/"projects")
+    tools=runpy.run_path(str(ROOT/"Tools/Verification/PoseTiming/verify.py"))
+    with tempfile.TemporaryDirectory(prefix="boot-surface-") as work:
+        exe=tools["private_player"](opt.player.resolve(),Path(work),opt.unity,HERE/"BootClearanceProbe.cs",revision=opt.revision)
+        env=dict(os.environ,BOOT_QA_FOLDER=str(out/"projects"),BOOT_QA_CSV=str(out/"boots.csv"),BOOT_QA_PATTERN=opt.pattern)
+        if opt.film: env["BOOT_QA_FILM"]=str(out/"film")
+        if opt.timing: env["BOOT_QA_TIME"]=str(out/"timing.csv")
+        if opt.contact_packs:
+            env["BOOT_QA_CONTACT"]=str(opt.contact_packs.resolve())
+            env["BOOT_QA_GUARD_CSV"]=str(out/"guard.csv")
+        subprocess.run([str(exe),"-batchmode","-force-d3d11","-screen-width","400","-screen-height","300","-logFile",str(out/"player.log")],cwd=exe.parent,env=env,timeout=900,check=True)
