@@ -2,6 +2,8 @@
 
 导演片场是一个独立 Windows x64 剧情编辑器。玩家在同一个客户端摆演员和道具、排时间线、录入表情和对白、试机位与画风，输出视频、静帧或能继续修改的作品包。
 
+09 版改善了走步时靴子陷进地面的问题。编辑器按靴面的实际位置给摆动脚留出净空，保留实录跳跃时的双脚腾空。选中演员的「走位」，打开「跟随地表高度」和「双脚贴合地面」，可在自己的动捕和地形上重拍。连续横坡和窄木阶已分别复查，木阶边缘仍有穿入。[09 Windows 发行与可编辑练习](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-performance-preview-09) · [十段完整原速对照](Tools/Verification/BootClearance/Continuous08/连续地形与木阶.md)
+
 08 版可以给已经排好的双人戏加交锋。打开同页的 **Paired-Contact.directorpack**，或从自己的两条同期动捕开始。在「双人战斗」点「沿用演员表演 · 加交锋」，身体动作、面向和走位由原有时间线控制。把一人的整条走位移远，重新播放，观察接触与粒子怎样变化。片中靠近的一版会在第 14 帧触到，之后仍有袖口与头部交叉。另一段完整原速对照演示怎样把出手动捕的髋部移动补进可拖动的走位键。[08 Windows 客户端、可编辑作品与原速影片](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-performance-preview-08) · [三个站位的实测](Tools/Verification/PairedBoxing/已有双人表演加交锋.md)
 
 07 版可以分别导演两个人怎样接戏、怎样收势。打开 **Recovery-Rehearsal.directorpack**，选中时间线的交锋，在「表演打点 · 动捕与收势」给出手者或接招者留半秒原动捕。点「动态审片」，从起势看到两人站稳。想保留自己排的走位，选中角色的 BVH 动作，点「按演员朝向对齐动作」。受方已有准备动作时，可另选碰到以后才播放的反应，移动对手再看同一段会怎样落空。[07 Windows 发行与两机位原速对照](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-performance-preview-07) · [收势的逐帧测量](Tools/Verification/CombatStage/收势续演.md)

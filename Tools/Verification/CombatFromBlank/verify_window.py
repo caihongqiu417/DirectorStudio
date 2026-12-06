@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from pathlib import Path
 from PIL import Image
 
@@ -24,7 +25,7 @@ def main():
         exe = player / original.name
         data = player / "DirectorStudio_Data"
         config = data / "globalgamemanagers"
-        company, private = b"Director Studio", b"Director QA1205"
+        company, private = b"Director Studio", ("Test" + uuid.uuid4().hex[:11]).encode()
         raw = config.read_bytes()
         assert raw.count(company) == 1 and len(company) == len(private)
         config.write_bytes(raw.replace(company, private))
@@ -48,7 +49,7 @@ def main():
                             if len(rows) == count and matches(rows):
                                 return doc
                             break
-                        except (PermissionError, json.JSONDecodeError):
+                        except (FileNotFoundError, PermissionError, json.JSONDecodeError):
                             continue
                 win.capture(out / ("未保存-" + field + ".png"))
                 shutil.copy2(source, out / "未通过的工作台保存.director")
