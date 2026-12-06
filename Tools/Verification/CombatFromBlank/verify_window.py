@@ -99,9 +99,9 @@ def main():
             assert shifted["start"] > first["recover"] and all(shifted[k] - first[k] == shift for k in ("launch","impact","recover"))
             click(win, 661, 29)
             assert saved("combatCues", 1)["combatCues"][0] == first
-            click(win, 1192, 527)
+            click(win, 1192, 560)  # 看接触帧
             win.capture(out / "05-第一段接触.png")
-            click(win, 1135, 566)
+            click(win, 1135, 632)  # 将横移镜头写入时间线
             shot = saved("shots", 1)["shots"][0]
             assert len(shot["keys"]) == 2 and shot["keys"][0]["position"] != shot["keys"][1]["position"]
             click(win, 94, 289)
@@ -113,7 +113,7 @@ def main():
             assert second["start"] > first["recover"]
             assert first["attacker"] == second["defender"] and first["defender"] == second["attacker"]
             win.capture(out / "06-交换攻守.png")
-            click(win, 1188, 402)
+            click(win, 1188, 435)  # 攻守连排
             win.capture(out / "07-攻守连排.png")
             click(win, 1190, 364)  # 从收势接，对手接演
             click(win, 1128, 491)
@@ -121,7 +121,7 @@ def main():
             third = doc["combatCues"][2]
             assert third["start"] == second["recover"] and third["attacker"] == second["defender"]
             assert third["sourceClip"] != second["sourceClip"]
-            click(win, 1190, 591)
+            click(win, 1190, 591)  # 攻守连排里的整段全身素排
             for _ in range(48):
                 win.capture(out / "08-连排素排.png")
                 with Image.open(out / "08-连排素排.png") as screen:
