@@ -1,0 +1,67 @@
+{
+  "Sintel-module": {
+    "before": {
+      "worstMm": -139.39,
+      "frame": 88,
+      "side": 1,
+      "below5mm": 35,
+      "kneeAbsDegPerFrame": [
+        0.0,
+        2.84,
+        47.62
+      ],
+      "kneeAbsDegPerFrameSquared": [
+        0.0,
+        2.46,
+        57.65
+      ]
+    },
+    "after": {
+      "worstMm": -0.0,
+      "frame": 8,
+      "side": 1,
+      "below5mm": 0,
+      "kneeAbsDegPerFrame": [
+        0.0,
+        2.66,
+        41.93
+      ],
+      "kneeAbsDegPerFrameSquared": [
+        0.0,
+        2.12,
+        38.94
+      ]
+    },
+    "maxAddedKneeSpeedDeg": 28.77,
+    "maxKneeSpeedChangeDeg": 28.77,
+    "oppositePlantedMarkerXZmm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "oppositePlantedSamples": 29,
+    "originalAirborneAnkleShiftMm": [],
+    "airborneFrames": 0,
+    "airborneGapsMm": [],
+    "reverseAnkleErrorMm": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "raisedResidualMm": [],
+    "sourceSwingErrorMmBeforeAfter": [
+      [
+        -202.85,
+        -88.59,
+        -18.64
+      ],
+      [
+        -1.8,
+        6.39,
+        8.24
+      ]
+    ],
+    "pelvisChangeMm": 0.0,
+    "renderColliderDiffMm": 0.0003
+  }
+}

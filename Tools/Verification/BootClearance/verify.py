@@ -1,6 +1,7 @@
 """在独立 Player 中逐帧测量可见鞋面到地面的有符号垂直距离。"""
 import argparse
 import copy
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -8,6 +9,8 @@ import runpy
 import shutil
 import subprocess
 import tempfile
+import zipfile
+from urllib.request import urlopen
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
@@ -22,6 +25,10 @@ def fixtures(inputs, folder):
     walk = inputs / "MotionTravel"
     jump = inputs / "GuardTakeFinal/Candidate"
     terrain = load(inputs / "TerrainFeet/横坡.director")["stage"]["terrain"]
+    cast=ROOT/"Assets/StreamingAssets/Casting"
+    bank=ROOT/"Assets/StreamingAssets/Locomotion"
+    shipped={load(cast/actor/(actor+".json"))["asset"][8:]+".glb":cast/actor/(actor+".glb") for actor in ("Einar","Sintel")}
+    shipped.update({m["asset"][4:]+".bvh":bank/m["file"] for m in load(bank/"catalog.json")["motions"]})
     for actor in ("Einar", "Sintel"):
         take = load(walk / (actor+"-travel.director"))
         for kind in ("studio", "slope"):
@@ -55,13 +62,22 @@ def fixtures(inputs, folder):
                 required.add(item["asset"].split(":",1)[-1]+(".glb" if scope=="Models" else ".bvh"))
         for name in required:
             src=next((d/scope/name for d in (walk,jump) if (d/scope/name).exists()),None)
-            if src and not (dest/name).is_file(): shutil.copyfile(src,dest/name)
+            target=dest/name
+            if target.is_file(): continue
+            src=src or shipped.get(name)
+            if src:shutil.copyfile(src,target)
+            elif name=="52ce2d122aab299d0abed89dcb202be6cc431cb42fc038b3efd3169ce52a0f79.bvh":
+                url="https://raw.githubusercontent.com/una-dinosauria/cmu-mocap/09a07f54f3bbb58797325f009282d0b2048a2871/data/013/13_11.bvh"
+                with urlopen(url,timeout=30) as response:body=response.read()
+                if hashlib.sha256(body).hexdigest()!=target.stem:raise ValueError("CMU 13_11 SHA256 不同")
+                target.write_bytes(body)
+            else:raise FileNotFoundError(name)
 
 
 if __name__=="__main__":
     ap=argparse.ArgumentParser()
     ap.add_argument("output",type=Path)
-    ap.add_argument("--inputs",type=Path,required=True)
+    ap.add_argument("--inputs",type=Path,help="已有 MotionTravel 和 GuardTakeFinal 原始工程所在的 Evidence 根目录")
     ap.add_argument("--player",type=Path,required=True)
     ap.add_argument("--revision")
     ap.add_argument("--film",action="store_true")
@@ -72,7 +88,11 @@ if __name__=="__main__":
     opt=ap.parse_args()
     out=opt.output.resolve()
     out.mkdir(exist_ok=True,parents=True)
-    fixtures(opt.inputs.resolve(),out/"projects")
+    if opt.inputs:inputs=opt.inputs.resolve()
+    else:
+        inputs=out/"input-scenes"
+        with zipfile.ZipFile(HERE/"fixtures.zip") as archive:archive.extractall(inputs)
+    fixtures(inputs,out/"projects")
     tools=runpy.run_path(str(ROOT/"Tools/Verification/PoseTiming/verify.py"))
     with tempfile.TemporaryDirectory(prefix="boot-surface-") as work:
         exe=tools["private_player"](opt.player.resolve(),Path(work),opt.unity,HERE/"BootClearanceProbe.cs",revision=opt.revision)
