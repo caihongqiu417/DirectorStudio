@@ -1,0 +1,26 @@
+{
+    "status": "已补 9 个走位点，至第 34 帧，参照第 9 帧实触站位",
+    "authored": [
+        4,
+        20,
+        47
+    ],
+    "filled": [
+        6,
+        9,
+        11,
+        15,
+        19,
+        24,
+        28,
+        32,
+        34
+    ],
+    "outsideMM": 0.000021073423340567388,
+    "heightMM": 0.000014901161193847656,
+    "yawDegrees": 0.00000762939453125,
+    "originalKeys": true,
+    "manualEdit": true,
+    "undo": true,
+    "redo": true
+}

@@ -1,0 +1,216 @@
+{
+  "keyFrames": [
+    4,
+    6,
+    9,
+    11,
+    15,
+    19,
+    24,
+    28,
+    32,
+    34
+  ],
+  "newKeys": 9,
+  "swapHipCM": 19.14096609956164,
+  "edit": {
+    "undo": true,
+    "manualKeys": true,
+    "reapply": true,
+    "redo": true,
+    "reopen": true,
+    "upper": true,
+    "externalMM": 0.0,
+    "liftMM": 0.0,
+    "turnDeg": 0.0,
+    "normalStatus": "已补 9 个走位点，至第 34 帧，参照第 9 帧实触站位",
+    "manualStatus": "这段已有导演路点和缓入转身或高度曲线。",
+    "missStatus": "已补 8 个走位点，至第 34 帧"
+  },
+  "rawCM": 25.43258110765224,
+  "beforePelvisCM": 0.0,
+  "afterPelvisCM": 18.784354948013142,
+  "betweenAnchors": {
+    "sourceNetCM": 10.422130377920034,
+    "sourcePathCM": 10.682374435539636,
+    "fixedPathCM": 0,
+    "residualMaximumCM": 1.2232222509850388,
+    "newPathCM": 2.4464441235082095,
+    "maxErrorFromOffChordCM": 0.6077320382772737
+  },
+  "afterLastAnchor": {
+    "sourceCM": 18.784356482194813,
+    "stageCM": 18.784354948013142,
+    "maxDifferenceCM": 0.8589875564122508
+  },
+  "preStartMaxMM": 0.0,
+  "officialTouchChangeMM": 0.11488816564358702,
+  "windows": [
+    {
+      "start": 10,
+      "stop": 11,
+      "foot": "L",
+      "sourceCM": 0.8657864632970459,
+      "beforeCM": 0.6113175476145448,
+      "filledCM": 1.1218064677693782,
+      "beforeSoleCM": 0.9558294934376991,
+      "filledSoleCM": 0.726545903532562
+    },
+    {
+      "start": 13,
+      "stop": 15,
+      "foot": "L",
+      "sourceCM": 0.9392629496957329,
+      "beforeCM": 2.038702310023088,
+      "filledCM": 0.4841204063751555,
+      "beforeSoleCM": 3.2034350561635803,
+      "filledSoleCM": 1.6588747047780479
+    },
+    {
+      "start": 24,
+      "stop": 26,
+      "foot": "R",
+      "sourceCM": 2.1539121115923985,
+      "beforeCM": 2.3865768660233098,
+      "filledCM": 1.7829102072390624,
+      "beforeSoleCM": 5.420121832328287,
+      "filledSoleCM": 1.3868266268207206
+    },
+    {
+      "start": 31,
+      "stop": 32,
+      "foot": "R",
+      "sourceCM": 1.6149778506679,
+      "beforeCM": 2.706169126465965,
+      "filledCM": 0.9349457280354089,
+      "beforeSoleCM": 3.847841288429996,
+      "filledSoleCM": 1.8219241492943294
+    },
+    {
+      "start": 38,
+      "stop": 44,
+      "foot": "L",
+      "sourceCM": 3.1329279440548046,
+      "beforeCM": 22.629013746662224,
+      "filledCM": 22.629019576431624,
+      "beforeSoleCM": 20.755344015869508,
+      "filledSoleCM": 20.755344686030693
+    }
+  ],
+  "triangles": {
+    "fixed": [
+      {
+        "frame": 7,
+        "leftTriangle": 32314,
+        "rightTriangle": 10658,
+        "distanceCM": 54.0292
+      },
+      {
+        "frame": 8,
+        "leftTriangle": 32174,
+        "rightTriangle": 70175,
+        "distanceCM": 25.8332
+      },
+      {
+        "frame": 9,
+        "leftTriangle": 12903,
+        "rightTriangle": 76254,
+        "pointM": [
+          0.20939885079860687,
+          1.2151539325714111,
+          0.10961847007274628
+        ],
+        "distanceCM": 0
+      },
+      {
+        "frame": 10,
+        "leftTriangle": 35948,
+        "rightTriangle": 93264,
+        "distanceCM": 3.5915
+      }
+    ],
+    "filled": [
+      {
+        "frame": 7,
+        "leftTriangle": 32312,
+        "rightTriangle": 10658,
+        "distanceCM": 54.4066
+      },
+      {
+        "frame": 8,
+        "leftTriangle": 32174,
+        "rightTriangle": 70175,
+        "distanceCM": 26.0694
+      },
+      {
+        "frame": 9,
+        "leftTriangle": 12902,
+        "rightTriangle": 76254,
+        "pointM": [
+          0.2109811156988144,
+          1.214293360710144,
+          0.11014650762081146
+        ],
+        "distanceCM": 0
+      },
+      {
+        "frame": 10,
+        "leftTriangle": 40405,
+        "rightTriangle": 93208,
+        "distanceCM": 3.0451
+      }
+    ],
+    "miss": [
+      {
+        "frame": 7,
+        "leftTriangle": 22822,
+        "rightTriangle": 23602,
+        "distanceCM": 230.6031
+      },
+      {
+        "frame": 8,
+        "leftTriangle": 22816,
+        "rightTriangle": 23534,
+        "distanceCM": 190.8034
+      },
+      {
+        "frame": 9,
+        "leftTriangle": 18122,
+        "rightTriangle": 23534,
+        "distanceCM": 166.8237
+      },
+      {
+        "frame": 10,
+        "leftTriangle": 3620,
+        "rightTriangle": 41006,
+        "distanceCM": 168.7759
+      }
+    ],
+    "swap": [
+      {
+        "frame": 7,
+        "leftTriangle": 2574,
+        "rightTriangle": 33565,
+        "distanceCM": 68.8856
+      },
+      {
+        "frame": 8,
+        "leftTriangle": 2489,
+        "rightTriangle": 40276,
+        "distanceCM": 50.2268
+      },
+      {
+        "frame": 9,
+        "leftTriangle": 2935,
+        "rightTriangle": 40278,
+        "distanceCM": 36.7588
+      },
+      {
+        "frame": 10,
+        "leftTriangle": 3624,
+        "rightTriangle": 36593,
+        "distanceCM": 25.9449
+      }
+    ]
+  }
+}
