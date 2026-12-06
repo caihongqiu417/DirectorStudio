@@ -28,6 +28,16 @@ internal readonly struct StageWalkGround
         }
         return found;
     }
+    // 靴面只要当前最小净距。比这个界限更低的台阶整块略过，仍由可见三角形确定踏面。
+    internal float ShoeClearance(Vector3 p,float closest)
+    {
+        if(terrain!=null){
+            if(terrain.Sample(p.x,p.z,out float land))closest=Mathf.Min(closest,p.y-land);
+        }else if(stage!=null && !StageTerrainGrid.IsLand(stage))closest=Mathf.Min(closest,p.y);
+        if(HasModules && scenery.ModuleHeight(stage,frame,p.x,p.z,out float height,out _,p.y-closest))
+            closest=Mathf.Min(closest,p.y-height);
+        return closest;
+    }
     // 鞋底覆盖板缝时，旁边的真实踏面仍能支撑整只脚。宽洞内没有命中时继续取下层。
     internal bool Support(float x,float z,float radius,out float y,out Vector3 normal)
     {
@@ -166,10 +176,10 @@ public sealed partial class SetDesigner
         point=ray.GetPoint(nearest);return nearest<500;
     }
 
-    internal bool ModuleHeight(StageSettings stage,int frame,float x,float z,out float height,out Vector3 normal)
+    internal bool ModuleHeight(StageSettings stage,int frame,float x,float z,out float height,out Vector3 normal,float above=float.NegativeInfinity)
     {
-        height=float.NegativeInfinity;normal=Vector3.zero;
+        height=above;normal=Vector3.zero;
         foreach(var item in walkingProps)item.walk.Sample(item.descriptor,stage,frame,x,z,ref height,ref normal);
-        return !float.IsNegativeInfinity(height);
+        return height>above;
     }
 }

@@ -18,10 +18,14 @@ internal sealed class ActorTerrainFeet
         readonly Matrix4x4[] bind;
         readonly int[] used;
         readonly Vector4[] heights;
+        readonly Matrix4x4[] toWorld;
 
         internal ShoeSurface(Vector3[] vertices,BoneWeight[] source,List<int> indices,Transform[] bones,Matrix4x4[] bind)
         {
             this.bones=bones;this.bind=bind;
+            // UV 缝两侧可能重复同一蒙皮点。权重也相同才能复用它到地表的距离。
+            var shared=new HashSet<(Vector3,BoneWeight)>();
+            indices=indices.FindAll(index=>shared.Add((vertices[index],source[index])));
             points=new Vector3[indices.Count];weights=new BoneWeight[indices.Count];
             var usedBones=new HashSet<int>();
             for(int i=0;i<indices.Count;i++){
@@ -33,6 +37,7 @@ internal sealed class ActorTerrainFeet
             }
             used=new int[usedBones.Count];usedBones.CopyTo(used);
             heights=new Vector4[bones.Length];
+            toWorld=new Matrix4x4[bones.Length];
         }
 
         internal float Clearance(Vector3 surface,Vector3 normal,float limit)
@@ -43,12 +48,28 @@ internal sealed class ActorTerrainFeet
             float lowest=float.PositiveInfinity;
             for(int i=0;i<points.Length;i++){
                 var v=points[i];var p=new Vector4(v.x,v.y,v.z,1);var w=weights[i];
-                var h=heights[w.boneIndex0]*w.weight0+heights[w.boneIndex1]*w.weight1
-                    +heights[w.boneIndex2]*w.weight2+heights[w.boneIndex3]*w.weight3;
-                lowest=Mathf.Min(lowest,Vector4.Dot(p,h));
+                float y=Vector4.Dot(p,heights[w.boneIndex0])*w.weight0;
+                if(w.weight1>0)y+=Vector4.Dot(p,heights[w.boneIndex1])*w.weight1;
+                if(w.weight2>0)y+=Vector4.Dot(p,heights[w.boneIndex2])*w.weight2;
+                if(w.weight3>0)y+=Vector4.Dot(p,heights[w.boneIndex3])*w.weight3;
+                lowest=Mathf.Min(lowest,y);
                 if(lowest<=limit)break;
             }
             return lowest;
+        }
+
+        internal float GroundClearance(StageWalkGround ground,float gap)
+        {
+            foreach(int i in used)toWorld[i]=bones[i].localToWorldMatrix*bind[i];
+            for(int i=0;i<points.Length;i++){
+                var p=points[i];var w=weights[i];
+                Vector3 v=toWorld[w.boneIndex0].MultiplyPoint3x4(p)*w.weight0;
+                if(w.weight1>0)v+=toWorld[w.boneIndex1].MultiplyPoint3x4(p)*w.weight1;
+                if(w.weight2>0)v+=toWorld[w.boneIndex2].MultiplyPoint3x4(p)*w.weight2;
+                if(w.weight3>0)v+=toWorld[w.boneIndex3].MultiplyPoint3x4(p)*w.weight3;
+                gap=ground.ShoeClearance(v,gap);
+            }
+            return gap;
         }
     }
 
@@ -122,6 +143,26 @@ internal sealed class ActorTerrainFeet
                 if(gap<=target)return 0;
             }
             return gap-target;
+        }
+
+        internal void LiftShoe(StageWalkGround ground,float floor,float weight,float swing,Transform actor)
+        {
+            if(!sampled || surfaces.Count==0)return;
+            float gap=float.PositiveInfinity;
+            foreach(var surface in surfaces){
+                float clearance=ground.Active?surface.GroundClearance(ground,gap):surface.Clearance(surfacePoint,surfaceNormal,float.NegativeInfinity);
+                gap=Mathf.Min(gap,clearance);
+            }
+            float lift=floor-gap;
+            // 摆动靴在离目标净距 8% 腿长时开始过渡。恰到目标时最多多抬 2% 腿长，支撑脚归零。
+            float margin=length*.08f*swing;
+            if(lift<=-margin)return;
+            if(lift<margin)lift=(lift+margin)*(lift+margin)/(4*margin);
+
+            // 摆动脚也可能在重定向后穿入踏面。只屈这一条腿，保留骨盆、支撑脚和脚掌的滚动。
+            Capture(actor);
+            goal.y+=lift*weight;
+            Solve(actor.forward);
         }
 
         internal void Capture(Transform actor){
@@ -313,6 +354,11 @@ internal sealed class ActorTerrainFeet
             float extra=legs[0].AvailableDrop(target);
             if(extra>0)extra=Mathf.Min(extra,legs[1].AvailableDrop(target));
             if(extra>0)MovePelvis(Vector3.down*(Mathf.Min(extra,.25f*Mathf.Min(legs[0].length,legs[1].length))*supplement));
+        }
+        if(captureWeight>0)for(int i=0;i<legs.Length;i++){
+            // 原片有脚承重时，以卸重脚的录制净距保留摆腿弧。双脚离地时只修鞋穿面。
+            float swing=footWeight.sqrMagnitude>0?1-footWeight[i]:0;
+            legs[i].LiftShoe(grid,authorY+clearance[i]*swing/captureWeight,captureWeight,swing,actor);
         }
     }
 }
