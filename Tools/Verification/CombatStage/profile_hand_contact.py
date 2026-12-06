@@ -55,12 +55,13 @@ with tempfile.TemporaryDirectory(prefix="DirectorHandCost-") as temp:
         raise RuntimeError("测量未结束，请查看 Player 日志")
     report = json.loads(raw.read_text("utf-8-sig"))
     report.update(commit=subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=build.ROOT, text=True).strip(),
-                  projectSha256=hashlib.sha256(source.read_bytes()).hexdigest(), platform=platform.platform(), rounds=args.rounds)
+                  projectSha256=hashlib.sha256(source.read_bytes()).hexdigest(), platform=platform.platform(),
+                  rounds=8 if args.cached_scrub else args.rounds, mode="cached scrub" if args.cached_scrub else "edit and scrub")
 
 output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 if args.compare:
     baseline = json.loads(args.compare.read_text("utf-8-sig"))
-    assert baseline["projectSha256"] == report["projectSha256"] and baseline["rounds"] == args.rounds
+    assert baseline["projectSha256"] == report["projectSha256"] and baseline["rounds"] == report["rounds"]
     columns = ("action", "result", "frame") if args.cached_scrub else ("action", "result", "frame", "point", "normal")
     for old, new in zip(baseline["samples"], report["samples"], strict=True):
         if any(old[k] != new[k] for k in columns):

@@ -29,7 +29,9 @@ public sealed class HandCachedScrubProbe:MonoBehaviour
             yield return null;
             for(int i=0;i<7;i++){
                 var timer=Stopwatch.StartNew();for(int f=cue.start;f<=cue.recover;f++)app.Seek(f);timer.Stop();
-                app.Stage.TryGetCombat(cue.id,out var state);
+                if(!app.Stage.TryGetCombat(cue.id,out var state)||state.kind!="Block"||state.impact!=9){
+                    UnityEngine.Debug.LogError("复看未保留 F9 格挡");Application.Quit(1);yield break;
+                }
                 report.samples.Add(new Row{round=round,action=retain?"保留几何":"释放几何",result=state.kind,
                     frame=state.impact,scrubMs=timer.Elapsed.TotalMilliseconds,managedMiB=bytes/1048576d});
             }
