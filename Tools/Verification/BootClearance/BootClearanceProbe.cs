@@ -15,6 +15,12 @@ public sealed partial class StagePlayback
 
 public sealed partial class DirectorApp
 {
+    internal void OpenBootReviewPackage(string path)
+    {
+        OpenPackagePath(path);
+        packageTask.GetAwaiter().GetResult();
+        PollPackage();
+    }
     internal void FilmBoots(string id,string output)
     {
         Stage.GetActorPosition(id,out Vector3 root);
@@ -70,7 +76,7 @@ public sealed class BootClearanceProbe : MonoBehaviour
         var shoes=project.actors.Select(a=>Shoes(a.id)).ToArray();
         string take=Path.GetFileNameWithoutExtension(file);
         string film=Environment.GetEnvironmentVariable("BOOT_QA_FILM");
-        bool filming=!string.IsNullOrEmpty(film) && (take=="Sintel-studio" || take=="Sintel-slope" || take=="Sintel-jump");
+        bool filming=!string.IsNullOrEmpty(film) && (take=="Sintel-studio" || take=="Sintel-slope" || take=="Sintel-jump" || take=="Sintel-module");
         if(filming)Directory.CreateDirectory(Path.Combine(film,take));
         foreach(bool reverse in new[]{false,true}){
             for(int n=0;n<project.duration;n++){
@@ -138,7 +144,7 @@ public sealed class BootClearanceProbe : MonoBehaviour
                 using(var hits=new StreamWriter(Environment.GetEnvironmentVariable("BOOT_QA_GUARD_CSV"))){
                     hits.WriteLine("take,kind,frame,x,y,z");
                     foreach(var file in Directory.GetFiles(contact,"*.directorpack").OrderBy(p=>p)){
-                        app.OpenPath(file);
+                        app.OpenBootReviewPackage(file);
                         var cue=app.Project.combatCues[0];
                         app.Seek(cue.impact);
                         if(!app.Stage.TryGetCombat(cue.id,out var state))throw new Exception("无法读取原有接触");
