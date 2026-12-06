@@ -35,7 +35,7 @@ def main():
         run, win = start(exe, source, out / "首次打开.log")
         try:
             win.capture(out / "01-空片场.png")
-            def saved(field, count):
+            def saved(field, count, matches=lambda rows: True):
                 deadline = time.monotonic() + 60
                 while time.monotonic() < deadline:
                     time.sleep(.5)
@@ -44,13 +44,15 @@ def main():
                         time.sleep(.15)
                         try:
                             doc = read(source)
-                            if len(doc.get(field, [])) == count:
+                            rows = doc.get(field, [])
+                            if len(rows) == count and matches(rows):
                                 return doc
                             break
                         except (PermissionError, json.JSONDecodeError):
                             continue
                 win.capture(out / ("未保存-" + field + ".png"))
-                raise RuntimeError(f"保存后 {field} 预期 {count} 项，实际 {len(read(source).get(field, []))} 项")
+                shutil.copy2(source, out / "未通过的工作台保存.director")
+                raise RuntimeError(f"等待工作台写入指定的 {count} 项 {field} 超时")
 
             def pick(index, count):
                 with Image.open(out / "01-空片场.png") as workspace:
@@ -87,18 +89,18 @@ def main():
             # 展开时间线后，发出键在第 11 帧；只移动该键，再通过工作台撤销。
             subprocess.run([sys.executable, str(root/"Tools/Verification/Wrist/window.py"), str(run.pid),
                             "drag", "356", "746", "380", "746"], check=True)
-            moved = saved("combatCues", 1)["combatCues"][0]
+            moved = saved("combatCues", 1, lambda q: q[0]["launch"] > first["launch"])["combatCues"][0]
             assert moved["launch"] > first["launch"]
             assert all(first[k] == moved[k] for k in ("start", "impact", "recover"))
             click(win, 661, 29)
-            assert saved("combatCues", 1)["combatCues"][0] == first
+            assert saved("combatCues", 1, lambda q: q[0] == first)["combatCues"][0] == first
             subprocess.run([sys.executable, str(root/"Tools/Verification/Wrist/window.py"), str(run.pid),
                             "drag", "463", "746", "724", "746"], check=True)
-            shifted = saved("combatCues", 1)["combatCues"][0]
+            shifted = saved("combatCues", 1, lambda q: q[0]["start"] > first["recover"])["combatCues"][0]
             shift = shifted["start"] - first["start"]
             assert shifted["start"] > first["recover"] and all(shifted[k] - first[k] == shift for k in ("launch","impact","recover"))
             click(win, 661, 29)
-            assert saved("combatCues", 1)["combatCues"][0] == first
+            assert saved("combatCues", 1, lambda q: q[0] == first)["combatCues"][0] == first
             click(win, 1192, 560)  # 看接触帧
             win.capture(out / "05-第一段接触.png")
             click(win, 1135, 632)  # 将横移镜头写入时间线

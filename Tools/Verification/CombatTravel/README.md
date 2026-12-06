@@ -2,7 +2,7 @@
 
 在独立 Windows 客户端选中「双人战斗」里的交锋，给发起方指定全身 BVH。在「看接触帧」下方按「从出手动捕补走位」。按钮显示这次最晚补到哪一帧，回执给出实际增加的路点数。打开演员的走位轨，可以逐个拖动、撤销、重做或保存工程。
 
-07 号发行包可打开已经补好路点的普通工程。新按钮与曲线简化在独立候选 `c5e9652` 中测试。两次采用完全相同的摄影机、演员、源片剪点和作品帧率，分别把原工程与新工程交给原版 07 客户端的 `--render`。两条 640×360 原片均为 24 fps、54 帧、2.25 秒。`03-同机位原速对照.mp4` 左为原片，右为补走位后。原生播放器导出的影片保存在同目录。
+08 客户端可从交锋面板写入这些路点。公开源码版本为 `3abf9c8`。普通走位键也可以在 07 客户端回放。本次两条原片均由正式 07 客户端的 `--render` 导出，摄影机、演员、源片剪点和作品帧率相同。两条 640×360 原片均为 24 fps、54 帧、2.25 秒。`03-同机位原速对照.mp4` 左为原片，右为补走位后。
 
 ## 走位与原动作
 
@@ -39,8 +39,8 @@ F9 的蒙皮右手和护手确实相交。引擎从新路径重新求交，触�
 从包含该候选的源码仓库运行。首先在独立目录准备已经从 07 演示包取出的 54 帧 `tail.director`，与 `Models`、`Motions` 和 `Credits` 放在一起。探针基于原版 07 Player 的独立临时副本，替换程序集以便逐帧读取骨骼和 BakeMesh。
 
 ```powershell
-python -X utf8 check.py --repo D:/Cdev/DirectorStudio --revision c5e9652 --input C:/work/Settle/tail.director
-python -X utf8 check.py --anchors --repo D:/Cdev/DirectorStudio --revision c5e9652 --input C:/work/Settle/tail.director
+python -X utf8 check.py --revision 3abf9c8 --input C:/work/Settle/tail.director
+python -X utf8 check.py --anchors --revision 3abf9c8 --input C:/work/Settle/tail.director
 py -3.13 -X utf8 fcl_check.py
 python -X utf8 measure.py
 python -X utf8 films.py

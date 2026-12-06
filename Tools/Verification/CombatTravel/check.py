@@ -2,8 +2,8 @@ from pathlib import Path
 import argparse,os,shutil,subprocess,tempfile,runpy
 cli=argparse.ArgumentParser()
 home=Path.home()/'Videos/DirectorStudio'
-cli.add_argument('--repo',type=Path,default=Path('D:/Cdev/DirectorStudio'))
-cli.add_argument('--revision',default='c5e9652')
+cli.add_argument('--repo',type=Path,default=Path(__file__).resolve().parents[3])
+cli.add_argument('--revision',default='3abf9c8')
 cli.add_argument('--input',type=Path,default=home/'Settle-07-check-1/tail.director')
 cli.add_argument('--player',type=Path,default=home/'Releases/导演片场-performance-preview-07/DirectorStudio.exe')
 cli.add_argument('--unity-data',type=Path,default=Path('D:/ProgramFiles/Unity6.2/Editor/Data'))

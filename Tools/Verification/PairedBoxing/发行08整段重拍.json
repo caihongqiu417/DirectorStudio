@@ -1,0 +1,9 @@
+{
+  "fps": 24,
+  "frames": 41,
+  "width": 768,
+  "assemblySHA256": "648b95ead09e9b44a23070b04506430066fbe67fef8c028527f437a735ae8e0a",
+  "identicalFrames": 41,
+  "worstFrameMeanAbsoluteRGB": 0.0,
+  "worstChannelDifference": 0
+}
