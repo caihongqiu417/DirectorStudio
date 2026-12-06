@@ -22,6 +22,7 @@ parser.add_argument("--unity", type=Path, default=Path("D:/ProgramFiles/Unity6.2
 parser.add_argument("--rounds", type=int, default=3)
 parser.add_argument("--output", type=Path, required=True)
 parser.add_argument("--compare", type=Path, help="同一作品同样轮数的基线报告")
+parser.add_argument("--cached-scrub", action="store_true", help="在优化版内交替保留、释放几何，检查已求解帧的拖动和托管空间")
 args = parser.parse_args()
 if args.rounds < 1:
     parser.error("轮数至少为一")
@@ -43,7 +44,8 @@ with tempfile.TemporaryDirectory(prefix="DirectorHandCost-") as temp:
                     raise ValueError("作品包内的路径超出解包目录")
             package.extractall(unpacked)
         source = unpacked / "project.director"
-    player = build.private_player(args.player.resolve(), work, args.unity.resolve(), here / "HandContactCostProbe.cs")
+    probe = "HandCachedScrubProbe.cs" if args.cached_scrub else "HandContactCostProbe.cs"
+    player = build.private_player(args.player.resolve(), work, args.unity.resolve(), here / probe)
     raw = work / "measure.json"
     log = output.with_suffix(".log")
     env = dict(os.environ, HAND_CONTACT_COST=str(raw), HAND_CONTACT_ROUNDS=str(args.rounds))
@@ -59,10 +61,10 @@ output.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="ut
 if args.compare:
     baseline = json.loads(args.compare.read_text("utf-8-sig"))
     assert baseline["projectSha256"] == report["projectSha256"] and baseline["rounds"] == args.rounds
-    columns = ("action", "result", "frame", "point", "normal")
+    columns = ("action", "result", "frame") if args.cached_scrub else ("action", "result", "frame", "point", "normal")
     for old, new in zip(baseline["samples"], report["samples"], strict=True):
         if any(old[k] != new[k] for k in columns):
             raise AssertionError((old, new))
 for label in dict.fromkeys(row["action"] for row in report["samples"]):
-    times = [r["editMs"] for r in report["samples"] if r["action"] == label]
+    times = [r["scrubMs" if args.cached_scrub else "editMs"] for r in report["samples"] if r["action"] == label]
     print(f"{label}  {statistics.median(times):.1f} ms")
