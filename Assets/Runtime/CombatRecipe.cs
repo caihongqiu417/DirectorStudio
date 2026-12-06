@@ -10,7 +10,7 @@ public sealed partial class DirectorApp
     internal static void SetCombatStyle(CombatCue cue,string style)
     {
         CombatEffects.SetStyle(cue,style=="practical"?"basic":style);
-        CombatPerformance.SetStyle(cue,style);
+        if(!cue.useActorPerformance)CombatPerformance.SetStyle(cue,style);
         if(style=="practical"){cue.effects.trail=false;cue.effects.impact=false;cue.effects.charge=false;}
     }
 

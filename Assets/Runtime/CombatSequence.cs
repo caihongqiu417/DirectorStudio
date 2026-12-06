@@ -29,9 +29,9 @@ public sealed partial class DirectorApp
         if(a==null||b==null)return null;
         int start=CombatAnchor(source,afterRecovery)+offset;
         if(start<source.start){Status="下一段的起势需在参考片段开始后。";return null;}
-        var next=MakeCombat(a,b,start,style!="practical");
+        var next=MakeCombat(a,b,start,style!="practical",source.useActorPerformance);
         SetCombatStyle(next,style);
-        AddCombat(next,facePartner,motions);
+        AddCombat(next,facePartner,motions,assignPair:!next.useActorPerformance);
         return Project.combatCues.Contains(next)?next:null;
     }
 }
@@ -68,13 +68,15 @@ public sealed partial class DirectorWorkbench
             if(m_Invalid.Count>0){Remember("请填写整数帧。");return;}
             var document=P;bool exchange=sequenceExchange,recovery=sequenceAfterRecovery,face=combatFacing;
             string style=sequenceStyle;
-            m_App.PrepareCombatMoves(style!="practical"?"cast":exchange?"counter":"strike",motions=>{
+            void Place(ProjectMotion[] motions){
                 if(P!=document)return;
                 var next=m_App.AppendCombat(source,exchange,recovery,offset,style,face,motions);
                 if(next==null)return;
                 combatSelection=next.id;m_ExpandedTracks=true;m_Drafts.Clear();
                 m_App.EndCombatRehearsal();m_App.Seek(next.start);
-            });
+            }
+            if(source.useActorPerformance)Place(Array.Empty<ProjectMotion>());
+            else m_App.PrepareCombatMoves(style!="practical"?"cast":exchange?"counter":"strike",Place);
         }
         Section(c,"回看两人整段");
         Small(c,pair.Length+" 段　"+pair[0].start+"–"+pair.Max(q=>q.recover)+" f");

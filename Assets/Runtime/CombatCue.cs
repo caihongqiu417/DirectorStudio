@@ -13,6 +13,8 @@ public sealed partial class CombatCue
     internal bool HandContact=>!projectile && reach==0;
     public Vector3 aimOffset;
     public bool block,projectile;
+    // 只从演员现有的最终姿势读取接触。摄影机和粒子仍跟随现场，走位与骨架由身体轨控制。
+    public bool useActorPerformance;
     // 主动防守从起势帧演到收势；受击片段等到现场真的发生接触才开始。
     public bool defenseFromStart;
 }

@@ -81,7 +81,7 @@ public sealed partial class StagePlayback
         // 四分之一秒的交接窗按作品帧率取样；短片段各保留至少半段原动作。
         int blendFrames=Mathf.Max(1,Mathf.RoundToInt(project.fps*.25f));
         foreach(var cue in project.combatCues){
-            if(frame<cue.start || frame>cue.PerformanceEnd(project.fps)+blendFrames)continue;
+            if(cue.useActorPerformance || frame<cue.start || frame>cue.PerformanceEnd(project.fps)+blendFrames)continue;
             string clip="";int begin=cue.start;
             if(cue.attacker==actor.id)clip=cue.sourceClip;
             else if(cue.defender==actor.id){
@@ -160,7 +160,7 @@ public sealed partial class StagePlayback
     {
         int next=int.MaxValue;
         foreach(var c in project.combatCues){
-            if(c==previous || c.start<=previous.start || c.start<first || c.start>last)continue;
+            if(c.useActorPerformance || c==previous || c.start<=previous.start || c.start<first || c.start>last)continue;
             // 主动出手和已排好的举臂格挡都从起势帧开始。尚未接触的受击不应让人物提前反应。
             if(c.attacker==actor || c.defender==actor && (c.block||c.defenseFromStart))next=Math.Min(next,c.start);
         }
@@ -183,7 +183,7 @@ public sealed partial class StagePlayback
         if(project.combatCues==null)return;
         var root=view.root.transform;var rig=view.poseRig;
         foreach(var cue in project.combatCues){
-            if(frame<cue.start || frame>cue.recover)continue;
+            if(cue.useActorPerformance || frame<cue.start || frame>cue.recover)continue;
             float strength=Mathf.Clamp01(cue.strength);
             if(cue.attacker==actor.id && CombatClipDuration(view,cue.sourceClip)<=0){
                 int key=cue.projectile?cue.launch:cue.impact;

@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed partial class DirectorApp
 {
     // 两位演员、角色动作及事件参数都存入普通工程。调走位或换动作后，重新按现场判断交锋结果。
-    internal CombatCue MakeCombat(CastActor attacker,CastActor defender,int frame,bool projectile)
+    internal CombatCue MakeCombat(CastActor attacker,CastActor defender,int frame,bool projectile,bool useActorPerformance=false)
     {
         int fps=Project.fps;
         int launch=frame+Math.Max(2,Mathf.RoundToInt(.45f*fps));
@@ -14,7 +14,7 @@ public sealed partial class DirectorApp
         StagePlayback.Route(defender,frame,out var b,out _);
         return new CombatCue{id=DirectorProject.Id(),attacker=attacker.id,defender=defender.id,
             start=frame,launch=launch,impact=impact,recover=impact+Math.Max(3,Mathf.RoundToInt(.55f*fps)),
-            projectile=projectile,reach=projectile?Mathf.Max(2.5f,Vector3.Distance(a,b)+.8f):0};
+            useActorPerformance=useActorPerformance,projectile=projectile,reach=projectile?Mathf.Max(2.5f,Vector3.Distance(a,b)+.8f):0};
     }
 
     internal void AddCombat(CombatCue cue,bool facePartner,ProjectMotion[] motions,FilmShot camera=null,
@@ -34,7 +34,7 @@ public sealed partial class DirectorApp
                 CombatMotionLibrary.SetClip(cue,false,motions[1].asset,!cue.projectile);
             }
             var dir=Vector3.ProjectOnPlane(second-first,Vector3.up);
-            if(facePartner && dir.sqrMagnitude>.0001f){
+            if(facePartner && !cue.useActorPerformance && dir.sqrMagnitude>.0001f){
                 float yaw=Mathf.Atan2(dir.x,dir.z)*Mathf.Rad2Deg;
                 void Face(CastActor actor,Vector3 pos,float angle){
                     var k=actor.path.Find(key=>key.frame==cue.start);
@@ -152,20 +152,25 @@ public sealed partial class DirectorWorkbench
         if(B(Part(row,1,3),"月弧",combatStyle=="crescent"))combatStyle="crescent";
         if(B(Part(row,2,3),"霆闪",combatStyle=="storm"))combatStyle="storm";
         row=c.Row(28);
-        if(B(Part(row,0,2),"排入时间线") && !m_App.ImportingBvh){
-            var owner=P;bool face=combatFacing;
-            var q=m_App.MakeCombat(cast.First(a=>a.id==combatAttacker),cast.First(a=>a.id==combatDefender),Frame,combatCast);
-            DirectorApp.SetCombatStyle(q,combatStyle);
-            m_App.PrepareCombatMoves(combatCast?"cast":"strike",motions=>{
-                if(P!=owner)return;
-                m_App.AddCombat(q,face,motions);
-                if(P.combatCues.Contains(q)){combatSelection=q.id;m_ExpandedTracks=true;}
-            });
-        }
+        bool place=B(Part(row,0,2),"排入时间线");
         if(B(Part(row,1,2),"交换攻守")){var old=combatAttacker;combatAttacker=combatDefender;combatDefender=old;}
         var cue=P.combatCues.Find(s=>s.id==combatSelection)??P.combatCues.LastOrDefault();
         var attacker=cast.First(a=>a.id==combatAttacker);var defender=cast.First(a=>a.id==combatDefender);
         void Placed(CombatCue added){if(added!=null){combatSelection=added.id;m_ExpandedTracks=true;m_Drafts.Clear();}}
+        bool keep=B(c.Row(28),"沿用演员表演 · 加交锋",tip:"保留两人的走位与动作，只按现场判定接触。");
+        if((place||keep) && !m_App.ImportingBvh){
+            var owner=P;bool face=combatFacing;
+            var added=m_App.MakeCombat(attacker,defender,Frame,combatCast,keep);
+            DirectorApp.SetCombatStyle(added,combatStyle);
+            void Place(ProjectMotion[] motions){
+                if(P!=owner)return;
+                m_App.AddCombat(added,face,motions,assignPair:!keep);
+                if(P.combatCues.Contains(added))Placed(added);
+            }
+            if(keep)Place(Array.Empty<ProjectMotion>());
+            else m_App.PrepareCombatMoves(combatCast?"cast":"strike",Place);
+            return;
+        }
         void LoadRecipe()=>m_App.ChooseCombatRecipe(null,attacker,defender,combatFacing,combatWithCamera,Placed);
         if(cue==null){
             if(B(c.Row(28),"从文件排入技能演出"))LoadRecipe();
@@ -262,6 +267,7 @@ public sealed partial class DirectorWorkbench
 
     void CombatClips(DirectorDeskColumn c,CombatCue cue,bool source)
     {
+        if(cue.useActorPerformance)return;
         var actor=P.actors.Find(a=>a.id==(source?cue.attacker:cue.defender));if(actor==null)return;
         var library=CombatMotionLibrary.Installed;
         var options=new[]{""}.Concat(library.Select(entry=>entry.motion.asset))
