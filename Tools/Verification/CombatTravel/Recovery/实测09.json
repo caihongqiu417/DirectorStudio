@@ -1,0 +1,319 @@
+{
+  "source": {
+    "kind": "Block",
+    "contactFrame": 9,
+    "contactSurface": "Actor",
+    "contactM": {
+      "x": 0.22863611578941345,
+      "y": 1.2072316408157349,
+      "z": 0.09443162381649017
+    },
+    "rewindMM": 0.0,
+    "handTriangleDistanceCM": {
+      "7": 54.4066,
+      "8": 26.0694,
+      "9": 0,
+      "10": 3.0451
+    },
+    "34-46": {
+      "patchLCM": 30.6099,
+      "patchRCM": 64.8379,
+      "hipCM": 0.0,
+      "routeCM": 0.0,
+      "kneeLCM": 31.6129,
+      "kneeRCM": 22.0383,
+      "LKneePeakStepDeg": 8.233,
+      "LShoeMinMaxYCM": [
+        -0.1919,
+        1.8258
+      ],
+      "RKneePeakStepDeg": 6.1406,
+      "RShoeMinMaxYCM": [
+        -1.4778,
+        12.6634
+      ]
+    },
+    "38-44": {
+      "patchLCM": 20.7554,
+      "patchRCM": 49.6801,
+      "hipCM": 0.0,
+      "routeCM": 0.0,
+      "kneeLCM": 26.1077,
+      "kneeRCM": 16.0966,
+      "LKneePeakStepDeg": 8.233,
+      "LShoeMinMaxYCM": [
+        -0.1919,
+        1.8258
+      ],
+      "RKneePeakStepDeg": 6.1406,
+      "RShoeMinMaxYCM": [
+        -1.4778,
+        5.6953
+      ]
+    },
+    "45-49": {
+      "patchLCM": 0.2103,
+      "patchRCM": 1.6201,
+      "hipCM": 0.0,
+      "routeCM": 0.0,
+      "kneeLCM": 0.475,
+      "kneeRCM": 0.5389,
+      "LKneePeakStepDeg": 0.8551,
+      "LShoeMinMaxYCM": [
+        -0.0617,
+        0.0202
+      ],
+      "RKneePeakStepDeg": 0.7904,
+      "RShoeMinMaxYCM": [
+        0.0101,
+        0.0205
+      ]
+    },
+    "49-53": {
+      "patchLCM": 0.0,
+      "patchRCM": 0.0,
+      "hipCM": 0.0,
+      "routeCM": 0.0,
+      "kneeLCM": 0.0,
+      "kneeRCM": 0.0,
+      "LKneePeakStepDeg": 0.0,
+      "LShoeMinMaxYCM": [
+        0.0202,
+        0.0202
+      ],
+      "RKneePeakStepDeg": 0.0,
+      "RShoeMinMaxYCM": [
+        0.0205,
+        0.0205
+      ]
+    }
+  },
+  "出手接戒备": {
+    "kind": "Block",
+    "contactFrame": 9,
+    "contactSurface": "Actor",
+    "contactM": {
+      "x": 0.22863611578941345,
+      "y": 1.2072316408157349,
+      "z": 0.09443162381649017
+    },
+    "rewindMM": 0.0,
+    "handTriangleDistanceCM": {
+      "7": 54.4066,
+      "8": 26.0694,
+      "9": 0,
+      "10": 3.0451
+    },
+    "34-46": {
+      "patchLCM": 11.0398,
+      "patchRCM": 22.9135,
+      "hipCM": 12.1484,
+      "routeCM": 12.1484,
+      "kneeLCM": 14.8948,
+      "kneeRCM": 15.2162,
+      "LKneePeakStepDeg": 13.9562,
+      "LShoeMinMaxYCM": [
+        0.2025,
+        3.5841
+      ],
+      "RKneePeakStepDeg": 5.4508,
+      "RShoeMinMaxYCM": [
+        6.4467,
+        13.0171
+      ]
+    },
+    "38-44": {
+      "patchLCM": 4.1228,
+      "patchRCM": 21.682,
+      "hipCM": 6.83,
+      "routeCM": 6.83,
+      "kneeLCM": 11.3526,
+      "kneeRCM": 12.2271,
+      "LKneePeakStepDeg": 13.9562,
+      "LShoeMinMaxYCM": [
+        0.2025,
+        3.5841
+      ],
+      "RKneePeakStepDeg": 4.2849,
+      "RShoeMinMaxYCM": [
+        6.4467,
+        11.6696
+      ]
+    },
+    "45-49": {
+      "patchLCM": 2.2794,
+      "patchRCM": 9.398,
+      "hipCM": 12.3989,
+      "routeCM": 12.3989,
+      "kneeLCM": 5.6938,
+      "kneeRCM": 4.569,
+      "LKneePeakStepDeg": 6.0606,
+      "LShoeMinMaxYCM": [
+        0.0,
+        2.6897
+      ],
+      "RKneePeakStepDeg": 5.6864,
+      "RShoeMinMaxYCM": [
+        5.56,
+        8.5905
+      ]
+    },
+    "49-53": {
+      "patchLCM": 2.0146,
+      "patchRCM": 21.3177,
+      "hipCM": 7.1725,
+      "routeCM": 7.1725,
+      "kneeLCM": 3.8205,
+      "kneeRCM": 9.9849,
+      "LKneePeakStepDeg": 6.2951,
+      "LShoeMinMaxYCM": [
+        0.0,
+        1.8957
+      ],
+      "RKneePeakStepDeg": 5.8628,
+      "RShoeMinMaxYCM": [
+        5.56,
+        9.6244
+      ]
+    }
+  },
+  "出手接戒备-78": {
+    "kind": "Block",
+    "contactFrame": 9,
+    "contactSurface": "Actor",
+    "contactM": {
+      "x": 0.22863611578941345,
+      "y": 1.2072316408157349,
+      "z": 0.09443162381649017
+    },
+    "rewindMM": 0.0,
+    "34-46": {
+      "patchLCM": 11.0398,
+      "patchRCM": 22.9135,
+      "hipCM": 12.1484,
+      "routeCM": 12.1484,
+      "kneeLCM": 14.8948,
+      "kneeRCM": 15.2162,
+      "LKneePeakStepDeg": 13.9562,
+      "LShoeMinMaxYCM": [
+        0.2025,
+        3.5841
+      ],
+      "RKneePeakStepDeg": 5.4508,
+      "RShoeMinMaxYCM": [
+        6.4467,
+        13.0171
+      ]
+    },
+    "38-44": {
+      "patchLCM": 4.1228,
+      "patchRCM": 21.682,
+      "hipCM": 6.83,
+      "routeCM": 6.83,
+      "kneeLCM": 11.3526,
+      "kneeRCM": 12.2271,
+      "LKneePeakStepDeg": 13.9562,
+      "LShoeMinMaxYCM": [
+        0.2025,
+        3.5841
+      ],
+      "RKneePeakStepDeg": 4.2849,
+      "RShoeMinMaxYCM": [
+        6.4467,
+        11.6696
+      ]
+    },
+    "45-49": {
+      "patchLCM": 2.2794,
+      "patchRCM": 9.398,
+      "hipCM": 12.3989,
+      "routeCM": 12.3989,
+      "kneeLCM": 5.6938,
+      "kneeRCM": 4.569,
+      "LKneePeakStepDeg": 6.0606,
+      "LShoeMinMaxYCM": [
+        0.0,
+        2.6897
+      ],
+      "RKneePeakStepDeg": 5.6864,
+      "RShoeMinMaxYCM": [
+        5.56,
+        8.5905
+      ]
+    },
+    "49-53": {
+      "patchLCM": 2.0146,
+      "patchRCM": 21.3177,
+      "hipCM": 7.1725,
+      "routeCM": 7.1725,
+      "kneeLCM": 3.8205,
+      "kneeRCM": 9.9849,
+      "LKneePeakStepDeg": 6.2951,
+      "LShoeMinMaxYCM": [
+        0.0,
+        1.8957
+      ],
+      "RKneePeakStepDeg": 5.8628,
+      "RShoeMinMaxYCM": [
+        5.56,
+        9.6244
+      ]
+    },
+    "52-55": {
+      "patchLCM": 1.1736,
+      "patchRCM": 3.3099,
+      "hipCM": 3.7007,
+      "routeCM": 3.7007,
+      "kneeLCM": 5.3382,
+      "kneeRCM": 6.7466,
+      "LKneePeakStepDeg": 6.563,
+      "LShoeMinMaxYCM": [
+        -0.0284,
+        1.8957
+      ],
+      "RKneePeakStepDeg": 2.7256,
+      "RShoeMinMaxYCM": [
+        5.327,
+        8.7256
+      ]
+    },
+    "53-57": {
+      "patchLCM": 1.6648,
+      "patchRCM": 6.3703,
+      "hipCM": 6.843,
+      "routeCM": 6.843,
+      "kneeLCM": 16.5074,
+      "kneeRCM": 10.9279,
+      "LKneePeakStepDeg": 15.308,
+      "LShoeMinMaxYCM": [
+        -0.0284,
+        1.2016
+      ],
+      "RKneePeakStepDeg": 3.8123,
+      "RShoeMinMaxYCM": [
+        5.2073,
+        8.7256
+      ]
+    },
+    "58-62": {
+      "patchLCM": 50.4072,
+      "patchRCM": 11.3175,
+      "hipCM": 8.0683,
+      "routeCM": 8.0683,
+      "kneeLCM": 7.85,
+      "kneeRCM": 8.9762,
+      "LKneePeakStepDeg": 23.5489,
+      "LShoeMinMaxYCM": [
+        0.0797,
+        2.6959
+      ],
+      "RKneePeakStepDeg": 4.4784,
+      "RShoeMinMaxYCM": [
+        2.364,
+        9.5601
+      ]
+    }
+  },
+  "before34MaxMM": 0.0,
+  "afterAndExtended54MaxMM": 0.0
+}
