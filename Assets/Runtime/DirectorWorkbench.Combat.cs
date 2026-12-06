@@ -29,7 +29,7 @@ public sealed partial class DirectorApp
         Edit("排入双人战斗",()=>{
             foreach(var m in motions)if(MotionBvhMedia.Settings(Project,m.asset)==null)
                 Project.importedMotions.Add(JsonUtility.FromJson<ProjectMotion>(JsonUtility.ToJson(m)));
-            if(assignPair&&motions.Length==2){
+            if(!cue.useActorPerformance && assignPair && motions.Length==2){
                 CombatMotionLibrary.SetClip(cue,true,motions[0].asset,!cue.projectile);
                 CombatMotionLibrary.SetClip(cue,false,motions[1].asset,!cue.projectile);
             }
@@ -152,7 +152,7 @@ public sealed partial class DirectorWorkbench
         if(B(Part(row,1,3),"月弧",combatStyle=="crescent"))combatStyle="crescent";
         if(B(Part(row,2,3),"霆闪",combatStyle=="storm"))combatStyle="storm";
         row=c.Row(28);
-        bool place=B(Part(row,0,2),"排入时间线");
+        bool place=B(Part(row,0,2),"配片库动作",tip:"排入交锋，给两位演员配上片库动作。");
         if(B(Part(row,1,2),"交换攻守")){var old=combatAttacker;combatAttacker=combatDefender;combatDefender=old;}
         var cue=P.combatCues.Find(s=>s.id==combatSelection)??P.combatCues.LastOrDefault();
         var attacker=cast.First(a=>a.id==combatAttacker);var defender=cast.First(a=>a.id==combatDefender);
@@ -207,7 +207,7 @@ public sealed partial class DirectorWorkbench
         if(B(Part(row,0,2),"原速试演"))m_App.PlayCombat(cue,false);
         if(B(Part(row,1,2),"全身素排"))m_App.PlayCombat(cue,true);
         row=c.Row(27);
-        if(B(Part(row,0,2),"调表演节奏")){combatDetailView="表演";combatTimingExpanded=true;m_RightScroll=Vector2.zero;m_Drafts.Clear();return;}
+        if(B(Part(row,0,2),cue.useActorPerformance?"查看表演来源":"调表演节奏")){combatDetailView="表演";combatTimingExpanded=true;m_RightScroll=Vector2.zero;m_Drafts.Clear();return;}
         if(B(Part(row,1,2),"调技能外观")){combatDetailView="技能";m_RightScroll=Vector2.zero;m_Drafts.Clear();return;}
         if(m_App.InCombatRehearsal && B(c.Row(26),"返回拍摄机位"))m_App.EndCombatRehearsal();
         Small(c,"更换当前片段的演出");

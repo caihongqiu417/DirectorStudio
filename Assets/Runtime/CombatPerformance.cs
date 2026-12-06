@@ -88,7 +88,13 @@ public sealed partial class DirectorWorkbench
 
     void CombatPerformanceInspector(DirectorDeskColumn c,CombatCue cue)
     {
-        if(cue.useActorPerformance){Small(c,"沿用两位演员的表演，可在各自的动作轨上调整。");return;}
+        if(cue.useActorPerformance){
+            Small(c,"双方沿用演员动作轨。");
+            foreach(var actor in P.actors)if(actor.id==cue.attacker || actor.id==cue.defender){
+                if(B(c.Row(28),"编辑 "+actor.name+" 的表演")){Select(View.Cast,actor.id);m_Tab="表演";return;}
+            }
+            return;
+        }
         if(B(c.Row(29),"表演打点 · 动捕与收势",combatTimingExpanded))combatTimingExpanded=!combatTimingExpanded;
         if(!combatTimingExpanded)return;
         var row=c.Row(28);
