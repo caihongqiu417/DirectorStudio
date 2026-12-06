@@ -158,6 +158,82 @@ public sealed partial class DirectorApp
         Edit("按演员朝向对齐动作",()=>cue.sourceYawDegrees=yaw);
     }
 
+    internal void FillCombatMotionRoute(CombatCue cue)
+    {
+        var actor=Project.actors.Find(a=>a.id==cue.attacker);
+        if(actor==null || !MotionBvhMedia.IsReference(cue.sourceClip) ||
+            (cue.attackTiming!=null && cue.attackTiming.enabled && cue.attackTiming.upperBodyOnly)){
+            Status="请选择带全身出手动捕的交锋。";return;
+        }
+        if(!Stage.CanUseBvh(actor.id,cue.sourceClip,out var why)){Status=why;return;}
+        var binding=Stage.BindRehearsal(actor,MotionBvhMedia.Settings(Project,cue.sourceClip));
+        if(!binding.HasWalkingLegs){Status="请先在动作库对应髋部、双腿和脚踝。";return;}
+
+        int begin=cue.start,end=cue.recover;
+        if(cue.attackTiming==null || !cue.attackTiming.enabled)
+            end=Math.Min(end,begin+Math.Max(1,Mathf.RoundToInt(binding.Duration*Project.fps))-1);
+        // 提前切断既有的缓入曲线会改变片段外的速度。跨界的曲线保留到它原来的端点。
+        bool CrossesAuthoredCurve(int frame,out MoveKey left,out MoveKey right){
+            left=null;right=null;
+            foreach(var key in actor.path){
+                if(key.frame<=frame && (left==null || key.frame>=left.frame))left=key;
+                if(key.frame>=frame && (right==null || key.frame<right.frame))right=key;
+            }
+            if(right==null || right.frame==frame || (left!=null && left.frame==frame))return false;
+            bool moving=right.position!=(left?.position??actor.position) ||
+                Mathf.Abs(Mathf.DeltaAngle(right.yaw,left?.yaw??actor.yaw))>.0001f;
+            return moving && (left==null || right.ease);
+        }
+        if(CrossesAuthoredCurve(begin,out _,out var incoming))begin=incoming.frame;
+        if(CrossesAuthoredCurve(end,out var outgoing,out _))end=outgoing?.frame??-1;
+        if(end<=begin){Status="整个选段已由跨界走位曲线控制，可在走位轨调整端点。";return;}
+
+        var keyed=new HashSet<int>();
+        var anchors=new SortedSet<int>{begin};
+        bool laterKey=false;
+        foreach(var key in actor.path){
+            if(key.frame>end){laterKey=true;continue;}
+            if(key.frame<begin)continue;
+            keyed.Add(key.frame);anchors.Add(key.frame);
+        }
+        if(keyed.Count==end-begin+1){Status="这段走位已有逐帧路点。";return;}
+        if(laterKey)anchors.Add(end);
+        int contact=-1;
+        if(cue.HandContact){
+            int current=Frame;
+            try{
+                Seek(cue.impact);
+                if(Stage.TryGetCombat(cue.id,out var hit) && hit.surface=="Actor" && (hit.kind=="Hit" || hit.kind=="Block"))
+                    contact=hit.impact;
+            }finally{if(Frame!=current)Seek(current);}
+            if(contact>=begin && contact<=end)anchors.Add(contact);
+        }
+
+        var travel=binding.CaptureCombatTravel(cue,Project.fps,end);
+        StagePlayback.Route(actor,cue.start,out _,out float entryYaw);
+        var facing=Quaternion.Euler(0,entryYaw,0);
+        var pins=new List<int>(anchors);
+        var keys=new List<MoveKey>();
+        int index=0;
+        for(int f=begin;f<=end;f++){
+            if(index+1<pins.Count && pins[index+1]==f)index++;
+            if(keyed.Contains(f))continue;
+            int left=pins[index];
+            var reference=travel[left-cue.start];
+            // 两个固定路点之间只补源髋偏离直线的部分。末段自由时保留其完整位移。
+            if(index+1<pins.Count){
+                int right=pins[index+1];
+                reference=Vector3.Lerp(reference,travel[right-cue.start],(f-left)/(float)(right-left));
+            }
+            StagePlayback.Route(actor,f,out var position,out var yaw);
+            keys.Add(new MoveKey{frame=f,position=position+facing*(travel[f-cue.start]-reference),yaw=yaw});
+        }
+        string anchor=contact>=begin && contact<=end?"，保留第 "+contact+" 帧接触位置":"";
+        Edit("已从出手动捕补走位至第 "+end+" 帧"+anchor,()=>{
+            actor.path.AddRange(keys);actor.path.Sort((a,b)=>a.frame.CompareTo(b.frame));
+        });
+    }
+
     internal void RebuildMotionRoute(CastActor actor,ActionCue cue)
     {
         if(!Stage.CanUseBvh(actor.id,cue.clip,out var why)){Status=why;return;}

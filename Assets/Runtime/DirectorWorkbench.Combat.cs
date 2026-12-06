@@ -198,6 +198,10 @@ public sealed partial class DirectorWorkbench
             if(!evaluated){m_App.Seek(cue.start);evaluated=m_App.Stage.TryGetCombat(cue.id,out result);}
             m_App.Seek(evaluated?result.impact:cue.impact);
         }
+        if(MotionBvhMedia.IsReference(cue.sourceClip) &&
+            !(cue.attackTiming!=null && cue.attackTiming.enabled && cue.attackTiming.upperBodyOnly) &&
+            B(c.Row(28),"从出手动捕补走位 · 最晚至 "+cue.recover+" 帧"))
+            m_App.FillCombatMotionRoute(cue);
         string cameraLabel=P.shots.Exists(s=>s.start==cue.start)?"在起势镜头写入横移键":"＋ 从起势到接触拍横移镜头";
         if(B(c.Row(28),cameraLabel)){
             var shot=m_App.AddCombatCamera(cue);

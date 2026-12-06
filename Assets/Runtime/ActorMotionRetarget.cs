@@ -275,6 +275,24 @@ internal sealed class ActorMotionRetarget
             return Quaternion.Inverse(entryFacing)*Vector3.ProjectOnPlane(root-entryRoot,Vector3.up);
         }
 
+        // 出手层沿用片场已经排好的朝向。用与该层蒙皮相同的坐标基量髋的平面位移。
+        internal Vector3[] CaptureCombatTravel(CombatCue cue,int fps,int last)
+        {
+            var positions=new Vector3[SourceJointCount];
+            var route=new Vector3[last-cue.start+1];
+            var basis=target.worldToActor*intoTarget;
+            Vector3 entry=Vector3.zero;
+            for(int i=0;i<route.Length;i++){
+                var take=cue.attackTiming;
+                float seconds=take!=null && take.enabled?
+                    CombatPerformance.SourceTime(take,i,cue.recover-cue.start,fps,Duration,false):Mathf.Min(Duration,i/(float)fps);
+                MeasureGait(seconds,positions,out var root,out _,out _,out _);
+                if(i==0)entry=root;
+                route[i]=Vector3.ProjectOnPlane(basis*(root-entry),Vector3.up);
+            }
+            return route;
+        }
+
         // 为源动作的承重脚保留足踝的滚动。两副骨架的大腿与小腿比例不同，
         // 即使整条腿等长，同样的转角也会让目标鞋底在承重期间滑走。
         float SupportInterval=>Mathf.Max(1f/30f,source.FrameTime);
