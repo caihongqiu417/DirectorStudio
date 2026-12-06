@@ -1,0 +1,16 @@
+正常完成的隔离播放器
+原始记录  分层对照/after-Einar/mask.log
+SHA-256  d01693a755b0944fe66bfc274923876e25533b1f99aaa05188a63e7fa2756d35
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+
+额外重复启动
+原始记录  分层对照/after-Einar/masks.log
+SHA-256  45994dc11597be4513bd5c514a47aab61fe501c20d3d7aafdb54a8f28cdda56c
+第 25–27 行，主机临时目录用 %TEMP% 表示
+The file '%TEMP%/DirectorContactResponse-y5winx28/Player/DirectorStudio_Data/level0' is corrupted! Remove it and launch unity again!
+[Position out of bounds!]
+Crash!!!

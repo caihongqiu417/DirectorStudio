@@ -1,0 +1,24 @@
+[
+  {
+    "file": "受力动作-同机位修改前后.mp4",
+    "sha256": "07b5eb67aa4e06d21f6a419545027aa5ae94f94be58993b4ddfa9f1701319c0c",
+    "stream": {
+      "width": 1280,
+      "height": 392,
+      "avg_frame_rate": "24/1",
+      "duration": "1.666667",
+      "nb_read_frames": "40"
+    }
+  },
+  {
+    "file": "受力动作-两位演员与落空.mp4",
+    "sha256": "86ffb2f4121412502f411a004c92e8882d81592416c84d7279510a143e78783d",
+    "stream": {
+      "width": 1280,
+      "height": 784,
+      "avg_frame_rate": "24/1",
+      "duration": "1.666667",
+      "nb_read_frames": "40"
+    }
+  }
+]

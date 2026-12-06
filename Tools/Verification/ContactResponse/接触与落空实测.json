@@ -1,0 +1,427 @@
+[
+  {
+    "run": "before-Einar",
+    "bones": [
+      "Pelvis",
+      "Chest",
+      "LeftUpperArm",
+      "LeftForearm",
+      "LeftHand",
+      "RightHand",
+      "LeftFoot",
+      "RightFoot"
+    ],
+    "cases": [
+      {
+        "case": "prepared",
+        "result": "",
+        "frame": 0,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "near0.0",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 33.6281,
+        "pelvisCM": 7.0508,
+        "wristCM": 31.846,
+        "feetCM": [
+          35.742,
+          31.6663
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "near0.5",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 33.6281,
+        "pelvisCM": 7.9514,
+        "wristCM": 34.7097,
+        "feetCM": [
+          35.742,
+          31.6663
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "near1.0",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 33.6281,
+        "pelvisCM": 9.5879,
+        "wristCM": 37.946,
+        "feetCM": [
+          35.742,
+          31.6662
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "upper",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 33.6281,
+        "pelvisCM": 5.5522,
+        "wristCM": 37.3993,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "delayed",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 33.6281,
+        "pelvisCM": 9.5879,
+        "wristCM": 37.8416,
+        "feetCM": [
+          35.742,
+          31.6662
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "miss0.0",
+        "result": "Miss",
+        "frame": 10,
+        "preContactWristCM": 33.6281,
+        "pelvisCM": 0.0,
+        "wristCM": 26.7037,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      }
+    ],
+    "threeFrameShoulderDelayCM": [
+      0.0,
+      1.2569,
+      2.0488,
+      1.7868,
+      1.1938,
+      4.484,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "run": "after-Einar",
+    "bones": [
+      "Pelvis",
+      "Chest",
+      "LeftUpperArm",
+      "LeftForearm",
+      "LeftHand",
+      "RightHand",
+      "LeftFoot",
+      "RightFoot"
+    ],
+    "cases": [
+      {
+        "case": "prepared",
+        "result": "",
+        "frame": 0,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "near0.0",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "near0.5",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 2.7735,
+        "wristCM": 18.7074,
+        "feetCM": [
+          18.6637,
+          16.4476
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "near1.0",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 7.0508,
+        "wristCM": 34.0011,
+        "feetCM": [
+          35.742,
+          31.6663
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "upper",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 34.6149,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "delayed",
+        "result": "Block",
+        "frame": 9,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 7.0508,
+        "wristCM": 34.1146,
+        "feetCM": [
+          35.742,
+          31.6663
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "miss0.0",
+        "result": "Miss",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "miss0.5",
+        "result": "Miss",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "miss1.0",
+        "result": "Miss",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      }
+    ],
+    "threeFrameShoulderDelayCM": [
+      0.0,
+      1.2569,
+      2.045,
+      1.5517,
+      1.5856,
+      4.4921,
+      0.0,
+      0.0
+    ]
+  },
+  {
+    "run": "after-Sintel",
+    "bones": [
+      "Pelvis",
+      "Chest",
+      "LeftUpperArm",
+      "LeftForearm",
+      "LeftHand",
+      "RightHand",
+      "LeftFoot",
+      "RightFoot"
+    ],
+    "cases": [
+      {
+        "case": "prepared",
+        "result": "",
+        "frame": 0,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "near0.0",
+        "result": "Hit",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "near0.5",
+        "result": "Hit",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 2.3658,
+        "wristCM": 15.4172,
+        "feetCM": [
+          16.482,
+          14.7678
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "near1.0",
+        "result": "Hit",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 5.6707,
+        "wristCM": 28.7245,
+        "feetCM": [
+          31.8843,
+          28.2146
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "upper",
+        "result": "Hit",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 26.958,
+        "feetCM": [
+          0.0,
+          0.0
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "delayed",
+        "result": "Hit",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 5.6707,
+        "wristCM": 29.2784,
+        "feetCM": [
+          31.8843,
+          28.2146
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "miss0.0",
+        "result": "Miss",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0001
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "miss0.5",
+        "result": "Miss",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0001
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      },
+      {
+        "case": "miss1.0",
+        "result": "Miss",
+        "frame": 10,
+        "preContactWristCM": 0.0,
+        "pelvisCM": 0.0,
+        "wristCM": 0.0,
+        "feetCM": [
+          0.0,
+          0.0001
+        ],
+        "seekMM": 0.0,
+        "seekDegrees": 0.0
+      }
+    ],
+    "threeFrameShoulderDelayCM": [
+      0.0,
+      0.7769,
+      1.3124,
+      1.1602,
+      1.3692,
+      3.8718,
+      0.0,
+      0.0
+    ]
+  }
+]
