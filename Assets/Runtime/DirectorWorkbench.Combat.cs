@@ -277,7 +277,7 @@ public sealed partial class DirectorWorkbench
         var options=new[]{""}.Concat(library.Select(entry=>entry.motion.asset))
             .Concat(m_App.Stage.ClipsFor(actor.asset)).Concat(P.importedMotions.Select(m=>m.asset)).Distinct().ToArray();
         Choose(c,source?"发起动作":"受击／防守动作",source?cue.sourceClip:cue.reactionClip,options,
-            key=>string.IsNullOrEmpty(key)?"沿用身体轨":library.FirstOrDefault(entry=>entry.motion.asset==key)?.motion.name??ClipName(key),
+            key=>string.IsNullOrEmpty(key)?(source?"程序出手":"程序防守／受击"):library.FirstOrDefault(entry=>entry.motion.asset==key)?.motion.name??ClipName(key),
             key=>{
                 var owner=P;
                 void ApplyClip(ProjectMotion motion){
