@@ -133,6 +133,9 @@ public sealed partial class DirectorApp
 public sealed partial class DirectorWorkbench
 {
     bool pairOpen,pairTravel=true,pairCustom,pairSpacing=true;
+    bool pairCustomSpacing;
+    static readonly string[] PairUnits={"厘米","米","毫米","英寸"};
+    string pairUnit="厘米";
     string pairPartner,pairTake,pairFirst,pairSecond;
     void PairedMotionControls(DirectorDeskColumn c,CastActor actor)
     {
@@ -165,9 +168,21 @@ public sealed partial class DirectorWorkbench
             selected=Array.Find(installed,t=>t.name==pairTake);
         }
         if(B(c.Row(26),pairTravel?"走位 · 写入实录路点":"走位 · 保留导演走位"))pairTravel=!pairTravel;
-        if(pairTravel&&selected.metersPerUnit>0&&B(c.Row(26),pairSpacing?"两人起点 · 还原实录间距与朝向":"两人起点 · 保留片场站位"))
-            pairSpacing=!pairSpacing;
+        bool match=custom?pairCustomSpacing:selected.metersPerUnit>0 && pairSpacing;
+        if(pairTravel && (custom || selected.metersPerUnit>0)){
+            if(B(c.Row(26),match?"两人起点 · 还原实录间距与朝向":"两人起点 · 保留片场站位")){
+                match=!match;
+                if(custom)pairCustomSpacing=match;else pairSpacing=match;
+            }
+            if(custom && match){
+                Choose(c,"录制单位",pairUnit,PairUnits,s=>s,s=>pairUnit=s);
+                selected.metersPerUnit=pairUnit switch{
+                    "米"=>1f,"毫米"=>.001f,"英寸"=>.0254f,_=>.01f
+                };
+                Small(c,"两条动捕需共用同一个录制原点。");
+            }
+        }
         if(B(c.Row(28),"在当前帧给两人排入表演") && !m_App.ImportingBvh)
-            m_App.RehearsePair(actor,P.actors.Find(p=>p.id==pairPartner),selected,Frame,pairTravel,!custom,pairSpacing);
+            m_App.RehearsePair(actor,P.actors.Find(p=>p.id==pairPartner),selected,Frame,pairTravel,!custom,match);
     }
 }
