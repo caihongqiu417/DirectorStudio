@@ -50,7 +50,7 @@ def compare(before,after):
             if float(a["gap"])<-.005 and float(old[pair]["weight"])>.8:
                 p=xyz(old[pair],"marker");q=xyz(new[pair],"marker")
                 planted.append(math.hypot(p[0]-q[0],p[2]-q[2])*1000)
-            if take=="Sintel-jump" and min(float(a["source"]),float(old[pair]["source"]))>.05:
+            if take.endswith("-jump") and min(float(a["source"]),float(old[pair]["source"]))>.05:
                 air.append(1000*math.dist(xyz(a,"ankle"),xyz(b,"ankle")))
                 bothAir.append((f,min(float(b["gap"]),float(new[pair]["gap"]))*1000))
             if float(a["gap"])<-.005 and float(a["weight"])<.1 and float(old[pair]["weight"])>.8:

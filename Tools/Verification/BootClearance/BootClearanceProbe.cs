@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 
 public sealed partial class StagePlayback
@@ -11,6 +12,25 @@ public sealed partial class StagePlayback
     internal Renderer[] BootParts(string id)=>actors[id].visible;
     internal Vector2[] BootSupport(string id)=>new[]{actors[id].footSupportWeight,actors[id].footClearance};
     internal StageWalkGround BootGround(StageSettings stage,int frame)=>new StageWalkGround(stage,groundSet,frame);
+    internal Func<int,float> BootModuleBlend(DirectorProject project,CastActor actor)
+    {
+        var flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        var blend=typeof(StageWalkGround).GetMethod("ContinuousWeight",flags);
+        if(blend==null)return _=>-1; // 原版本没有连续地形校正。
+        var view=actors[actor.id];var feet=view.terrainFeet;
+        var legs=(Array)typeof(ActorTerrainFeet).GetField("legs",flags).GetValue(feet);
+        var a=legs.GetValue(0);var b=legs.GetValue(1);var leg=a.GetType();
+        var radius=leg.GetField("shoeRadius",flags);var span=leg.GetField("length",flags);var foot=leg.GetField("ankle",flags);
+        float shoe=Mathf.Max((float)radius.GetValue(a),(float)radius.GetValue(b)),length=Mathf.Min((float)span.GetValue(a),(float)span.GetValue(b));
+        var left=(Transform)foot.GetValue(a);var right=(Transform)foot.GetValue(b);
+        return frame=>{
+            var ground=BootGround(project.StageAt(frame),frame);if(!ground.HasModules)return 1;
+            int d=Mathf.Max(1,Mathf.RoundToInt(project.fps*.125f));
+            Route(actor,Mathf.Max(0,frame-d),out var before,out _);Route(actor,frame+d,out var after,out _);
+            var stride=Vector3.ClampMagnitude(Vector3.ProjectOnPlane(after-before,Vector3.up),feet.FootSupportRadius*14);
+            return (float)blend.Invoke(ground,new object[]{left.position,right.position,stride,shoe,length});
+        };
+    }
 }
 
 public sealed partial class DirectorApp
@@ -74,6 +94,7 @@ public sealed class BootClearanceProbe : MonoBehaviour
         app.OpenPath(file);
         var project=app.Project;
         var shoes=project.actors.Select(a=>Shoes(a.id)).ToArray();
+        var blends=project.actors.Select(a=>app.Stage.BootModuleBlend(project,a)).ToArray();
         string take=Path.GetFileNameWithoutExtension(file);
         string film=Environment.GetEnvironmentVariable("BOOT_QA_FILM");
         bool filming=!string.IsNullOrEmpty(film) && (take=="Sintel-studio" || take=="Sintel-slope" || take=="Sintel-jump" || take=="Sintel-module");
@@ -90,6 +111,7 @@ public sealed class BootClearanceProbe : MonoBehaviour
                     var actor=project.actors[k];
                     var rig=app.Stage.PoseRigForActor(actor.id);
                     var support=app.Stage.BootSupport(actor.id);
+                    float moduleBlend=blends[k](f);
                     var clearance=new[]{100f,100f};var deepest=new Vector3[2];var part=new string[2];var index=new int[2];
                     var marker=new Vector3[2];
                     foreach(var surface in shoes[k]){
@@ -124,7 +146,7 @@ public sealed class BootClearanceProbe : MonoBehaviour
                         var thigh=rig.Bone(side==0?"LeftThigh":"RightThigh").position;
                         float bend=Vector3.Angle(thigh-knee,ankle-knee);
                         var m=marker[side];
-                        csv.WriteLine(string.Join(",",new object[]{take,actor.name,f,reverse,side,part[side],index[side],clearance[side],rayGap,support[0][side],support[1][side],p.x,p.y,p.z,ankle.x,ankle.y,ankle.z,hip.y,knee.x,knee.y,knee.z,bend,m.x,m.y,m.z}));
+                        csv.WriteLine(string.Join(",",new object[]{take,actor.name,f,reverse,side,part[side],index[side],clearance[side],rayGap,support[0][side],support[1][side],p.x,p.y,p.z,ankle.x,ankle.y,ankle.z,hip.y,knee.x,knee.y,knee.z,bend,m.x,m.y,m.z,moduleBlend}));
                     }
                 }
             }
@@ -139,6 +161,19 @@ public sealed class BootClearanceProbe : MonoBehaviour
             app=GetComponent<DirectorApp>();
             string folder=Environment.GetEnvironmentVariable("BOOT_QA_FOLDER");
             string pattern=Environment.GetEnvironmentVariable("BOOT_QA_PATTERN")??"*.director";
+            string filmOnly=Environment.GetEnvironmentVariable("BOOT_QA_FILM_ONLY");
+            if(!string.IsNullOrEmpty(filmOnly)){
+                foreach(string take in filmOnly.Split(',')){
+                    app.OpenPath(Path.Combine(folder,take+".director"));
+                    string frames=Path.Combine(Environment.GetEnvironmentVariable("BOOT_QA_FILM"),take);
+                    Directory.CreateDirectory(frames);
+                    for(int f=0;f<app.Project.duration;f++){
+                        app.Seek(f);
+                        app.FilmBoots(app.Project.actors[0].id,Path.Combine(frames,f.ToString("000")+".png"));
+                    }
+                }
+                Application.Quit(0);yield break;
+            }
             string contact=Environment.GetEnvironmentVariable("BOOT_QA_CONTACT");
             if(!string.IsNullOrEmpty(contact)){
                 using(var hits=new StreamWriter(Environment.GetEnvironmentVariable("BOOT_QA_GUARD_CSV"))){
@@ -172,7 +207,7 @@ public sealed class BootClearanceProbe : MonoBehaviour
                 Application.Quit(0);yield break;
             }
             using(var csv=new StreamWriter(Environment.GetEnvironmentVariable("BOOT_QA_CSV"))){
-                csv.WriteLine("take,actor,frame,reverse,side,mesh,index,gap,rayGap,weight,source,x,y,z,ankleX,ankleY,ankleZ,hip,kneeX,kneeY,kneeZ,kneeDegrees,markerX,markerY,markerZ");
+                csv.WriteLine("take,actor,frame,reverse,side,mesh,index,gap,rayGap,weight,source,x,y,z,ankleX,ankleY,ankleZ,hip,kneeX,kneeY,kneeZ,kneeDegrees,markerX,markerY,markerZ,moduleBlend");
                 foreach(string file in Directory.GetFiles(folder,pattern).OrderBy(p=>p)){Measure(file,csv);csv.Flush();}
             }
             Application.Quit(0);

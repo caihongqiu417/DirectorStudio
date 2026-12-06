@@ -45,12 +45,21 @@ def fixtures(inputs, folder):
                     deck["props"]=[dict(id="deck",name="木阶",asset="FloorTile",position=dict(x=0,y=.24,z=0),
                         scale=dict(x=.65,y=1,z=1),walkSurface=True)]
                     (folder/"Sintel-module.director").write_text(json.dumps(deck,ensure_ascii=False),"utf8")
+                    for label,shift in (("approach",1.4),("leave",-1.4),("far",12)):
+                        other=copy.deepcopy(deck);other["props"][0]["position"]["x"]+=shift
+                        (folder/("Sintel-"+label+".director")).write_text(json.dumps(other,ensure_ascii=False),"utf8")
         if actor=="Sintel":
             loft=take["actors"][0]
             loft["position"]["y"]+=.42
             for key in loft["path"]: key["position"]["y"]+=.42
             (folder/"Sintel-slope-raised.director").write_text(json.dumps(take,ensure_ascii=False),"utf8")
     shutil.copyfile(jump / "真实跳跃.director", folder / "Sintel-jump.director")
+    einar=load(folder/"Einar-studio.director")
+    leap=load(folder/"Sintel-jump.director")
+    leap["actors"][0]["asset"]=einar["actors"][0]["asset"]
+    leap["actors"][0]["name"]=einar["actors"][0]["name"]
+    leap["importedCast"]=einar["importedCast"]
+    (folder/"Einar-jump.director").write_text(json.dumps(leap,ensure_ascii=False),"utf8")
     for scope in ("Models","Motions"):
         dest = folder / scope
         dest.mkdir(exist_ok=True)
@@ -81,6 +90,7 @@ if __name__=="__main__":
     ap.add_argument("--player",type=Path,required=True)
     ap.add_argument("--revision")
     ap.add_argument("--film",action="store_true")
+    ap.add_argument("--film-only",nargs="+",metavar="TAKE",help="只录指定完整工程，每个工程独立输出逐帧图像")
     ap.add_argument("--timing",action="store_true")
     ap.add_argument("--contact-packs",type=Path)
     ap.add_argument("--pattern",default="*.director")
@@ -97,7 +107,8 @@ if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="boot-surface-") as work:
         exe=tools["private_player"](opt.player.resolve(),Path(work),opt.unity,HERE/"BootClearanceProbe.cs",revision=opt.revision)
         env=dict(os.environ,BOOT_QA_FOLDER=str(out/"projects"),BOOT_QA_CSV=str(out/"boots.csv"),BOOT_QA_PATTERN=opt.pattern)
-        if opt.film: env["BOOT_QA_FILM"]=str(out/"film")
+        if opt.film or opt.film_only: env["BOOT_QA_FILM"]=str(out/"film")
+        if opt.film_only: env["BOOT_QA_FILM_ONLY"]=",".join(opt.film_only)
         if opt.timing: env["BOOT_QA_TIME"]=str(out/"timing.csv")
         if opt.contact_packs:
             env["BOOT_QA_CONTACT"]=str(opt.contact_packs.resolve())

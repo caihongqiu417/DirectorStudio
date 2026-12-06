@@ -9,12 +9,13 @@ p.add_argument("before",type=Path)
 p.add_argument("after",type=Path)
 p.add_argument("output",type=Path)
 p.add_argument("--takes",nargs="+",default=["Sintel-studio","Sintel-slope","Sintel-jump"])
+p.add_argument("--baseline",type=int,default=7)
 args=p.parse_args()
 args.output.mkdir(parents=True,exist_ok=True)
 for take in args.takes:
     a=args.before.resolve()/"film"/take/"%03d.png"
     b=args.after.resolve()/"film"/take/"%03d.png"
-    filters=("[0:v]drawtext=fontfile=arial.ttf:text='07   F%{n}':x=12:y=10:fontsize=18:fontcolor=white:box=1:boxcolor=black@0.6[l];"
+    filters=("[0:v]drawtext=fontfile=arial.ttf:text='%02d   F%%{n}':x=12:y=10:fontsize=18:fontcolor=white:box=1:boxcolor=black@0.6[l];"%args.baseline+
              "[1:v]drawtext=fontfile=arial.ttf:text='Candidate   F%{n}':x=12:y=10:fontsize=18:fontcolor=white:box=1:boxcolor=black@0.6[r];"
              "[l][r]hstack=inputs=2")
     subprocess.run(["ffmpeg","-nostdin","-y","-loglevel","error","-framerate","24","-i",str(a),

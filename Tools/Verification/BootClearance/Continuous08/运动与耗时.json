@@ -1,0 +1,1211 @@
+{
+  "motion": {
+    "Einar-jump": {
+      "before": {
+        "worstMm": -45.98,
+        "frame": 47,
+        "side": 1,
+        "below5mm": 25,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          3.02,
+          27.6
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          0.89,
+          18.29
+        ]
+      },
+      "after": {
+        "worstMm": -0.81,
+        "frame": 63,
+        "side": 0,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.01,
+          3.06,
+          26.79
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          0.86,
+          31.15
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 15.1,
+      "maxKneeSpeedChangeDeg": 15.1,
+      "oppositePlantedMarkerXZmm": [
+        0.0,
+        0.01,
+        0.04
+      ],
+      "oppositePlantedSamples": 4,
+      "originalAirborneAnkleShiftMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "airborneFrames": 9,
+      "airborneGapsMm": [
+        32.11,
+        126.98,
+        137.85
+      ],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [
+        [
+          -20.5,
+          -19.65,
+          -18.79
+        ],
+        [
+          8.93,
+          9.24,
+          9.55
+        ]
+      ],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0
+    },
+    "Einar-slope": {
+      "before": {
+        "worstMm": -97.48,
+        "frame": 51,
+        "side": 1,
+        "below5mm": 68,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          1.6,
+          45.69
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          1.2,
+          45.69
+        ]
+      },
+      "after": {
+        "worstMm": -0.61,
+        "frame": 36,
+        "side": 1,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          3.3,
+          35.23
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.01,
+          2.12,
+          37.11
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 17.03,
+      "maxKneeSpeedChangeDeg": 32.21,
+      "oppositePlantedMarkerXZmm": [
+        0.0,
+        0.02,
+        0.61
+      ],
+      "oppositePlantedSamples": 53,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [
+        [
+          -135.2,
+          -90.64,
+          -38.31
+        ],
+        [
+          -0.0,
+          0.0,
+          3.72
+        ]
+      ],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0001
+    },
+    "Einar-source": {
+      "before": {
+        "worstMm": -17.04,
+        "frame": 2,
+        "side": 1,
+        "below5mm": 22,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.48,
+          19.51
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          1.87,
+          18.39
+        ]
+      },
+      "after": {
+        "worstMm": -17.04,
+        "frame": 2,
+        "side": 1,
+        "below5mm": 22,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.48,
+          19.51
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          1.87,
+          18.39
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 0.0,
+      "maxKneeSpeedChangeDeg": 0.0,
+      "oppositePlantedMarkerXZmm": [],
+      "oppositePlantedSamples": 0,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0
+    },
+    "Einar-studio": {
+      "before": {
+        "worstMm": -31.21,
+        "frame": 29,
+        "side": 1,
+        "below5mm": 24,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.31,
+          19.51
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.19,
+          18.61
+        ]
+      },
+      "after": {
+        "worstMm": -0.3,
+        "frame": 6,
+        "side": 1,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.03,
+          2.63,
+          18.08
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.06,
+          1.77,
+          20.11
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 18.08,
+      "maxKneeSpeedChangeDeg": 22.13,
+      "oppositePlantedMarkerXZmm": [
+        0.0,
+        0.01,
+        0.11
+      ],
+      "oppositePlantedSamples": 21,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [
+        [
+          -86.21,
+          -52.2,
+          -33.06
+        ],
+        [
+          0.0,
+          1.22,
+          5.03
+        ]
+      ],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0
+    },
+    "Sintel-approach": {
+      "before": {
+        "worstMm": -217.27,
+        "frame": 91,
+        "side": 0,
+        "below5mm": 48,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.56,
+          60.06
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.21,
+          60.73
+        ]
+      },
+      "after": {
+        "worstMm": -217.27,
+        "frame": 91,
+        "side": 0,
+        "below5mm": 31,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.37,
+          60.06
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          1.96,
+          60.73
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 15.54,
+      "maxKneeSpeedChangeDeg": 19.14,
+      "oppositePlantedMarkerXZmm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oppositePlantedSamples": 24,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [
+        [
+          -236.7,
+          -87.96,
+          -18.64
+        ],
+        [
+          -236.7,
+          -17.21,
+          8.24
+        ]
+      ],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0003
+    },
+    "Sintel-far": {
+      "before": {
+        "worstMm": -68.64,
+        "frame": 29,
+        "side": 1,
+        "below5mm": 29,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.58,
+          20.14
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.38,
+          28.74
+        ]
+      },
+      "after": {
+        "worstMm": -0.0,
+        "frame": 8,
+        "side": 1,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.37,
+          18.63
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.05,
+          19.5
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 15.54,
+      "maxKneeSpeedChangeDeg": 19.14,
+      "oppositePlantedMarkerXZmm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oppositePlantedSamples": 24,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [
+        [
+          -114.4,
+          -83.17,
+          -18.64
+        ],
+        [
+          3.61,
+          6.57,
+          8.6
+        ]
+      ],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0
+    },
+    "Sintel-jump": {
+      "before": {
+        "worstMm": -1.48,
+        "frame": 31,
+        "side": 0,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          3.17,
+          27.6
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          0.77,
+          18.29
+        ]
+      },
+      "after": {
+        "worstMm": -0.61,
+        "frame": 65,
+        "side": 0,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.73,
+          27.6
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          0.77,
+          23.78
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 8.13,
+      "maxKneeSpeedChangeDeg": 20.9,
+      "oppositePlantedMarkerXZmm": [],
+      "oppositePlantedSamples": 0,
+      "originalAirborneAnkleShiftMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "airborneFrames": 9,
+      "airborneGapsMm": [
+        53.35,
+        138.79,
+        148.26
+      ],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [],
+      "pelvisChangeMm": 0.0001,
+      "renderColliderDiffMm": 0.0
+    },
+    "Sintel-leave": {
+      "before": {
+        "worstMm": -261.6,
+        "frame": 52,
+        "side": 1,
+        "below5mm": 35,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.75,
+          34.59
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.49,
+          61.63
+        ]
+      },
+      "after": {
+        "worstMm": -261.6,
+        "frame": 52,
+        "side": 1,
+        "below5mm": 25,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.63,
+          34.59
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.45,
+          61.63
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 13.56,
+      "maxKneeSpeedChangeDeg": 18.52,
+      "oppositePlantedMarkerXZmm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oppositePlantedSamples": 29,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [
+        [
+          -315.97,
+          -101.84,
+          -18.64
+        ],
+        [
+          -315.97,
+          -84.48,
+          8.6
+        ]
+      ],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0003
+    },
+    "Sintel-module": {
+      "before": {
+        "worstMm": -139.39,
+        "frame": 88,
+        "side": 1,
+        "below5mm": 35,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.84,
+          47.62
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.46,
+          57.65
+        ]
+      },
+      "after": {
+        "worstMm": -139.39,
+        "frame": 88,
+        "side": 1,
+        "below5mm": 31,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          3.15,
+          47.62
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.46,
+          57.65
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 4.29,
+      "maxKneeSpeedChangeDeg": 4.9,
+      "oppositePlantedMarkerXZmm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oppositePlantedSamples": 29,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [
+        [
+          -202.85,
+          -88.59,
+          -18.64
+        ],
+        [
+          -202.85,
+          -87.19,
+          8.24
+        ]
+      ],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0003
+    },
+    "Sintel-slope": {
+      "before": {
+        "worstMm": -51.25,
+        "frame": 94,
+        "side": 1,
+        "below5mm": 56,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.06,
+          46.04
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          1.14,
+          46.04
+        ]
+      },
+      "after": {
+        "worstMm": -0.53,
+        "frame": 107,
+        "side": 1,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          3.95,
+          32.32
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.34,
+          32.32
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 16.19,
+      "maxKneeSpeedChangeDeg": 32.37,
+      "oppositePlantedMarkerXZmm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oppositePlantedSamples": 41,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [
+        [
+          -127.95,
+          -61.87,
+          -33.72
+        ],
+        [
+          -2.03,
+          1.8,
+          4.58
+        ]
+      ],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0001
+    },
+    "Sintel-slope-raised": {
+      "before": {
+        "worstMm": 368.75,
+        "frame": 94,
+        "side": 1,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.06,
+          46.04
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          1.14,
+          46.04
+        ]
+      },
+      "after": {
+        "worstMm": 419.47,
+        "frame": 107,
+        "side": 1,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          3.95,
+          32.32
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.34,
+          32.32
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 16.19,
+      "maxKneeSpeedChangeDeg": 32.37,
+      "oppositePlantedMarkerXZmm": [],
+      "oppositePlantedSamples": 0,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "sourceSwingErrorMmBeforeAfter": [],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0002
+    },
+    "Sintel-source": {
+      "before": {
+        "worstMm": -22.72,
+        "frame": 29,
+        "side": 1,
+        "below5mm": 4,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.48,
+          19.51
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          1.87,
+          18.39
+        ]
+      },
+      "after": {
+        "worstMm": -22.72,
+        "frame": 29,
+        "side": 1,
+        "below5mm": 4,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.48,
+          19.51
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          1.87,
+          18.39
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 0.0,
+      "maxKneeSpeedChangeDeg": 0.0,
+      "oppositePlantedMarkerXZmm": [],
+      "oppositePlantedSamples": 0,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0
+    },
+    "Sintel-studio": {
+      "before": {
+        "worstMm": -68.64,
+        "frame": 29,
+        "side": 1,
+        "below5mm": 29,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.58,
+          20.14
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.38,
+          28.74
+        ]
+      },
+      "after": {
+        "worstMm": -0.0,
+        "frame": 8,
+        "side": 1,
+        "below5mm": 0,
+        "kneeAbsDegPerFrame": [
+          0.0,
+          2.37,
+          18.63
+        ],
+        "kneeAbsDegPerFrameSquared": [
+          0.0,
+          2.05,
+          19.5
+        ]
+      },
+      "maxAddedKneeSpeedDeg": 15.54,
+      "maxKneeSpeedChangeDeg": 19.14,
+      "oppositePlantedMarkerXZmm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "oppositePlantedSamples": 24,
+      "originalAirborneAnkleShiftMm": [],
+      "airborneFrames": 0,
+      "airborneGapsMm": [],
+      "reverseAnkleErrorMm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "raisedResidualMm": [],
+      "sourceSwingErrorMmBeforeAfter": [
+        [
+          -114.4,
+          -83.17,
+          -18.64
+        ],
+        [
+          3.61,
+          6.57,
+          8.6
+        ]
+      ],
+      "pelvisChangeMm": 0.0,
+      "renderColliderDiffMm": 0.0
+    }
+  },
+  "crossings": {
+    "approach": {
+      "firstWeight": 1.0,
+      "lastWeight": 0.0,
+      "fullFrames": 59,
+      "oldSolverFrames": 33,
+      "transitionFrames": 17,
+      "maxWeightChange": 0.2146,
+      "oldSolverAnkleMaxErrorMm": 0.0,
+      "oldSolverKneeMaxErrorDegrees": 0.0,
+      "maxAddedKneeSpeedDuringTransition": 4.666,
+      "boundaries": [
+        {
+          "frame": 59,
+          "side": 0,
+          "fromWeight": 1.0,
+          "toWeight": 0.9653,
+          "oldKneeDeltaDegrees": 2.495,
+          "newKneeDeltaDegrees": 2.495
+        },
+        {
+          "frame": 59,
+          "side": 1,
+          "fromWeight": 1.0,
+          "toWeight": 0.9653,
+          "oldKneeDeltaDegrees": 10.822,
+          "newKneeDeltaDegrees": 9.943
+        },
+        {
+          "frame": 76,
+          "side": 0,
+          "fromWeight": 0.0358,
+          "toWeight": 0.0,
+          "oldKneeDeltaDegrees": 11.923,
+          "newKneeDeltaDegrees": 12.469
+        },
+        {
+          "frame": 76,
+          "side": 1,
+          "fromWeight": 0.0358,
+          "toWeight": 0.0,
+          "oldKneeDeltaDegrees": 6.187,
+          "newKneeDeltaDegrees": 6.187
+        }
+      ]
+    },
+    "leave": {
+      "firstWeight": 0.0,
+      "lastWeight": 1.0,
+      "fullFrames": 20,
+      "oldSolverFrames": 71,
+      "transitionFrames": 18,
+      "maxWeightChange": 0.1718,
+      "oldSolverAnkleMaxErrorMm": 0.0,
+      "oldSolverKneeMaxErrorDegrees": 0.0,
+      "maxAddedKneeSpeedDuringTransition": 3.782,
+      "boundaries": [
+        {
+          "frame": 71,
+          "side": 0,
+          "fromWeight": 0.0,
+          "toWeight": 0.0122,
+          "oldKneeDeltaDegrees": -5.923,
+          "newKneeDeltaDegrees": -5.923
+        },
+        {
+          "frame": 71,
+          "side": 1,
+          "fromWeight": 0.0,
+          "toWeight": 0.0122,
+          "oldKneeDeltaDegrees": 1.898,
+          "newKneeDeltaDegrees": 1.898
+        },
+        {
+          "frame": 89,
+          "side": 0,
+          "fromWeight": 0.9995,
+          "toWeight": 1.0,
+          "oldKneeDeltaDegrees": -2.044,
+          "newKneeDeltaDegrees": -2.044
+        },
+        {
+          "frame": 89,
+          "side": 1,
+          "fromWeight": 0.9995,
+          "toWeight": 1.0,
+          "oldKneeDeltaDegrees": 4.05,
+          "newKneeDeltaDegrees": 2.32
+        }
+      ]
+    },
+    "module": {
+      "firstWeight": 1.0,
+      "lastWeight": 0.1943,
+      "fullFrames": 18,
+      "oldSolverFrames": 62,
+      "transitionFrames": 29,
+      "maxWeightChange": 0.1368,
+      "oldSolverAnkleMaxErrorMm": 0.0,
+      "oldSolverKneeMaxErrorDegrees": 0.0,
+      "maxAddedKneeSpeedDuringTransition": 4.287,
+      "boundaries": [
+        {
+          "frame": 18,
+          "side": 0,
+          "fromWeight": 1.0,
+          "toWeight": 0.9985,
+          "oldKneeDeltaDegrees": 0.662,
+          "newKneeDeltaDegrees": 0.662
+        },
+        {
+          "frame": 18,
+          "side": 1,
+          "fromWeight": 1.0,
+          "toWeight": 0.9985,
+          "oldKneeDeltaDegrees": -4.392,
+          "newKneeDeltaDegrees": -4.025
+        },
+        {
+          "frame": 42,
+          "side": 0,
+          "fromWeight": 0.0253,
+          "toWeight": 0.0,
+          "oldKneeDeltaDegrees": 8.405,
+          "newKneeDeltaDegrees": 8.592
+        },
+        {
+          "frame": 42,
+          "side": 1,
+          "fromWeight": 0.0253,
+          "toWeight": 0.0,
+          "oldKneeDeltaDegrees": 3.14,
+          "newKneeDeltaDegrees": 3.14
+        },
+        {
+          "frame": 104,
+          "side": 0,
+          "fromWeight": 0.0,
+          "toWeight": 0.0049,
+          "oldKneeDeltaDegrees": 0.208,
+          "newKneeDeltaDegrees": 0.208
+        },
+        {
+          "frame": 104,
+          "side": 1,
+          "fromWeight": 0.0,
+          "toWeight": 0.0049,
+          "oldKneeDeltaDegrees": -2.662,
+          "newKneeDeltaDegrees": -2.662
+        }
+      ]
+    },
+    "far": {
+      "firstWeight": 1.0,
+      "lastWeight": 1.0,
+      "fullFrames": 109,
+      "oldSolverFrames": 0,
+      "transitionFrames": 0,
+      "maxWeightChange": 0.0,
+      "oldSolverAnkleMaxErrorMm": 0,
+      "oldSolverKneeMaxErrorDegrees": 0,
+      "maxAddedKneeSpeedDuringTransition": 0,
+      "boundaries": []
+    }
+  },
+  "seek": {
+    "Einar-jump": {
+      "before": [
+        0.2384,
+        0.237,
+        0.234,
+        0.245,
+        0.2378
+      ],
+      "after": [
+        0.2383,
+        0.2323,
+        0.2834,
+        0.229,
+        0.2346
+      ],
+      "medianBeforeMs": 0.2378,
+      "medianAfterMs": 0.2346
+    },
+    "Einar-slope": {
+      "before": [
+        0.3103,
+        0.2695,
+        0.2715,
+        0.2536,
+        0.2624
+      ],
+      "after": [
+        2.1031,
+        1.8267,
+        1.6957,
+        2.1166,
+        1.8851
+      ],
+      "medianBeforeMs": 0.2695,
+      "medianAfterMs": 1.8851
+    },
+    "Einar-source": {
+      "before": [
+        0.1873,
+        0.189,
+        0.2005,
+        0.2103,
+        0.2193
+      ],
+      "after": [
+        0.2817,
+        0.2758,
+        0.3322,
+        0.2919,
+        0.275
+      ],
+      "medianBeforeMs": 0.2005,
+      "medianAfterMs": 0.2817
+    },
+    "Einar-studio": {
+      "before": [
+        0.3862,
+        0.6615,
+        0.8093,
+        0.6413,
+        0.4452
+      ],
+      "after": [
+        1.0305,
+        1.1914,
+        1.0499,
+        1.0063,
+        0.8786
+      ],
+      "medianBeforeMs": 0.6413,
+      "medianAfterMs": 1.0305
+    },
+    "Sintel-approach": {
+      "before": [
+        0.4538,
+        0.4625,
+        0.5187,
+        0.4632,
+        0.4845
+      ],
+      "after": [
+        0.2959,
+        0.3056,
+        0.3079,
+        0.2875,
+        0.2947
+      ],
+      "medianBeforeMs": 0.4632,
+      "medianAfterMs": 0.2959
+    },
+    "Sintel-far": {
+      "before": [
+        0.3695,
+        0.3623,
+        0.3622,
+        0.3694,
+        0.335
+      ],
+      "after": [
+        0.3042,
+        0.3114,
+        0.3335,
+        0.305,
+        0.3024
+      ],
+      "medianBeforeMs": 0.3623,
+      "medianAfterMs": 0.305
+    },
+    "Sintel-jump": {
+      "before": [
+        0.6395,
+        0.6921,
+        0.6851,
+        0.667,
+        0.6164
+      ],
+      "after": [
+        0.2987,
+        0.2866,
+        0.3004,
+        0.3093,
+        0.3019
+      ],
+      "medianBeforeMs": 0.667,
+      "medianAfterMs": 0.3004
+    },
+    "Sintel-leave": {
+      "before": [
+        0.5698,
+        0.5862,
+        0.5497,
+        0.521,
+        0.5052
+      ],
+      "after": [
+        0.4625,
+        0.4435,
+        0.4133,
+        0.4187,
+        0.4296
+      ],
+      "medianBeforeMs": 0.5497,
+      "medianAfterMs": 0.4296
+    },
+    "Sintel-module": {
+      "before": [
+        0.473,
+        0.4882,
+        0.5142,
+        0.6323,
+        0.6322
+      ],
+      "after": [
+        0.3958,
+        0.3744,
+        0.3711,
+        0.352,
+        0.4205
+      ],
+      "medianBeforeMs": 0.5142,
+      "medianAfterMs": 0.3744
+    },
+    "Sintel-slope": {
+      "before": [
+        0.5502,
+        0.4323,
+        0.3791,
+        0.3632,
+        0.3696
+      ],
+      "after": [
+        0.8436,
+        0.8923,
+        0.8785,
+        0.8011,
+        0.9393
+      ],
+      "medianBeforeMs": 0.3791,
+      "medianAfterMs": 0.8785
+    },
+    "Sintel-slope-raised": {
+      "before": [
+        0.3765,
+        0.3775,
+        0.4164,
+        0.4842,
+        0.5511
+      ],
+      "after": [
+        0.7842,
+        0.6746,
+        0.6743,
+        0.7393,
+        0.6764
+      ],
+      "medianBeforeMs": 0.4164,
+      "medianAfterMs": 0.6764
+    },
+    "Sintel-source": {
+      "before": [
+        0.1873,
+        0.1796,
+        0.1594,
+        0.1589,
+        0.1593
+      ],
+      "after": [
+        0.1098,
+        0.1135,
+        0.1152,
+        0.1185,
+        0.1047
+      ],
+      "medianBeforeMs": 0.1594,
+      "medianAfterMs": 0.1135
+    },
+    "Sintel-studio": {
+      "before": [
+        0.2942,
+        0.2954,
+        0.2746,
+        0.2741,
+        0.2684
+      ],
+      "after": [
+        0.256,
+        0.3288,
+        0.3313,
+        0.3339,
+        0.3035
+      ],
+      "medianBeforeMs": 0.2746,
+      "medianAfterMs": 0.3288
+    }
+  },
+  "farVsEmptyStudioAnkleMm": 0.0
+}

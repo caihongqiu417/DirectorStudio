@@ -1,0 +1,82 @@
+[
+  {
+    "take": "Einar-jump",
+    "frames": 84,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "fe33f26ed34660fe94a68507e3d809da814865e83598605ef3f3a6b275bde80d"
+  },
+  {
+    "take": "Einar-slope",
+    "frames": 109,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "0a62d8ca5946f375e635af10b6adcdc7e3f6f2dddc92558b1a970e27165b1a96"
+  },
+  {
+    "take": "Einar-studio",
+    "frames": 109,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "af8af0c72fd82e7558d798a55d6454c21196f102a3cd10dfba0161dc7d0fbbde"
+  },
+  {
+    "take": "Sintel-approach",
+    "frames": 109,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "acab8a6383ae5df33a5c23ec8df49334a26d73334f624b166599385332c56b70"
+  },
+  {
+    "take": "Sintel-far",
+    "frames": 109,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "30b021182b526658dcfed775ed0d5fd75801b0d7f630e2693fdcd7c723fd13b8"
+  },
+  {
+    "take": "Sintel-jump",
+    "frames": 84,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "8b92943a8806228a0e7dc602e9d6d70b421831ae9126d23c0da1b9db3dacf575"
+  },
+  {
+    "take": "Sintel-leave",
+    "frames": 109,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "55eab71e67d26170e5f48056f5c0ba381bffbaddad13bd69333744f3660adf43"
+  },
+  {
+    "take": "Sintel-module",
+    "frames": 109,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "a0c886803f1eaa7fc832b147b582c258c0978676004ff074d4d1130bdc7160b7"
+  },
+  {
+    "take": "Sintel-slope",
+    "frames": 109,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "dce878635bc912d4d735c8f4eee5706036f21e06b2bb1a1d526d099ddbc7b745"
+  },
+  {
+    "take": "Sintel-studio",
+    "frames": 109,
+    "fps": 24,
+    "width": 1024,
+    "height": 288,
+    "sha256": "30b021182b526658dcfed775ed0d5fd75801b0d7f630e2693fdcd7c723fd13b8"
+  }
+]
