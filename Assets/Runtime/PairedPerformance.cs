@@ -19,7 +19,7 @@ internal sealed class PairedPerformance
         File.ReadAllText(Path.Combine(Application.streamingAssetsPath,"Examples","Motions","paired.json"))))).takes;
 
     // 按作品帧比较拟合后的走位与实录。腰部横移出现超过 1 cm 的偏离时保留一个可拖的路点。
-    internal static List<MoveKey> Route(Vector3[] travel,Vector3 origin,float yaw,int start)
+    internal static SortedSet<int> RouteSamples(Vector3[] travel)
     {
         var keep=new SortedSet<int>{0,travel.Length-1};
         var spans=new Stack<(int first,int last)>();spans.Push((0,travel.Length-1));
@@ -34,8 +34,13 @@ internal sealed class PairedPerformance
                 keep.Add(split);spans.Push((span.first,split));spans.Push((split,span.last));
             }
         }
+        return keep;
+    }
+
+    internal static List<MoveKey> Route(Vector3[] travel,Vector3 origin,float yaw,int start)
+    {
         var rotation=Quaternion.Euler(0,yaw,0);
-        return keep.Select(i=>new MoveKey{frame=start+i,yaw=yaw,position=origin+rotation*travel[i]}).ToList();
+        return RouteSamples(travel).Select(i=>new MoveKey{frame=start+i,yaw=yaw,position=origin+rotation*travel[i]}).ToList();
     }
 }
 

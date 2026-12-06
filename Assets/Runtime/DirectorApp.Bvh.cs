@@ -172,6 +172,7 @@ public sealed partial class DirectorApp
         int begin=cue.start,end=cue.recover;
         if(cue.attackTiming==null || !cue.attackTiming.enabled)
             end=Math.Min(end,begin+Math.Max(1,Mathf.RoundToInt(binding.Duration*Project.fps))-1);
+        int captureEnd=end;
         // 提前切断既有的缓入曲线会改变片段外的速度。跨界的曲线保留到它原来的端点。
         bool CrossesAuthoredCurve(int frame,out MoveKey left,out MoveKey right){
             left=null;right=null;
@@ -196,7 +197,14 @@ public sealed partial class DirectorApp
             if(key.frame<begin)continue;
             keyed.Add(key.frame);anchors.Add(key.frame);
         }
-        if(keyed.Count==end-begin+1){Status="这段走位已有逐帧路点。";return;}
+        // 在原片独立挑选可拖的关键帧。再次按补点时，已经写出的路点不会再细分出一层新键。
+        var travel=binding.CaptureCombatTravel(cue,Project.fps,captureEnd);
+        var frames=new SortedSet<int>{begin,end};
+        foreach(int sample in PairedPerformance.RouteSamples(travel)){
+            int f=cue.start+sample;
+            if(f>begin && f<end)frames.Add(f);
+        }
+        if(keyed.IsSupersetOf(frames)){Status="这段已有动捕走位路点。";return;}
         if(laterKey)anchors.Add(end);
         int contact=-1;
         if(cue.HandContact){
@@ -206,17 +214,24 @@ public sealed partial class DirectorApp
                 if(Stage.TryGetCombat(cue.id,out var hit) && hit.surface=="Actor" && (hit.kind=="Hit" || hit.kind=="Block"))
                     contact=hit.impact;
             }finally{if(Frame!=current)Seek(current);}
-            if(contact>=begin && contact<=end)anchors.Add(contact);
+            if(contact>=begin && contact<=end){anchors.Add(contact);frames.Add(contact);}
         }
 
-        var travel=binding.CaptureCombatTravel(cue,Project.fps,end);
+        // 路点的缓入同时控制高度和转向。保留整段手排的抬高/转身曲线，避免补水平移动时改变它的速度。
+        var ordered=new List<MoveKey>(actor.path);
+        ordered.Sort((a,b)=>a.frame.CompareTo(b.frame));
+        for(int i=1;i<ordered.Count;i++){
+            var a=ordered[i-1];var b=ordered[i];
+            if(b.ease && (a.position.y!=b.position.y || Mathf.Abs(Mathf.DeltaAngle(a.yaw,b.yaw))>.0001f))
+                frames.RemoveWhere(f=>f>a.frame && f<b.frame);
+        }
         StagePlayback.Route(actor,cue.start,out _,out float entryYaw);
         var facing=Quaternion.Euler(0,entryYaw,0);
         var pins=new List<int>(anchors);
         var keys=new List<MoveKey>();
         int index=0;
-        for(int f=begin;f<=end;f++){
-            if(index+1<pins.Count && pins[index+1]==f)index++;
+        foreach(int f in frames){
+            while(index+1<pins.Count && pins[index+1]<=f)index++;
             if(keyed.Contains(f))continue;
             int left=pins[index];
             var reference=travel[left-cue.start];
@@ -228,8 +243,9 @@ public sealed partial class DirectorApp
             StagePlayback.Route(actor,f,out var position,out var yaw);
             keys.Add(new MoveKey{frame=f,position=position+facing*(travel[f-cue.start]-reference),yaw=yaw});
         }
-        string anchor=contact>=begin && contact<=end?"，保留第 "+contact+" 帧接触位置":"";
-        Edit("已从出手动捕补走位至第 "+end+" 帧"+anchor,()=>{
+        if(keys.Count==0){Status="这段已有导演路点和缓入转身或高度曲线。";return;}
+        string anchor=contact>=begin && contact<=end?"，参照第 "+contact+" 帧实触站位":"";
+        Edit("已补 "+keys.Count+" 个走位点，至第 "+end+" 帧"+anchor,()=>{
             actor.path.AddRange(keys);actor.path.Sort((a,b)=>a.frame.CompareTo(b.frame));
         });
     }
