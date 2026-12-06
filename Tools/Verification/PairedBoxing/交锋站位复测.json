@@ -1,0 +1,71 @@
+{
+  "原录制": {
+    "offsetMetres": [
+      0,
+      0,
+      0
+    ],
+    "maxMM": 0.0,
+    "maxQuaternionComponent": 0.0,
+    "result": "Miss",
+    "impact": 17,
+    "effectsAfterContact": 0,
+    "actorCount": 2,
+    "joints": [
+      "Pelvis",
+      "Chest",
+      "Head",
+      "LeftHand",
+      "RightHand",
+      "LeftFoot",
+      "RightFoot"
+    ],
+    "frames": 41
+  },
+  "靠近": {
+    "offsetMetres": [
+      -0.22,
+      0,
+      -0.5
+    ],
+    "maxMM": 0.0,
+    "maxQuaternionComponent": 0.0,
+    "result": "Hit",
+    "impact": 14,
+    "effectsAfterContact": 140,
+    "actorCount": 2,
+    "joints": [
+      "Pelvis",
+      "Chest",
+      "Head",
+      "LeftHand",
+      "RightHand",
+      "LeftFoot",
+      "RightFoot"
+    ],
+    "frames": 41
+  },
+  "远离": {
+    "offsetMetres": [
+      2,
+      0,
+      0
+    ],
+    "maxMM": 0.0,
+    "maxQuaternionComponent": 0.0,
+    "result": "Miss",
+    "impact": 17,
+    "effectsAfterContact": 0,
+    "actorCount": 2,
+    "joints": [
+      "Pelvis",
+      "Chest",
+      "Head",
+      "LeftHand",
+      "RightHand",
+      "LeftFoot",
+      "RightFoot"
+    ],
+    "frames": 41
+  }
+}
