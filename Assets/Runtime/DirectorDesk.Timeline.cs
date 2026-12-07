@@ -115,8 +115,8 @@ public sealed partial class DirectorDesk
     {
         inspector.Clear();
         var beat=selectedBeat==null?null:app.FightBeatById(selectedBeat);
-        inspector.style.display=beat==null?DisplayStyle.None:DisplayStyle.Flex;
-        if(beat==null)return;
+        // 没有选中招式时，右栏显示当前页签对象的属性，仍然在同一个窗口里。
+        if(beat==null){FillContextInspector();return;}
         var move=FightLibrary.Find(beat.move);string id=beat.id;
         var head=Box(inspector,"insp-head");head.Add(Icon(move!=null&&move.weapon?"sword":"karate"));
         var title=new Label(move?.name??beat.move);title.AddToClassList("insp-title");head.Add(title);
@@ -187,9 +187,18 @@ public sealed partial class DirectorDesk
         var bar=Box(root,"prompt");
         var spark=Icon("sparkles");bar.Add(spark);
         promptField=new TextField();promptField.AddToClassList("prompt-field");
+        Label promptHint=null;
+#if UNITY_6000_0_OR_NEWER
         promptField.textEdition.placeholder="两人打三个回合，最后一脚把对手踢倒　／　这一招再重一点";
+#else
+        // 2022 的 TextField 没有 placeholder。输入为空时在输入框下方显示同一句示例。
+        promptHint=new Label("例：两人打三个回合，最后一脚把对手踢倒　／　这一招再重一点");
+        promptHint.AddToClassList("prompt-hint");
+        promptField.RegisterCallback<ChangeEvent<string>>(e=>promptHint.style.display=e.newValue.Length>0?DisplayStyle.None:DisplayStyle.Flex);
+#endif
         promptField.RegisterCallback<KeyDownEvent>(e=>{if(e.keyCode==KeyCode.Return||e.keyCode==KeyCode.KeypadEnter){e.StopPropagation();Ask();}},TrickleDown.TrickleDown);
         bar.Add(promptField);
+        if(promptHint!=null)root.Add(promptHint);
         Tool(bar,"settings","副导演用哪个模型",ToggleAiSettings);
         var send=Tool(bar,"arrow-up","让副导演起草",Ask);send.AddToClassList("on");
     }

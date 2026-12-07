@@ -18,18 +18,29 @@ public sealed partial class DirectorDesk : MonoBehaviour
     Label frameLabel,statusLabel,titleLabel,drawerTitle,tooltip,playIcon;
     readonly Dictionary<string,Button> railButtons=new Dictionary<string,Button>();
     readonly Dictionary<string,Texture2D> thumbs=new Dictionary<string,Texture2D>();
-    string tab="moves",selectedBeat,acting;
+    string tab="moves",selectedBeat,acting,inspectorBeat;
     int seenRevision=-1;string seenKey="";
     public bool Showing{get;private set;}=true;
 
     void Awake()
     {
         app=GetComponent<DirectorApp>();classic=GetComponent<DirectorWorkbench>();
-        textFont=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei","DengXian","SimHei","Noto Sans CJK SC","PingFang SC","Arial"},16);
+        // UI Toolkit 的文本走 TextCore，读不到系统字体里的字形数据。必须先要工程自带的中文字体，
+        // 只有在编辑器里缺资源时才退回系统字体，免得发布后满屏「Can't Generate Mesh」。
+        textFont=Resources.Load<Font>("Desk/NotoSansSC");
+        if(textFont==null){
+            textFont=Font.CreateDynamicFontFromOSFont(new[]{"Microsoft YaHei UI","Microsoft YaHei","DengXian","SimHei","Noto Sans CJK SC","PingFang SC","Arial"},16);
+            Debug.LogWarning("导演台缺少 Resources/Desk/NotoSansSC，回退到系统字体；发布版本会丢中文字形。");
+        }
         iconFont=Resources.Load<Font>("Desk/tabler-icons");
-        panel=ScriptableObject.CreateInstance<PanelSettings>();
-        panel.themeStyleSheet=Resources.Load<ThemeStyleSheet>("Desk/Desk");
-        panel.scaleMode=PanelScaleMode.ConstantPixelSize;panel.sortingOrder=10;
+        // 面板设置是工程资产，主题随它一起保存；运行时临时造面板会在赋主题前触发一次「未设置主题」告警。
+        panel=Resources.Load<PanelSettings>("Desk/DeskPanel");
+        if(panel==null){
+            Debug.LogError("导演台缺少 Resources/Desk/DeskPanel，控件会失去默认外观。");
+            panel=ScriptableObject.CreateInstance<PanelSettings>();
+            panel.themeStyleSheet=Resources.Load<ThemeStyleSheet>("Desk/DeskTheme");
+            panel.scaleMode=PanelScaleMode.ConstantPixelSize;panel.sortingOrder=10;
+        }
         document=gameObject.AddComponent<UIDocument>();document.panelSettings=panel;
         var clear=new GameObject("导演台底色");clear.transform.SetParent(transform,false);
         backdrop=clear.AddComponent<Camera>();backdrop.clearFlags=CameraClearFlags.SolidColor;backdrop.backgroundColor=new Color(.035f,.042f,.05f);
@@ -74,6 +85,20 @@ public sealed partial class DirectorDesk : MonoBehaviour
             }
         }
         var args=Environment.GetCommandLineArgs();int ask=Array.IndexOf(args,"--desk-ask");
+        // --desk-cast：不选招式，停在演员页，看合并后的属性面板。
+        if(Array.IndexOf(args,"--desk-cast")>=0){
+            app.FightDemo();
+            for(int i=0;i<20;i++)yield return null;
+            if(app.Project.actors.Count>0)acting=app.Project.actors[0].id;
+            selectedBeat=null;SelectTab("cast");
+        }
+        // --desk-tab：停在指定页签（camera/stage/skills），同样不选招式。
+        int tabAt=Array.IndexOf(args,"--desk-tab");
+        if(tabAt>=0 && tabAt+1<args.Length){
+            app.FightDemo();
+            for(int i=0;i<20;i++)yield return null;
+            selectedBeat=null;SelectTab(args[tabAt+1]);
+        }
         if(ask>=0 && ask+1<args.Length){
             // 走一遍一句话起草：出草案、全部采用
             promptField.value=args[ask+1];
@@ -92,6 +117,26 @@ public sealed partial class DirectorDesk : MonoBehaviour
                 var hit=app.FightResult(lastBeat.id);app.Seek(hit!=null&&hit.frame>=0?hit.frame+3:lastBeat.frame);
             }
         }
+        // --desk-edit：验证属性面板的写入是真编辑（可撤销），而不是只改了界面。
+        if(Array.IndexOf(args,"--desk-edit")>=0){
+            app.FightDemo();
+            for(int i=0;i<20;i++)yield return null;
+            var actor=app.Project.actors.Count>0?app.Project.actors[0]:null;
+            if(actor==null){Debug.Log("DESK_EDIT 没有演员");}
+            else{
+                string id=actor.id;float before=actor.yaw;
+                acting=id;selectedBeat=null;SelectTab("cast");
+                for(int i=0;i<6;i++)yield return null;
+                app.Edit("改起始朝向",()=>actor.yaw=before+37f);
+                for(int i=0;i<4;i++)yield return null;
+                float after=app.FightActor(id).yaw;
+                app.Undo();
+                for(int i=0;i<4;i++)yield return null;
+                float back=app.FightActor(id).yaw;
+                Debug.Log("DESK_EDIT yaw 前="+before+" 改后="+after+" 撤销后="+back
+                    +" →"+((Mathf.Abs(after-(before+37f))<.01f && Mathf.Abs(back-before)<.01f)?"通过":"失败"));
+            }
+        }
         for(int i=0;i<40;i++)yield return null;
         yield return new WaitForEndOfFrame();
         var image=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
@@ -103,23 +148,25 @@ public sealed partial class DirectorDesk : MonoBehaviour
 
     void OnDestroy()
     {
-        if(panel)Destroy(panel);if(textFont)Destroy(textFont);
+        // 面板与字体都可能来自 Resources 资产，只清理运行时临时造出来的。
+        if(panel && !panel.name.StartsWith("DeskPanel"))Destroy(panel);
+        if(textFont && textFont.name!="NotoSansSC")Destroy(textFont);
         foreach(var t in thumbs.Values)if(t)Destroy(t);
     }
 
-    // 在导演台和精修面板之间切换。两边看的是同一份工程。
+    // 导演台是唯一界面。--classic 仅保留给旧的命令行排查，不再出现在正常使用中。
     public void Show(bool desk)
     {
-        Showing=desk;
-        if(root!=null)root.style.display=desk?DisplayStyle.Flex:DisplayStyle.None;
+        Showing=true;
+        if(root!=null)root.style.display=DisplayStyle.Flex;
         if(classic!=null)classic.enabled=!desk;
-        backdrop.enabled=desk;
+        backdrop.enabled=true;
     }
 
     // ---------- 小部件 ----------
     static VisualElement Box(VisualElement parent,string name)
     {
-        var e=new VisualElement();e.AddToClassList(name);parent.Add(e);return e;
+        var e=new VisualElement();e.AddToClassList(name);parent?.Add(e);return e;
     }
     Label Icon(string name)
     {
@@ -149,6 +196,20 @@ public sealed partial class DirectorDesk : MonoBehaviour
         if(tip!=null)Tip(b,tip);
         parent.Add(b);return b;
     }
+    // 顶栏「属性」：收起或展开右栏。选中招式时自动展开，收起后仍可从顶栏叫回来。
+    Button inspectorButton;
+    bool inspectorOpen=true;
+    void SetInspector(bool open)
+    {
+        inspectorOpen=open;
+        if(inspector!=null)inspector.style.display=open?DisplayStyle.Flex:DisplayStyle.None;
+        if(inspectorButton!=null)inspectorButton.EnableInClassList("on",open);
+    }
+    void ToggleInspector()
+    {
+        SetInspector(!inspectorOpen);
+        if(inspectorOpen)FillInspector();
+    }
     VisualElement Chip(VisualElement parent,string icon,string label,bool on,string tip,Action action)
     {
         var c=new VisualElement();c.AddToClassList("chip");if(on)c.AddToClassList("on");
@@ -176,7 +237,7 @@ public sealed partial class DirectorDesk : MonoBehaviour
         Tool(bar,"file-plus","新建",()=>{selectedBeat=null;app.NewProject();});
         Tool(bar,"folder-open","打开",()=>app.Open());
         Tool(bar,"device-floppy","保存",()=>app.Save());
-        Tool(bar,"adjustments","精修面板",()=>Show(false));
+        inspectorButton=Tool(bar,"adjustments","属性",ToggleInspector);
         var export=Tool(bar,"movie","导出影片",()=>app.Export(),"导出");export.AddToClassList("primary");
     }
 
@@ -204,6 +265,7 @@ public sealed partial class DirectorDesk : MonoBehaviour
         tab=id;
         foreach(var pair in railButtons)pair.Value.EnableInClassList("on",pair.Key==id);
         FillDrawer();
+        FillInspector();
     }
     VisualElement Card(string name,Texture2D image,string icon,bool on,Action click)
     {
@@ -429,17 +491,18 @@ public sealed partial class DirectorDesk : MonoBehaviour
         float wanted=Mathf.Max(1,Mathf.Round(Screen.height/900f*4)/4);
         if(!Mathf.Approximately(panel.scale,wanted))panel.scale=wanted;
         if(!Showing){
-            // 在精修面板里按 F1 回到导演台
-            if(Input.GetKeyDown(KeyCode.F1))Show(true);
-            return;
+            // 导演台是唯一界面，不再切走。
+            Show(true);
         }
         if(Input.GetKeyDown(KeyCode.Space) && !(root.focusController.focusedElement is TextField))app.TogglePlay();
         if(Input.GetKeyDown(KeyCode.Delete) && selectedBeat!=null && !(root.focusController.focusedElement is TextField)){app.FightRemoveBeat(selectedBeat);selectedBeat=null;}
         var p=app.Project;
-        string key=selectedBeat+"|"+acting+"|"+p.actors.Count+"|"+p.fight.Count+"|"+Mathf.RoundToInt(laneA.worldBound.width);
+        string key=selectedBeat+"|"+acting+"|"+tab+"|"+app.Frame+"|"+p.actors.Count+"|"+p.fight.Count+"|"+Mathf.RoundToInt(laneA.worldBound.width);
         if(app.Revision!=seenRevision || key!=seenKey){
             seenRevision=app.Revision;seenKey=key;
             if(selectedBeat!=null && app.FightBeatById(selectedBeat)==null)selectedBeat=null;
+            // 换了选中的招式就展开右栏；同一招在手时尊重玩家收起的动作。
+            if(selectedBeat!=inspectorBeat){inspectorBeat=selectedBeat;if(selectedBeat!=null)SetInspector(true);}
             titleLabel.text=p.title;
             FillDrawer();FillHint();FillTimeline();FillInspector();
         }

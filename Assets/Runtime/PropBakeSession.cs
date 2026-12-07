@@ -85,7 +85,12 @@ internal sealed class PropBakeSession : IDisposable
         if(s.sphere){var sphere=obj.AddComponent<SphereCollider>();sphere.center=box.center;sphere.radius=PropPhysics.Radius(box);}
         else{var hull=obj.AddComponent<BoxCollider>();hull.center=box.center;hull.size=box.size;}
         contacts=obj.AddComponent<PropBakeContacts>();contacts.bake=Result;
-        dynamicBody=obj.AddComponent<Rigidbody>();dynamicBody.mass=s.mass;dynamicBody.linearVelocity=s.velocity;
+        dynamicBody=obj.AddComponent<Rigidbody>();dynamicBody.mass=s.mass;
+#if UNITY_6000_0_OR_NEWER
+        dynamicBody.linearVelocity=s.velocity;
+#else
+        dynamicBody.velocity=s.velocity;      // 2022 仍用 velocity
+#endif
         dynamicBody.angularVelocity=s.angularVelocity;
         dynamicBody.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
         Result.poses[0]=Pose();
