@@ -50,7 +50,7 @@ public sealed partial class StagePlayback
     readonly Dictionary<CombatCue,CombatPath> combatPaths=new Dictionary<CombatCue,CombatPath>();
     readonly Dictionary<string,CombatResult> combatNow=new Dictionary<string,CombatResult>();
     readonly List<CombatCue> combatOrder=new List<CombatCue>();
-    internal void InvalidateCombat()=>combatPaths.Clear();
+    internal void InvalidateCombat(){combatPaths.Clear();fightDirty=true;}
     public bool TryGetCombat(string id,out CombatResult state)=>combatNow.TryGetValue(id??"",out state);
     public bool TryAimCombat(DirectorProject project,CombatCue cue,out Vector3 localOffset)
     {

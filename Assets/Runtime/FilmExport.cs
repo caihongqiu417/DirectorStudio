@@ -56,6 +56,34 @@ internal sealed class FilmExport : IDisposable
         SendPixels(doc,projectPath,audio);
     }
 
+    // 快门开着时，一帧里取几个时刻分别渲染再平均，快速的手脚和兵器会拖出运动模糊。
+    Material shutter;RenderTexture shutterSum,shutterStep;
+    internal void WriteBlurred(Camera camera,int samples,float fraction,System.Action<float> evaluate,DirectorProject doc,string projectPath,DirectorAudio audio)
+    {
+        if(shutter==null){
+            shutter=new Material(Resources.Load<Shader>("Looks/FilmPost"));
+            shutterSum=new RenderTexture(target.width,target.height,0,RenderTextureFormat.ARGBHalf,RenderTextureReadWrite.Linear);
+            shutterStep=new RenderTexture(target.width,target.height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        }
+        var old=camera.targetTexture;var rect=camera.rect;float aspect=camera.aspect;var active=RenderTexture.active;
+        try{
+            RenderTexture.active=shutterSum;GL.Clear(false,true,Color.clear);
+            camera.targetTexture=shutterStep;camera.rect=new Rect(0,0,1,1);camera.aspect=(float)target.width/target.height;
+            shutter.SetFloat("_Weight",1f/samples);
+            for(int i=0;i<samples;i++){
+                evaluate(fraction*i/samples);
+                camera.Render();
+                Graphics.Blit(shutterStep,shutterSum,shutter,4);
+            }
+            Graphics.Blit(shutterSum,target);RenderTexture.active=target;
+            pixels.ReadPixels(new Rect(0,0,target.width,target.height),0,0,false);
+        }finally{
+            RenderTexture.active=active;camera.targetTexture=old;camera.rect=rect;camera.aspect=aspect;
+            evaluate(0);
+        }
+        SendPixels(doc,projectPath,audio);
+    }
+
     internal void WriteImage(Texture texture,DirectorProject doc,string projectPath,DirectorAudio audio)
     {
         var previous=RenderTexture.active;

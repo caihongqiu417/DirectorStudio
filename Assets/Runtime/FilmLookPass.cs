@@ -46,7 +46,10 @@ public sealed class FilmLookPass : MonoBehaviour
     }
     internal void SelectLook(FilmLook look)
     {
-        used=0;if(look==null||look.nodes==null)return;
+        used=0;
+        post.bloom=look==null?0:Mathf.Clamp(look.bloom,0,4);post.vignette=look==null?0:Mathf.Clamp01(look.vignette);
+        post.filmic=look!=null && look.filmic;post.exposure=look==null?1:Mathf.Pow(2,Mathf.Clamp(look.exposureEV,-6,6));
+        if(look==null||look.nodes==null)return;
         Batch batch=null;
         for(int i=0;i<look.nodes.Count&&i<16;i++){
             var node=look.nodes[i];
@@ -69,7 +72,14 @@ public sealed class FilmLookPass : MonoBehaviour
             }
         }
     }
-    void OnRenderImage(RenderTexture src,RenderTexture dst){GradeImage(src,dst);}
+    internal readonly FilmPost post=new FilmPost();
+    void OnRenderImage(RenderTexture src,RenderTexture dst)
+    {
+        if(!post.Active){GradeImage(src,dst);return;}
+        var lens=RenderTexture.GetTemporary(src.width,src.height,0,RenderTextureFormat.DefaultHDR,RenderTextureReadWrite.Linear);
+        try{post.Render(src,lens);GradeImage(lens,dst);}
+        finally{RenderTexture.ReleaseTemporary(lens);}
+    }
     internal void GradeImage(RenderTexture src,RenderTexture dst)
     {
         if(used==0){Graphics.Blit(src,dst);return;}
@@ -89,7 +99,7 @@ public sealed class FilmLookPass : MonoBehaviour
     }
     void OnDestroy()
     {
-        UseProject(null);
+        UseProject(null);post.Dispose();
         foreach(var batch in batches)Destroy(batch.material);
     }
 }

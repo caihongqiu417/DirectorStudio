@@ -37,8 +37,10 @@ public sealed partial class StagePlayback
     // 该重载供工作台、实时渲染和导出共同调用。布景先恢复该帧的作者/物理位置。
     public void Evaluate(DirectorProject project,int frame,Func<string,Transform> propRoot,ContactAnchorResolver anchor)
     {
+        SyncGear(project);
         EvaluateCombat(project,frame,propRoot,anchor);
         EvaluateContacts(project,frame,propRoot,anchor);
+        PlaceGear(project);
     }
 
     // 同一套穿戴、交接和 IK 同时用于最终画面与战斗中的持物采样。此处不会再次求弹道。

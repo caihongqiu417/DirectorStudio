@@ -2,6 +2,10 @@
 
 导演片场是一个独立 Windows x64 剧情编辑器。玩家在同一个客户端摆演员和道具、排时间线、录入表情和对白、试机位与画风，输出视频、静帧或能继续修改的作品包。
 
+**对战导演台**是现在的默认界面：点「开一场对战」，再点招式卡，就能排出带连招、技能、受击、镜头和声音的双人对战，也可以用一句话让副导演起草。原来的全部功能在右上角的「精修面板」里。[三分钟上手](Tools/Guide/对战上手.md) · [接管计划与进度](Tools/Guide/方案/接管计划.md)
+
+10 版把对战导演台做成启动后的工作台。从空工程点「开一场对战」，用招式卡或一句话排出连招、技能、受击、镜头和声音，再导出带声音的影片。示范大约二十三秒，每一招都能再改。兵器仍是光刃，演武台仍是程序生成的场地，贴身时上身仍可能叠在一起。[10 Windows 发行](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-performance-preview-10) · [三分钟上手](Tools/Guide/对战上手.md)
+
 09 版改善了走步时靴子陷进地面的问题。编辑器按靴面的实际位置给摆动脚留出净空，保留实录跳跃时的双脚腾空。选中演员的「走位」，打开「跟随地表高度」和「双脚贴合地面」，可在自己的动捕和地形上重拍。连续横坡和窄木阶已分别复查，木阶边缘仍有穿入。[09 Windows 发行与可编辑练习](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-performance-preview-09) · [十段完整原速对照](Tools/Verification/BootClearance/Continuous08/连续地形与木阶.md)
 
 第一次试双人戏，可直接打开 09 的 **Paired-Touch.directorpack**。从当前机位看 Sintel 伸左手，再换到反面看皮手套在第 12 帧擦过 Einar 的金属护臂。两名演员的动作、走位、技能和镜头都能在时间线上修改。想单独研究怎样收住一步，可打开同页的 **Recovery-to-Guard.directorpack**，沿着两条普通身体动作轨看出手如何接回戒备。[收势操作与两版全段复测](Tools/Verification/CombatTravel/Recovery/README.md)

@@ -1,0 +1,114 @@
+{
+  "asset": "castglb:47b4b194b728562939c8c1ef93f6632c3e0a86fe2dc2de0f621ba7c739e35a7c",
+  "name": "Rain",
+  "sourceName": "Rain.glb",
+  "idle": "Stand",
+  "walk": "",
+  "run": "",
+  "yaw": 0,
+  "scale": 1,
+  "joints": [
+    {
+      "semantic": "Pelvis",
+      "source": "RainRig/Pelvis"
+    },
+    {
+      "semantic": "Spine",
+      "source": "RainRig/Pelvis/Spine"
+    },
+    {
+      "semantic": "Chest",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest"
+    },
+    {
+      "semantic": "Neck",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/Neck"
+    },
+    {
+      "semantic": "Head",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/Neck/Head"
+    },
+    {
+      "semantic": "LeftEye",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/Neck/Head/LeftEye"
+    },
+    {
+      "semantic": "LeftShoulder",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/LeftShoulder"
+    },
+    {
+      "semantic": "LeftUpperArm",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/LeftShoulder/LeftUpperArm"
+    },
+    {
+      "semantic": "LeftForearm",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/LeftShoulder/LeftUpperArm/LeftForearm"
+    },
+    {
+      "semantic": "LeftHand",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/LeftShoulder/LeftUpperArm/LeftForearm/LeftHand"
+    },
+    {
+      "semantic": "LeftThigh",
+      "source": "RainRig/Pelvis/LeftThigh"
+    },
+    {
+      "semantic": "LeftShin",
+      "source": "RainRig/Pelvis/LeftThigh/LeftShin"
+    },
+    {
+      "semantic": "LeftFoot",
+      "source": "RainRig/Pelvis/LeftThigh/LeftShin/LeftFoot"
+    },
+    {
+      "semantic": "RightEye",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/Neck/Head/RightEye"
+    },
+    {
+      "semantic": "RightShoulder",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/RightShoulder"
+    },
+    {
+      "semantic": "RightUpperArm",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/RightShoulder/RightUpperArm"
+    },
+    {
+      "semantic": "RightForearm",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/RightShoulder/RightUpperArm/RightForearm"
+    },
+    {
+      "semantic": "RightHand",
+      "source": "RainRig/Pelvis/Spine/Ribcage/Chest/RightShoulder/RightUpperArm/RightForearm/RightHand"
+    },
+    {
+      "semantic": "RightThigh",
+      "source": "RainRig/Pelvis/RightThigh"
+    },
+    {
+      "semantic": "RightShin",
+      "source": "RainRig/Pelvis/RightThigh/RightShin"
+    },
+    {
+      "semantic": "RightFoot",
+      "source": "RainRig/Pelvis/RightThigh/RightShin/RightFoot"
+    }
+  ],
+  "faces": [
+    {
+      "semantic": "smile",
+      "source": "MouthSmile"
+    },
+    {
+      "semantic": "brow",
+      "source": "BrowRaise"
+    },
+    {
+      "semantic": "blink",
+      "source": "EyeBlink"
+    },
+    {
+      "semantic": "mouth",
+      "source": "JawOpen"
+    }
+  ]
+}

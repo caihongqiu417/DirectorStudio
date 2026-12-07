@@ -126,7 +126,7 @@ public sealed partial class StagePlayback : MonoBehaviour
     }
     public void Prepare(DirectorProject project)
     {
-        combatPaths.Clear();
+        combatPaths.Clear();fightDirty=true;
         groundSet=GetComponent<SetDesigner>();
         EnsureReady();
         var retained = new HashSet<string>();
@@ -164,9 +164,11 @@ public sealed partial class StagePlayback : MonoBehaviour
     }
     public void Evaluate(DirectorProject project, int frame)
     {
+        SyncGear(project);
         EvaluateBodyAndFace(project,frame);
         ApplyGazeDirections(project,frame,null);
         ApplyJointShapes(project);
+        PlaceGear(project);
     }
     void EvaluateBodyAndFace(DirectorProject project,int frame,bool performHandoffs=false)
     {
@@ -192,7 +194,7 @@ public sealed partial class StagePlayback : MonoBehaviour
         gazeTargets[CameraGazeTarget]=FilmCamera.transform.position;
         foreach (CastActor actor in project.actors)
             if (actors.TryGetValue(actor.id, out var view)){
-                ApplyFace(actor, view, frame);view.ApplyCapture(actor.faceCurves,frame);ApplyLips(project,actor,view,frame);view.secondary?.Apply(frame);
+                ApplyFace(actor, view, frame);FightActingFace(project,actor,view,frame);view.ApplyCapture(actor.faceCurves,frame);ApplyLips(project,actor,view,frame);view.secondary?.Apply(frame);
             }
     }
     readonly Dictionary<string,Vector3> partnerLoads=new Dictionary<string,Vector3>();
@@ -239,6 +241,13 @@ public sealed partial class StagePlayback : MonoBehaviour
         Route(actor,frame,out var pos,out float yaw);
         var combatShift=Quaternion.Euler(0,yaw,0)*view.combatTravel;
         pos+=combatShift;
+        if(FightRoot(project,actor,view,frame,ref pos,ref yaw)){
+            view.root.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));
+            view.Sample(actor,frame,project.fps,0);
+            view.ApplyFightLegs();
+            FightActingBody(project,actor,view,frame);
+            return;
+        }
         var ground=new StageWalkGround(project.StageAt(frame),groundSet,frame);
         float support=ground.RootHeight(actor,project.fps,pos,view.terrainFeet.FootSupportRadius,out bool onModule);pos.y+=support;
         view.root.transform.SetPositionAndRotation(pos,Quaternion.Euler(0,yaw,0));
@@ -300,7 +309,12 @@ public sealed partial class StagePlayback : MonoBehaviour
     readonly CameraKey currentCamera = new CameraKey();
     void EvaluateCamera(DirectorProject project,int frame)
     {
-        var shot=project.ShotAt(frame);SampleCamera(shot,frame,currentCamera);
+        var shot=project.ShotAt(frame);
+        bool fightShot=shot==null?project.shots.Count==0:shot.auto=="fight";
+        if(fightShot && project.fight!=null && project.fight.Count>0 && FightCameraSample(project,frame,currentCamera)){
+            SetCamera(currentCamera.position,currentCamera.aim,currentCamera.focal,currentCamera.focus,currentCamera.aperture,currentCamera.roll);return;
+        }
+        SampleCamera(shot,frame,currentCamera);
         var aim=currentCamera.aim;
         if(shot!=null && TryCameraTarget(shot.target,out var target))aim=target+currentCamera.targetOffset;
         SetCamera(currentCamera.position,aim,currentCamera.focal,currentCamera.focus,currentCamera.aperture,currentCamera.roll);

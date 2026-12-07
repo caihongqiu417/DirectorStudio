@@ -42,7 +42,7 @@ public sealed partial class SetDesigner : MonoBehaviour
         if(s.set!="Studio" || (project.props!=null && project.props.Count>0))
         {
             if(!baseSurfaceMapsReady) PrepareSurfaceMaps();
-            if(s.set!="Studio" && s.set!="Terrain" && !cliffModel) PrepareScans();
+            if(s.set!="Studio" && s.set!="Terrain" && s.set!="Arena" && !cliffModel) PrepareScans();
         }
         if(currentSet!=s.set || currentSeed!=s.seed || !stageRoot)
         {
@@ -209,10 +209,14 @@ public sealed partial class SetDesigner : MonoBehaviour
         var child=new GameObject(name).transform;child.SetParent(parent,false);return child;
     }
 
+    // 场地里的灯和它们原本的亮度，供演出（比如对战的重击）让灯火跟着晃
+    internal static readonly List<Light> StageLamps=new List<Light>();
+    internal static readonly List<float> StageLampPower=new List<float>();
     static Light Lamp(Transform parent,Vector3 where,float range,float power)
     {
         var t=Child(parent,"灯芯");t.localPosition=where;var l=t.gameObject.AddComponent<Light>();
         l.type=LightType.Point;l.color=new Color(1,.64f,.34f);l.intensity=power;l.range=range;
+        StageLamps.Add(l);StageLampPower.Add(power);
         return l;
     }
 

@@ -38,6 +38,7 @@ public class DirectorProject
     public List<HandContactKey> contacts = new List<HandContactKey>();
     public List<PropHandoff> handoffs = new List<PropHandoff>();
     public List<CombatCue> combatCues=new List<CombatCue>();
+    public List<FightBeat> fight=new List<FightBeat>();
 
     internal DirectorProject PreviewWithCamera(FilmShot source,FilmShot trial)
     {
@@ -101,6 +102,7 @@ public class DirectorProject
 public class CastActor
 {
     public string id = "", name = "演员", asset = "Knight";
+    public List<string> gear = new List<string>();   // 身上的装备，见 GearLibrary
     public Vector3 position;
     public float yaw;
     public bool terrainFollow;
@@ -178,6 +180,8 @@ public class FaceKey
 public class FilmShot
 {
     public string id = "", name = "镜头", target = "";
+    // fight：由对战自动取景，镜头键不再使用
+    public string auto = "";
     public int start;
     public bool beginsScene, overrideSceneLook, overrideLook;
     public FilmLook sceneLook;

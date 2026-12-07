@@ -18,6 +18,7 @@ public sealed partial class DirectorApp : MonoBehaviour
     private StudioLighting studioLighting;
     private SetDesigner scenery;
     private FilmLookPass filmStyle;
+    private FightEffects fightEffects;
     private DirectorAudio audioPlayer;
     private readonly NativeFiles picker=new NativeFiles();
     private FilmExport output;
@@ -41,7 +42,9 @@ public sealed partial class DirectorApp : MonoBehaviour
         studioLighting=gameObject.AddComponent<StudioLighting>();
         Stage = gameObject.AddComponent<StagePlayback>();
         filmStyle=Stage.FilmCamera.gameObject.AddComponent<FilmLookPass>();
+        fightEffects=new GameObject("对战特效").AddComponent<FightEffects>();fightEffects.transform.SetParent(transform,false);
         audioPlayer = new DirectorAudio(gameObject);
+        audioPlayer.extra=doc=>Stage.FightSounds(doc);
         if (GetComponent<AudioListener>() == null) gameObject.AddComponent<AudioListener>();
         SetProject(new DirectorProject(), null);
         var args = Environment.GetCommandLineArgs();
@@ -56,6 +59,17 @@ public sealed partial class DirectorApp : MonoBehaviour
         if(ProjectPath!=null && frameArg>=0 && frameArg+1<args.Length && int.TryParse(args[frameArg+1],out int requestedFrame))
             Seek(requestedFrame);
         if(TryCommandCloth(args)||TryCommandPropVisibility(args))return;
+        // 从空工程排出示范对战并导出影片：--fight-demo 输出.mp4 [--save 工程.director]
+        int demo=Array.IndexOf(args,"--fight-demo");
+        if(demo>=0 && demo+1<args.Length){
+            commandRender=true;FightDemo();
+            int keep=Array.IndexOf(args,"--save");if(keep>=0 && keep+1<args.Length)SavePath(args[keep+1]);
+            int wide=Array.IndexOf(args,"--width");
+            if(wide>=0 && wide+1<args.Length && int.TryParse(args[wide+1],out int w)){ExportWidth=w/2*2;ExportHeight=Mathf.RoundToInt(w/Project.Aspect)/2*2;}
+            ExportPath(args[demo+1]);
+            if(!Exporting){Debug.LogError(Status);Application.Quit(3);}
+            return;
+        }
         for (int i=1;i+2<args.Length;i++)
         {
             if (args[i] != "--render" && args[i]!="--trace-movie" && args[i]!="--trace-still" && args[i]!="--exr-sequence" && args[i]!="--animatic" && args[i]!="--pose-contours") continue;
@@ -98,6 +112,7 @@ public sealed partial class DirectorApp : MonoBehaviour
             return;
         }
         gameObject.AddComponent<DirectorWorkbench>();
+        gameObject.AddComponent<DirectorDesk>();
     }
 
     public void NewProject()
@@ -329,6 +344,7 @@ public sealed partial class DirectorApp : MonoBehaviour
         PropPhysics.Apply(doc,frame,scenery);
         Stage.Evaluate(doc,frame,scenery.PropTransform,scenery.TryGetContactAnchor);
         scenery.ApplyCombatEffects(doc,Stage,frame);
+        fightEffects.Evaluate(doc,Stage,filmStyle,frame);
         scenery.ApplyCloth(doc,frame);
         studioLighting.Evaluate(doc,frame);
         filmStyle.SelectLook(doc.LookAt(frame));
@@ -378,6 +394,10 @@ public sealed partial class DirectorApp : MonoBehaviour
     {
         int f=output.NextFrame;
         if(animaticOutput!=null)output.WriteImage(animaticOutput.Frame(outputSnapshot,ProjectPath,f),outputSnapshot,ProjectPath,audioPlayer);
+        else if(outputSnapshot.shutterAngle>1 && outputSnapshot.fight!=null && outputSnapshot.fight.Count>0){
+            output.WriteBlurred(Stage.FilmCamera,6,Mathf.Clamp(outputSnapshot.shutterAngle,0,360)/360f,
+                sub=>{Stage.fightSubframe=sub;EvaluateScene(outputSnapshot,f);},outputSnapshot,ProjectPath,audioPlayer);
+        }
         else {EvaluateScene(outputSnapshot,f);output.Write(Stage.FilmCamera,outputSnapshot,ProjectPath,audioPlayer);}
         Status="正在导出　"+output.NextFrame+" / "+outputSnapshot.duration;
         if (output.NextFrame < outputSnapshot.duration) return;

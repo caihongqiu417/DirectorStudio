@@ -70,7 +70,7 @@ public sealed partial class StagePlayback
                 orderedSources.Add(sample);
             }
             orderedSources.Sort(WeightedAction.Compare);
-            if(!hasExternal && !terrainBase){
+            if(!hasExternal && !terrainBase && fightPose==null){
                 SampleNative(actor,frame,fps,speed,true);
                 if(manual)motionState.manualOverride=true;
                 return;
@@ -98,6 +98,7 @@ public sealed partial class StagePlayback
             }
             // 单独采样原生片段会触及脸、手指和服装。恢复完整的原生合成后，仅覆盖有 BVH 映射的身体骨。
             if(hasNative)SampleNative(actor,frame,fps,speed,true);
+            if(fightPose!=null)ApplyFightPose();
             retarget.Write();
             if(terrainBase && !actor.keepSourceFeet){
                 float weight=terrainMocap.Weight;

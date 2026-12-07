@@ -18,6 +18,14 @@ internal sealed class DirectorAudio
     private readonly Dictionary<string, AudioClip> clips = new Dictionary<string, AudioClip>();
     private readonly GameObject host;
     internal DirectorAudio(GameObject host) { this.host = host; }
+    // 对白之外由片场推算出来的声音，比如对战的击打和技能
+    internal Func<DirectorProject,List<DialogueCue>> extra;
+    IEnumerable<DialogueCue> All(DirectorProject project)
+    {
+        foreach (var cue in project.dialogue) yield return cue;
+        var more = extra?.Invoke(project);
+        if (more != null) foreach (var cue in more) yield return cue;
+    }
 
     internal static Source ReadFile(string path)
     {
@@ -67,7 +75,7 @@ internal sealed class DirectorAudio
     {
         if (!library.TryGetValue(uri, out var source))
         {
-            source = ReadFile(ProjectFiles.ResolveMedia(uri, projectPath));
+            source = ReadFile(Path.IsPathRooted(uri) && File.Exists(uri) ? uri : ProjectFiles.ResolveMedia(uri, projectPath));
             library.Add(uri, source);
         }
         return source;
@@ -76,7 +84,7 @@ internal sealed class DirectorAudio
     internal void Sync(DirectorProject project,string path,int frame,bool playing,float rate)
     {
         if (!playing) { Stop(); return; }
-        foreach (var cue in project.dialogue)
+        foreach (var cue in All(project))
         {
             if (string.IsNullOrEmpty(cue.audio)) continue;
             voices.TryGetValue(cue, out var voice);
@@ -106,7 +114,7 @@ internal sealed class DirectorAudio
     internal byte[] Mix(DirectorProject project, string path, long from, int count)
     {
         float[] mix = new float[count * 2];
-        foreach (var cue in project.dialogue)
+        foreach (var cue in All(project))
         {
             if (string.IsNullOrEmpty(cue.audio)) continue;
             long first = (long)cue.start * Rate / project.fps;

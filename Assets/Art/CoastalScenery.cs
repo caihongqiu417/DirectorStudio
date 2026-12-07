@@ -28,6 +28,7 @@ public sealed partial class SetDesigner
     void BuildStage(string set,int seed)
     {
         if(set=="Terrain")return;
+        if(set=="Arena"){Arena(seed);return;}
         if(set=="Studio")
         {
             var floor=new SetGeometry();floor.Box(studio,V(0,-.13f,0),V(62,.26f,62));

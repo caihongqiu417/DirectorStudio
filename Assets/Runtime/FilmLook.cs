@@ -24,6 +24,9 @@ public class FilmLook
     public float protectSkin=.7f, atmosphere, airDensity=.008f, environmentEV;
     public Color airTint=new Color(.55f,.64f,.69f);
     public List<LookNode> nodes=new List<LookNode>();
+    // 镜头质感。旧作品这几项为零，画面保持原样。
+    public float bloom,vignette,exposureEV;
+    public bool filmic;
     public static FilmLook Preset(string name)
     {
         var look=new FilmLook{name=name};

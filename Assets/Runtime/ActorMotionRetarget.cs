@@ -45,7 +45,10 @@ internal sealed class ActorMotionRetarget
         Vector3 Difference(int a,int b)=>joints[a].bone!=null && joints[b].bone!=null?joints[a].position-joints[b].position:Vector3.zero;
         targetFrame=BodyFrame(Difference,actor.rotation);
         if(joints[0].bone!=null)pelvisUpLocal=joints[0].bone.parent.InverseTransformVector(actor.up);
+        if(joints[0].bone!=null)PelvisRestHeight=joints[0].position.y-actor.position.y;
+        if(joints[15].bone!=null && joints[18].bone!=null)AnkleRestHeight=(joints[15].position.y+joints[18].position.y)*.5f-actor.position.y;
     }
+    Quaternion intoTargetFrame(Quaternion into,Quaternion heading,Quaternion world,Quaternion correction)=>into*heading*world*correction;
     internal void Prepare(DirectorProject doc){project=doc;bindings.Clear();}
     internal Binding Find(string key)
     {
@@ -111,6 +114,22 @@ internal sealed class ActorMotionRetarget
         for(int i=0;i<joints.Length;i++)if(joints[i].bone!=null && Affects(region,i))
             result[i]=Quaternion.Slerp(result[i],joints[i].bone.localRotation,weight);
         if((region==ActionRegion.FullBody || region==ActionRegion.RootAndLegs) && joints[0].bone!=null)resultHips=Vector3.Lerp(resultHips,joints[0].bone.localPosition,weight);
+    }
+    internal Transform Bone(int role)=>joints[role].bone;
+    // 这根骨头现在的朝向，换算成「绑定姿势时与演员同向」的坐标系：站着不动时就是演员的朝向
+    internal Quaternion Canonical(int role)=>joints[role].bone.rotation*Quaternion.Inverse(joints[role].orientation)*Quaternion.Inverse(worldToActor);
+    internal float PelvisRestHeight{get;private set;}
+    internal float AnkleRestHeight{get;private set;}
+    internal void SetLocal(int role,Quaternion local)
+    {
+        if(joints[role].bone==null)return;
+        result[role]=local;affected[role]=true;
+    }
+    internal void SetPelvis(Vector3 world,Quaternion rotation)
+    {
+        var bone=joints[0].bone;if(bone==null)return;
+        result[0]=Quaternion.Inverse(bone.parent.rotation)*rotation;
+        resultHips=bone.parent.InverseTransformPoint(world);affected[0]=true;
     }
     internal void Write()
     {
@@ -226,6 +245,25 @@ internal sealed class ActorMotionRetarget
                 int parent=source.Parents[j];displacement+=parent<0?translations[j]:world[parent]*translations[j];
             }
             return displacement.y;
+        }
+        internal float Scale=>scale;
+        internal bool Has(int role)=>indices[role]>=0;
+        internal Vector3 RolePoint(Vector3[] positions,int role)=>indices[role]>=0?positions[indices[role]]*scale:Vector3.zero;
+        internal float HeadingOf(Quaternion facing)=>Vector3.SignedAngle(facing*Vector3.forward,
+            Vector3.ProjectOnPlane(sourceBody*Vector3.forward,Vector3.up),Vector3.up);
+        // 求目标骨的局部旋转。pose[0] 是骨盆相对演员根的朝向，入点朝向已对到演员正前。
+        internal void SamplePose(float seconds,float sourceYawDegrees,Quaternion[] pose)
+        {
+            source.Sample(seconds,local,translations);BuildWorld();
+            var heading=Quaternion.AngleAxis(sourceYawDegrees,Vector3.up);
+            for(int i=0;i<Roles.Length;i++)if(indices[i]>=0)goal[i]=target.intoTargetFrame(intoTarget,heading,world[indices[i]],restCorrection[i]);
+            for(int i=0;i<Roles.Length;i++){
+                if(indices[i]<0){pose[i]=Quaternion.identity;continue;}
+                if(i==0){pose[0]=target.worldToActor*goal[0];continue;}
+                int parent=targetAncestor[i];
+                Quaternion parentGoal=parent<0?parentRest[i]:goal[parent]*Quaternion.Inverse(target.joints[parent].orientation)*parentRest[i];
+                pose[i]=Quaternion.Inverse(parentGoal)*goal[i];
+            }
         }
         internal bool DrivesArm(bool left)
         {
