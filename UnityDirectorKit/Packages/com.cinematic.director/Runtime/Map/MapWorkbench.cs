@@ -21,6 +21,9 @@ namespace CinematicDirector
         MapArtKit artKit;
         int brush = (int)MapSurface.Forest;
         float rise = 1.3f;
+        bool sculptBrush;
+        string deltaInput="0.8",featherInput="1";
+        static readonly string[] BrushModes={"涂地表","升降地面"};
         string intent="", status="", widthInput="24";
 #if !UNITY_STANDALONE_WIN && !UNITY_EDITOR_WIN
         string path="";
@@ -66,7 +69,7 @@ namespace CinematicDirector
             if(Data.placements==null) Data.placements=new List<MapPlacement>();
             ResetPlacementTools();
             showColors=false;showMapSize=false;shownShoulder=-1;
-            history.Clear(); ClearDraft(); selected=-1;mapping=-1;tab=0;intent="";status="";
+            history.Clear();ClearDraft();sculptBrush=false;selected=-1;mapping=-1;tab=0;intent="";status="";
             widthInput=WidthMeters.ToString("0.#");
             ResetRoutes();
             reference.RestoreMapping(Data);
@@ -86,16 +89,17 @@ namespace CinematicDirector
         void PaintBoard(MapData preview)
         {
             var pixels=new Color32[board.width*board.height];
+            float inset=MapStage.ReliefInset(WidthMeters);
             for(int z=0;z<board.height;z++)
                 for(int x=0;x<board.width;x++)
                 {
                     var p=new Vector2(((x+.5f)/board.width-.5f)*WidthMeters,((z+.5f)/board.height-.5f)*WidthMeters);
-                    var a=MapLayout.At(Data,p,out float oldH);
+                    var a=MapLayout.At(Data,Data.topology,p,out float oldH,inset,out float oldOffset);
                     Color c=MapLayout.Ink[(int)a];
                     if(preview!=null)
                     {
-                        var b=MapLayout.At(preview,p,out float newH);
-                        if(a!=b||!Mathf.Approximately(oldH,newH))
+                        var b=MapLayout.At(preview,preview.topology,p,out float newH,inset,out float offset);
+                        if(a!=b||!Mathf.Approximately(oldH,newH)||!Mathf.Approximately(oldOffset,offset))
                             c=Color.Lerp(MapLayout.Ink[(int)b],Accent,.35f);
                     }
                     pixels[z*board.width+x]=c;
@@ -259,6 +263,8 @@ namespace CinematicDirector
         void DrawPainting()
         {
             DrawRoadShoulder();
+            bool changeHeight=GUILayout.Toolbar(sculptBrush?1:0,BrushModes)==1;
+            if(changeHeight!=sculptBrush){sculptBrush=changeHeight;intent="";InvalidateProposal();}
             geometryMode=GUILayout.Toolbar(geometryMode,Shapes);
             GUILayout.BeginHorizontal();
             if(GUILayout.Button(drawing?"重新圈画":"开始圈画")) { ClearDraft(); drawing=true; status="在俯视图或场景拖动，也可逐点点击套索。"; PaintBoard(null);}
@@ -266,30 +272,45 @@ namespace CinematicDirector
             GUILayout.EndHorizontal();
             DrawBoard();
             if(outline.Count>0) GUILayout.Label("选区顶点 "+outline.Count);
-            GUILayout.Label("画笔");
-            int previous=Array.IndexOf(MapLayout.PaintSurfaces,(MapSurface)brush);
-            int changed=GUILayout.SelectionGrid(previous,MapLayout.PaintNames,3);
-            if(changed>=0 && changed!=previous) {brush=(int)MapLayout.PaintSurfaces[changed]; InvalidateProposal();}
-            if(brush==(int)MapSurface.Ridge)
+            if(sculptBrush)
             {
-                GUILayout.Label("高地隆起 "+rise.ToString("0.0")+" m");
-                float next=GUILayout.HorizontalSlider(rise,.25f,2.5f);
-                if(!Mathf.Approximately(next,rise)){rise=next;InvalidateProposal();}
+                GUILayout.BeginHorizontal();
+                GUILayout.Label("升降（米）");
+                string delta=GUILayout.TextField(deltaInput,GUILayout.Width(65));
+                GUILayout.Label("过渡（米）");
+                string feather=GUILayout.TextField(featherInput,GUILayout.Width(65));
+                GUILayout.EndHorizontal();
+                if(delta!=deltaInput){deltaInput=delta;intent="";InvalidateProposal();}
+                if(feather!=featherInput){featherInput=feather;InvalidateProposal();}
             }
-            GUILayout.Label("局部意图");
+            else
+            {
+                GUILayout.Label("画笔");
+                int previous=Array.IndexOf(MapLayout.PaintSurfaces,(MapSurface)brush);
+                int changed=GUILayout.SelectionGrid(previous,MapLayout.PaintNames,3);
+                if(changed>=0 && changed!=previous) {brush=(int)MapLayout.PaintSurfaces[changed]; InvalidateProposal();}
+                if(brush==(int)MapSurface.Ridge)
+                {
+                    GUILayout.Label("高地隆起 "+rise.ToString("0.0")+" m");
+                    float next=GUILayout.HorizontalSlider(rise,.25f,2.5f);
+                    if(!Mathf.Approximately(next,rise)){rise=next;InvalidateProposal();}
+                }
+            }
+            GUILayout.Label(sculptBrush?"局部意图（可空，例如「下挖30厘米」）":"局部意图");
             string nextIntent=GUILayout.TextField(intent);
             if(nextIntent!=intent){intent=nextIntent;InvalidateProposal();}
             GUILayout.BeginHorizontal();
-            if(GUILayout.Button("疏林保桥")){intent="圈内降低树林，保留桥";InvalidateProposal();}
-            if(GUILayout.Button("改浅滩")){intent="圈内变浅滩，保留桥";InvalidateProposal();}
+            if(!sculptBrush && GUILayout.Button("疏林保桥")){intent="圈内降低树林，保留桥";InvalidateProposal();}
+            if(!sculptBrush && GUILayout.Button("改浅滩")){intent="圈内变浅滩，保留桥";InvalidateProposal();}
             if(GUILayout.Button("用画笔")){intent="";InvalidateProposal();}
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if(GUILayout.Button("预览修改")) PreviewEdit();
-            if(GUILayout.Button(semantics.Busy?"分析中":"语义分析"))
+            if(!sculptBrush && GUILayout.Button(semantics.Busy?"分析中":"语义分析"))
             {
                 if(outline.Count<3 || string.IsNullOrWhiteSpace(intent))
                     status="先圈定范围并输入一句想怎样改图。";
+                else if(MapRelief.ReadIntent(intent,out _)) PreviewEdit();
                 else {InvalidateProposal();semantics.Start(intent);status="正在请求本机语义模型…";}
             }
             bool enabled=GUI.enabled;
@@ -327,6 +348,17 @@ namespace CinematicDirector
                 return stage.Hit(cam.ViewportPointToRay(uv),out Vector2 p) ? p : (Vector2?)null;
             }
             HandlePointer(guiRect,ToMap,2);
+            if(proposal!=null && proposal.sculptHeight) DrawReliefPreview(guiRect,cam);
+            if(tab==1 && sculptBrush && Event.current.type==EventType.Repaint && guiRect.Contains(Event.current.mousePosition))
+            {
+                Vector2? point=ToMap(Event.current.mousePosition);
+                if(point.HasValue)
+                {
+                    Vector2 p=point.Value;
+                    string label="地面坐标（米）   X "+p.x.ToString("0.00")+"   Z "+p.y.ToString("0.00")+"   高 "+stage.World(p).y.ToString("0.00");
+                    GUI.Box(new Rect(guiRect.x+8f,guiRect.y+8f,300f,32f),label);
+                }
+            }
             Vector2 ToGui(Vector2 p)
             {
                 Vector3 uv=cam.WorldToViewportPoint(stage.World(p));
@@ -402,13 +434,8 @@ namespace CinematicDirector
             bool enabled=GUI.enabled;
             GUI.enabled=enabled && !current.locked;
             GUILayout.BeginHorizontal();
-            if(GUILayout.Button("重画边界"))
-            {
-                ClearDraft();editing=selected;drawing=true;tab=1;brush=(int)current.surface;
-                intent=current.forestOnly ? "降低树林" : "";
-                if(current.preserveBridges) intent=string.IsNullOrEmpty(intent)?MapLayout.SurfaceName(current.surface)+"保留桥":intent+"保留桥";
-                rise=current.rise;status="圈出新边界，预览后应用。";
-            }
+            if(current.sculptHeight && GUILayout.Button("调整升降")) EditRegion(current,false);
+            if(GUILayout.Button("重画边界")) EditRegion(current,true);
             if(GUILayout.Button("移除图层"))
             {
                 Remember();Data.regions.RemoveAt(selected);selected=-1;Refresh();status="已移除，可撤销。";
@@ -417,12 +444,41 @@ namespace CinematicDirector
             GUI.enabled=enabled;
         }
 
+        void EditRegion(MapRegion current,bool redraw)
+        {
+            ClearDraft();editing=selected;drawing=redraw;tab=1;brush=(int)current.surface;rise=current.rise;
+            if(!redraw) outline.AddRange(current.outline);
+            sculptBrush=current.sculptHeight;
+            if(sculptBrush)
+            {
+                deltaInput=current.heightDeltaMeters.ToString("G",System.Globalization.CultureInfo.InvariantCulture);
+                featherInput=current.featherMeters.ToString("G",System.Globalization.CultureInfo.InvariantCulture);
+            }
+            intent=current.forestOnly ? "降低树林":"";
+            if(current.preserveBridges)intent=string.IsNullOrEmpty(intent)?MapLayout.SurfaceName(current.surface)+"保留桥":intent+"保留桥";
+            status=redraw?"圈出新边界，预览后应用。":"调整米数可保留这条边界，预览后应用。";
+        }
+
         void PreviewEdit(MapIntent.Reply semantic=null)
         {
             if(semantic==null) semantics.Cancel();
             if(outline.Count<3||Mathf.Abs(Area(outline))<.04f) {status="请先圈出有面积的区域。";return;}
             var candidate=new MapRegion {outline=outline.ToArray(),surface=(MapSurface)brush,rise=rise};
-            if(semantic!=null)
+            float delta=0f;
+            bool fromText=semantic==null && MapRelief.ReadIntent(intent,out delta);
+            if(sculptBrush || fromText)
+            {
+                if(!string.IsNullOrWhiteSpace(intent))
+                {
+                    if(!fromText){status="请输入带单位的升降，如「抬高0.8米」「下挖30厘米」，或清空意图使用米数。";return;}
+                    sculptBrush=true;deltaInput=delta.ToString("G",System.Globalization.CultureInfo.InvariantCulture);
+                }
+                else if(!MapRelief.ReadMeters(deltaInput,out delta)){status="请填写升降米数，正数抬高，负数下挖。";return;}
+                if(delta==0f || !MapRelief.ReadMeters(featherInput,out float feather) || feather<0f)
+                {status="升降米数应为非零数值；圈内过渡宽度可填零或正数。";return;}
+                candidate.sculptHeight=true;candidate.heightDeltaMeters=delta;candidate.featherMeters=feather;
+            }
+            else if(semantic!=null)
             {
                 candidate.surface=(MapSurface)Enum.Parse(typeof(MapSurface),semantic.surface,true);
                 candidate.forestOnly=semantic.forestOnly;
@@ -444,24 +500,34 @@ namespace CinematicDirector
                 else if(Has(s,"地面","草地","ground")) candidate.surface=MapSurface.Ground;
                 else {status="本地词表未识别这项意图。可使用画笔，或选疏林、浅滩、道路、高地等。";return;}
             }
-            candidate.name=MapLayout.SurfaceName(candidate.surface)+(candidate.preserveBridges?" · 保桥":"");
+            candidate.name=candidate.sculptHeight
+                ? (candidate.heightDeltaMeters>0f?"抬高 ":"下挖 ")+Mathf.Abs(candidate.heightDeltaMeters).ToString("0.###")+" 米"
+                : MapLayout.SurfaceName(candidate.surface)+(candidate.preserveBridges?" · 保桥":"");
             var preview=new MapData {widthMeters=WidthMeters,referenceName=Data.referenceName,resolution=Data.resolution,referenceCells=Data.referenceCells,topology=Data.topology,regions=new List<MapRegion>(Data.regions)};
             if(editing>=0) preview.regions[editing]=candidate; else preview.regions.Add(candidate);
             int changed=0, bridges=0, sampled=0;
             float step=WidthMeters/80;
+            float inset=MapStage.ReliefInset(WidthMeters);
             for(int z=0;z<80;z++)
                 for(int x=0;x<80;x++)
                 {
                     var p=new Vector2((x+.5f)*step-WidthMeters/2,(z+.5f)*step-WidthMeters/2);
                     if(!MapLayout.Contains(candidate.outline,p)) continue;
                     sampled++;
-                    var a=MapLayout.At(Data,p,out float ha); var b=MapLayout.At(preview,p,out float hb);
-                    if(a!=b||!Mathf.Approximately(ha,hb)) changed++;
+                    var a=MapLayout.At(Data,Data.topology,p,out float ha,inset,out float da);
+                    var b=MapLayout.At(preview,preview.topology,p,out float hb,inset,out float db);
+                    if(a!=b||!Mathf.Approximately(ha,hb)||!Mathf.Approximately(da,db)) changed++;
                     if(a==MapSurface.Bridge && b==a) bridges++;
                 }
+            float peak=candidate.sculptHeight ? PrepareReliefPreview(preview,candidate):0f;
+            if(candidate.sculptHeight && peak==0f)
+            {
+                proposal=null;PaintBoard(null);status="本次没有可升降的地形顶点。可扩大圈选范围或检查图层锁定。";return;
+            }
             proposal=candidate;PaintBoard(preview);
             status="预览 · "+candidate.name+"，变化约 "+(changed*step*step).ToString("0.0")+" m² / 选区 "+(sampled*step*step).ToString("0.0")+" m²。";
             if(candidate.preserveBridges) status+=" 保留桥面约 "+(bridges*step*step).ToString("0.0")+" m²。";
+            if(candidate.sculptHeight) status+=" 网格最大变化 "+peak.ToString("0.###")+" 米。";
             if(semantic!=null) status+=" 语义建议 "+semantic.confidence.ToString("P0")+" · "+(semantic.needsConfirmation?"请核对映射。":"")+semantic.message;
         }
 

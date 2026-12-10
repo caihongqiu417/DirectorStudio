@@ -1,0 +1,3799 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 891985dbdf6a431e9d7bf21ceac233be, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: CinematicDirector.Runtime::CinematicDirector.CastSoleProfile
+  prefab: {fileID: 4034950376154771053, guid: 83b6277bff4bd7b46b9aa801a335dd9d, type: 3}
+  measuredScale: 1
+  left:
+    points:
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.0000336972, y: 0.0002708438, z: 0.0010975401}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.0000024498822, y: 0.0018952163, z: 0.00041700123}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.00059177494, y: 0.002397896, z: 0.00012829357}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.0004513966, y: 0.0025681953, z: -0.00002005576}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.0006453276, y: 0.002309078, z: 0.00016892672}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.0007299868, y: 0.001793961, z: 0.00046088762}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.00064940576, y: 0.0015295018, z: 0.0005768133}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.0007782324, y: 0.0016903848, z: 0.0005078268}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.0005281625, y: 0.000057812813, z: 0.0011609012}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.00015741422, y: -0.0001619081, z: 0.0011944246}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.00023720841, y: 0.000019517487, z: 0.0011697175}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.00003706726, y: 0.0026786304, z: -0.00015695106}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.00042284717, y: -0.00008404852, z: 0.0011735101}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.00072695257, y: 0.0019436784, z: 0.0003949821}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.0007812979, y: 0.0018421058, z: 0.00044119373}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.00039377337, y: 0.0002466135, z: 0.0011072807}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.0006874404, y: 0.002186215, z: 0.0002687031}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.00064412213, y: 0.0003036839, z: 0.0010818522}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.00074647967, y: 0.0020897707, z: 0.0003128316}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.0004972434, y: 0.0024868175, z: 0.000017030272}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.0007364092, y: 0.0014329477, z: 0.0006204707}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.0003665535, y: 0.0026294442, z: -0.00009862871}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.0004334853, y: 0.0025350582, z: -0.000046641744}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.00027545283, y: 0.0026160255, z: -0.00011696489}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L/DEF-Toes.L
+        boneLocal: {x: -0.00034845536, y: 0.0009706641, z: -0.00007444851}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L/DEF-Toes.L
+        boneLocal: {x: 0.00020277714, y: 0.0010592483, z: -0.00009097841}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L/DEF-Toes.L
+        boneLocal: {x: -0.00007140495, y: 0.0010613216, z: -0.000096948825}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.000041560626, y: -0.00013138006, z: 0.0011801022}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L/DEF-Toes.L
+        boneLocal: {x: 0.00019950699, y: 0.0010705845, z: -0.000024511983}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L/DEF-Toes.L
+        boneLocal: {x: -0.00006436598, y: 0.0010752837, z: -0.0000323947}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L/DEF-Toes.L
+        boneLocal: {x: -0.0003461516, y: 0.0009883115, z: -0.000007991185}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L/DEF-Toes.L
+        boneLocal: {x: 0.00019744373, y: 0.0010022665, z: -0.00022340092}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L/DEF-Toes.L
+        boneLocal: {x: -0.0002874191, y: 0.0009239478, z: -0.00019514441}
+        weight: 0.9984149
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.00028008723, y: 0.0023804968, z: -0.00044957103}
+        weight: 0.0015851029
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.00014563263, y: 0.0026754874, z: -0.00014408748}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: 0.00032587562, y: -0.000130757, z: 0.0011883688}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.00013522297, y: -0.00008508732, z: 0.0011694441}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L/DEF-Foot.L
+        boneLocal: {x: -0.00024581671, y: -0.00029627324, z: 0.00029560557}
+        weight: 0.5504305
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.L/DEF-Knee.L
+        boneLocal: {x: -0.00025504854, y: 0.004426298, z: 0.00036667057}
+        weight: 0.3992157
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R
+        boneLocal: {x: -0.0029069833, y: 0.0043016896, z: 0.00036638923}
+        weight: 0.025645174
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.0029158227, y: -0.00017544313, z: 0.00023720207}
+        weight: 0.024708657
+    heelIndex: 0
+    ballIndex: 1
+  right:
+    points:
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.000033697674, y: 0.00027084295, z: 0.0010975417}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.000002452013, y: 0.0018952121, z: 0.0004169986}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.00064532756, y: 0.0023090777, z: 0.00016892726}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.00045139593, y: 0.0025681949, z: -0.000020054633}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.0005917743, y: 0.002397895, z: 0.00012829532}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.00077823416, y: 0.0016903796, z: 0.0005078286}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.0006494056, y: 0.0015295038, z: 0.00057681324}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.0007299862, y: 0.0017939612, z: 0.0004608881}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.00023720955, y: 0.00001951692, z: 0.0011697186}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.00015741377, y: -0.00016190918, z: 0.0011944259}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.0005281624, y: 0.000057812, z: 0.0011609023}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.000037068305, y: 0.0026786306, z: -0.00015695044}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.0004972439, y: 0.002486819, z: 0.000017030376}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.0007464798, y: 0.0020897677, z: 0.00031283248}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.00068744074, y: 0.0021862104, z: 0.0002687039}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.00039377194, y: 0.00024661375, z: 0.0011072815}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.00064412167, y: 0.00030368348, z: 0.001081853}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.0007364104, y: 0.0014329461, z: 0.0006204715}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.00036655314, y: 0.002629445, z: -0.00009862856}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.0004334855, y: 0.002535058, z: -0.000046641115}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.00027545355, y: 0.0026160262, z: -0.00011696471}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: 0.00035723133, y: 0.000969038, z: -0.00007174906}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: 0.00007338565, y: 0.0010618946, z: -0.00009593889}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: -0.00020266503, y: 0.0010613515, z: -0.00008663886}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.00046934563, y: -0.000039713224, z: 0.0011710579}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: 0.00035624078, y: 0.0009107346, z: -0.00017240526}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: 0.00008271301, y: 0.0009078064, z: -0.00032081341}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: -0.00040081426, y: 0.00081062573, z: -0.00030115954}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: -0.0001986366, y: 0.001010543, z: -0.00020472198}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.0003256796, y: -0.00013744751, z: 0.0011839193}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: 0.00034628913, y: 0.0009884271, z: -0.000007936812}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: 0.00006464648, y: 0.0010755111, z: -0.000032281434}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: 0.0007870397, y: 0.00183638, z: 0.00043929258}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R
+        boneLocal: {x: -0.00014457588, y: 0.0026762043, z: -0.00015201005}
+        weight: 1
+    - influences:
+      - bonePath: Einar/DEF-Thighs_Center/DEF-Thigh.R/DEF-Knee.R/DEF-Foot.R/DEF-Toes.R
+        boneLocal: {x: -0.00019227149, y: 0.0010550137, z: 0.000028161683}
+        weight: 1
+    heelIndex: 0
+    ballIndex: 1
+  clips:
+  - clip: {fileID: -3100369314251171874, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+    left:
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0015319586
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0015906096
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0016613007
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017360747
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0018077493
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0018666387
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0019051135
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0019139946
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0018848479
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017403066
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.001590997
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0014400184
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0012899339
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0011435449
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0010030866
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00087067485
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00074732304
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0006354451
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0005353391
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00044837594
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.000374794
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0003412068
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00044739246
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0005900264
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0007521808
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00091585517
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.001065135
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0011832118
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0014518499
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017289519
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0019203126
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0019870102
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0019066334
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0018161237
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017302632
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017107129
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017634928
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0018842667
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0020316988
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0021658987
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0022864044
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0023717582
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0024127215
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0024226755
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0024419576
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0024514347
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0024010688
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002324678
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002253987
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0020247772
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0018233955
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0016181022
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0012814701
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00093361735
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00055740774
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00020837784
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00011998415
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00023920834
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0003233403
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00036010146
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0003606379
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00031596422
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00025637448
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00015948713
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.000049173832
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.000059753656
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0002451539
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0004695356
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0007892847
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0010568202
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0012068152
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.001282692
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0013514757
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0014152527
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0014730096
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0015260279
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0015735924
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0016016662
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0016002357
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0015895963
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0015873909
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0015951395
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.001614958
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0016269535
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0015748441
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0015415698
+    right:
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0025281757
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0024620295
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002397716
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0023313463
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0022561848
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0021663606
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0020566583
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0019205213
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017513633
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0014746487
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0012025833
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00094005466
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00069096684
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00045856833
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00024580956
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.000054717064
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00014930964
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00026339293
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00052013993
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00076788664
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00092440844
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0010668039
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0011760592
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0013461113
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0014986694
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0016068518
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017077923
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017741323
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0018389821
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0019319654
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0020521581
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0022108555
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0023849905
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0025559962
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0027597547
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0029498935
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.003050372
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.003123626
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0031961948
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0031005442
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0030601919
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0030782074
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0029755235
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002870962
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0027481318
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002647519
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002614051
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0025392473
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002430454
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002271384
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0020784289
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0018744171
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0016554892
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00143902
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0012225956
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0010421127
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00088112056
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0007687956
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0006697923
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0006018728
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00063595176
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00068210065
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00073832273
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.00080114603
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0008316934
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0008711815
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0009225905
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0010181665
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0012286305
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0014294982
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0016089976
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0017589629
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0018733442
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0019502342
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0020002723
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0020503253
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0021069348
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0021677017
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0022215396
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002274707
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0023307651
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0023909956
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0024584234
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0025136769
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.002499342
+    - heel: 1
+      ball: 1
+      clearanceMeters: 0.0024986863
+  - clip: {fileID: 2667949614841947897, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+    left:
+    - heel: 0.9203478
+      ball: 0
+      clearanceMeters: 0.018171579
+    - heel: 0.9228791
+      ball: 0
+      clearanceMeters: 0.018908322
+    - heel: 0.908435
+      ball: 0
+      clearanceMeters: 0.02117692
+    - heel: 0.8944789
+      ball: 0
+      clearanceMeters: 0.023700818
+    - heel: 0.88994646
+      ball: 0.0063111186
+      clearanceMeters: 0.02597326
+    - heel: 0.89295053
+      ball: 0.066814005
+      clearanceMeters: 0.02800183
+    - heel: 0.9026993
+      ball: 0.19946098
+      clearanceMeters: 0.028953716
+    - heel: 0.9242241
+      ball: 0.39866203
+      clearanceMeters: 0.028392822
+    - heel: 0.94663644
+      ball: 0.6121979
+      clearanceMeters: 0.027410194
+    - heel: 0.9673758
+      ball: 0.792225
+      clearanceMeters: 0.025844797
+    - heel: 0.96442544
+      ball: 0.8764231
+      clearanceMeters: 0.026230872
+    - heel: 0.9635316
+      ball: 0.9290329
+      clearanceMeters: 0.02633559
+    - heel: 0.9647076
+      ball: 0.9578106
+      clearanceMeters: 0.026050732
+    - heel: 0.9631492
+      ball: 0.9676246
+      clearanceMeters: 0.025155798
+    - heel: 0.9642767
+      ball: 0.9718952
+      clearanceMeters: 0.024677917
+    - heel: 0.9667384
+      ball: 0.9727623
+      clearanceMeters: 0.024520084
+    - heel: 0.9686694
+      ball: 0.9711176
+      clearanceMeters: 0.024659589
+    - heel: 0.96963793
+      ball: 0.96883285
+      clearanceMeters: 0.024833977
+    - heel: 0.968772
+      ball: 0.96749765
+      clearanceMeters: 0.024968982
+    - heel: 0.96853614
+      ball: 0.96910274
+      clearanceMeters: 0.024777472
+    - heel: 0.9655796
+      ball: 0.968629
+      clearanceMeters: 0.024880864
+    - heel: 0.95844144
+      ball: 0.9658623
+      clearanceMeters: 0.025330715
+    - heel: 0.95223135
+      ball: 0.96564615
+      clearanceMeters: 0.025462478
+    - heel: 0.93985826
+      ball: 0.9620914
+      clearanceMeters: 0.026055746
+    - heel: 0.9194033
+      ball: 0.9558957
+      clearanceMeters: 0.026759982
+    - heel: 0.9019206
+      ball: 0.9574852
+      clearanceMeters: 0.026440851
+    - heel: 0.8735752
+      ball: 0.95843285
+      clearanceMeters: 0.02618786
+    - heel: 0.83023405
+      ball: 0.9591044
+      clearanceMeters: 0.025962941
+    - heel: 0.7864236
+      ball: 0.96745753
+      clearanceMeters: 0.024693325
+    - heel: 0.7268539
+      ball: 0.97214925
+      clearanceMeters: 0.023214284
+    - heel: 0.6533538
+      ball: 0.97242796
+      clearanceMeters: 0.022355082
+    - heel: 0.5879655
+      ball: 0.9769847
+      clearanceMeters: 0.020819902
+    - heel: 0.5070087
+      ball: 0.9784496
+      clearanceMeters: 0.019688122
+    - heel: 0.4141991
+      ball: 0.9766604
+      clearanceMeters: 0.018742085
+    - heel: 0.33445233
+      ball: 0.97788036
+      clearanceMeters: 0.016986474
+    - heel: 0.25574702
+      ball: 0.9762923
+      clearanceMeters: 0.015754022
+    - heel: 0.18574351
+      ball: 0.972596
+      clearanceMeters: 0.014958262
+    - heel: 0.1364823
+      ball: 0.97257304
+      clearanceMeters: 0.01371678
+    - heel: 0.09314257
+      ball: 0.9710486
+      clearanceMeters: 0.0127618015
+    - heel: 0.057488263
+      ball: 0.96836716
+      clearanceMeters: 0.01203905
+    - heel: 0.032821894
+      ball: 0.9671942
+      clearanceMeters: 0.011037469
+    - heel: 0.015655756
+      ball: 0.96571666
+      clearanceMeters: 0.009998288
+    - heel: 0.005359769
+      ball: 0.9642798
+      clearanceMeters: 0.009078294
+    - heel: 0.00076663494
+      ball: 0.96347314
+      clearanceMeters: 0.008211106
+    - heel: 0
+      ball: 0.963072
+      clearanceMeters: 0.00743708
+    - heel: 0
+      ball: 0.96295524
+      clearanceMeters: 0.00678163
+    - heel: 0
+      ball: 0.9672725
+      clearanceMeters: 0.005803272
+    - heel: 0
+      ball: 0.97067803
+      clearanceMeters: 0.0051132888
+    - heel: 0
+      ball: 0.97663116
+      clearanceMeters: 0.0039438307
+    - heel: 0
+      ball: 0.97266793
+      clearanceMeters: 0.0041288882
+    - heel: 0
+      ball: 0.97534055
+      clearanceMeters: 0.0031852275
+    - heel: 0
+      ball: 0.97730005
+      clearanceMeters: 0.0017201453
+    - heel: 0
+      ball: 0.97177523
+      clearanceMeters: 0.0008444041
+    - heel: 0
+      ball: 0.9654076
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9561071
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9523438
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9384094
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9035049
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.7610757
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.5455929
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.31383133
+      clearanceMeters: 0.006186843
+    - heel: 0
+      ball: 0.09998608
+      clearanceMeters: 0.01433903
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.024392456
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.034862697
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.045386076
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.05649191
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06790465
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07902202
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08973391
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09961684
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10776499
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11412017
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11745352
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11625882
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11268237
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10767924
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10120388
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09621379
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09392735
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09347078
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09637886
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10247737
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11072141
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12105161
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1295538
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13426974
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.135842
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12659252
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10873139
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.0909248
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07477918
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.05960846
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.047581464
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.038565427
+    - heel: 0.36217797
+      ball: 0
+      clearanceMeters: 0.030743957
+    - heel: 0.5760728
+      ball: 0
+      clearanceMeters: 0.024309874
+    right:
+    - heel: 0.24366844
+      ball: 0.99173516
+      clearanceMeters: 0.010462031
+    - heel: 0.1935957
+      ball: 0.99346566
+      clearanceMeters: 0.009017825
+    - heel: 0.13175744
+      ball: 0.99127716
+      clearanceMeters: 0.008610889
+    - heel: 0.06499314
+      ball: 0.98969215
+      clearanceMeters: 0.007341504
+    - heel: 0.011052728
+      ball: 0.98979694
+      clearanceMeters: 0.004241541
+    - heel: 0
+      ball: 0.9899238
+      clearanceMeters: 0.00018918514
+    - heel: 0
+      ball: 0.9877415
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.98329264
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.968021
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.92949945
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.803453
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.605029
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.36239088
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.11972517
+      clearanceMeters: 0.009935796
+    - heel: 0
+      ball: 0.000330925
+      clearanceMeters: 0.021441817
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.033472776
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.045288622
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.056666046
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06742278
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07745831
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08746651
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09714185
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10531062
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11174095
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.115000784
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.113670155
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.109947324
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10478547
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09837674
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.093447894
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09123482
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09103955
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09424451
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1006746
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.109555185
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11984444
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12863478
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13363284
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1358777
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12645909
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.109016225
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09153378
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.075707674
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06126198
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.049714714
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.041592002
+    - heel: 0.042289235
+      ball: 0
+      clearanceMeters: 0.034875393
+    - heel: 0.77214944
+      ball: 0
+      clearanceMeters: 0.028872818
+    - heel: 0.85135233
+      ball: 0
+      clearanceMeters: 0.023589313
+    - heel: 0.8722848
+      ball: 0
+      clearanceMeters: 0.022662967
+    - heel: 0.86981785
+      ball: 0
+      clearanceMeters: 0.024095342
+    - heel: 0.860245
+      ball: 0
+      clearanceMeters: 0.026460096
+    - heel: 0.856726
+      ball: 0.0021666288
+      clearanceMeters: 0.02874419
+    - heel: 0.8585832
+      ball: 0.05508405
+      clearanceMeters: 0.031017601
+    - heel: 0.8657914
+      ball: 0.1845091
+      clearanceMeters: 0.03222765
+    - heel: 0.8941389
+      ball: 0.3972022
+      clearanceMeters: 0.031535238
+    - heel: 0.92256397
+      ball: 0.6277541
+      clearanceMeters: 0.03051962
+    - heel: 0.9489767
+      ball: 0.82039154
+      clearanceMeters: 0.027981535
+    - heel: 0.93698484
+      ball: 0.90118176
+      clearanceMeters: 0.029245436
+    - heel: 0.92654854
+      ball: 0.95162207
+      clearanceMeters: 0.027216643
+    - heel: 0.91825867
+      ball: 0.9787126
+      clearanceMeters: 0.02395475
+    - heel: 0.90394646
+      ball: 0.9853657
+      clearanceMeters: 0.022720158
+    - heel: 0.8917231
+      ball: 0.98505104
+      clearanceMeters: 0.022682145
+    - heel: 0.87908095
+      ball: 0.9839668
+      clearanceMeters: 0.022784397
+    - heel: 0.8629761
+      ball: 0.9836781
+      clearanceMeters: 0.022676796
+    - heel: 0.8458599
+      ball: 0.9833396
+      clearanceMeters: 0.022448644
+    - heel: 0.82697606
+      ball: 0.9827067
+      clearanceMeters: 0.022265598
+    - heel: 0.80932665
+      ball: 0.98290884
+      clearanceMeters: 0.021920502
+    - heel: 0.7883388
+      ball: 0.9823236
+      clearanceMeters: 0.021710232
+    - heel: 0.7629672
+      ball: 0.9806653
+      clearanceMeters: 0.021677837
+    - heel: 0.74296194
+      ball: 0.98134077
+      clearanceMeters: 0.021225423
+    - heel: 0.71705276
+      ball: 0.98049814
+      clearanceMeters: 0.021029174
+    - heel: 0.6841884
+      ball: 0.977837
+      clearanceMeters: 0.021122962
+    - heel: 0.6652937
+      ball: 0.9804091
+      clearanceMeters: 0.020333424
+    - heel: 0.63838667
+      ball: 0.98082286
+      clearanceMeters: 0.01989454
+    - heel: 0.6026004
+      ball: 0.9789816
+      clearanceMeters: 0.019833177
+    - heel: 0.5810069
+      ball: 0.98281795
+      clearanceMeters: 0.018762946
+    - heel: 0.5463544
+      ball: 0.9840378
+      clearanceMeters: 0.01810306
+    - heel: 0.50031984
+      ball: 0.98262954
+      clearanceMeters: 0.017922
+    - heel: 0.47143596
+      ball: 0.9857696
+      clearanceMeters: 0.016883075
+    - heel: 0.4362927
+      ball: 0.98617744
+      clearanceMeters: 0.016125042
+    - heel: 0.39815456
+      ball: 0.9840763
+      clearanceMeters: 0.015958197
+    - heel: 0.37868893
+      ball: 0.9850881
+      clearanceMeters: 0.015297525
+    - heel: 0.35751665
+      ball: 0.98405683
+      clearanceMeters: 0.015119426
+    - heel: 0.3349095
+      ball: 0.98125845
+      clearanceMeters: 0.015321761
+    - heel: 0.32554746
+      ball: 0.9816222
+      clearanceMeters: 0.014997799
+    - heel: 0.31438464
+      ball: 0.9809692
+      clearanceMeters: 0.014881156
+    - heel: 0.30107546
+      ball: 0.9795437
+      clearanceMeters: 0.014902331
+    - heel: 0.28575748
+      ball: 0.9791602
+      clearanceMeters: 0.014664635
+    - heel: 0.26032406
+      ball: 0.97747475
+      clearanceMeters: 0.014535755
+    - heel: 0.2321397
+      ball: 0.975276
+      clearanceMeters: 0.014446542
+    - heel: 0.21877974
+      ball: 0.97636753
+      clearanceMeters: 0.013948455
+    - heel: 0.2200808
+      ball: 0.9800454
+      clearanceMeters: 0.0131613165
+    - heel: 0.2227506
+      ball: 0.9829589
+      clearanceMeters: 0.012522265
+    - heel: 0.24058622
+      ball: 0.9896152
+      clearanceMeters: 0.011074007
+    - heel: 0.25127685
+      ball: 0.99280816
+      clearanceMeters: 0.010225907
+  - clip: {fileID: 5522812681064789136, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+    left:
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08423354
+    - heel: 0.3826543
+      ball: 0
+      clearanceMeters: 0.051388998
+    - heel: 0.75797004
+      ball: 0.043966353
+      clearanceMeters: 0.03910275
+    - heel: 0.7536837
+      ball: 0.5078877
+      clearanceMeters: 0.04243954
+    - heel: 0.5712035
+      ball: 0.7687302
+      clearanceMeters: 0.041352767
+    - heel: 0.34951413
+      ball: 0.84382224
+      clearanceMeters: 0.03470211
+    - heel: 0.19635963
+      ball: 0.86693645
+      clearanceMeters: 0.030696679
+    - heel: 0.13216746
+      ball: 0.90852237
+      clearanceMeters: 0.024870116
+    - heel: 0.10896474
+      ball: 0.9613431
+      clearanceMeters: 0.017088402
+    - heel: 0.056918323
+      ball: 0.9850341
+      clearanceMeters: 0.009506483
+    - heel: 0
+      ball: 0.95757085
+      clearanceMeters: 0.009202499
+    - heel: 0
+      ball: 0.9441455
+      clearanceMeters: 0.005809862
+    - heel: 0
+      ball: 0.9526554
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9806406
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.98931694
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9999987
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.99990374
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.94795984
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.6121148
+      clearanceMeters: 0.0008582063
+    - heel: 0
+      ball: 0.08081281
+      clearanceMeters: 0.022539604
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.049445946
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08034773
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10988136
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13061596
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14800592
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16396232
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.18060978
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19128402
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19739778
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2024029
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.20845534
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2150196
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2201776
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22632213
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.23377486
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24162652
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.23972721
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.23938657
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24046178
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2427981
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24948443
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.25815675
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2673374
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.27677563
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.28569117
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.29696074
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.30893263
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.31587663
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.31269237
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2950205
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.27338752
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24830975
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.21964477
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19074078
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16508652
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.146488
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13506375
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12898688
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13145006
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13462467
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13905835
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14321396
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1536636
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1613855
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16899806
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.17921983
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19417845
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.21078376
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22835042
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2476406
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2698199
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.28879327
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.30877343
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.32850233
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.34899446
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3616895
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.36407107
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.36662847
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.36960784
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.37049386
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3670418
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3626915
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3574606
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.35032997
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.33292785
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.31440803
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.29473945
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.27403745
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2522463
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22911914
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.20645185
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.18572344
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16753633
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.15103371
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13594301
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.121814504
+    right:
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3294124
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.31471658
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.30313253
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.28973776
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.27050054
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2505073
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.23410404
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.21778792
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19933927
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.17961514
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16845018
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16098365
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.15878692
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.15762424
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16008165
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1641939
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1775609
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.20085213
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22850144
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2525268
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2756899
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2986122
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3242451
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3441291
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.36133617
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.37542307
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.38093352
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.38282678
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.38361213
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3851567
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.38670376
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.38542047
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.38118914
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.37610462
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.36991376
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.36138135
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.34014976
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.31771392
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.29436404
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.27044582
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24926001
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22858745
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.20836258
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.18956137
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1718328
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.15497816
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14090931
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12677664
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10828906
+    - heel: 0.0006315708
+      ball: 0
+      clearanceMeters: 0.08025104
+    - heel: 0.3170051
+      ball: 0
+      clearanceMeters: 0.057838053
+    - heel: 0.61178035
+      ball: 0.038657665
+      clearanceMeters: 0.047311217
+    - heel: 0.69458216
+      ball: 0.46469235
+      clearanceMeters: 0.04555586
+    - heel: 0.6888867
+      ball: 0.77377355
+      clearanceMeters: 0.040876597
+    - heel: 0.56990397
+      ball: 0.8884491
+      clearanceMeters: 0.03192666
+    - heel: 0.38463193
+      ball: 0.92280245
+      clearanceMeters: 0.026862144
+    - heel: 0.20846897
+      ball: 0.9382876
+      clearanceMeters: 0.021950454
+    - heel: 0.07778847
+      ball: 0.94833595
+      clearanceMeters: 0.017600551
+    - heel: 0
+      ball: 0.8982201
+      clearanceMeters: 0.01791042
+    - heel: 0
+      ball: 0.87584245
+      clearanceMeters: 0.015582621
+    - heel: 0
+      ball: 0.8908005
+      clearanceMeters: 0.010242678
+    - heel: 0
+      ball: 0.93976545
+      clearanceMeters: 0.001466997
+    - heel: 0
+      ball: 0.9486027
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9808366
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.98722094
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9390164
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.68313736
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.21505398
+      clearanceMeters: 0.017257184
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.038809806
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06425312
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.090732515
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.113301545
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13504136
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.15627879
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1772492
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1909113
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.20003247
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2077691
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.21608788
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22401541
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22981423
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.23623586
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24351233
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.25099778
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.25047004
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2512409
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.25336164
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2568426
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.26180923
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.26792365
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.27492827
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.28262419
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.29050815
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.29806644
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3056926
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.3133731
+  - clip: {fileID: 7400000, guid: afd3b5cdb83d47a478707ae71b411130, type: 2}
+    left:
+    - heel: 0.9132523
+      ball: 0.0061162114
+      clearanceMeters: 0.01398699
+    - heel: 0.97172856
+      ball: 0.048579097
+      clearanceMeters: 0.00746426
+    - heel: 0.9996852
+      ball: 0.13379723
+      clearanceMeters: 0.00020260364
+    - heel: 1
+      ball: 0.17836267
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.1834721
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.17374718
+      clearanceMeters: 0
+    - heel: 0.9998185
+      ball: 0.14736402
+      clearanceMeters: 0
+    - heel: 0.9964385
+      ball: 0.12330836
+      clearanceMeters: 0.00142207
+    - heel: 0.99080855
+      ball: 0.105308115
+      clearanceMeters: 0.0030204803
+    - heel: 0.9837863
+      ball: 0.0900262
+      clearanceMeters: 0.00444787
+    - heel: 0.977448
+      ball: 0.07794911
+      clearanceMeters: 0.00554578
+    - heel: 0.97097254
+      ball: 0.06824213
+      clearanceMeters: 0.0065482557
+    - heel: 0.95987713
+      ball: 0.059361637
+      clearanceMeters: 0.007994063
+    - heel: 0.9439569
+      ball: 0.05118519
+      clearanceMeters: 0.009759419
+    - heel: 0.92566323
+      ball: 0.04318899
+      clearanceMeters: 0.011519857
+    - heel: 0.90487754
+      ball: 0.035314262
+      clearanceMeters: 0.013289154
+    - heel: 0.88323826
+      ball: 0.029447675
+      clearanceMeters: 0.014982775
+    - heel: 0.86300796
+      ball: 0.025377631
+      clearanceMeters: 0.016479984
+    - heel: 0.8402507
+      ball: 0.023521483
+      clearanceMeters: 0.018085137
+    - heel: 0.8113601
+      ball: 0.02530402
+      clearanceMeters: 0.020033464
+    - heel: 0.77660495
+      ball: 0.028930128
+      clearanceMeters: 0.022247382
+    - heel: 0.7349371
+      ball: 0.030935109
+      clearanceMeters: 0.024696313
+    - heel: 0.6855408
+      ball: 0.031840503
+      clearanceMeters: 0.027414888
+    - heel: 0.62420917
+      ball: 0.031313717
+      clearanceMeters: 0.03068491
+    - heel: 0.54963607
+      ball: 0.02885127
+      clearanceMeters: 0.03456492
+    - heel: 0.46711373
+      ball: 0.026987016
+      clearanceMeters: 0.03885477
+    - heel: 0.38182724
+      ball: 0.026889026
+      clearanceMeters: 0.041571565
+    - heel: 0.2903877
+      ball: 0.02693528
+      clearanceMeters: 0.043009758
+    - heel: 0.19373018
+      ball: 0.025964022
+      clearanceMeters: 0.044854537
+    - heel: 0.10222638
+      ball: 0.024341762
+      clearanceMeters: 0.04632116
+    - heel: 0.029570937
+      ball: 0.02174747
+      clearanceMeters: 0.04797022
+    - heel: 0
+      ball: 0.018238842
+      clearanceMeters: 0.04938043
+    - heel: 0
+      ball: 0.016836882
+      clearanceMeters: 0.050681114
+    - heel: 0
+      ball: 0.01748836
+      clearanceMeters: 0.05144283
+    - heel: 0
+      ball: 0.015798032
+      clearanceMeters: 0.051687285
+    - heel: 0
+      ball: 0.009054482
+      clearanceMeters: 0.053333897
+    - heel: 0
+      ball: 0.0010563731
+      clearanceMeters: 0.055369817
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.05872875
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06324974
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06794137
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07351777
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08045005
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.088383764
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09424332
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09666719
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.0960587
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09129907
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08428919
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.0769715
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07063391
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06944187
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.073269844
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07818404
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07917963
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08031708
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08218745
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.084339276
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08605074
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08342157
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.078315586
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07681156
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.075803876
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07166809
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.0669484
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.065964416
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.066817395
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06745449
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06757673
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06667122
+    - heel: 0.045833062
+      ball: 0
+      clearanceMeters: 0.06451879
+    - heel: 0.15920633
+      ball: 0
+      clearanceMeters: 0.060895436
+    - heel: 0.26844084
+      ball: 0
+      clearanceMeters: 0.055504028
+    - heel: 0.4062379
+      ball: 0
+      clearanceMeters: 0.048621774
+    - heel: 0.52889526
+      ball: 0
+      clearanceMeters: 0.04216624
+    - heel: 0.635939
+      ball: 0
+      clearanceMeters: 0.036365435
+    - heel: 0.725749
+      ball: 0
+      clearanceMeters: 0.031185888
+    - heel: 0.7985916
+      ball: 0
+      clearanceMeters: 0.02652385
+    - heel: 0.8552075
+      ball: 0
+      clearanceMeters: 0.02254904
+    - heel: 0.89550483
+      ball: 0
+      clearanceMeters: 0.019427888
+    - heel: 0.9308271
+      ball: 0.0019232035
+      clearanceMeters: 0.016275845
+    - heel: 0.9645875
+      ball: 0.014342427
+      clearanceMeters: 0.012444153
+    - heel: 0.9880379
+      ball: 0.03771448
+      clearanceMeters: 0.008543104
+    - heel: 0.99892336
+      ball: 0.07113767
+      clearanceMeters: 0.0048975274
+    - heel: 1
+      ball: 0.11023122
+      clearanceMeters: 0.001632452
+    - heel: 1
+      ball: 0.13502818
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.13885385
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.13409156
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.124109685
+      clearanceMeters: 0.00077261776
+    - heel: 0.9999868
+      ball: 0.1081835
+      clearanceMeters: 0.0020245016
+    - heel: 0.9978824
+      ball: 0.08858842
+      clearanceMeters: 0.003686443
+    - heel: 0.9915042
+      ball: 0.068261445
+      clearanceMeters: 0.005571626
+    - heel: 0.9827778
+      ball: 0.05185181
+      clearanceMeters: 0.0071557686
+    - heel: 0.97307026
+      ball: 0.038837433
+      clearanceMeters: 0.008472435
+    - heel: 0.96062726
+      ball: 0.027044535
+      clearanceMeters: 0.00986921
+    - heel: 0.9466801
+      ball: 0.01756525
+      clearanceMeters: 0.011179343
+    - heel: 0.92911077
+      ball: 0.0098418
+      clearanceMeters: 0.012702808
+    right:
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.060420807
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.050759196
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.042376757
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.03798174
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.037195355
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.03854664
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.04177469
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.046064995
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.047219947
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.04823848
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.050360575
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.053316116
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.055540293
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.056578852
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.05480319
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.049779966
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.046377115
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.04401727
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.04175342
+    - heel: 0.5478664
+      ball: 0.025447836
+      clearanceMeters: 0.039235167
+    - heel: 0.6953605
+      ball: 0.16658312
+      clearanceMeters: 0.036251873
+    - heel: 0.7651987
+      ball: 0.42629582
+      clearanceMeters: 0.032494824
+    - heel: 0.831887
+      ball: 0.78100616
+      clearanceMeters: 0.020707246
+    - heel: 0.889174
+      ball: 0.92033446
+      clearanceMeters: 0.011545103
+    - heel: 0.9386199
+      ball: 0.91819876
+      clearanceMeters: 0.010931693
+    - heel: 0.9724796
+      ball: 0.90256935
+      clearanceMeters: 0.010896198
+    - heel: 0.99283946
+      ball: 0.90682244
+      clearanceMeters: 0.009261332
+    - heel: 0.99994504
+      ball: 0.9100369
+      clearanceMeters: 0.0077470094
+    - heel: 1
+      ball: 0.9134637
+      clearanceMeters: 0.004362233
+    - heel: 1
+      ball: 0.91466063
+      clearanceMeters: 0.0012557507
+    - heel: 1
+      ball: 0.9041454
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.8837498
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.87039995
+      clearanceMeters: 0.00016769767
+    - heel: 1
+      ball: 0.8683604
+      clearanceMeters: 0.00032573938
+    - heel: 1
+      ball: 0.862492
+      clearanceMeters: 0.00090355426
+    - heel: 1
+      ball: 0.84749824
+      clearanceMeters: 0.0019822568
+    - heel: 1
+      ball: 0.8217448
+      clearanceMeters: 0.0037749559
+    - heel: 0.9999471
+      ball: 0.77943754
+      clearanceMeters: 0.006529115
+    - heel: 0.9928295
+      ball: 0.7222864
+      clearanceMeters: 0.010032788
+    - heel: 0.9694884
+      ball: 0.6527908
+      clearanceMeters: 0.014220864
+    - heel: 0.92417765
+      ball: 0.5703229
+      clearanceMeters: 0.019102067
+    - heel: 0.88138527
+      ball: 0.5117603
+      clearanceMeters: 0.022524908
+    - heel: 0.85238075
+      ball: 0.4787777
+      clearanceMeters: 0.024447277
+    - heel: 0.84595513
+      ball: 0.47789633
+      clearanceMeters: 0.024649661
+    - heel: 0.86877614
+      ball: 0.51826996
+      clearanceMeters: 0.022729244
+    - heel: 0.9080557
+      ball: 0.58515155
+      clearanceMeters: 0.019327775
+    - heel: 0.9525414
+      ball: 0.66745263
+      clearanceMeters: 0.014734976
+    - heel: 0.98897225
+      ball: 0.7619859
+      clearanceMeters: 0.009042978
+    - heel: 1
+      ball: 0.8575803
+      clearanceMeters: 0.0029015169
+    - heel: 1
+      ball: 0.9430658
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.9707471
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.955188
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.9249597
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.896589
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.8658155
+      clearanceMeters: 0.001336962
+    - heel: 0.9991476
+      ball: 0.83844286
+      clearanceMeters: 0.0030884892
+    - heel: 0.995541
+      ball: 0.81431544
+      clearanceMeters: 0.004574828
+    - heel: 0.9898588
+      ball: 0.7940388
+      clearanceMeters: 0.005828917
+    - heel: 0.98280334
+      ball: 0.77791476
+      clearanceMeters: 0.0068607926
+    - heel: 0.97582775
+      ball: 0.77118164
+      clearanceMeters: 0.0074529797
+    - heel: 0.97157115
+      ball: 0.7804723
+      clearanceMeters: 0.007287316
+    - heel: 0.9640108
+      ball: 0.78388
+      clearanceMeters: 0.007488124
+    - heel: 0.94529545
+      ball: 0.76243293
+      clearanceMeters: 0.009024672
+    - heel: 0.9192639
+      ball: 0.7356782
+      clearanceMeters: 0.010824859
+    - heel: 0.8950827
+      ball: 0.727299
+      clearanceMeters: 0.011677455
+    - heel: 0.87055933
+      ball: 0.7300767
+      clearanceMeters: 0.012019206
+    - heel: 0.8400468
+      ball: 0.7374399
+      clearanceMeters: 0.012069128
+    - heel: 0.80332845
+      ball: 0.75016093
+      clearanceMeters: 0.012078419
+    - heel: 0.75803936
+      ball: 0.76066303
+      clearanceMeters: 0.012236439
+    - heel: 0.7038631
+      ball: 0.76689094
+      clearanceMeters: 0.012492079
+    - heel: 0.6364259
+      ball: 0.77095264
+      clearanceMeters: 0.012625925
+    - heel: 0.54961705
+      ball: 0.7713421
+      clearanceMeters: 0.012778837
+    - heel: 0.44953495
+      ball: 0.77028173
+      clearanceMeters: 0.012998749
+    - heel: 0.34847546
+      ball: 0.7733341
+      clearanceMeters: 0.012681477
+    - heel: 0.2462449
+      ball: 0.77747536
+      clearanceMeters: 0.01212135
+    - heel: 0.14168459
+      ball: 0.7802446
+      clearanceMeters: 0.011556994
+    - heel: 0.05224663
+      ball: 0.78198695
+      clearanceMeters: 0.010962456
+    - heel: 0.0011538267
+      ball: 0.77210224
+      clearanceMeters: 0.011247668
+    - heel: 0
+      ball: 0.7429891
+      clearanceMeters: 0.011392675
+    - heel: 0
+      ball: 0.7047588
+      clearanceMeters: 0.012006387
+    - heel: 0
+      ball: 0.6617165
+      clearanceMeters: 0.012314893
+    - heel: 0
+      ball: 0.6036368
+      clearanceMeters: 0.011708196
+    - heel: 0
+      ball: 0.5278044
+      clearanceMeters: 0.012049463
+    - heel: 0
+      ball: 0.42908782
+      clearanceMeters: 0.011448596
+    - heel: 0
+      ball: 0.30105627
+      clearanceMeters: 0.011767402
+    - heel: 0
+      ball: 0.15470403
+      clearanceMeters: 0.014765229
+    - heel: 0
+      ball: 0.04318154
+      clearanceMeters: 0.018882897
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.02372823
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.029375859
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.036022853
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.043504357
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.050550736
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.05693015
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.060679402
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06161388
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06183864
+  - clip: {fileID: 7400000, guid: f6e233ebb234cb9458b0d1507a4d8f8e, type: 2}
+    left:
+    - heel: 0
+      ball: 0.7714902
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.7661967
+      clearanceMeters: 0.00031924993
+    - heel: 0
+      ball: 0.7586534
+      clearanceMeters: 0.00078811496
+    - heel: 0
+      ball: 0.7516095
+      clearanceMeters: 0.0012675226
+    - heel: 0
+      ball: 0.74417496
+      clearanceMeters: 0.0017912835
+    - heel: 0
+      ball: 0.73632014
+      clearanceMeters: 0.0023559555
+    - heel: 0
+      ball: 0.7286529
+      clearanceMeters: 0.0029221103
+    - heel: 0
+      ball: 0.72155213
+      clearanceMeters: 0.003466569
+    - heel: 0
+      ball: 0.7145893
+      clearanceMeters: 0.0040132552
+    - heel: 0
+      ball: 0.70741826
+      clearanceMeters: 0.004583083
+    - heel: 0
+      ball: 0.70067793
+      clearanceMeters: 0.0051235333
+    - heel: 0
+      ball: 0.6944678
+      clearanceMeters: 0.0056267753
+    - heel: 0
+      ball: 0.6887604
+      clearanceMeters: 0.006079577
+    - heel: 0
+      ball: 0.68349695
+      clearanceMeters: 0.0064775944
+    - heel: 0
+      ball: 0.67687225
+      clearanceMeters: 0.006964065
+    - heel: 0
+      ball: 0.66783684
+      clearanceMeters: 0.007597655
+    - heel: 0
+      ball: 0.6714903
+      clearanceMeters: 0.007588245
+    - heel: 0
+      ball: 0.6870011
+      clearanceMeters: 0.0069751516
+    - heel: 0
+      ball: 0.6907884
+      clearanceMeters: 0.006833695
+    - heel: 0
+      ball: 0.68496346
+      clearanceMeters: 0.007064499
+    - heel: 0
+      ball: 0.6765871
+      clearanceMeters: 0.007314466
+    - heel: 0
+      ball: 0.6661439
+      clearanceMeters: 0.007568188
+    - heel: 0
+      ball: 0.67167044
+      clearanceMeters: 0.006997347
+    - heel: 0
+      ball: 0.68599916
+      clearanceMeters: 0.0059308335
+    - heel: 0
+      ball: 0.6800643
+      clearanceMeters: 0.0057449564
+    - heel: 0
+      ball: 0.6568075
+      clearanceMeters: 0.006262094
+    - heel: 0
+      ball: 0.6108267
+      clearanceMeters: 0.0074818507
+    - heel: 0
+      ball: 0.5441619
+      clearanceMeters: 0.008585788
+    - heel: 0
+      ball: 0.45946974
+      clearanceMeters: 0.010087989
+    - heel: 0
+      ball: 0.3666014
+      clearanceMeters: 0.01163692
+    - heel: 0
+      ball: 0.29223907
+      clearanceMeters: 0.011880957
+    - heel: 0
+      ball: 0.21633154
+      clearanceMeters: 0.012474611
+    - heel: 0
+      ball: 0.1408928
+      clearanceMeters: 0.013537459
+    - heel: 0
+      ball: 0.050438166
+      clearanceMeters: 0.017192632
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.02721592
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.041783623
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.060997877
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.0834318
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1113953
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13650726
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.15244791
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.17132202
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19737813
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22091977
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24012256
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.25538445
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.26681566
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.27405688
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2773555
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.27708077
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2736651
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.26820242
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.26094824
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.25270858
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24254732
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.23069462
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.21768346
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.20456958
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19004725
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.17658159
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16326873
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14931996
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13600096
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12395987
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11254873
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1017433
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09072968
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07871794
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06714681
+    - heel: 0
+      ball: 0.00047534704
+      clearanceMeters: 0.05661399
+    - heel: 0
+      ball: 0.03421414
+      clearanceMeters: 0.04832036
+    - heel: 0
+      ball: 0.081412435
+      clearanceMeters: 0.0425146
+    - heel: 0
+      ball: 0.13659859
+      clearanceMeters: 0.03761702
+    - heel: 0
+      ball: 0.20450336
+      clearanceMeters: 0.032853767
+    - heel: 0
+      ball: 0.27811974
+      clearanceMeters: 0.02840358
+    - heel: 0
+      ball: 0.35329288
+      clearanceMeters: 0.024300173
+    - heel: 0
+      ball: 0.42048568
+      clearanceMeters: 0.020821832
+    - heel: 0
+      ball: 0.47606504
+      clearanceMeters: 0.018024005
+    - heel: 0
+      ball: 0.5215187
+      clearanceMeters: 0.01569774
+    - heel: 0
+      ball: 0.5561719
+      clearanceMeters: 0.013846852
+    - heel: 0
+      ball: 0.58547336
+      clearanceMeters: 0.012200981
+    - heel: 0
+      ball: 0.60942006
+      clearanceMeters: 0.010766983
+    - heel: 0
+      ball: 0.6274402
+      clearanceMeters: 0.0096367
+    - heel: 0
+      ball: 0.64051247
+      clearanceMeters: 0.0087630525
+    - heel: 0
+      ball: 0.63943505
+      clearanceMeters: 0.008627467
+    - heel: 0
+      ball: 0.6289057
+      clearanceMeters: 0.008988492
+    - heel: 0
+      ball: 0.6280906
+      clearanceMeters: 0.008881919
+    - heel: 0
+      ball: 0.6417604
+      clearanceMeters: 0.008028872
+    - heel: 0
+      ball: 0.71679604
+      clearanceMeters: 0.0036824942
+    - heel: 0
+      ball: 0.8094312
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.8243028
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.80475926
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.7973131
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.7909257
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.7848636
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.7775653
+      clearanceMeters: 0
+    right:
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13617283
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13815834
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14038588
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13997257
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13744195
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13297969
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12762797
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12081079
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11423679
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1081911
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09982161
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09161219
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08260368
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.073685974
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06532405
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.05651499
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.04672424
+    - heel: 0
+      ball: 0.4100628
+      clearanceMeters: 0.03604652
+    - heel: 0
+      ball: 0.5761862
+      clearanceMeters: 0.027351389
+    - heel: 0
+      ball: 0.7065022
+      clearanceMeters: 0.02073511
+    - heel: 0.0009420514
+      ball: 0.7871944
+      clearanceMeters: 0.015735881
+    - heel: 0.0006625056
+      ball: 0.8311233
+      clearanceMeters: 0.0125809945
+    - heel: 0.0025904179
+      ball: 0.88002956
+      clearanceMeters: 0.0088870935
+    - heel: 0.009426832
+      ball: 0.92450345
+      clearanceMeters: 0.0051178243
+    - heel: 0.02477318
+      ball: 0.95157665
+      clearanceMeters: 0.0027670772
+    - heel: 0.049100637
+      ball: 0.96731055
+      clearanceMeters: 0.0015065181
+    - heel: 0.07065636
+      ball: 0.977327
+      clearanceMeters: 0.0005420726
+    - heel: 0.087415755
+      ball: 0.98290336
+      clearanceMeters: 0.000007136725
+    - heel: 0.09736401
+      ball: 0.9856181
+      clearanceMeters: 0
+    - heel: 0.10171646
+      ball: 0.98643625
+      clearanceMeters: 0
+    - heel: 0.104750216
+      ball: 0.9865278
+      clearanceMeters: 0.0002385471
+    - heel: 0.10508859
+      ball: 0.98575324
+      clearanceMeters: 0.0005956013
+    - heel: 0.1075027
+      ball: 0.9863994
+      clearanceMeters: 0.0006038812
+    - heel: 0.10566795
+      ball: 0.9854798
+      clearanceMeters: 0.0008840156
+    - heel: 0.09173602
+      ball: 0.9785
+      clearanceMeters: 0.0022209221
+    - heel: 0.073165774
+      ball: 0.9664464
+      clearanceMeters: 0.004039802
+    - heel: 0.05358112
+      ball: 0.9491994
+      clearanceMeters: 0.0061194426
+    - heel: 0.033580184
+      ball: 0.9244698
+      clearanceMeters: 0.0085560465
+    - heel: 0.007754922
+      ball: 0.8676084
+      clearanceMeters: 0.013118878
+    - heel: 0.0092564225
+      ball: 0.8712978
+      clearanceMeters: 0.012653566
+    - heel: 0.0998832
+      ball: 0.97881466
+      clearanceMeters: 0.0015268163
+    - heel: 0.19705266
+      ball: 1
+      clearanceMeters: 0
+    - heel: 0.16837537
+      ball: 0.9984513
+      clearanceMeters: 0
+    - heel: 0.1324498
+      ball: 0.9910965
+      clearanceMeters: 0
+    - heel: 0.10818738
+      ball: 0.9822988
+      clearanceMeters: 0.00050863996
+    - heel: 0.085007966
+      ball: 0.96895915
+      clearanceMeters: 0.0027463925
+    - heel: 0.06393385
+      ball: 0.95010024
+      clearanceMeters: 0.005376401
+    - heel: 0.04472983
+      ball: 0.9271364
+      clearanceMeters: 0.008034385
+    - heel: 0.028508306
+      ball: 0.9013064
+      clearanceMeters: 0.010626759
+    - heel: 0.016324878
+      ball: 0.87357867
+      clearanceMeters: 0.013163231
+    - heel: 0.008049488
+      ball: 0.8454319
+      clearanceMeters: 0.015584958
+    - heel: 0.002660036
+      ball: 0.8161628
+      clearanceMeters: 0.017936055
+    - heel: 0.0002065897
+      ball: 0.786861
+      clearanceMeters: 0.020177037
+    - heel: 0
+      ball: 0.75857216
+      clearanceMeters: 0.02226445
+    - heel: 0
+      ball: 0.73223054
+      clearanceMeters: 0.024168937
+    - heel: 0
+      ball: 0.70981336
+      clearanceMeters: 0.025793638
+    - heel: 0
+      ball: 0.6913779
+      clearanceMeters: 0.027147599
+    - heel: 0
+      ball: 0.6769706
+      clearanceMeters: 0.028211527
+    - heel: 0
+      ball: 0.666335
+      clearanceMeters: 0.029009137
+    - heel: 0
+      ball: 0.6580864
+      clearanceMeters: 0.029613933
+    - heel: 0
+      ball: 0.65289164
+      clearanceMeters: 0.029987335
+    - heel: 0
+      ball: 0.6512523
+      clearanceMeters: 0.030087005
+    - heel: 0
+      ball: 0.6530129
+      clearanceMeters: 0.029931441
+    - heel: 0
+      ball: 0.6582364
+      clearanceMeters: 0.02951737
+    - heel: 0
+      ball: 0.6663392
+      clearanceMeters: 0.028898645
+    - heel: 0
+      ball: 0.67686
+      clearanceMeters: 0.028125804
+    - heel: 0
+      ball: 0.6894658
+      clearanceMeters: 0.027216997
+    - heel: 0
+      ball: 0.7036086
+      clearanceMeters: 0.026231203
+    - heel: 0
+      ball: 0.71946144
+      clearanceMeters: 0.025073193
+    - heel: 0
+      ball: 0.73787576
+      clearanceMeters: 0.023631882
+    - heel: 0
+      ball: 0.75440663
+      clearanceMeters: 0.021896161
+    - heel: 0
+      ball: 0.7665843
+      clearanceMeters: 0.020103233
+    - heel: 0
+      ball: 0.7759389
+      clearanceMeters: 0.018288944
+    - heel: 0
+      ball: 0.78353
+      clearanceMeters: 0.016408376
+    - heel: 0
+      ball: 0.78393364
+      clearanceMeters: 0.014466429
+    - heel: 0
+      ball: 0.77392393
+      clearanceMeters: 0.011539765
+    - heel: 0
+      ball: 0.7525088
+      clearanceMeters: 0.008593984
+    - heel: 0
+      ball: 0.71443295
+      clearanceMeters: 0.005846511
+    - heel: 0
+      ball: 0.6680229
+      clearanceMeters: 0.0030668052
+    - heel: 0
+      ball: 0.6091052
+      clearanceMeters: 0.0004513273
+    - heel: 0
+      ball: 0.5255445
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.41271716
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.24653304
+      clearanceMeters: 0.0024001966
+    - heel: 0
+      ball: 0.06974071
+      clearanceMeters: 0.009979513
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.022605723
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.040640634
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06049538
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.0814773
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09811202
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1119066
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12693654
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14060122
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14833353
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.15149091
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14965057
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14464386
+  - clip: {fileID: 7400000, guid: dc830fbe5e241f9429a48d739b8ebf19, type: 2}
+    left:
+    - heel: 0.98521036
+      ball: 0.00061905384
+      clearanceMeters: 0.0076448806
+    - heel: 0.9880078
+      ball: 0.0020298362
+      clearanceMeters: 0.0071331486
+    - heel: 0.98862433
+      ball: 0.0031071901
+      clearanceMeters: 0.0070662387
+    - heel: 0.9902874
+      ball: 0.005289197
+      clearanceMeters: 0.0067658424
+    - heel: 0.9919574
+      ball: 0.008217752
+      clearanceMeters: 0.006438095
+    - heel: 0.993246
+      ball: 0.011040807
+      clearanceMeters: 0.006161459
+    - heel: 0.9942663
+      ball: 0.013602555
+      clearanceMeters: 0.005921945
+    - heel: 0.99453217
+      ball: 0.015300393
+      clearanceMeters: 0.0058984235
+    - heel: 0.9938992
+      ball: 0.015668154
+      clearanceMeters: 0.0061501116
+    - heel: 0.99302244
+      ball: 0.015912712
+      clearanceMeters: 0.006457597
+    - heel: 0.99221754
+      ball: 0.01674658
+      clearanceMeters: 0.0067320094
+    - heel: 0.9907547
+      ball: 0.016831756
+      clearanceMeters: 0.007147819
+    - heel: 0.9880068
+      ball: 0.015278816
+      clearanceMeters: 0.007793259
+    - heel: 0.98439
+      ball: 0.013243437
+      clearanceMeters: 0.008521024
+    - heel: 0.98121136
+      ball: 0.012104988
+      clearanceMeters: 0.0090018585
+    - heel: 0.97837573
+      ball: 0.011501133
+      clearanceMeters: 0.009368811
+    - heel: 0.9744322
+      ball: 0.010550439
+      clearanceMeters: 0.009867657
+    - heel: 0.9690809
+      ball: 0.009261429
+      clearanceMeters: 0.010508791
+    - heel: 0.9632374
+      ball: 0.008003235
+      clearanceMeters: 0.011169292
+    - heel: 0.9531725
+      ball: 0.0051578283
+      clearanceMeters: 0.012291476
+    - heel: 0.9526793
+      ball: 0.006657243
+      clearanceMeters: 0.012266085
+    - heel: 0.969919
+      ball: 0.020314693
+      clearanceMeters: 0.010026012
+    - heel: 0.99062884
+      ball: 0.055654824
+      clearanceMeters: 0.006306194
+    - heel: 1
+      ball: 0.13476515
+      clearanceMeters: 0.00067968667
+    - heel: 1
+      ball: 0.25599742
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.3310023
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.35438752
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.3704747
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.38398504
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.37531263
+      clearanceMeters: 0
+    - heel: 1
+      ball: 0.32465237
+      clearanceMeters: 0
+    - heel: 0.99764436
+      ball: 0.27679515
+      clearanceMeters: 0.0053866655
+    - heel: 0.98690945
+      ball: 0.2748353
+      clearanceMeters: 0.008808386
+    - heel: 0.96649086
+      ball: 0.28414232
+      clearanceMeters: 0.0124619305
+    - heel: 0.9024018
+      ball: 0.26220906
+      clearanceMeters: 0.019299686
+    - heel: 0.7663538
+      ball: 0.21805722
+      clearanceMeters: 0.02899211
+    - heel: 0.51197624
+      ball: 0.15507555
+      clearanceMeters: 0.04313692
+    - heel: 0.17075402
+      ball: 0.0748744
+      clearanceMeters: 0.053804852
+    - heel: 0
+      ball: 0.020632684
+      clearanceMeters: 0.06089684
+    - heel: 0
+      ball: 0.000005722046
+      clearanceMeters: 0.06609947
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.071476676
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.0779974
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.08712211
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1017431
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1180087
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1335967
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14866778
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16241263
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.17458849
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.18634385
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19863722
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.20951962
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.21872383
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22687419
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.23391756
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.23938535
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24301891
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24579787
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24677072
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2457767
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24440171
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.24227138
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.239877
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2366279
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2319708
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.2286374
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22624907
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22425885
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22224243
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.22014132
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.21774891
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.21459633
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.21010847
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.20455527
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19849414
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.19173487
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.18436565
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.17642505
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.16756253
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.15777734
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14714696
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.135663
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12361075
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10884318
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.091139436
+    - heel: 0.008849025
+      ball: 0.0026910305
+      clearanceMeters: 0.07807243
+    - heel: 0.14013076
+      ball: 0.03080368
+      clearanceMeters: 0.06844805
+    - heel: 0.36027062
+      ball: 0.05026132
+      clearanceMeters: 0.055276457
+    - heel: 0.59442556
+      ball: 0.033421576
+      clearanceMeters: 0.041567765
+    - heel: 0.76797503
+      ball: 0.019515693
+      clearanceMeters: 0.030734757
+    - heel: 0.8771526
+      ball: 0.018667161
+      clearanceMeters: 0.022707507
+    - heel: 0.94126385
+      ball: 0.017857134
+      clearanceMeters: 0.01649876
+    - heel: 0.97385436
+      ball: 0.012579143
+      clearanceMeters: 0.011422485
+    - heel: 0.9873709
+      ball: 0.0066688657
+      clearanceMeters: 0.008117504
+    - heel: 0.99073654
+      ball: 0.0022885203
+      clearanceMeters: 0.0067300163
+    - heel: 0.9890322
+      ball: 0.0003746748
+      clearanceMeters: 0.0067833364
+    right:
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.005778843
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.021540595
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.03614065
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.04908369
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.06131834
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.07360666
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.0845282
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09505403
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10455068
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.11268646
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.119359344
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12598106
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13246083
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.13685206
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14044589
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14356518
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14596523
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14808485
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14996295
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14961773
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.14560759
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.1386895
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.12861028
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.116398156
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.10699225
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.099697895
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.09220103
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.084574565
+    - heel: 0
+      ball: 0
+      clearanceMeters: 0.076755695
+    - heel: 0.00059503317
+      ball: 0
+      clearanceMeters: 0.06548933
+    - heel: 0.035476565
+      ball: 0
+      clearanceMeters: 0.053048484
+    - heel: 0.13420308
+      ball: 0
+      clearanceMeters: 0.04420485
+    - heel: 0.28066796
+      ball: 0
+      clearanceMeters: 0.037861288
+    - heel: 0.41747284
+      ball: 0.00037795305
+      clearanceMeters: 0.034134913
+    - heel: 0.5339626
+      ball: 0.000037312508
+      clearanceMeters: 0.029253129
+    - heel: 0.6224997
+      ball: 0.0000020861626
+      clearanceMeters: 0.024446025
+    - heel: 0.6849421
+      ball: 0.000033915043
+      clearanceMeters: 0.020908311
+    - heel: 0.7162193
+      ball: 0
+      clearanceMeters: 0.019060211
+    - heel: 0.7138228
+      ball: 0
+      clearanceMeters: 0.019191956
+    - heel: 0.6996642
+      ball: 0
+      clearanceMeters: 0.019966684
+    - heel: 0.68053234
+      ball: 0
+      clearanceMeters: 0.020908002
+    - heel: 0.6573029
+      ball: 0
+      clearanceMeters: 0.022029873
+    - heel: 0.64079916
+      ball: 0
+      clearanceMeters: 0.022805234
+    - heel: 0.62898284
+      ball: 0
+      clearanceMeters: 0.023341335
+    - heel: 0.6229845
+      ball: 0
+      clearanceMeters: 0.023604825
+    - heel: 0.62339646
+      ball: 0
+      clearanceMeters: 0.023565983
+    - heel: 0.6279757
+      ball: 0
+      clearanceMeters: 0.023342725
+    - heel: 0.63776326
+      ball: 0
+      clearanceMeters: 0.02288272
+    - heel: 0.6503727
+      ball: 0
+      clearanceMeters: 0.02228415
+    - heel: 0.6654986
+      ball: 0
+      clearanceMeters: 0.021551687
+    - heel: 0.68152547
+      ball: 0
+      clearanceMeters: 0.020770468
+    - heel: 0.6967747
+      ball: 0
+      clearanceMeters: 0.020030325
+    - heel: 0.7113427
+      ball: 0
+      clearanceMeters: 0.019323278
+    - heel: 0.7243455
+      ball: 0
+      clearanceMeters: 0.0186933
+    - heel: 0.73603123
+      ball: 0
+      clearanceMeters: 0.018130356
+    - heel: 0.7462565
+      ball: 0
+      clearanceMeters: 0.017642492
+    - heel: 0.75503385
+      ball: 0
+      clearanceMeters: 0.017231932
+    - heel: 0.7634886
+      ball: 0
+      clearanceMeters: 0.01682929
+    - heel: 0.7719147
+      ball: 0
+      clearanceMeters: 0.016417334
+    - heel: 0.7794599
+      ball: 0
+      clearanceMeters: 0.016041903
+    - heel: 0.78573024
+      ball: 0
+      clearanceMeters: 0.015724847
+    - heel: 0.79125905
+      ball: 0
+      clearanceMeters: 0.015436963
+    - heel: 0.7963433
+      ball: 0
+      clearanceMeters: 0.015160169
+    - heel: 0.8010178
+      ball: 0.000002026558
+      clearanceMeters: 0.014894175
+    - heel: 0.80582887
+      ball: 0.00009357929
+      clearanceMeters: 0.014608505
+    - heel: 0.8104455
+      ball: 0.00037753582
+      clearanceMeters: 0.014323803
+    - heel: 0.81294495
+      ball: 0.0011256337
+      clearanceMeters: 0.014177161
+    - heel: 0.8134497
+      ball: 0.0027821064
+      clearanceMeters: 0.014161326
+    - heel: 0.8095006
+      ball: 0.0048362017
+      clearanceMeters: 0.014439621
+    - heel: 0.79294246
+      ball: 0.0053256154
+      clearanceMeters: 0.015523655
+    - heel: 0.786004
+      ball: 0.0083604455
+      clearanceMeters: 0.015988786
+    - heel: 0.811316
+      ball: 0.022546887
+      clearanceMeters: 0.0144065935
+    - heel: 0.8439257
+      ball: 0.04910642
+      clearanceMeters: 0.012263097
+    - heel: 0.8601011
+      ball: 0.078644514
+      clearanceMeters: 0.011216579
+    - heel: 0.8680934
+      ball: 0.111525476
+      clearanceMeters: 0.010778708
+    - heel: 0.8738539
+      ball: 0.14823294
+      clearanceMeters: 0.010540006
+    - heel: 0.8773023
+      ball: 0.18809861
+      clearanceMeters: 0.010522232
+    - heel: 0.8828727
+      ball: 0.23306155
+      clearanceMeters: 0.010389782
+    - heel: 0.891631
+      ball: 0.28306282
+      clearanceMeters: 0.0100505855
+    - heel: 0.9001183
+      ball: 0.33727765
+      clearanceMeters: 0.0097781075
+    - heel: 0.90693223
+      ball: 0.39489663
+      clearanceMeters: 0.008400448
+    - heel: 0.91246295
+      ball: 0.45383608
+      clearanceMeters: 0.0070927814
+    - heel: 0.91558284
+      ball: 0.51208
+      clearanceMeters: 0.006006521
+    - heel: 0.91777354
+      ball: 0.56856036
+      clearanceMeters: 0.0050813477
+    - heel: 0.9235503
+      ball: 0.62135315
+      clearanceMeters: 0.004048011
+    - heel: 0.93089664
+      ball: 0.67127323
+      clearanceMeters: 0.0029208881
+    - heel: 0.9332794
+      ball: 0.72725785
+      clearanceMeters: 0.0016235805
+    - heel: 0.9317602
+      ball: 0.78529423
+      clearanceMeters: 0
+    - heel: 0.8938023
+      ball: 0.8349324
+      clearanceMeters: 0
+    - heel: 0.7741845
+      ball: 0.86557215
+      clearanceMeters: 0
+    - heel: 0.57185376
+      ball: 0.8886906
+      clearanceMeters: 0
+    - heel: 0.3122133
+      ball: 0.91110855
+      clearanceMeters: 0
+    - heel: 0.073654
+      ball: 0.92073584
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9209217
+      clearanceMeters: 0
+    - heel: 0
+      ball: 0.9099629
+      clearanceMeters: 0

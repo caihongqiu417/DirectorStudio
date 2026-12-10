@@ -1,0 +1,132 @@
+{
+  "EinarSoles": {
+    "Idle": {
+      "0": {
+        "phases": 96,
+        "halfSupportPhases": 96,
+        "maxVisibleVertexErrorMeters": 4.27743799e-07,
+        "maxSwingMeters": 0.00245143473
+      },
+      "1": {
+        "phases": 96,
+        "halfSupportPhases": 96,
+        "maxVisibleVertexErrorMeters": 5.96046448e-07,
+        "maxSwingMeters": 0.00319619477
+      }
+    },
+    "Walk": {
+      "0": {
+        "phases": 96,
+        "halfSupportPhases": 61,
+        "maxVisibleVertexErrorMeters": 4.62656459e-07,
+        "maxSwingMeters": 0.135841995
+      },
+      "1": {
+        "phases": 96,
+        "halfSupportPhases": 61,
+        "maxVisibleVertexErrorMeters": 4.34695238e-07,
+        "maxSwingMeters": 0.135877699
+      }
+    },
+    "Run": {
+      "0": {
+        "phases": 96,
+        "halfSupportPhases": 17,
+        "maxVisibleVertexErrorMeters": 5.52750748e-07,
+        "maxSwingMeters": 0.370493859
+      },
+      "1": {
+        "phases": 96,
+        "halfSupportPhases": 16,
+        "maxVisibleVertexErrorMeters": 5.49729691e-07,
+        "maxSwingMeters": 0.386703759
+      }
+    },
+    "上坡步行": {
+      "0": {
+        "phases": 96,
+        "halfSupportPhases": 48,
+        "maxVisibleVertexErrorMeters": 4.30847166e-07,
+        "maxSwingMeters": 0.0966671929
+      },
+      "1": {
+        "phases": 96,
+        "halfSupportPhases": 64,
+        "maxVisibleVertexErrorMeters": 4.47531278e-07,
+        "maxSwingMeters": 0.0618386418
+      }
+    },
+    "上台阶": {
+      "0": {
+        "phases": 96,
+        "halfSupportPhases": 46,
+        "maxVisibleVertexErrorMeters": 5.15330328e-07,
+        "maxSwingMeters": 0.277355492
+      },
+      "1": {
+        "phases": 96,
+        "halfSupportPhases": 63,
+        "maxVisibleVertexErrorMeters": 5.35198581e-07,
+        "maxSwingMeters": 0.151490912
+      }
+    },
+    "下台阶": {
+      "0": {
+        "phases": 96,
+        "halfSupportPhases": 45,
+        "maxVisibleVertexErrorMeters": 4.86061197e-07,
+        "maxSwingMeters": 0.246770725
+      },
+      "1": {
+        "phases": 96,
+        "halfSupportPhases": 61,
+        "maxVisibleVertexErrorMeters": 4.63854747e-07,
+        "maxSwingMeters": 0.149962947
+      }
+    }
+  },
+  "KnightSoles": {
+    "Idle": {
+      "0": {
+        "phases": 96,
+        "halfSupportPhases": 96,
+        "maxVisibleVertexErrorMeters": 1.49995174e-07,
+        "maxSwingMeters": 0.00219280738
+      },
+      "1": {
+        "phases": 96,
+        "halfSupportPhases": 96,
+        "maxVisibleVertexErrorMeters": 1.6272314e-07,
+        "maxSwingMeters": 0.00242585829
+      }
+    },
+    "Walking_A": {
+      "0": {
+        "phases": 96,
+        "halfSupportPhases": 51,
+        "maxVisibleVertexErrorMeters": 1.80205504e-07,
+        "maxSwingMeters": 0.112349749
+      },
+      "1": {
+        "phases": 96,
+        "halfSupportPhases": 54,
+        "maxVisibleVertexErrorMeters": 1.74413614e-07,
+        "maxSwingMeters": 0.0940172747
+      }
+    },
+    "Running_A": {
+      "0": {
+        "phases": 96,
+        "halfSupportPhases": 21,
+        "maxVisibleVertexErrorMeters": 2.81549148e-07,
+        "maxSwingMeters": 0.104140766
+      },
+      "1": {
+        "phases": 96,
+        "halfSupportPhases": 20,
+        "maxVisibleVertexErrorMeters": 3.03925248e-07,
+        "maxSwingMeters": 0.106108882
+      }
+    }
+  }
+}

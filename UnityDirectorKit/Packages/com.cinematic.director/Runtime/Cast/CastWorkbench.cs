@@ -106,7 +106,7 @@ namespace CinematicDirector
             var rig = rigs[appearanceId];
             var actor = new CastActorData {
                 id=Guid.NewGuid().ToString("N"), team=team, appearance=appearanceId, start=localStart,
-                label="演员 "+(Data.actors.Count+1), useTerrainGaits=true
+                label="演员 "+(Data.actors.Count+1), useTerrainGaits=true, adaptFeetToGround=true, faceRouteAtRest=true
             };
             var rival = team==CastActorData.Ungrouped ? null : Data.actors.Find(a=>a.team>=0 && a.team!=team);
             if (rival!=null)
@@ -148,6 +148,8 @@ namespace CinematicDirector
                     var actor = new CastActorData();
                     actor.id = i < previous.Count ? previous[i].id : Guid.NewGuid().ToString("N");
                     actor.useTerrainGaits = i >= previous.Count || previous[i].useTerrainGaits;
+                    actor.adaptFeetToGround = i >= previous.Count || previous[i].adaptFeetToGround;
+                    actor.faceRouteAtRest = i >= previous.Count || previous[i].faceRouteAtRest;
                     if (i < previous.Count)
                     {
                         actor.contacts = previous[i].contacts;
@@ -245,12 +247,16 @@ namespace CinematicDirector
             worldVelocity.y = 0f;
             Vector3 face = velocity;
             speed = velocity.magnitude;
+            bool facingTarget = false;
             if (speed < .55f && !string.IsNullOrEmpty(actor.targetId) && byId.TryGetValue(actor.targetId, out var other))
             {
                 var toward = RouteAt(other.Actor, seconds, out _, out _) - local;
                 toward.y = 0f;
                 face = Vector3.Lerp(toward.normalized, velocity.normalized, speed/.55f);
+                facingTarget = toward.sqrMagnitude > .000001f;
             }
+            if (actor.faceRouteAtRest && !facingTarget && face.sqrMagnitude < .001f)
+                face = velocity.sqrMagnitude > 1e-10f ? velocity.normalized : RestHeading(actor, segment, seconds);
             if (face.sqrMagnitude < .001f) face = actor.team == 0 ? Vector3.right : Vector3.left;
             return new Pose(RootPosition(actor,local,out supported), Quaternion.LookRotation(stage.TransformDirection(face.normalized), Vector3.up));
         }
@@ -287,6 +293,36 @@ namespace CinematicDirector
             Vector3 before = (Point(actor,i)-Point(actor,i-1))/Mathf.Max(.01f,TimeOf(actor,i)-TimeOf(actor,i-1));
             Vector3 after = (Point(actor,i+1)-Point(actor,i))/Mathf.Max(.01f,TimeOf(actor,i+1)-TimeOf(actor,i));
             return (before.normalized + after.normalized)*(.5f*Mathf.Min(before.magnitude,after.magnitude));
+        }
+
+        static Vector3 RestHeading(CastActorData actor, int segment, float seconds)
+        {
+            // 已走到的停顿沿来路。作品以一段等待开场时，跳过重合路点，采用随后第一步的方向。
+            int last = segment >= 0 ? segment : actor.route.Count - 1;
+            for (int i = last; i >= 0; i--)
+            {
+                bool departing = i == segment && seconds <= TimeOf(actor, i - 1);
+                var heading = EndpointHeading(actor, i, departing);
+                if (heading.sqrMagnitude > 0f) return heading;
+            }
+            for (int i = last + 1; i < actor.route.Count; i++)
+            {
+                var heading = EndpointHeading(actor, i, true);
+                if (heading.sqrMagnitude > 0f) return heading;
+            }
+            return Vector3.zero;
+        }
+
+        static Vector3 EndpointHeading(CastActorData actor, int end, bool departing)
+        {
+            Vector3 chord = Point(actor, end) - Point(actor, end - 1);
+            chord.y = 0f;
+            if (chord.sqrMagnitude < 1e-10f) return Vector3.zero;
+            float duration = Mathf.Max(.01f, TimeOf(actor, end) - TimeOf(actor, end - 1));
+            // Hermite 在静止端点的一阶导数为零，沿进入曲线的第一项求方向（出发为 3Δ−末切向，到达为 3Δ−初切向）。
+            Vector3 direction = 3f * chord - duration * Tangent(actor, departing ? end : end - 1);
+            direction.y = 0f;
+            return direction.sqrMagnitude > 1e-10f ? direction.normalized : chord.normalized;
         }
 
         static Vector3 RouteAt(CastActorData actor, float seconds, out Vector3 velocity, out float distance)

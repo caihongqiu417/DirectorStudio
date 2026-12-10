@@ -19,10 +19,10 @@ namespace CinematicDirector
         readonly List<int> triangles=new List<int>();
         readonly List<int> railTriangles=new List<int>();
         static readonly float[] CrossSection={-1f,-.88f,0,.88f,1f};
-        readonly Func<float,float,float> heightAt;
+        readonly Func<float,float,bool,float> heightAt;
         readonly Transform stage;
 
-        public MapRoadDeck(Transform root,Func<float,float,float> height)
+        public MapRoadDeck(Transform root,Func<float,float,bool,float> height)
         {
             stage=root;
             heightAt=height;
@@ -58,6 +58,7 @@ namespace CinematicDirector
                 AddLane(data,lane);
             }
             if(triangles.Count==0) return;
+            if(data.regions.Exists(r=>r.sculptHeight)) SculptRoads(data);
             // 同一组顶点生成显示和碰撞。栏杆可阻挡道具，但沿桥缘排演时不会抬高演员。
             if(railTriangles.Count>0)
             {
@@ -69,6 +70,36 @@ namespace CinematicDirector
             mesh.SetVertices(vertices); mesh.SetUVs(0,uv); mesh.SetColors(colors); mesh.SetTriangles(triangles,0);
             mesh.RecalculateNormals(); mesh.RecalculateBounds();
             if(railTriangles.Count==0) collider.sharedMesh=mesh;
+        }
+
+        void SculptRoads(MapData data)
+        {
+            // 路床保持原横坡。升降按每个铺装顶点的真实坐标求，否则沿圈外的路肩也会被路中心带动。
+            var spans=new float[vertices.Count];
+            Measure(triangles);Measure(railTriangles);
+            float floor=MapStage.ReliefInset(MapLayout.Width(data));
+            for(int i=0;i<vertices.Count;i++)
+            {
+                var v=vertices[i];var p=new Vector2(v.x,v.z);
+                MapLayout.At(data,data.topology,p,out _,Mathf.Max(floor,Mathf.Sqrt(spans[i])),out float delta);
+                v.y+=delta;vertices[i]=v;
+            }
+
+            void Measure(List<int> indices)
+            {
+                for(int i=0;i<indices.Count;i+=3)
+                {
+                    Edge(indices[i],indices[i+1]);
+                    Edge(indices[i+1],indices[i+2]);
+                    Edge(indices[i+2],indices[i]);
+                }
+            }
+            void Edge(int a,int b)
+            {
+                Vector3 d=vertices[a]-vertices[b];
+                float squared=d.x*d.x+d.z*d.z;
+                spans[a]=Mathf.Max(spans[a],squared);spans[b]=Mathf.Max(spans[b],squared);
+            }
         }
 
         void AddLane(MapData data,MapLane lane)
@@ -93,8 +124,7 @@ namespace CinematicDirector
                 p+=tangent*apron;
                 int row=vertices.Count;
                 bool bridge=kind==MapSurface.Bridge;
-                float centerHeight=heightAt(p.x,p.y);
-                float top=bridge ? Mathf.Max(.10f,centerHeight):Mathf.Max(0f,centerHeight);
+                float top=heightAt(p.x,p.y,bridge);
                 for(int j=0;j<CrossSection.Length;j++)
                 {
                     float u=CrossSection[j];

@@ -138,7 +138,11 @@ namespace CinematicDirector
             activeContacts.Clear();
             contactSamples.Clear();
             contactScenery.Begin(performers);
-            foreach (var actor in performers) actor.InvalidateContactSurface();
+            foreach (var actor in performers)
+            {
+                actor.AdaptFeet(GroundSurface);
+                actor.InvalidateContactSurface();
+            }
             foreach (var actor in performers)
             {
                 var clips=actor.Actor.contacts;

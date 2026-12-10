@@ -1,0 +1,215 @@
+using System;
+using System.IO;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class FootAdaptProbe : MonoBehaviour
+{
+    [Serializable] public sealed class Row
+    {
+        public int frame,side,vertex;
+        public bool adapt,hasPhase;
+        public float gap,p05,markerGap,heelWeight,ballWeight,clearance,heelGap,ballGap,maxLengthError,rootHeight,pelvisHeight,yaw;
+        public Vector3 root,lowest,ankle,knee,pelvis,heel,ball;
+    }
+    [Serializable] public sealed class Run
+    {
+        public string error="",unity,renderer;
+        public float rewind,noSurface,absoluteHeight,floatOffset,explicitFoot,explicitHand,rigidLength,changedSupport,removedCollider;
+        public float knightBefore,knightAfter,knightSideSlope,firstRestYawChange,stationaryEndJump,targetPriority,initialHold,flatHold;
+        public bool knightProfile;
+        public List<Row> rows=new List<Row>();
+    }
+    sealed class MissingGround : ICastGround
+    {
+        public bool TryAt(Vector3 p,out RaycastHit hit){ hit=default; return false; }
+        public bool TryPick(Ray r,out RaycastHit hit){ hit=default; return false; }
+    }
+    sealed class Deck : ICastGround
+    {
+        public BoxCollider surface;
+        public bool TryPick(Ray r,out RaycastHit hit)=>surface.Raycast(r,out hit,100);
+        public bool TryAt(Vector3 p,out RaycastHit hit)=>TryPick(new Ray(new Vector3(p.x,20,p.z),Vector3.down),out hit);
+    }
+    string dir;
+    DirectorWorkbench desk;
+    CastPerformer actor;
+    Mesh baked;
+    SkinnedMeshRenderer[] skins;
+    Run report=new Run();
+    float[] lengths=new float[4];
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        string path=Environment.GetEnvironmentVariable("DIRECTOR_FOOT_ADAPT");
+        if(string.IsNullOrEmpty(path))return;
+        Application.runInBackground=true;
+        var test=new GameObject("实拍脚底").AddComponent<FootAdaptProbe>();
+        test.dir=path;
+    }
+    IEnumerator Start(){
+        yield return null;
+        var run=Test();
+        while(true){
+            object yielded;
+            try{if(!run.MoveNext())break;yielded=run.Current;}
+            catch(Exception ex){report.error=ex.ToString();Debug.LogException(ex);break;}
+            yield return yielded;
+        }
+        File.WriteAllText(Path.Combine(dir,"result.json"),JsonUtility.ToJson(report,true));
+        Application.Quit(string.IsNullOrEmpty(report.error)?0:1);
+    }
+    void At(float t)
+    {
+        desk.Seek(t);
+        desk.Cast.EvaluatePerformance(t,desk.Map.HeightAt,desk.Skills,desk.Map.SetTime);
+    }
+    void Load(string file)
+    {
+        desk.OpenProject(file);actor=desk.Cast.Performers[0];
+        skins=actor.Root.GetComponentsInChildren<SkinnedMeshRenderer>()
+            .Where(s=>s.name.StartsWith("einar_boot_sole.")).OrderBy(s=>s.name,StringComparer.Ordinal).ToArray();
+        if(skins.Length!=2)throw new Exception("Original reference Einar sole geometry missing");
+    }
+    Transform Bone(HumanBodyBones name)
+    {
+        if(!actor.TryBone(name,out var bone))throw new Exception(name+" not available");
+        return bone;
+    }
+    CastLimb Limb(int side)=>side==0?CastLimb.LeftFoot:CastLimb.RightFoot;
+    Transform Ankle(int side)=>Bone(side==0?HumanBodyBones.LeftFoot:HumanBodyBones.RightFoot);
+    Vector3 Anchor(int side){actor.TryContactPoint(Limb(side),out var point);return point;}
+    Row Read(int frame,int side,bool adapt)
+    {
+        var r=new Row {frame=frame,side=side,adapt=adapt,root=actor.Root.position,pelvis=Bone(HumanBodyBones.Hips).position,ankle=Ankle(side).position};
+        r.rootHeight=r.root.y;r.pelvisHeight=r.pelvis.y;
+        r.yaw=actor.Root.eulerAngles.y;
+        var knee=Bone(side==0?HumanBodyBones.LeftLowerLeg:HumanBodyBones.RightLowerLeg).position;
+        r.knee=knee;
+        var hip=Bone(side==0?HumanBodyBones.LeftUpperLeg:HumanBodyBones.RightUpperLeg).position;
+        float l1=Vector3.Distance(hip,knee),l2=Vector3.Distance(knee,r.ankle);
+        if(frame==0&&!adapt){lengths[side*2]=l1; lengths[side*2+1]=l2;}
+        r.maxLengthError=Mathf.Max(Mathf.Abs(l1-lengths[side*2]),Mathf.Abs(l2-lengths[side*2+1]));
+        report.rigidLength=Mathf.Max(report.rigidLength,r.maxLengthError);
+        var skin=skins[side];skin.BakeMesh(baked,true);
+        var verts=baked.vertices;var mat=skin.transform.localToWorldMatrix;
+        var gaps=new float[verts.Length];float min=float.PositiveInfinity;
+        for(int i=0;i<verts.Length;i++){var p=mat.MultiplyPoint3x4(verts[i]);gaps[i]=p.y-desk.Map.HeightAt(p);
+            if(gaps[i]<min){min=gaps[i];r.vertex=i;r.lowest=p;}}
+        if(!desk.Map.TryAt(r.lowest,out var surface))throw new Exception("missing grounded low point");
+        r.gap=r.lowest.y-surface.point.y; Array.Sort(gaps);r.p05=gaps[gaps.Length/20];
+        var a=Anchor(side);r.markerGap=a.y-desk.Map.HeightAt(a);
+        r.hasPhase=actor.TryFootSupport(Limb(side),out var s);
+        r.heelWeight=s.heelWeight;r.ballWeight=s.ballWeight;r.clearance=s.swingClearanceMeters;
+        r.heel=s.heel;r.ball=s.ball;
+        r.heelGap=s.heel.y-desk.Map.HeightAt(s.heel);r.ballGap=s.ball.y-desk.Map.HeightAt(s.ball);
+        return r;
+    }
+    IEnumerator Test()
+    {
+        report.unity=Application.unityVersion;report.renderer=SystemInfo.graphicsDeviceName;
+        baked=new Mesh();desk=FindFirstObjectByType<DirectorWorkbench>();
+        var file=Path.Combine(dir,"work.director.json");Load(file);
+        bool movie=Environment.GetEnvironmentVariable("DIRECTOR_FOOT_FRAMES")=="1";
+        var target=RenderTexture.GetTemporary(640,360,24);
+        var img=new Texture2D(640,360,TextureFormat.RGB24,false);
+        var detail=new GameObject("双脚侧面复核").AddComponent<Camera>();
+        detail.CopyFrom(desk.ShotCamera);detail.enabled=false;detail.targetTexture=target;
+        detail.fieldOfView=26f;detail.aspect=16f/9f;detail.nearClipPlane=.03f;
+        void Capture(string path){
+            var prior=RenderTexture.active;RenderTexture.active=target;
+            img.ReadPixels(new Rect(0,0,640,360),0,0);img.Apply();RenderTexture.active=prior;
+            File.WriteAllBytes(path,img.EncodeToPNG());
+        }
+        var drawn=new WaitForEndOfFrame();
+        for(int m=0;m<3;m++){
+            actor.Actor.adaptFeetToGround=m!=0;
+            actor.Actor.faceRouteAtRest=m==2;
+            string frames=Path.Combine(dir,m==0?"before":m==1?"after":"both");if(movie){Directory.CreateDirectory(frames);Directory.CreateDirectory(frames+"-detail");}
+            for(int f=0;f<97;f++){
+                At(f/24f);
+                if(movie)yield return drawn;
+                for(int s=0;s<2;s++)report.rows.Add(Read(f,s,m!=0));
+                if(movie){
+                    string name=f.ToString("0000")+".png";
+                    Graphics.Blit(desk.ShotCamera.targetTexture,target);Capture(Path.Combine(frames,name));
+                    var aim=actor.Root.position+Vector3.up*.28f;
+                    detail.transform.position=aim+new Vector3(.22f,.34f,-1.82f);
+                    detail.transform.LookAt(aim);detail.Render();Capture(Path.Combine(frames+"-detail",name));
+                }
+            }
+        }
+        desk.SaveProject();
+        File.Copy(file,Path.Combine(dir,"Footing.director.json"),true);
+        Load(file);
+        if(!actor.Actor.adaptFeetToGround || !actor.Actor.faceRouteAtRest)throw new Exception("Saved actor lost ground adaptation/facing");
+        for(int f=96;f>=0;f--){At(f/24f);for(int s=0;s<2;s++){
+            var old=report.rows[388+2*f+s];report.rewind=Mathf.Max(report.rewind,Vector3.Distance(old.ankle,Ankle(s).position));
+        }}
+        var map=desk.Cast.GroundSurface;
+        desk.Cast.GroundSurface=new MissingGround();
+        At(.75f);Vector3 noSurface=Ankle(0).position;
+        actor.Actor.adaptFeetToGround=false;At(.75f);report.noSurface=Vector3.Distance(Ankle(0).position,noSurface);
+        desk.Cast.GroundSurface=map;actor.Actor.absoluteHeight=true;At(.75f);var floating=Ankle(0).position;
+        actor.Actor.adaptFeetToGround=true;At(.75f);report.absoluteHeight=Vector3.Distance(Ankle(0).position,floating);
+        actor.Actor.absoluteHeight=false;
+        At(0f);float original=Ankle(0).position.y;actor.Actor.start+=Vector3.up*.4f;At(0);
+        report.floatOffset=Ankle(0).position.y-original;actor.Actor.start-=Vector3.up*.4f;
+        At(1);Vector3 point=Anchor(0)+actor.Root.up*.07f;
+        var c=new CastContactClip{id="foot-test",targetKind=CastContactTarget.Stage,limb=CastLimb.LeftFoot,
+            start=.6f,end=1.4f,localPoint=actor.Root.parent.InverseTransformPoint(point),stopAtScenery=false};
+        actor.Actor.contacts.Add(c);At(1);report.explicitFoot=Vector3.Distance(point,Anchor(0));actor.Actor.contacts.Remove(c);
+        At(1);actor.TryContactPoint(CastLimb.RightHand,out var palm);
+        var palmTarget=palm-actor.Root.right*.025f;
+        c.limb=CastLimb.RightHand;c.localPoint=actor.Root.parent.InverseTransformPoint(palmTarget);
+        actor.Actor.contacts.Add(c);At(1);actor.TryContactPoint(CastLimb.RightHand,out palm);
+        report.explicitHand=Vector3.Distance(palm,palmTarget);actor.Actor.contacts.Remove(c);
+        var ramp=new GameObject("支撑面");ramp.transform.position=Vector3.zero;
+        var collider=ramp.AddComponent<BoxCollider>();collider.size=new Vector3(40,.3f,40);
+        desk.Cast.GroundSurface=new Deck{surface=collider};At(0);var flat=actor.Root.InverseTransformPoint(Anchor(0));
+        ramp.transform.rotation=Quaternion.Euler(0,0,13);Physics.SyncTransforms();At(0);
+        report.changedSupport=Vector3.Distance(flat,actor.Root.InverseTransformPoint(Anchor(0)));
+        collider.enabled=false;Physics.SyncTransforms();At(0);var missing=Anchor(0);actor.Actor.adaptFeetToGround=false;At(0);
+        report.removedCollider=Vector3.Distance(missing,Anchor(0));
+        // 第二具模型只走通用外观入口，在斜向倾斜的独立实物踏板上直接量左右腿蒙皮的最低点。
+        collider.enabled=true;
+        var data=desk.Cast.Data;
+        data.actors[0].appearance="Knight";data.actors[0].route.Clear();data.actors[0].start=Vector3.zero;
+        data.actors[0].useTerrainGaits=false;desk.Cast.Rebuild(data);actor=desk.Cast.Performers[0];
+        var boots=actor.Root.GetComponentsInChildren<SkinnedMeshRenderer>()
+            .Where(s=>s.name=="Knight_LegLeft" || s.name=="Knight_LegRight").ToArray();
+        if(boots.Length!=2)throw new Exception("Knight legs: "+string.Join(",",actor.Root.GetComponentsInChildren<SkinnedMeshRenderer>().Select(s=>s.name)));
+        float MaxGap(){
+            float worst=0f;
+            foreach(var b in boots){
+                b.BakeMesh(baked,true);var mat=b.transform.localToWorldMatrix;float gap=float.PositiveInfinity;
+                foreach(var v in baked.vertices){var p=mat.MultiplyPoint3x4(v);
+                    if(desk.Cast.GroundSurface.TryAt(p,out var h))gap=Mathf.Min(gap,p.y-h.point.y);}
+                worst=Mathf.Max(worst,Mathf.Abs(gap));
+            }
+            return worst;
+        }
+        ramp.transform.rotation=Quaternion.Euler(-9,0,14);Physics.SyncTransforms();
+        actor.Actor.adaptFeetToGround=false;At(0);report.knightBefore=MaxGap();actor.Actor.adaptFeetToGround=true;At(0);
+        report.knightProfile=actor.HasFootingProfile;report.knightAfter=MaxGap();ramp.transform.rotation=Quaternion.Euler(9,0,-14);
+        Physics.SyncTransforms();At(0);report.knightSideSlope=MaxGap();
+        desk.Cast.GroundSurface=map;
+        var owner=actor.Actor;
+        owner.route.Add(new CastWaypoint{seconds=1,position=Vector3.zero});
+        owner.route.Add(new CastWaypoint{seconds=2,position=Vector3.forward*3});
+        owner.route.Add(new CastWaypoint{seconds=3,position=Vector3.forward*3});
+        var start=desk.Cast.SamplePose(owner.id,0).rotation;var middle=desk.Cast.SamplePose(owner.id,.5f).rotation;
+        var last=desk.Cast.SamplePose(owner.id,3).rotation;var final=desk.Cast.SamplePose(owner.id,8).rotation;
+        report.initialHold=Quaternion.Angle(start,Quaternion.LookRotation(actor.Root.parent.forward));
+        report.flatHold=Quaternion.Angle(start,middle);
+        report.stationaryEndJump=Quaternion.Angle(last,final);
+        var directorTarget=desk.Cast.AddActor(1,"Knight",Vector3.right*3f);owner.targetId=directorTarget.Id;
+        var look=desk.Cast.SamplePose(owner.id,.4f).rotation;
+        report.targetPriority=Quaternion.Angle(look,Quaternion.LookRotation(actor.Root.parent.right));
+        report.firstRestYawChange=Mathf.Abs(Mathf.DeltaAngle(report.rows[388].yaw,report.rows[390].yaw));
+        detail.targetTexture=null;Destroy(detail.gameObject);RenderTexture.ReleaseTemporary(target);Destroy(img);Destroy(baked);Destroy(ramp);
+    }
+}

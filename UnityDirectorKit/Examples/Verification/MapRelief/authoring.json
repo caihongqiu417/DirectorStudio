@@ -1,0 +1,88 @@
+{
+  "StoneRise": {
+    "baseline": "Examples/Verification/GaitAuthoring/TerrainWalk.director.json",
+    "actualSavedTitle": "石坡升高",
+    "originalLayerCount": 1,
+    "cancelledLayerCount": 1,
+    "appliedLayerCount": 2,
+    "undoMapAndCastMatchCancelled": true,
+    "onlyOneAddedMapLayer": true,
+    "authoringSHA256": "afe64c24919259264dca2314064a2172f8e4a26aada5309f529ddf897ef1056d",
+    "layer": {
+      "name": "抬高 0.8 米",
+      "outline": [
+        {
+          "x": -4.52957820892334,
+          "y": -1.8591549396514893
+        },
+        {
+          "x": -3.515493392944336,
+          "y": 1.183098554611206
+        },
+        {
+          "x": 0.5408445596694946,
+          "y": 2.0281689167022705
+        },
+        {
+          "x": 3.245069980621338,
+          "y": 0.1690140813589096
+        },
+        {
+          "x": 2.3999993801116943,
+          "y": -3.0422534942626953
+        },
+        {
+          "x": -0.4732399582862854,
+          "y": -4.056337833404541
+        }
+      ],
+      "surface": 3,
+      "forestOnly": false,
+      "preserveBridges": false,
+      "locked": false,
+      "rise": 1.2999999523162842,
+      "sculptHeight": true,
+      "heightDeltaMeters": 0.800000011920929,
+      "featherMeters": 1.2000000476837158
+    }
+  },
+  "PondCut": {
+    "baseline": "Examples/MeasuredWalk.director.json",
+    "actualSavedTitle": "池畔下挖",
+    "originalLayerCount": 1,
+    "cancelledLayerCount": 1,
+    "appliedLayerCount": 2,
+    "undoMapAndCastMatchCancelled": true,
+    "onlyOneAddedMapLayer": true,
+    "authoringSHA256": "9371fd330f7bf6c6f12410ba9fbbdb893a88e4d0745b97d2e937c90892b61f2e",
+    "layer": {
+      "name": "下挖 0.35 米",
+      "outline": [
+        {
+          "x": -3.1774652004241943,
+          "y": 1.8591549396514893
+        },
+        {
+          "x": 3.921126127243042,
+          "y": 1.8591549396514893
+        },
+        {
+          "x": 3.921126127243042,
+          "y": -4.563380241394043
+        },
+        {
+          "x": -3.1774652004241943,
+          "y": -4.563380241394043
+        }
+      ],
+      "surface": 3,
+      "forestOnly": false,
+      "preserveBridges": false,
+      "locked": false,
+      "rise": 1.2999999523162842,
+      "sculptHeight": true,
+      "heightDeltaMeters": -0.3499999940395355,
+      "featherMeters": 1.0
+    }
+  }
+}

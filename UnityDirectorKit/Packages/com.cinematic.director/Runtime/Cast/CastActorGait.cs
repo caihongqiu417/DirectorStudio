@@ -15,6 +15,10 @@ namespace CinematicDirector
     public sealed partial class CastActorData
     {
         public bool useTerrainGaits;
+        // 开启后在演员动作与手动接触之间，根据每只脚当时踩到的舞台表面调整腿姿。
+        public bool adaptFeetToGround;
+        // 没有对手引导视线时，起步和停下沿路线切向站立。旧作品仍使用原先的阵营朝向。
+        public bool faceRouteAtRest;
         public List<CastGaitCycle> gaitCycles = new List<CastGaitCycle>();
 
         internal CastGaitCycle FindGaitCycle(CastMotion motion)

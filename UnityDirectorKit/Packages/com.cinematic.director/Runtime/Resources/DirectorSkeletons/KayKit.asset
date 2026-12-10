@@ -62,3 +62,5 @@ MonoBehaviour:
   - limb: 3
     childPath: toes.r
     localPoint: {x: 6.16603018E-07, y: 0.000249865145, z: -0.000233783197}
+  soles:
+  - {fileID: 11400000, guid: 563cb99fdda37444693df6c9cd8fca53, type: 2}

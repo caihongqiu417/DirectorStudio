@@ -4,7 +4,12 @@
 
 ## 直接试用
 
-下载并解压 [Windows 客户端 0.2.2](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-terrain-gaits-0.2.2/DirectorWorkbench-Windows.zip)，双击「启动.cmd」。在右上角点「新建」从空场开始，或点「打开」选择随包的八份可编辑作品。已有 Unity 项目可以从 Package Manager 的 **Install package from tarball** 安装[同版 UPM 包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-terrain-gaits-0.2.2/com.cinematic.director-0.2.2.tgz)。[接触排演方法与验收](CONTACTS.md) · [海岸和群戏制作记录](FILM_REVIEW.md) · [地编与灯光研究](REFERENCE.md)
+下载并解压 [Windows 客户端 0.2.3](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-footing-terrain-0.2.3/DirectorWorkbench-Windows.zip)，双击「启动.cmd」。在右上角点「新建」从空场开始，或点「打开」选择随包的 13 份可编辑作品。已有 Unity 项目可以从 Package Manager 的 **Install package from tarball** 安装[同版 UPM 包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-footing-terrain-0.2.3/com.cinematic.director-0.2.3.tgz)。[接触排演方法与验收](CONTACTS.md) · [海岸和群戏制作记录](FILM_REVIEW.md) · [地编与灯光研究](REFERENCE.md)
+
+- 《伊什塔尔城原画》收入动画《Sintel》的两幅环境设定。主视图上可以看人物和远处高台，换到狭巷图可以重选迎光墙面与檐下的颜色、逐盏改灯。工程从普通工作台导图并保存。[原画、工作台和署名](Examples/Ishtar/ARTWORK.md)
+- 《双图地标》在两张不同机位的参考中标了同一根柱子的底部和顶端。在「地图 → 场景 → 两图定位」量两点距离，或在地标下方放置摆件。导演能看到标点偏移带来的像素误差。[练习工程](Examples/Verification/ReferenceLandmarks/双图地标.director.json) · [实操与独立量测](Tools/VerifyReferenceLandmarks/README.md)
+- 《石坡升高》和《池畔下挖》分别用套索和矩形改地面。能从图层更改升降米数、沿当前路径复走或撤销。第二个工程同时经过池边和路肩。[两份作品与圈内外的测量](Examples/Verification/MapRelief/README.md)
+- 《坡道落脚排演》可为选中的演员启用地面适配和停步朝向。全程 97 帧复测中，Einar 最深穿地由 9.12 厘米降至 0.12 厘米。折返时仍可看到水平滑脚。[完整双机位 24 fps 对照](Examples/Verification/Footing/Footing-24fps.mp4) · [可编辑工程与实测](Examples/Verification/Footing/README.md)
 
 在「地图 → 场景」选自己的俯视图，展开「图幅与标尺」。可直接填写图像长边米数，也可在图中点两个位置，用实际距离定尺。点舞台平面图放置图心，确认视口黄框，再按「用这张图生成地形」。换一张图时，框外仍露出原先的地表，作者另画的道路和高地可以继续调整。打开旧工程会保留它排演时的比例。[两种图幅与旧工程的实测](Tools/VerifyMapFootprint/README.md)
 

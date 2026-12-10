@@ -1,0 +1,120 @@
+using System;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+// 在第二个 Player 里重开普通工作台保存的两个版本，取最终显示网格、PhysX 地面和 SDK 查询作对照。
+public sealed class ReliefAudit : MonoBehaviour
+{
+    [Serializable] sealed class Result
+    {
+        public string original,edited,unity,graphics,error;
+        public float requestedMeters,featherMeters,minimum,maximum,maxOutsideDelta,maxMeshColliderGap;
+        public float maxOutsideActorGroundDelta,maxRoadGroundDelta;
+        public int samples,insideChanged,outside,materialChanges;
+        public bool meshIsCollider,authoringUnchanged,fullHeightFound,innerTransition;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Enter()
+    {
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-relief-check")>=0)
+            new GameObject("局部高程复测").AddComponent<ReliefAudit>();
+    }
+
+    void Start()
+    {
+        var args=Environment.GetCommandLineArgs();
+        int i=Array.IndexOf(args,"-relief-check")+1;
+        var report=new Result { original=Path.GetFileName(args[i]),edited=Path.GetFileName(args[i+1]),
+            unity=Application.unityVersion,graphics=SystemInfo.graphicsDeviceType.ToString() };
+        try { Run(args[i],args[i+1],report); }
+        catch(Exception ex) { report.error=ex.ToString();Debug.LogException(ex); }
+        File.WriteAllText(args[i+2],JsonUtility.ToJson(report,true));
+        Application.Quit(string.IsNullOrEmpty(report.error)?0:2);
+    }
+
+    static bool Contains(Vector2[] points,Vector2 p)
+    {
+        bool inside=false;
+        for(int i=0,j=points.Length-1;i<points.Length;j=i++)
+        {
+            Vector2 a=points[i],b=points[j];
+            if((a.y>p.y)!=(b.y>p.y) && p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+        }
+        return inside;
+    }
+
+    static MeshCollider Ground(DirectorWorkbench desk)
+    {
+        return desk.ShotCamera.gameObject.scene.GetRootGameObjects().SelectMany(o=>o.GetComponentsInChildren<MeshCollider>())
+            .Single(c=>c.gameObject.name=="地表");
+    }
+
+    static float Height(MeshCollider collider,Vector3 p)
+    {
+        if(!collider.Raycast(new Ray(p+Vector3.up*100f,Vector3.down),out var hit,200f))
+            throw new InvalidOperationException("地表碰撞未命中 "+p);
+        return hit.point.y;
+    }
+
+    static void Run(string original,string edited,Result r)
+    {
+        var start=JsonUtility.FromJson<DirectorProject>(File.ReadAllText(original));
+        var after=JsonUtility.FromJson<DirectorProject>(File.ReadAllText(edited));
+        var edit=after.map.regions.Last();
+        if(!edit.sculptHeight || after.map.regions.Count!=start.map.regions.Count+1)throw new Exception("期待一个附加升降图层");
+        r.requestedMeters=edit.heightDeltaMeters;r.featherMeters=edit.featherMeters;
+        r.authoringUnchanged=JsonUtility.ToJson(start.cast)==JsonUtility.ToJson(after.cast)
+            && JsonUtility.ToJson(start.map.topology)==JsonUtility.ToJson(after.map.topology);
+
+        var desk=FindFirstObjectByType<DirectorWorkbench>();
+        desk.OpenProject(original);
+        var ground=Ground(desk);
+        float width=desk.Map.WidthMeters;
+        const int n=181;
+        var sites=new Vector3[n*n];var before=new float[sites.Length];var support=new float[sites.Length];
+        var surface=new MapSurface[sites.Length];
+        for(int z=0;z<n;z++)for(int x=0;x<n;x++)
+        {
+            int k=z*n+x;
+            var p=new Vector3(((x+.37f)/n-.5f)*width,0,((z+.61f)/n-.5f)*width);
+            sites[k]=p;before[k]=Height(ground,p);surface[k]=desk.Map.SurfaceAt(p);support[k]=desk.Map.HeightAt(p);
+        }
+
+        desk.OpenProject(edited);
+        ground=Ground(desk);
+        r.meshIsCollider=ground.sharedMesh==ground.GetComponent<MeshFilter>().sharedMesh;
+        var verts=ground.sharedMesh.vertices;
+        int stride=Mathf.RoundToInt(Mathf.Sqrt(verts.Length));
+        r.samples=sites.Length;
+        for(int k=0;k<sites.Length;k++)
+        {
+            Vector3 p=sites[k];
+            float y=Height(ground,p),delta=y-before[k];
+            r.minimum=Mathf.Min(r.minimum,delta);r.maximum=Mathf.Max(r.maximum,delta);
+            if(desk.Map.SurfaceAt(p)!=surface[k])r.materialChanges++;
+            bool inside=Contains(edit.outline,new Vector2(p.x,p.z));
+            float actorGroundDelta=Mathf.Abs(desk.Map.HeightAt(p)-support[k]);
+            if(!inside)r.maxOutsideActorGroundDelta=Mathf.Max(r.maxOutsideActorGroundDelta,actorGroundDelta);
+            else if(surface[k]==MapSurface.Road)r.maxRoadGroundDelta=Mathf.Max(r.maxRoadGroundDelta,actorGroundDelta);
+            if(!inside){r.outside++;r.maxOutsideDelta=Mathf.Max(r.maxOutsideDelta,Mathf.Abs(delta));}
+            else if(Mathf.Abs(delta)>.001f)
+            {
+                r.insideChanged++;
+                if(Mathf.Abs(delta-r.requestedMeters)<.001f)r.fullHeightFound=true;
+                if(Mathf.Abs(delta/r.requestedMeters)>.1f && Mathf.Abs(delta/r.requestedMeters)<.9f)r.innerTransition=true;
+            }
+            // 分别从渲染网格三角形重心插值和 MeshCollider 射线取得高度。
+            float u=(p.x/width+.5f)*(stride-1),v=(p.z/width+.5f)*(stride-1);
+            int ix=(int)u,iz=(int)v,id=iz*stride+ix;float fx=u-ix,fz=v-iz;
+            float meshY=fx+fz<=1f ? (1f-fx-fz)*verts[id].y+fx*verts[id+1].y+fz*verts[id+stride].y:
+                (fx+fz-1f)*verts[id+stride+1].y+(1f-fx)*verts[id+stride].y+(1f-fz)*verts[id+1].y;
+            r.maxMeshColliderGap=Mathf.Max(r.maxMeshColliderGap,Mathf.Abs(meshY-y));
+        }
+        if(!r.authoringUnchanged||!r.meshIsCollider||!r.fullHeightFound||!r.innerTransition||r.outside<10||
+            r.maxOutsideDelta>.0001f||r.maxOutsideActorGroundDelta>.0001f||r.maxMeshColliderGap>.0001f||r.materialChanges!=0)
+            throw new InvalidOperationException("升降、区外、材质或碰撞复核失败");
+    }
+}

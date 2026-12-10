@@ -62,6 +62,7 @@ namespace CinematicDirector
             foreach (var item in rig.clips)
                 slots.Add(item.Key, AddClip(item.Value));
             BindTerrainGaits(rig);
+            BindFootSupport(rig, model.transform);
             AnimationPlayableOutput.Create(graph, "演员姿态", animator).SetSourcePlayable(mixer);
             graph.Play();
             uint hash = 17;

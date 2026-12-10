@@ -16,6 +16,9 @@ namespace CinematicDirector
         public bool preserveBridges;
         public bool locked;
         public float rise = 1.3f;
+        public bool sculptHeight;
+        public float heightDeltaMeters;
+        public float featherMeters;
     }
 
     [Serializable]
@@ -97,6 +100,10 @@ namespace CinematicDirector
             => At(data, data.topology, p, out rise);
 
         public static MapSurface At(MapData data, MapTopology topology, Vector2 p, out float rise)
+            => At(data,topology,p,out rise,-1f,out _);
+
+        // 负的内缩距离只查询材质，跳过逐边的高度计算。
+        internal static MapSurface At(MapData data, MapTopology topology, Vector2 p, out float rise, float inset, out float heightOffset)
         {
             MapSurface result = MapSurface.Ground;
             int n = data.resolution;
@@ -107,13 +114,17 @@ namespace CinematicDirector
                 int z = Mathf.Clamp(Mathf.FloorToInt((p.y / width + .5f) * n), 0, n - 1);
                 result = (MapSurface)data.referenceCells[z * n + x];
             }
-            return ApplyLayers(data,topology,p,result,out rise);
+            return ApplyLayers(data,topology,p,result,out rise,inset,out heightOffset);
         }
 
         // 材质在相邻参考格之间求覆盖率。手绘区和布景路线沿用物理查询的覆盖顺序。
         internal static MapSurface ApplyLayers(MapData data,MapTopology topology,Vector2 p,MapSurface result,out float rise)
+            => ApplyLayers(data,topology,p,result,out rise,-1f,out _);
+
+        static MapSurface ApplyLayers(MapData data,MapTopology topology,Vector2 p,MapSurface result,out float rise,float inset,out float heightOffset)
         {
             rise=1.3f;
+            heightOffset=0f;
             bool legacy=topology?.HasLegacyLandmarks==true;
             if(legacy)
             {
@@ -128,8 +139,15 @@ namespace CinematicDirector
                 if (!Contains(edit.outline, p)) continue;
                 if (edit.preserveBridges && result == MapSurface.Bridge) continue;
                 if (edit.forestOnly && result != MapSurface.Forest && result != MapSurface.SparseForest) continue;
-                result = edit.surface;
-                rise = edit.rise;
+                if(edit.sculptHeight)
+                {
+                    if(inset>=0f) heightOffset+=MapRelief.Offset(edit,p,inset);
+                }
+                else
+                {
+                    result=edit.surface;
+                    rise=edit.rise;
+                }
                 if (edit.locked) return result;
             }
             return legacy || topology==null ? result:RoadSurface(topology,p,result);

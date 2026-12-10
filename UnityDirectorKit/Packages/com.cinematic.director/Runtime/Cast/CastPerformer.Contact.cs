@@ -93,6 +93,7 @@ namespace CinematicDirector
         void RestoreContactPose()
         {
             foreach (var chain in chains) chain.Restore();
+            RestoreFootingPose();
         }
 
         internal bool TryContactSegments(CastLimb limb,out Vector3 upper,out Vector3 joint,out Vector3 end)

@@ -20,6 +20,14 @@ namespace CinematicDirector
             var actor = performer.Actor;
             var rig = rigs[actor.appearance];
             GUILayout.Label(actor.label + " · " + rig.label);
+            bool faceRoute=GUILayout.Toggle(actor.faceRouteAtRest,"停步时沿路线朝向");
+            if(faceRoute!=actor.faceRouteAtRest)actor.faceRouteAtRest=faceRoute;
+            if (performer.HasFootingProfile)
+            {
+                bool adaptFeet = GUILayout.Toggle(actor.adaptFeetToGround, "双脚随地面高低调整");
+                if (adaptFeet != actor.adaptFeetToGround) actor.adaptFeetToGround = adaptFeet;
+            }
+            else GUILayout.Label("此外观尚未登记鞋底与支撑动作。");
             if (performer.HasTerrainGaits)
             {
                 actor.useTerrainGaits = GUILayout.Toggle(actor.useTerrainGaits, "按地形选动作");

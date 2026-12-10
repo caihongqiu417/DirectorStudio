@@ -1,0 +1,928 @@
+{
+    "version": 1,
+    "title": "坡道落脚排演",
+    "duration": 4.0,
+    "outputSize": 0,
+    "losslessFrames": false,
+    "framesOnly": false,
+    "map": {
+        "widthMeters": 24.0,
+        "referenceName": "",
+        "resolution": 0,
+        "referenceCells": [],
+        "referenceFootprint": {
+            "pixels": {
+                "x": 0,
+                "y": 0
+            },
+            "preserveAspect": false,
+            "longEdge": 0.0,
+            "center": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "rulerStart": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "rulerEnd": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "rulerMeters": 0.0
+        },
+        "referenceImageHash": "",
+        "referenceUnderlay": [],
+        "referenceColors": [],
+        "referenceLabels": [],
+        "referenceTags": [],
+        "referenceMarks": [],
+        "referenceSeeds": [],
+        "referenceSeedRgb": "",
+        "referencePreviewJpeg": "",
+        "activeReferenceId": "",
+        "referenceViews": [],
+        "referenceBlocks": [],
+        "topology": {
+            "blueBase": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "redBase": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "lanes": [],
+            "towers": [],
+            "crossings": [],
+            "usesSuggestedBases": false,
+            "source": ""
+        },
+        "forestDensity": 0.0,
+        "hasForestDensity": true,
+        "treeHeights": [],
+        "roadShoulderMeters": 0.0,
+        "hasRoadShoulder": false,
+        "placements": [],
+        "regions": [
+            {
+                "name": "坡面1",
+                "outline": [
+                    {
+                        "x": 3.1999998092651369,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 3.499999761581421,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 3.499999761581421,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 3.1999998092651369,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.07800000160932541,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面2",
+                "outline": [
+                    {
+                        "x": 3.499999761581421,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 3.799999713897705,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 3.799999713897705,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 3.499999761581421,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.15600000321865083,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面3",
+                "outline": [
+                    {
+                        "x": 3.799999713897705,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 4.099999904632568,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 4.099999904632568,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 3.799999713897705,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.23399999737739564,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面4",
+                "outline": [
+                    {
+                        "x": 4.099999904632568,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 4.400000095367432,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 4.400000095367432,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 4.099999904632568,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.31200000643730166,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面5",
+                "outline": [
+                    {
+                        "x": 4.399999618530273,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 4.699999809265137,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 4.699999809265137,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 4.399999618530273,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.39000001549720766,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面6",
+                "outline": [
+                    {
+                        "x": 4.699999809265137,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 5.0,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 5.0,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 4.699999809265137,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.46799999475479128,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面7",
+                "outline": [
+                    {
+                        "x": 5.0,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 5.300000190734863,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 5.300000190734863,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 5.0,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.5460000038146973,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面8",
+                "outline": [
+                    {
+                        "x": 5.299999713897705,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 5.599999904632568,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 5.599999904632568,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 5.299999713897705,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.6240000128746033,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面9",
+                "outline": [
+                    {
+                        "x": 5.599999904632568,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 5.900000095367432,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 5.900000095367432,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 5.599999904632568,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.7020000219345093,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面10",
+                "outline": [
+                    {
+                        "x": 5.900000095367432,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 6.200000286102295,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 6.200000286102295,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 5.900000095367432,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.7800000309944153,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面11",
+                "outline": [
+                    {
+                        "x": 6.199999809265137,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 6.5,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 6.5,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 6.199999809265137,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.8580000400543213,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面12",
+                "outline": [
+                    {
+                        "x": 6.5,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 6.800000190734863,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 6.800000190734863,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 6.5,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 0.9359999895095825,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面13",
+                "outline": [
+                    {
+                        "x": 6.800000190734863,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 7.100000381469727,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 7.100000381469727,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 6.800000190734863,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 1.0140000581741334,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面14",
+                "outline": [
+                    {
+                        "x": 7.099999904632568,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 7.400000095367432,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 7.400000095367432,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 7.099999904632568,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 1.0920000076293946,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面15",
+                "outline": [
+                    {
+                        "x": 7.400000095367432,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 7.700000286102295,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 7.700000286102295,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 7.400000095367432,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 1.1700000762939454,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面16",
+                "outline": [
+                    {
+                        "x": 7.699999809265137,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 8.0,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 8.0,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 7.699999809265137,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 1.2480000257492066,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面17",
+                "outline": [
+                    {
+                        "x": 8.0,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 8.300000190734864,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 8.300000190734864,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 8.0,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 1.3259999752044678,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面18",
+                "outline": [
+                    {
+                        "x": 8.300000190734864,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 8.600000381469727,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 8.600000381469727,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 8.300000190734864,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 1.4040000438690186,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面19",
+                "outline": [
+                    {
+                        "x": 8.600000381469727,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 8.90000057220459,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 8.90000057220459,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 8.600000381469727,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 1.4819999933242798,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            },
+            {
+                "name": "坡面20",
+                "outline": [
+                    {
+                        "x": 8.899999618530274,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 9.199999809265137,
+                        "y": -2.4800000190734865
+                    },
+                    {
+                        "x": 9.199999809265137,
+                        "y": -0.7200000286102295
+                    },
+                    {
+                        "x": 8.899999618530274,
+                        "y": -0.7200000286102295
+                    }
+                ],
+                "surface": 4,
+                "forestOnly": false,
+                "preserveBridges": false,
+                "locked": false,
+                "rise": 1.5600000619888306,
+                "sculptHeight": false,
+                "heightDeltaMeters": 0.0,
+                "featherMeters": 0.0
+            }
+        ]
+    },
+    "lighting": {
+        "version": 1,
+        "lights": [
+            {
+                "id": "legacy-sun",
+                "name": "天光",
+                "kind": 0,
+                "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "rotation": {
+                    "x": 49.0,
+                    "y": -35.0,
+                    "z": 0.0
+                },
+                "color": {
+                    "r": 1.0,
+                    "g": 0.9300000071525574,
+                    "b": 0.7799999713897705,
+                    "a": 1.0
+                },
+                "intensity": 1.1399999856948853,
+                "range": 10.0,
+                "spotAngle": 45.0,
+                "enabled": true,
+                "shadows": true
+            },
+            {
+                "id": "legacy-fill",
+                "name": "补光",
+                "kind": 0,
+                "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "rotation": {
+                    "x": 18.0,
+                    "y": 135.0,
+                    "z": 0.0
+                },
+                "color": {
+                    "r": 0.6399999856948853,
+                    "g": 0.7799999713897705,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "intensity": 0.5699999928474426,
+                "range": 10.0,
+                "spotAngle": 45.0,
+                "enabled": true,
+                "shadows": false
+            },
+            {
+                "id": "legacy-rim",
+                "name": "轮廓光",
+                "kind": 0,
+                "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "rotation": {
+                    "x": 15.0,
+                    "y": -168.0,
+                    "z": 0.0
+                },
+                "color": {
+                    "r": 1.0,
+                    "g": 0.8600000143051148,
+                    "b": 0.6700000166893005,
+                    "a": 1.0
+                },
+                "intensity": 0.36000001430511477,
+                "range": 10.0,
+                "spotAngle": 45.0,
+                "enabled": true,
+                "shadows": false
+            }
+        ],
+        "sky": {
+            "name": "",
+            "imageBase64": "",
+            "visible": false,
+            "rotationDegrees": 0.0,
+            "exposureEV": 0.0
+        }
+    },
+    "cast": {
+        "actors": [
+            {
+                "useTerrainGaits": true,
+                "adaptFeetToGround": true,
+                "faceRouteAtRest": true,
+                "gaitCycles": [],
+                "id": "route-walker",
+                "label": "排演演员",
+                "appearance": "Einar",
+                "team": -1,
+                "start": {
+                    "x": 5.483958721160889,
+                    "y": 0.0,
+                    "z": -1.7400000095367432
+                },
+                "absoluteHeight": false,
+                "targetId": "",
+                "route": [
+                    {
+                        "seconds": 1.399999976158142,
+                        "position": {
+                            "x": 6.669130325317383,
+                            "y": 0.0,
+                            "z": -1.7400000095367432
+                        },
+                        "gaitAppearance": "",
+                        "gaitSample": ""
+                    },
+                    {
+                        "seconds": 2.0,
+                        "position": {
+                            "x": 6.990114212036133,
+                            "y": 0.0,
+                            "z": -1.600000023841858
+                        },
+                        "gaitAppearance": "",
+                        "gaitSample": ""
+                    },
+                    {
+                        "seconds": 2.5999999046325685,
+                        "position": {
+                            "x": 6.669130325317383,
+                            "y": 0.0,
+                            "z": -1.4600000381469727
+                        },
+                        "gaitAppearance": "",
+                        "gaitSample": ""
+                    },
+                    {
+                        "seconds": 4.0,
+                        "position": {
+                            "x": 5.483958721160889,
+                            "y": 0.0,
+                            "z": -1.4600000381469727
+                        },
+                        "gaitAppearance": "",
+                        "gaitSample": ""
+                    }
+                ],
+                "cues": [],
+                "contacts": []
+            }
+        ],
+        "heroId": ""
+    },
+    "skills": {
+        "skills": [
+            {
+                "id": "tide-pulse",
+                "name": "潮汐震荡",
+                "motion": "Cast",
+                "area": 0,
+                "effect": 0,
+                "color": {
+                    "r": 0.18000000715255738,
+                    "g": 0.8600000143051148,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "range": 3.5,
+                "angle": 110.0,
+                "width": 1.399999976158142,
+                "height": 1.5,
+                "blockedByScenery": false,
+                "expandWithWave": false,
+                "blockingHeight": 0.6499999761581421,
+                "windup": 0.36000001430511477,
+                "active": 0.23999999463558198,
+                "recovery": 0.46000000834465029,
+                "brightness": 1.0,
+                "reaction": {
+                    "style": 0,
+                    "pose": 0,
+                    "weight": 0.0,
+                    "duration": 0.0,
+                    "attack": 0.0,
+                    "release": 0.0
+                }
+            },
+            {
+                "id": "amber-arc",
+                "name": "流金回斩",
+                "motion": "Sweep",
+                "area": 1,
+                "effect": 1,
+                "color": {
+                    "r": 1.0,
+                    "g": 0.49000000953674319,
+                    "b": 0.11999999731779099,
+                    "a": 1.0
+                },
+                "range": 3.200000047683716,
+                "angle": 135.0,
+                "width": 1.399999976158142,
+                "height": 1.5,
+                "blockedByScenery": false,
+                "expandWithWave": false,
+                "blockingHeight": 0.6499999761581421,
+                "windup": 0.2800000011920929,
+                "active": 0.28999999165534975,
+                "recovery": 0.46000000834465029,
+                "brightness": 1.0,
+                "reaction": {
+                    "style": 0,
+                    "pose": 0,
+                    "weight": 0.0,
+                    "duration": 0.0,
+                    "attack": 0.0,
+                    "release": 0.0
+                }
+            },
+            {
+                "id": "violet-bolt",
+                "name": "星芒贯穿",
+                "motion": "Strike",
+                "area": 2,
+                "effect": 2,
+                "color": {
+                    "r": 0.6499999761581421,
+                    "g": 0.46000000834465029,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "range": 5.199999809265137,
+                "angle": 110.0,
+                "width": 1.2999999523162842,
+                "height": 1.5,
+                "blockedByScenery": false,
+                "expandWithWave": false,
+                "blockingHeight": 0.6499999761581421,
+                "windup": 0.4000000059604645,
+                "active": 0.18000000715255738,
+                "recovery": 0.46000000834465029,
+                "brightness": 1.0,
+                "reaction": {
+                    "style": 0,
+                    "pose": 0,
+                    "weight": 0.0,
+                    "duration": 0.0,
+                    "attack": 0.0,
+                    "release": 0.0
+                }
+            }
+        ],
+        "uses": []
+    },
+    "cameraKeys": [],
+    "viewPose": {
+        "time": 0.0,
+        "yaw": 5.0,
+        "pitch": 9.0,
+        "distance": 5.199999809265137,
+        "focalLength": 40.0,
+        "target": {
+            "x": 6.199999809265137,
+            "y": 1.3200000524520875,
+            "z": -1.600000023841858
+        },
+        "subjects": [],
+        "subjectOffset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "subjectFill": 0.0
+    },
+    "followCameraTrack": false
+}

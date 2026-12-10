@@ -1,0 +1,164 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+// 独立宿主中的量测器。用 Unity 相机投影生成已知像素，工作台只拿到图、相机和普通标记。
+public sealed class LandmarkProbe : MonoBehaviour
+{
+    [Serializable] sealed class Measurement
+    {
+        public string unity, backend;
+        public float exactErrorMeters, orthographicErrorMeters, reloadedErrorMeters;
+        public float originalSpanMeters, estimatedSpanMeters, errorInA, errorInB, rayGap, angle;
+        public Vector3 expected, located;
+    }
+    string folder;
+    const string BaseMark="路标柱脚", TopMark="路标顶端";
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        var args=Environment.GetCommandLineArgs();
+        int at=Array.IndexOf(args,"-verify-landmarks");
+        if(at>=0)new GameObject("多视图测量").AddComponent<LandmarkProbe>().folder=args[at+1];
+    }
+
+    IEnumerator Start()
+    {
+        var studio=FindFirstObjectByType<DirectorWorkbench>();
+        var map=studio.Map;
+        var sign=map.PlaceObject("sign",new Vector2(.65f,.3f),24f);
+        map.PlaceObject("stone",new Vector2(-2.2f,1.3f));
+        map.PlaceObject("crate",new Vector2(2.4f,2.4f),32f);
+        studio.Lighting.Add(DirectorLightKind.Directional,Vector3.zero);
+        studio.SetShot(new ShotPose {target=new Vector3(0,.6f,.5f),distance=8f,yaw=24f,pitch=18f,focalLength=30f});
+        yield return null;
+        yield return new WaitForEndOfFrame();
+        try
+        {
+            Measure(studio,map,sign);
+            Application.Quit(0);
+        }
+        catch(Exception error){Debug.LogException(error);Application.Quit(1);}
+    }
+
+    static void Require(bool condition,string message)
+    {
+        if(!condition)throw new InvalidOperationException(message);
+    }
+
+    Camera CameraAt(DirectorWorkbench studio,Vector3 position,bool orthographic=false)
+    {
+        var camera=new GameObject("参照摄影机").AddComponent<Camera>();
+        camera.enabled=false;
+        camera.cullingMask=studio.ShotCamera.cullingMask;
+        camera.clearFlags=CameraClearFlags.SolidColor;
+        camera.backgroundColor=new Color(.46f,.60f,.70f);
+        camera.transform.position=position;
+        camera.transform.LookAt(new Vector3(.3f,.8f,.4f));
+        camera.targetTexture=new RenderTexture(640,360,24);
+        camera.aspect=640f/360f;
+        camera.fieldOfView=40f;
+        camera.orthographic=orthographic;
+        camera.orthographicSize=3f;
+        return camera;
+    }
+
+    MapReferenceView Capture(MapWorkbench map,Camera camera,int width,string name)
+    {
+        camera.Render();
+        var old=RenderTexture.active;
+        RenderTexture.active=camera.targetTexture;
+        var photo=new Texture2D(width,360,TextureFormat.RGB24,false);
+        photo.ReadPixels(new Rect((640-width)/2,0,width,360),0,0);
+        photo.Apply();
+        byte[] png=photo.EncodeToPNG();
+        Destroy(photo);
+        RenderTexture.active=old;
+        File.WriteAllBytes(Path.Combine(folder,name+".png"),png);
+        var view=map.AddReferenceView(png,name);
+        Require(map.BindReferenceCamera(view.id,camera),"bind image camera");
+        return view;
+    }
+
+    static Vector2 ImagePoint(Camera camera,int width,Vector3 world)
+    {
+        Vector3 pixel=camera.WorldToViewportPoint(world);
+        return new Vector2((640*pixel.x-(640-width)/2f)/width,pixel.y);
+    }
+
+    static ReferenceLandmark Locate(MapWorkbench map,MapReferenceView a,MapReferenceView b,string name)
+    {
+        Require(map.TryLocateReferenceMark(a.id,b.id,name,out var mark,out var why),why);
+        return mark;
+    }
+
+    void Measure(DirectorWorkbench studio,MapWorkbench map,MapPlacement sign)
+    {
+        var result=new Measurement{unity=Application.unityVersion,backend=SystemInfo.graphicsDeviceType.ToString()};
+        Require(map.LocatePlacement(sign.id,out var pose),"source prop");
+        var signRoot=studio.ShotCamera.transform.parent.Find("地图摆件").Cast<Transform>().Single(t=>t.name.EndsWith(sign.id.Substring(0,6)));
+        float topY=signRoot.GetComponentsInChildren<Renderer>().Max(renderer=>renderer.bounds.max.y);
+        Vector3 foot=pose.position, top=new Vector3(foot.x,topY,foot.z);
+        result.originalSpanMeters=topY-foot.y;
+        var cameraA=CameraAt(studio,new Vector3(-2.6f,2.3f,-6f));
+        var cameraB=CameraAt(studio,new Vector3(6f,3f,-1.5f));
+        var a=Capture(map,cameraA,480,"从入口看");
+        var b=Capture(map,cameraB,640,"从侧面看");
+        foreach(var item in new[]{a,b})
+        {
+            var camera=item==a?cameraA:cameraB;
+            Require(map.MarkReference(item.id,BaseMark,ImagePoint(camera,item.width,foot)),"base mark");
+            Require(map.MarkReference(item.id,TopMark,ImagePoint(camera,item.width,top)),"upper mark");
+        }
+        var lower=Locate(map,a,b,BaseMark);
+        var upper=Locate(map,a,b,TopMark);
+        result.expected=top;
+        result.located=upper.world;
+        result.exactErrorMeters=Mathf.Max(Vector3.Distance(foot,lower.world),Vector3.Distance(top,upper.world));
+        result.estimatedSpanMeters=Vector3.Distance(lower.world,upper.world);
+        result.angle=upper.angleDegrees;
+        Require(result.exactErrorMeters<.001f && Mathf.Abs(result.estimatedSpanMeters-result.originalSpanMeters)<.001f,"known 3D endpoints");
+
+        // 偏移第二张图上的标点，保存两边原始像素误差；再撤销这笔编辑。
+        Vector2 correct=ImagePoint(cameraB,b.width,top);
+        Require(map.MarkReference(b.id,TopMark,correct+new Vector2(0,16f/b.height)),"edit point");
+        var offset=Locate(map,a,b,TopMark);
+        result.errorInA=offset.firstErrorPixels; result.errorInB=offset.secondErrorPixels;result.rayGap=offset.rayGapMeters;
+        Require(result.errorInA+result.errorInB>8 && result.rayGap>.01f,"mismatch must be visible");
+        Require(map.UndoMapEdit(),"undo shift");
+        Require(map.MarkReference(a.id,"面",new Vector2(.2f,.2f),new Vector2(.6f,.6f)),"box");
+        Require(!map.TryLocateReferenceMark(a.id,b.id,"面",out _,out _),"region cannot produce a point");
+        map.UndoMapEdit();
+        Require(!map.TryLocateReferenceMark(a.id,a.id,TopMark,out _,out _),"single view cannot determine depth");
+
+        var orthographic=CameraAt(studio,new Vector3(-4f,4f,4f),true);
+        var side=Capture(map,orthographic,640,"正交复核");
+        Require(map.MarkReference(side.id,TopMark,ImagePoint(orthographic,640,top)),"orthographic mark");
+        result.orthographicErrorMeters=Vector3.Distance(top,Locate(map,b,side,TopMark).world);
+        Require(result.orthographicErrorMeters<.001f,"mixed perspective and orthographic projections: "+result.orthographicErrorMeters+" m");
+        map.BindReferenceCamera(side.id,cameraA);
+        map.MarkReference(side.id,TopMark,ImagePoint(cameraA,640,top));
+        Require(!map.TryLocateReferenceMark(a.id,side.id,TopMark,out _,out _),"same ray has no depth");
+        map.RemoveReferenceView(side.id);
+
+        map.RemovePlacement(sign.id);
+        Require(map.PlaceAtReferenceGround(a.id,b.id,TopMark,"crate",out var placed,out var why),why);
+        Require(map.LocatePlacement(placed.id,out var ground) && Vector3.Distance(ground.position,foot)<.001f,"above-ground mark projects to support");
+        Require(map.UndoMapEdit() && !map.LocatePlacement(placed.id,out _),"undo only the placement");
+        map.SelectReferenceView(a.id);
+        studio.SaveProject();
+        string work=Path.Combine(folder,"Works");
+        string saved=Directory.GetFiles(work,"*.director.json").Single();
+        string example=Path.Combine(folder,"双图地标.director.json");
+        var workFile=JsonUtility.FromJson<DirectorProject>(File.ReadAllText(saved));
+        workFile.title="双图地标";
+        File.WriteAllText(example,JsonUtility.ToJson(workFile,true));
+        studio.OpenProject(example);
+        result.reloadedErrorMeters=Vector3.Distance(top,Locate(studio.Map,a,b,TopMark).world);
+        Require(result.reloadedErrorMeters<.001f,"reopened calibrated landmark");
+        File.WriteAllText(Path.Combine(folder,"measurements.json"),JsonUtility.ToJson(result,true));
+    }
+}

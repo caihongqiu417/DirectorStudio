@@ -1,0 +1,23 @@
+{
+    "original": "TerrainWalk.director.json",
+    "edited": "Slope-After.director.json",
+    "unity": "6000.2.6f2",
+    "graphics": "Direct3D11",
+    "error": "",
+    "requestedMeters": 0.800000011920929,
+    "featherMeters": 1.2000000476837159,
+    "minimum": 0.0,
+    "maximum": 0.8000001311302185,
+    "maxOutsideDelta": 0.0,
+    "maxMeshColliderGap": 5.960464477539063e-7,
+    "maxOutsideActorGroundDelta": 0.0,
+    "maxRoadGroundDelta": 0.0,
+    "samples": 32761,
+    "insideChanged": 1597,
+    "outside": 30913,
+    "materialChanges": 0,
+    "meshIsCollider": true,
+    "authoringUnchanged": true,
+    "fullHeightFound": true,
+    "innerTransition": true
+}

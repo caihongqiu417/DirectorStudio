@@ -1,0 +1,10 @@
+{
+    "graphics": "Direct3D11",
+    "poses": 292,
+    "visibleVerticesCompared": 742,
+    "unknownFullBodyClips": 8,
+    "partialWeights": 8,
+    "maxSkinGapMeters": 5.333283752406715e-7,
+    "maxSeekDifference": 0.0,
+    "unknownAppearanceSkipped": true
+}

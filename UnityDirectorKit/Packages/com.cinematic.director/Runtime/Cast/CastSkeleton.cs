@@ -27,5 +27,7 @@ namespace CinematicDirector
     {
         public CastBoneBinding[] bones = Array.Empty<CastBoneBinding>();
         public CastContactAnchor[] anchors = Array.Empty<CastContactAnchor>();
+        [Tooltip("各预制体的鞋型、鞋底点和动作支撑相位。换鞋型可单独重新标定。")]
+        public CastSoleProfile[] soles = Array.Empty<CastSoleProfile>();
     }
 }

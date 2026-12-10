@@ -1,0 +1,23 @@
+{
+    "original": "MeasuredWalk.director.json",
+    "edited": "Pools-After.director.json",
+    "unity": "6000.2.6f2",
+    "graphics": "Direct3D11",
+    "error": "",
+    "requestedMeters": -0.3499999940395355,
+    "featherMeters": 1.0,
+    "minimum": -0.3500000536441803,
+    "maximum": 0.0,
+    "maxOutsideDelta": 0.0,
+    "maxMeshColliderGap": 4.3958425521850588e-7,
+    "maxOutsideActorGroundDelta": 0.0,
+    "maxRoadGroundDelta": 0.3500000238418579,
+    "samples": 32761,
+    "insideChanged": 2204,
+    "outside": 30217,
+    "materialChanges": 0,
+    "meshIsCollider": true,
+    "authoringUnchanged": true,
+    "fullHeightFound": true,
+    "innerTransition": true
+}

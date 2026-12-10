@@ -25,6 +25,8 @@
 
 ## 在独立 Windows Player 复测
 
+新版地面调整使用同一份作品复拍，额外比较单开双脚调整和同时调整停步朝向。两份报告沿用相同的 84 个脚帧计算支撑误差。[双脚支撑的工程、原速对照及数值](../../Examples/Verification/Footing/README.md) · [复测命令](Footing/README.md)
+
 同一段作品另有逐帧的靴底蒙皮测量。绑定点与靴底实际接触的位置会随脚掌滚动而分开，第 76 帧右脚分别离地 6.11 cm 和 2.17 cm。[完整原速片、左右脚定位表与复测步骤](../../Examples/Verification/TerrainGait/Soles/README.md)
 
 安装 Unity 6000.2.6f2 的 Windows 构建支持、Python、pywin32，将 FFmpeg 放入 PATH。从有完整 Git LFS 资源的 `UnityDirectorKit` 目录运行。

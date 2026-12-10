@@ -128,3 +128,5 @@ MonoBehaviour:
   - limb: 3
     childPath: 
     localPoint: {x: -8.05960735E-06, y: 0.00174450153, z: 0.000483881508}
+  soles:
+  - {fileID: 11400000, guid: cbb3e5df254976842aa2420aa6fb599b, type: 2}

@@ -7,9 +7,11 @@ namespace CinematicDirector
     // 持有这块地图的显示网格和地面碰撞。高度查询沿相同三角形插值。
     internal sealed partial class MapStage
     {
-        const int Cells = 132;
+        internal const int Cells = 132;
+        internal static float ReliefInset(float width) => Mathf.Sqrt(2f)*width/Cells;
         float Width=24f;
         readonly float[,] elevation = new float[Cells + 1, Cells + 1];
+        readonly float[,] relief = new float[Cells + 1, Cells + 1];
         readonly Transform stage;
         readonly GameObject root;
         readonly Material material;
@@ -41,7 +43,7 @@ namespace CinematicDirector
             collider = ground.AddComponent<MeshCollider>();
             modules = AddMesh("建筑构件", out var buildings);
             buildings.GetComponent<MeshRenderer>().sharedMaterial=structures;
-            roads=new MapRoadDeck(root.transform,HeightLocal);
+            roads=new MapRoadDeck(root.transform,RoadHeight);
         }
 
         Mesh AddMesh(string label, out GameObject piece)
@@ -81,6 +83,9 @@ namespace CinematicDirector
             world.y=roads.Height(world,world.y);return world;
         }
 
+        internal Vector3 TerrainPoint(Vector2 p,float offset)
+            => stage.TransformPoint(new Vector3(p.x,HeightLocal(p.x,p.y)+offset,p.y));
+
         public bool Hit(Ray ray, out Vector2 point)
         {
             bool terrainHit=collider.Raycast(ray,out RaycastHit hit,float.PositiveInfinity);
@@ -98,7 +103,15 @@ namespace CinematicDirector
             return false;
         }
 
-        float HeightLocal(float x, float z)
+        float HeightLocal(float x,float z) => SampleHeight(elevation,x,z);
+
+        float RoadHeight(float x,float z,bool bridge)
+        {
+            float offset=SampleHeight(relief,x,z);
+            return Mathf.Max(bridge ? .10f:0f,HeightLocal(x,z)-offset);
+        }
+
+        float SampleHeight(float[,] heights,float x,float z)
         {
             if(Mathf.Abs(x)>Width/2 || Mathf.Abs(z)>Width/2) return 0;
             float u = Mathf.Clamp((x / Width + .5f) * Cells, 0, Cells);
@@ -106,9 +119,9 @@ namespace CinematicDirector
             int a = Mathf.Min((int)u, Cells - 1), b = Mathf.Min((int)v, Cells - 1);
             float fx = u-a, fz = v-b;
             if (fx + fz <= 1)
-                return elevation[a,b] + fx*(elevation[a+1,b]-elevation[a,b]) + fz*(elevation[a,b+1]-elevation[a,b]);
-            return elevation[a+1,b+1] + (1-fx)*(elevation[a,b+1]-elevation[a+1,b+1])
-                + (1-fz)*(elevation[a+1,b]-elevation[a+1,b+1]);
+                return heights[a,b] + fx*(heights[a+1,b]-heights[a,b]) + fz*(heights[a,b+1]-heights[a,b]);
+            return heights[a+1,b+1] + (1-fx)*(heights[a,b+1]-heights[a+1,b+1])
+                + (1-fz)*(heights[a+1,b]-heights[a+1,b+1]);
         }
 
         public void Build(MapData data)
@@ -122,11 +135,12 @@ namespace CinematicDirector
             var water = new List<Vector2>(vertices.Length);
             var triangles = new int[Cells*Cells*6];
             var raw = new float[stride,stride];
+            float inset=ReliefInset(Width);
             for (int z=0; z<=Cells; z++)
                 for (int x=0; x<=Cells; x++)
                 {
                     float px = x * Width / Cells - Width/2, pz = z * Width / Cells - Width/2;
-                    MapSurface kind = MapLayout.At(data,new Vector2(px,pz),out float rise);
+                    MapSurface kind=MapLayout.At(data,data.topology,new Vector2(px,pz),out float rise,inset,out relief[x,z]);
                     float noise = Mathf.PerlinNoise(px*.43f + 24, pz*.43f + 17);
                     switch (kind)
                     {
@@ -166,6 +180,8 @@ namespace CinematicDirector
                         // 路面或桥头定了标高；相邻山坡平滑出的凸起要在路床处切除。
                         elevation[x,z]=Mathf.Min(elevation[x,z],raw[x,z]);
                     }
+                    // 材质交界沿用原地形平滑。米制圈画在这一步之后叠加，保持区外的原三角形。
+                    elevation[x,z]+=relief[x,z];
                     vertices[z*stride+x].y=elevation[x,z];
                 }
             int t=0;

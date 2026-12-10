@@ -11,7 +11,7 @@ namespace CinematicDirector
         int imageTool, imageAsset;
         float imageOpacity = .52f;
         string perspectiveStatus;
-        static readonly string[] ImageModes = { "关闭", "叠图对齐", "点图放置", "复核落点", "描边估焦", "左右对照" };
+        static readonly string[] ImageModes = { "关闭", "叠图对齐", "点图放置", "复核落点", "描边估焦", "左右对照", "两图定位" };
         float referenceSplit = .5f;
 
         public void SetReferenceCamera(Camera output) => editingCamera = output;
@@ -48,15 +48,16 @@ namespace CinematicDirector
             // 同样的原画可能比视口窄。锁定用户实际对齐的画幅，保留照片四边的投影。
             Rect gate = FitReference(new Rect(0,0,output.aspect,1),(float)view.width/view.height);
             gate.x /= output.aspect; gate.width /= output.aspect;
-            var corners = new Vector3[4];
-            output.CalculateFrustumCorners(gate,1f,Camera.MonoOrStereoscopicEye.Mono,corners);
+            // 在镜头前方一米处取画幅两角。透视的每米视锥与正交的固定宽高共用这份标定。
+            Vector3 lower=output.transform.InverseTransformPoint(output.ViewportToWorldPoint(new Vector3(gate.xMin,gate.yMin,1f)));
+            Vector3 upper=output.transform.InverseTransformPoint(output.ViewportToWorldPoint(new Vector3(gate.xMax,gate.yMax,1f)));
             RememberReferences();
             view.camera = new MapReferenceCamera {
                 version=1, position=perspectiveRoot.InverseTransformPoint(output.transform.position),
                 rotation=Quaternion.Inverse(perspectiveRoot.rotation)*output.transform.rotation,
                 verticalFov=output.fieldOfView, aspect=output.aspect, orthographic=output.orthographic,
                 orthographicSize=output.orthographicSize, nearClip=output.nearClipPlane, farClip=output.farClipPlane,
-                lowerLeft=new Vector2(corners[0].x,corners[0].y),upperRight=new Vector2(corners[2].x,corners[2].y),
+                lowerLeft=new Vector2(lower.x,lower.y),upperRight=new Vector2(upper.x,upper.y),
                 edges=view.camera?.edges ?? Array.Empty<ReferenceImageLine>()
             };
             return true;
@@ -72,6 +73,20 @@ namespace CinematicDirector
             if (!InsideUnit(uv)) { reason="落点在原画外。"; return false; }
             if (!objects.Known(assetId)) { reason="请选择已有的摆件。"; return false; }
 
+            Ray ray = ReferenceRay(lens,uv,out float distance);
+            var physics = perspectiveRoot.gameObject.scene.GetPhysicsScene();
+            Physics.SyncTransforms();
+            if (!physics.Raycast(ray.origin,ray.direction,out var hit,distance,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
+            { reason="这条视线没有碰到场景地面。"; return false; }
+            if (!stage.IsSupport(hit.collider))
+            { reason="落点被「"+hit.collider.name+"」遮住；请在可见地面点选。";return false; }
+            placed = PlaceObject(assetId,stage.Local(hit.point));
+            reason="已放置"+objects.Title(assetId)+"。";
+            return true;
+        }
+
+        Ray ReferenceRay(MapReferenceCamera lens,Vector2 uv,out float distance)
+        {
             float x = Mathf.Lerp(lens.lowerLeft.x,lens.upperRight.x,uv.x);
             float y = Mathf.Lerp(lens.lowerLeft.y,lens.upperRight.y,uv.y);
             Vector3 FromLens(float z)
@@ -82,15 +97,8 @@ namespace CinematicDirector
             }
             Vector3 near = FromLens(lens.nearClip);
             Vector3 segment = FromLens(lens.farClip)-near;
-            var physics = perspectiveRoot.gameObject.scene.GetPhysicsScene();
-            Physics.SyncTransforms();
-            if (!physics.Raycast(near,segment.normalized,out var hit,segment.magnitude,Physics.DefaultRaycastLayers,QueryTriggerInteraction.Ignore))
-            { reason="这条视线没有碰到场景地面。"; return false; }
-            if (!stage.IsSupport(hit.collider))
-            { reason="落点被「"+hit.collider.name+"」遮住；请在可见地面点选。";return false; }
-            placed = PlaceObject(assetId,stage.Local(hit.point));
-            reason="已放置"+objects.Title(assetId)+"。";
-            return true;
+            distance=segment.magnitude;
+            return new Ray(near,segment.normalized);
         }
 
         /// <summary>把当前摆件的底部投回一幅已经绑定镜头的参考图，返回以左下为原点的归一化图像坐标。</summary>
@@ -99,13 +107,19 @@ namespace CinematicDirector
             uv=default;
             var lens = Data.referenceViews.Find(v=>v.id==viewId)?.camera;
             if (lens == null || lens.version == 0 || !LocatePlacement(placementId,out var pose)) return false;
+            return ProjectToReference(lens,pose.position,out uv) && InsideUnit(uv);
+        }
+
+        bool ProjectToReference(MapReferenceCamera lens,Vector3 world,out Vector2 uv)
+        {
+            uv=default;
             var center = perspectiveRoot.TransformPoint(lens.position);
-            var local = Quaternion.Inverse(perspectiveRoot.rotation*lens.rotation)*(pose.position-center);
+            var local = Quaternion.Inverse(perspectiveRoot.rotation*lens.rotation)*(world-center);
             if (local.z < lens.nearClip || local.z > lens.farClip) return false;
             float z = lens.orthographic ? 1f : local.z;
             uv = new Vector2((local.x/z-lens.lowerLeft.x)/(lens.upperRight.x-lens.lowerLeft.x),
                              (local.y/z-lens.lowerLeft.y)/(lens.upperRight.y-lens.lowerLeft.y));
-            return InsideUnit(uv);
+            return true;
         }
 
         void DrawPerspectiveEditor(MapReferenceView view)
@@ -114,7 +128,8 @@ namespace CinematicDirector
             GUILayout.Label("从这张原画摆景");
             imageTool=GUILayout.SelectionGrid(imageTool,ImageModes,2);
             if (imageTool==0) return;
-            if (imageTool==5) DrawReferenceSplitControl();
+            if (imageTool==6) DrawLandmarkEditor(view);
+            else if (imageTool==5) DrawReferenceSplitControl();
             else if (imageTool==4) DrawFocalEditor(view);
             else if (imageTool==1)
             {
@@ -161,6 +176,11 @@ namespace CinematicDirector
             var view=SelectedReferenceView;
             if (!boardOpen || !output || view==null || imageTool==0 ||
                 (view.purpose!="透视" && view.purpose!="气氛")) return false;
+            if (imageTool==6)
+            {
+                DrawLandmarkViewport(rect,output,view);
+                return true;
+            }
             if (imageTool==5)
             {
                 DrawReferenceSplit(rect,view);
