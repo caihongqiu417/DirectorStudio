@@ -1,0 +1,116 @@
+{
+  "FrozenWindow": {
+    "window": [
+      1360,
+      820
+    ],
+    "cameraRect": [
+      430,
+      126,
+      922,
+      519
+    ],
+    "fitPaintingRect": [
+      430,
+      154,
+      922,
+      462
+    ],
+    "sourceSize": [
+      1000,
+      501
+    ],
+    "referencePixelsAgainstSource": {
+      "mean8bit": 0.2138,
+      "max8bit": 8
+    },
+    "referencePixelsBeforeAfterWipeMove": {
+      "mean8bit": 0.5071,
+      "max8bit": 38
+    },
+    "referencePixelsAgainstSourceNewlyRevealed": {
+      "mean8bit": 3.2194,
+      "max8bit": 56
+    },
+    "stagePixelsBeforeAfterWipeMove": {
+      "mean8bit": 0.0003,
+      "max8bit": 1
+    },
+    "stagePixelsAgainstUncoveredCamera": {
+      "mean8bit": 0.0003,
+      "max8bit": 1
+    },
+    "stagePixelsWithProposedLighting": {
+      "mean8bit": 34.0575,
+      "max8bit": 116
+    },
+    "stagePixelsAfterRestore": {
+      "mean8bit": 0.0002,
+      "max8bit": 1
+    }
+  },
+  "FinalWindow": {
+    "window": [
+      1360,
+      820
+    ],
+    "cameraRect": [
+      430,
+      126,
+      922,
+      519
+    ],
+    "fitPaintingRect": [
+      430,
+      154,
+      922,
+      462
+    ],
+    "sourceSize": [
+      1000,
+      501
+    ],
+    "referencePixelsAgainstSource": {
+      "mean8bit": 0.2138,
+      "max8bit": 8
+    },
+    "referencePixelsBeforeAfterWipeMove": {
+      "mean8bit": 0.0,
+      "max8bit": 0
+    },
+    "referencePixelsAgainstSourceNewlyRevealed": {
+      "mean8bit": 0.5445,
+      "max8bit": 13
+    },
+    "stagePixelsBeforeAfterWipeMove": {
+      "mean8bit": 0.0003,
+      "max8bit": 1
+    },
+    "stagePixelsAgainstUncoveredCamera": {
+      "mean8bit": 0.0003,
+      "max8bit": 1
+    },
+    "stagePixelsWithProposedLighting": {
+      "mean8bit": 34.0576,
+      "max8bit": 116
+    },
+    "stagePixelsAfterRestore": {
+      "mean8bit": 0.0004,
+      "max8bit": 1
+    }
+  },
+  "exportPair": {
+    "source": "two successive in-client recordings at the same authored times",
+    "fps": 24,
+    "frames": 313,
+    "frameSize": [
+      960,
+      540
+    ],
+    "decodesWithSamePixels": 0,
+    "byteIdenticalFrames": 0,
+    "mean8bitChannelDifference": 0.0019571442893017263,
+    "peak8bitChannelDifference": 159,
+    "channelsDifferingBy32OrMore": 2041
+  }
+}

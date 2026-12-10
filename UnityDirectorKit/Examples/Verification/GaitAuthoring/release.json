@@ -1,0 +1,26 @@
+{
+  "url": "https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-terrain-gaits-0.2.2",
+  "tag": "director-terrain-gaits-0.2.2",
+  "target_commitish": "d49440a3bccfa3ab4cbe39139efd771f32cb2062",
+  "refCommit": "d49440a3bccfa3ab4cbe39139efd771f32cb2062",
+  "public": true,
+  "prerelease": true,
+  "assets": [
+    {
+      "name": "com.cinematic.director-0.2.2.tgz",
+      "size": 61330520,
+      "digest": "sha256:0fb230b8a4fb04c88d992019d2d24b8fe418d6b4479eca35ab2bb963459b99e7",
+      "browser_download_url": "https://github.com/caihongqiu417/DirectorStudio/releases/download/director-terrain-gaits-0.2.2/com.cinematic.director-0.2.2.tgz",
+      "anonymousRanges": 15,
+      "verifiedAllBytes": true
+    },
+    {
+      "name": "DirectorWorkbench-Windows.zip",
+      "size": 106103197,
+      "digest": "sha256:045592202e099d6f84109c888cd084d4fad5c10c9adea3aad56a9c3f4fc2e6fe",
+      "browser_download_url": "https://github.com/caihongqiu417/DirectorStudio/releases/download/director-terrain-gaits-0.2.2/DirectorWorkbench-Windows.zip",
+      "anonymousRanges": 26,
+      "verifiedAllBytes": true
+    }
+  ]
+}
