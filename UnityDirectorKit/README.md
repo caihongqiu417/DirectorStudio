@@ -8,7 +8,7 @@
 
 - 《六人群戏》由三个对戏组合构成。一位演员的波环先后传到三人。试着挪开其中一人，再播放同一段，检查受击时刻。[工程](Examples/EnsembleSix.director.json) · [7.54 秒原速回放](Examples/EnsembleSix.mp4)
 - 《潮岸交锋-海风》保留了五个跟拍关键帧。打开「灯光 → 天空与远景」换天空，或在「地图 → 改地形」用米调整路肩。[工程](Examples/TideCoast.director.json) · [13.04 秒原速回放](Examples/TideCoast.mp4)
-- 《受击排演》由同一施法者演示不同反应和落空。打开「技能 → 对手受击」改变动作、权重和收回时间。[工程](Examples/EditableReactions.director.json)
+- 《受击排演》包含三次施放。打开「技能 → 对手受击」，把第一招从侧身轻击改为后撤，再改变权重和收回时间。发布包自带初始版，附加工程保存了同一轮修改，两个文件只差六项受击参数。[随包初始工程](Examples/ReactionRehearsal.director.json) · [编辑后的对照工程](Examples/EditableReactions.director.json)
 
 另有一份用画师原稿做的日间山居练习。在 GitHub 工程文件页点下载原始文件，放入客户端旁的 `Projects`，从「打开」选择它。「地图 → 场景 → 多视图参考板」内保留了 David Revoy 为《Spring》画的整幅山居、可编辑标记和空白舞台。[山居工程](Examples/Spring/SpringEnvironment.director.json) · [原画、署名与许可](Examples/Spring/ARTWORK.md) · [从环境原画搭景的研究](REFERENCE.md#从画师的工作顺序设计地编)
 
