@@ -149,6 +149,7 @@ namespace CinematicDirector
                     actor.id = i < previous.Count ? previous[i].id : Guid.NewGuid().ToString("N");
                     actor.useTerrainGaits = i >= previous.Count || previous[i].useTerrainGaits;
                     actor.adaptFeetToGround = i >= previous.Count || previous[i].adaptFeetToGround;
+                    actor.lockPlantedFeet = i < previous.Count && previous[i].lockPlantedFeet;
                     actor.faceRouteAtRest = i >= previous.Count || previous[i].faceRouteAtRest;
                     if (i < previous.Count)
                     {
@@ -360,16 +361,8 @@ namespace CinematicDirector
             lastTime = seconds;
             foreach (var performer in performers)
             {
-                var actor = performer.Actor;
-                var pose = Position(actor, seconds, out float distance, out float speed, out var velocity, out bool supported, out int segment);
-                float? slope = null;
-                if (supported && actor.useTerrainGaits && performer.HasTerrainGaits && velocity.sqrMagnitude > .0001f)
-                {
-                    slope = SampleRouteSlope(actor, seconds, out float surfaceLengthPerPlanarMeter);
-                    if (slope.HasValue) speed = velocity.magnitude * surfaceLengthPerPlanarMeter;
-                }
-                performer.Root.SetPositionAndRotation(pose.position, pose.rotation);
-                performer.Sample(seconds, distance, speed, slope, segment);
+                PrepareFootPlants(performer, seconds);
+                SampleActor(performer, seconds, true);
             }
             foreach (var performer in performers)
                 SampleContacts(performer, seconds);

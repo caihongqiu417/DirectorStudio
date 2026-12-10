@@ -18,16 +18,21 @@ namespace CinematicDirector
         // 参考图左下为原点。空框使用整张图的自动取色。
         public Rect keyColorRegion,fillColorRegion;
         public MapReferenceCamera camera;
+        public SingleViewDrawing singleView;
+        public string singleViewBlockId;
         public List<MapReferenceMark> marks=new List<MapReferenceMark>();
         public byte[] GetImageBytes()=>Convert.FromBase64String(imageBase64);
     }
 
     [Serializable] public sealed class MapReferenceBlock
     {
-        public string id,name,frontId,sideId,markName;
+        public string id,name,frontId,sideId,markName,assetId;
         public Vector2 position;
         public Vector3 size;
         public float yaw;
+        // 单幅透视图生成的体块从水平尺面起算。正、侧立面体块仍按舞台地面落脚。
+        public string sourceViewId;
+        public SingleViewDrawing singleViewDrawing;
     }
 
     public sealed partial class MapWorkbench
@@ -189,7 +194,7 @@ namespace CinematicDirector
             referenceThumbs.Clear();
         }
 
-        void RememberReferences()
+        List<MapReferenceView> SnapshotReferences()
         {
             // 原始图片字符串不可变，历史版本共用它；标签与标记集合按次保存。
             var state=new List<MapReferenceView>();
@@ -197,9 +202,14 @@ namespace CinematicDirector
             {
                 state.Add(new MapReferenceView{id=v.id,name=v.name,purpose=v.purpose,width=v.width,height=v.height,
                     imageBase64=v.imageBase64,thumbnailBase64=v.thumbnailBase64,camera=v.camera?.Copy(),marks=new List<MapReferenceMark>(v.marks),
-                    keyColorRegion=v.keyColorRegion,fillColorRegion=v.fillColorRegion});
+                    keyColorRegion=v.keyColorRegion,fillColorRegion=v.fillColorRegion,singleView=v.singleView?.Copy(),singleViewBlockId=v.singleViewBlockId});
             }
-            history.Push(new MapHistoryEntry(state));
+            return state;
         }
+
+        void RememberReferences()=>history.Push(new MapHistoryEntry(SnapshotReferences()));
+
+        // 生成体块同时改变源图正在编辑的对象，一次撤销恢复两者；原画字节仍在快照间复用。
+        void RememberBlockAndView()=>history.Push(new MapHistoryEntry(SnapshotReferences(),JsonUtility.ToJson(Data.TerrainHistory())));
     }
 }

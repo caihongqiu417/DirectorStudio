@@ -85,6 +85,22 @@ namespace CinematicDirector
             sample = default;
             var shoe = ShoeFor(limb);
             if (!HasFootingProfile || shoe == null) return false;
+            ReadFootWeights(limb, ref sample);
+            if (sample.trackedWeight <= 0f) return false;
+            sample.heel = shoe.Position(shoe.heel);
+            sample.ball = shoe.Position(shoe.ball);
+            return true;
+        }
+
+        internal float SupportPhase(CastLimb limb)
+        {
+            var sample = new CastFootSupport();
+            ReadFootWeights(limb, ref sample);
+            return Mathf.Max(sample.heelWeight, sample.ballWeight);
+        }
+
+        void ReadFootWeights(CastLimb limb, ref CastFootSupport sample)
+        {
             float knownWeight = 0f;
             for (int i = 0; i < slotContacts.Length; i++)
             {
@@ -102,12 +118,8 @@ namespace CinematicDirector
                 sample.swingClearanceMeters += weight * Mathf.Lerp(from.clearanceMeters, to.clearanceMeters, t);
                 knownWeight += weight;
             }
-            if (knownWeight <= 0f) return false;
             sample.trackedWeight = knownWeight;
-            sample.heel = shoe.Position(shoe.heel);
-            sample.ball = shoe.Position(shoe.ball);
-            sample.swingClearanceMeters *= soleScale * Root.lossyScale.y / knownWeight;
-            return true;
+            if (knownWeight > 0f) sample.swingClearanceMeters *= soleScale * Root.lossyScale.y / knownWeight;
         }
     }
 }

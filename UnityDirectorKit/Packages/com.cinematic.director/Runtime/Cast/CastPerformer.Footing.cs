@@ -9,9 +9,9 @@ namespace CinematicDirector
         {
             public Transform hip, knee, ankle;
             public Quaternion hipLocal, kneeLocal, ankleLocal, ankleRotation;
-            public Vector3 ankleStart, goal, pole;
+            public Vector3 ankleStart, goal, pole, soleLow;
             public float thighLength, shinLength, stance, lift;
-            public bool supported;
+            public bool supported, fixedShoe;
 
             public void Capture(Transform upper, Transform middle, Transform end, Vector3 facing)
             {
@@ -28,7 +28,7 @@ namespace CinematicDirector
                 var axis = (ankleStart - hip.position).normalized;
                 pole = Vector3.ProjectOnPlane(knee.position - hip.position, axis);
                 if (pole.sqrMagnitude < 1e-8f) pole = facing;
-                supported = false;
+                supported = fixedShoe = false;
                 stance = lift = 0f;
             }
 
@@ -43,9 +43,28 @@ namespace CinematicDirector
             public float ReachablePelvisShift()
             {
                 var delta = goal - hip.position;
-                float reach = thighLength + shinLength;
+                float reach = Reach;
                 float acrossSquared = delta.x * delta.x + delta.z * delta.z;
                 return delta.y + Mathf.Sqrt(Mathf.Max(0f, reach * reach - acrossSquared));
+            }
+
+            // 给要水平固定的脚留出少量屈膝空间。脚跟继续接地优先于够到过远的原踩点。
+            float Reach => (thighLength + shinLength) * (fixedShoe ? .985f : 1f);
+
+            public void KeepReachable(ICastGround ground)
+            {
+                if (!fixedShoe) return;
+                for (int pass = 0; pass < 3; pass++)
+                {
+                    var delta = goal - hip.position;
+                    var across = new Vector3(delta.x, 0f, delta.z);
+                    float radius = Mathf.Sqrt(Mathf.Max(0f, Reach * Reach - delta.y * delta.y));
+                    if (across.magnitude <= radius + .0001f) break;
+                    var slide = Vector3.ClampMagnitude(across, radius) - across;
+                    if (!ground.TryAt(soleLow, out var from) || !ground.TryAt(soleLow + slide, out var to)) break;
+                    goal += slide + Vector3.up * (to.point.y - from.point.y);
+                    soleLow += slide;
+                }
             }
 
             public void Solve(Vector3 facing)
@@ -116,7 +135,11 @@ namespace CinematicDirector
             originalPelvis = footingPelvis.localPosition;
             footingPelvis.position += Vector3.up * shift;
             foreach (var leg in footingLegs)
-                if (leg.supported) leg.Solve(Root.forward);
+                if (leg.supported)
+                {
+                    leg.KeepReachable(ground);
+                    leg.Solve(Root.forward);
+                }
             appliedFooting = true;
         }
 
@@ -138,14 +161,21 @@ namespace CinematicDirector
                         Mathf.Min(support.heelWeight, support.ballWeight));
             }
 
+            Vector3 lateral = PlantOffset(leg, limb, support, heel, ball, ground, ref turn);
+            leg.fixedShoe = lateral.sqrMagnitude > .000001f;
             float gap = float.PositiveInfinity;
             float authoredClearance = float.PositiveInfinity;
             void Measure(Vector3 point)
             {
                 authoredClearance = Mathf.Min(authoredClearance, point.y - Root.position.y);
-                Vector3 rotated = leg.ankleStart + turn * (point - leg.ankleStart);
-                if (ground.TryAt(rotated, out var hit))
-                    gap = Mathf.Min(gap, rotated.y - hit.point.y - authoredHeight);
+                Vector3 rotated = leg.ankleStart + lateral + turn * (point - leg.ankleStart);
+                if (!ground.TryAt(rotated, out var hit)) return;
+                float distance = rotated.y - hit.point.y - authoredHeight;
+                if (distance < gap)
+                {
+                    gap = distance;
+                    leg.soleLow = hit.point;
+                }
             }
             Measure(support.heel);
             Measure(support.ball);
@@ -160,7 +190,7 @@ namespace CinematicDirector
             float shift = Mathf.Max(-gap * leg.stance, (clearance - gap) * support.trackedWeight);
             float limit = (leg.thighLength + leg.shinLength) * .25f;
             leg.lift = Mathf.Clamp(shift, -limit, limit);
-            leg.goal.y += leg.lift;
+            leg.goal += lateral + Vector3.up * leg.lift;
             leg.ankleRotation = turn * leg.ankleRotation;
             leg.supported = true;
         }

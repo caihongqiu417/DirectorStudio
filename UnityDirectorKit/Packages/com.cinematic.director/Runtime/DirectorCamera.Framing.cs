@@ -37,7 +37,7 @@ namespace CinematicDirector
 
             float vertical=(SensorHeightMm*.5f)/authored.focalLength*Mathf.Clamp(authored.subjectFill,.01f,1f);
             float horizontal=vertical*camera.aspect;
-            var rotation=Quaternion.Inverse(Quaternion.Euler(authored.pitch,authored.yaw,0));
+            var rotation=Quaternion.Inverse(Quaternion.Euler(authored.pitch,authored.yaw,authored.roll));
             float distance=camera.nearClipPlane;
             foreach(var actor in Cast)
             {

@@ -27,6 +27,20 @@ namespace CinematicDirector
                 var view=SelectedReferenceView;
                 if(view!=null)
                 {
+                    if(view.purpose=="透视" || view.purpose=="气氛")
+                    {
+                        bool drawing=imageTool==SingleViewMode;
+                        if(GUILayout.Toggle(drawing,"从这张图搭白模",GUI.skin.button)!=drawing)
+                        {
+                            imageTool=drawing?0:SingleViewMode;
+                            if(!drawing) OpenSingleView(view);
+                        }
+                        if(imageTool==SingleViewMode)
+                        {
+                            DrawSingleViewEditor(view);
+                            return;
+                        }
+                    }
                     GUILayout.BeginHorizontal();
                     viewTitle=BoardText(viewTitle);
                     if(GUILayout.Button("命名",GUILayout.Width(54)) && viewTitle!=view.name)UpdateReferenceView(view.id,viewTitle,view.purpose);

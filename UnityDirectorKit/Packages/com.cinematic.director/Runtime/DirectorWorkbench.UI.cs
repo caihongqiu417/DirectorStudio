@@ -74,6 +74,7 @@ namespace CinematicDirector
 
         void OnGUI()
         {
+            if (ExternalFrameControl) return;
             EnsureSkin();
             var previousSkin = GUI.skin;
             GUI.skin = skin;
@@ -169,11 +170,16 @@ namespace CinematicDirector
             if(GUI.Button(new Rect(width-294,top+9,78,32),largeView?"工作台":"大画面")) largeView=!largeView;
             if(GUI.Button(new Rect(width-211,top+9,90,32),"工作台图")) StartCoroutine(CaptureWorkspace());
             var recordButton=new Rect(width-116,top+9,104,32);
-            if (movieExport!=null) {
+            if(filmProcess!=null) {
+                if(GUI.Button(recordButton,"取消出片"))CancelFilmExport();
+            }
+            else if (movieExport!=null) {
                 if (GUI.Button(recordButton,"取消合成")) movieExport.Cancel();
             }
             else if (GUI.Button(recordButton,"录制排演")) StartRecording();
-            GUI.Label(new Rect(16,top+54,width-30,33),movieExport!=null ? $"合成 MP4  {movieProgress:P0}" : recording?"录制中  "+recordedFrames+" / "+Mathf.CeilToInt(project.duration*Fps):status,quiet);
+            string message=movieExport!=null ? $"合成 MP4  {movieProgress:P0}" : recording?"录制中  "+recordedFrames+" / "+Mathf.CeilToInt(project.duration*Fps):status;
+            if(filmProcess!=null)message=cancellingFilm?"正在取消电影出片":filmProgress==null?"正在加载电影渲染器":$"电影出片　{filmProgress.done} / {filmJob.frameCount} 帧　{filmProgress.message}";
+            GUI.Label(new Rect(16,top+54,width-30,33),message,quiet);
         }
 
         void ProjectPicker(float width,float height)
@@ -250,6 +256,7 @@ namespace CinematicDirector
             pose.focalLength=Knob("焦距",pose.focalLength,Mathf.Min(16,pose.focalLength),Mathf.Max(100,pose.focalLength)," mm");
             pose.yaw=Knob("水平角",pose.yaw,Mathf.Min(-180,pose.yaw),Mathf.Max(180,pose.yaw),"°");
             pose.pitch=Knob("俯仰",pose.pitch,Mathf.Min(-5,pose.pitch),Mathf.Max(89,pose.pitch),"°");
+            pose.roll=Knob("横滚",pose.roll,-180,180,"°");
             bool followed=pose.subjects!=null && pose.subjects.Length>0;
             if(followed) {
                 bool fit=GUILayout.Toggle(pose.subjectFill>0,"随演员间距自动取景");

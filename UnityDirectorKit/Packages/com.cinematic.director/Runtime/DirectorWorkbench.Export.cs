@@ -10,10 +10,12 @@ namespace CinematicDirector
         CancellationTokenSource movieExport;
         float movieProgress;
         string lastTakeFolder;
+        bool lastTakeComplete;
 
         void FinishTake()
         {
             lastTakeFolder=recordingFolder;
+            lastTakeComplete=true;
             status="预演帧序列  "+lastTakeFolder;
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             if (!project.framesOnly) EncodeTake(lastTakeFolder);
@@ -54,12 +56,13 @@ namespace CinematicDirector
         {
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
             project.framesOnly=!GUILayout.Toggle(!project.framesOnly,"录制后生成 MP4");
+            DrawFilmExport();
 #endif
             if (string.IsNullOrEmpty(lastTakeFolder)) return;
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("打开输出目录")) Application.OpenURL(new Uri(lastTakeFolder).AbsoluteUri);
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
-            if (movieExport==null && !File.Exists(Path.Combine(lastTakeFolder,"排演.mp4")) && GUILayout.Button("将本次原帧合成 MP4"))
+            if (lastTakeComplete && movieExport==null && filmProcess==null && !File.Exists(Path.Combine(lastTakeFolder,"排演.mp4")) && GUILayout.Button("将本次原帧合成 MP4"))
                 EncodeTake(lastTakeFolder);
 #endif
             GUILayout.EndHorizontal();

@@ -24,12 +24,21 @@ namespace CinematicDirector
         readonly Dictionary<string,string> titles=new Dictionary<string,string>
         {{"crate","木箱"},{"stone","岩石"},{"sign","路标"}};
         readonly Dictionary<string,Material> materials=new Dictionary<string,Material>();
+        public IEnumerable<string> PrefabKeys => prefabs.Keys;
+        public bool TryPrefab(string key,out GameObject prefab) => prefabs.TryGetValue(key,out prefab) && prefab;
         public List<string> Keys => new List<string>(titles.Keys);
         public string Title(string key)=>titles.TryGetValue(key,out var label)?label:key;
         public bool Known(string key)=>titles.ContainsKey(key);
         public PlacementInstances(Transform stage,MapStage ground)
         {
             this.ground=ground;root=new GameObject("地图摆件").transform;root.SetParent(stage,false);
+            LoadModule("castle-roof", "尖顶石楼", "tower-square-top-roof-high-windows");
+            LoadModule("castle-stairs", "石阶", "stairs-stone");
+        }
+        void LoadModule(string id,string label,string filename)
+        {
+            var prefab=Resources.Load<GameObject>("DirectorBlockArt/"+filename);
+            if(prefab){titles.Add(id,label);prefabs.Add(id,prefab);}
         }
         public void Register(string key,string title,GameObject prefab,MapData data)
         {
@@ -202,7 +211,7 @@ namespace CinematicDirector
             public readonly bool placements;
             public readonly List<MapReferenceView> views;
             public MapHistoryEntry(string state,bool partial){json=state;placements=partial;views=null;}
-            public MapHistoryEntry(List<MapReferenceView> state){views=state;json=null;placements=false;}
+            public MapHistoryEntry(List<MapReferenceView> state,string terrain=null){views=state;json=terrain;placements=false;}
         }
         [Serializable] sealed class PlacementSnapshot {public List<MapPlacement> items;}
         string selectedObject,activeAsset="crate",activeLane;
@@ -212,7 +221,7 @@ namespace CinematicDirector
         readonly string[] placementBindings={"固定地面","跟随路线"};
         public void RegisterPlacementPrefab(string key,string label,GameObject prefab)
         {
-            objects.Register(key,label,prefab,Data);walks.MapChanged();
+            objects.Register(key,label,prefab,Data);SyncReferenceBlocks();walks.MapChanged();
         }
         void RememberPlacements()=>history.Push(new MapHistoryEntry(JsonUtility.ToJson(new PlacementSnapshot{items=Data.placements}),true));
         void ResetPlacementTools(){selectedObject=null;placementTool=Data.placements.Count==0?1:0;activeLane=null;placementBinding=0;}

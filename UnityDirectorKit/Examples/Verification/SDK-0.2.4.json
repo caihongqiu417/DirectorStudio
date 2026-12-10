@@ -1,0 +1,60 @@
+{
+  "package": {
+    "name": "com.cinematic.director",
+    "version": "0.2.4",
+    "filename": "com.cinematic.director-0.2.4.tgz",
+    "bytes": 61405737,
+    "sha256": "ce6d44067fd4609d778500f88b8f1ae399941a5de55dcc8f869b79a27b685890",
+    "entries": 428,
+    "integrity": "sha512-RBzojCuJs4t+fbsl5xY1v0zrHunCkKA0Ir59n2Vnlc7UjpIK5RrOAVyi8rfiOas+Gz10sg8KZcoDfmBZH31ufQ=="
+  },
+  "project": "岸边扶臂",
+  "hosts": [
+    {
+      "host": "empty",
+      "unity": "6000.2.6f2",
+      "graphics": "Direct3D11",
+      "upmSource": "LocalTarball",
+      "archiveSha256": "ce6d44067fd4609d778500f88b8f1ae399941a5de55dcc8f869b79a27b685890",
+      "projectSha256": "381a7c0fdaa2a48cb2a5688a44b7fd148fde392f8c2b59c9deebeb2dad3a76b6",
+      "viewportPixels": [
+        960,
+        540
+      ],
+      "actors": 2,
+      "contactMesh": "arm_guard_sign",
+      "status": "Reached",
+      "gapMeters": 2.6656007889869215e-07,
+      "isolatedPhysics": true,
+      "stageUnloaded": true,
+      "initialCameras": 0,
+      "initialMask": 0,
+      "activeMask": 0,
+      "restoredMask": 0,
+      "existingHostPropSurvived": null
+    },
+    {
+      "host": "existing",
+      "unity": "6000.2.6f2",
+      "graphics": "Direct3D11",
+      "upmSource": "LocalTarball",
+      "archiveSha256": "ce6d44067fd4609d778500f88b8f1ae399941a5de55dcc8f869b79a27b685890",
+      "projectSha256": "381a7c0fdaa2a48cb2a5688a44b7fd148fde392f8c2b59c9deebeb2dad3a76b6",
+      "viewportPixels": [
+        960,
+        540
+      ],
+      "actors": 2,
+      "contactMesh": "arm_guard_sign",
+      "status": "Reached",
+      "gapMeters": 2.6656007889869215e-07,
+      "isolatedPhysics": true,
+      "stageUnloaded": true,
+      "initialCameras": 1,
+      "initialMask": 1073741829,
+      "activeMask": 5,
+      "restoredMask": 1073741829,
+      "existingHostPropSurvived": true
+    }
+  ]
+}

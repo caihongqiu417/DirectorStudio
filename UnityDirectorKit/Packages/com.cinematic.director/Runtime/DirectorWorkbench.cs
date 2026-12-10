@@ -39,6 +39,9 @@ namespace CinematicDirector
         public LightingWorkbench Lighting => lighting;
         public SkillWorkbench Skills => skills;
         public Camera ShotCamera => output;
+        public Transform StageRoot => stage.transform;
+        /// <summary>离线出片宿主自行推进作品时钟与渲染相机，关闭工作台的窗口和自动渲染。</summary>
+        public bool ExternalFrameControl { get; set; }
 
         void OnEnable()
         {
@@ -73,6 +76,14 @@ namespace CinematicDirector
             skills = new SkillWorkbench(stage.transform);
             skills.SamplePose = cast.SamplePose;
             lens = new DirectorCamera(output) {Cast=cast.Performers};
+            map.UseReferenceShot = (cameraPose,verticalFov,distance) =>
+            {
+                Vector3 angles=cameraPose.rotation.eulerAngles;
+                SetShot(new ShotPose {target=cameraPose.position+cameraPose.rotation*Vector3.forward*distance,
+                    distance=distance, pitch=Mathf.DeltaAngle(0,angles.x), yaw=Mathf.DeltaAngle(0,angles.y),
+                    roll=Mathf.DeltaAngle(0,angles.z),
+                    focalLength=Camera.FieldOfViewToFocalLength(verticalFov,DirectorCamera.SensorHeightMm)});
+            };
             map.ApplyReferenceVerticalFov = fov => {
                 lens.pose=lens.Sample(cursor,project.cameraKeys).Copy();
                 lens.useKeys=false;
@@ -115,6 +126,8 @@ namespace CinematicDirector
 
         void Update()
         {
+            if (ExternalFrameControl) return;
+            PollFilmExport();
             if (!recording && playing)
             {
                 cursor = Mathf.Min(project.duration, cursor + Time.unscaledDeltaTime);
@@ -124,13 +137,21 @@ namespace CinematicDirector
 
         void LateUpdate()
         {
+            if (ExternalFrameControl) return;
             if (recording) cursor = (float)recordedFrames / Fps;
-            cast.EvaluatePerformance(cursor,map.HeightAt,skills,map.SetTime);
             SetView(recording ? capture.width : MovieWidth, recording ? capture.height : MovieHeight);
-            lens.Apply(cursor,project.cameraKeys);
-            ApplyLayer(stage.transform);
+            EvaluateExportFrame(cursor);
             output.Render();
             if (recording) WriteFrame();
+        }
+
+        /// <summary>把演员、技能、地形和导演镜头一并求值到作品内指定秒数，宿主可在此姿态上累积多次渲染取样。</summary>
+        public void EvaluateExportFrame(float seconds)
+        {
+            cursor=Mathf.Clamp(seconds,0,project.duration);
+            cast.EvaluatePerformance(cursor,map.HeightAt,skills,map.SetTime);
+            lens.Apply(cursor,project.cameraKeys);
+            ApplyLayer(stage.transform);
         }
 
         void ApplyLayer(Transform parent)
@@ -149,7 +170,7 @@ namespace CinematicDirector
             output.targetTexture = view;
         }
 
-        public void SaveProject()
+        void CollectProjectEdits()
         {
             project.map = map.Data;
             project.lighting = lighting.Data;
@@ -157,6 +178,11 @@ namespace CinematicDirector
             project.skills = skills.Data;
             project.viewPose = StorePose(lens.pose);
             project.followCameraTrack = lens.useKeys;
+        }
+
+        public void SaveProject()
+        {
+            CollectProjectEdits();
             try {
                 if (filePath == null)
                 {
@@ -173,7 +199,10 @@ namespace CinematicDirector
             } catch (IOException e) { status = e.Message; } catch (UnauthorizedAccessException e) { status=e.Message; }
         }
 
-        public void OpenProject(string path)
+        public void OpenProject(string path) => TryOpenProject(path,out _);
+
+        /// <summary>宿主和玩家通过同一入口打开作品；读取失败时，返回可显示的错误。</summary>
+        public bool TryOpenProject(string path,out string reason)
         {
             try {
                 var next = JsonUtility.FromJson<DirectorProject>(File.ReadAllText(path));
@@ -183,7 +212,9 @@ namespace CinematicDirector
                 filePath = path;
                 showProjects = false;
                 status = "已打开  " + Path.GetFileName(path);
-            } catch(Exception e) { status = e.Message; }
+                reason=null;
+                return true;
+            } catch(Exception e) { reason=status=e.Message; return false; }
         }
 
         void StartRecording()
@@ -196,8 +227,7 @@ namespace CinematicDirector
             recordingFolder = Path.Combine(folder,"预演",DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(recordingFolder);
             // 编辑视口保持原来的像素数，录制由同一相机按作品指定的尺寸重新绘制。
-            int height = project.outputSize == DirectorFrameSize.UHD2160 ? 2160 :
-                project.outputSize == DirectorFrameSize.FullHD1080 ? 1080 : MovieHeight;
+            int height = OutputHeight();
             capture = new Texture2D(height*16/9,height,TextureFormat.RGB24,false);
             recording = true;
             status = "正在录制原速排演";
@@ -230,6 +260,7 @@ namespace CinematicDirector
         {
             recording = false;
             StopMovieExport();
+            CloseFilmExport();
             if(capture) Destroy(capture);
             if (skills != null) skills.Dispose();
             if (cast != null) cast.Dispose();

@@ -51,6 +51,8 @@ namespace CinematicDirector
         public bool RebuildReferenceBlock(string id,float height)
         {
             var block=Data.referenceBlocks.Find(b=>b.id==id);
+            if(block!=null && !string.IsNullOrEmpty(block.sourceViewId))
+                return ApplySingleViewBlock(block.sourceViewId,block.name,block.singleViewDrawing,id,out _)!=null;
             return block!=null && TryReferenceBlockSize(block.frontId,block.sideId,block.markName,height,out var size,out _)
                 && SetReferenceBlock(id,size,block.position,block.yaw);
         }
@@ -78,17 +80,20 @@ namespace CinematicDirector
                 obj.name="白模 / "+block.name;
                 var t=obj.transform;
                 t.localScale=block.size;t.localRotation=Quaternion.Euler(0,block.yaw,0);
-                t.position=stage.World(block.position)+blockRoot.TransformVector(Vector3.up*block.size.y*.5f);
+                if(!string.IsNullOrEmpty(block.sourceViewId))
+                    t.localPosition=new Vector3(block.position.x,block.singleViewDrawing.planeY+block.size.y*.5f,block.position.y);
+                else t.position=stage.World(block.position)+blockRoot.TransformVector(Vector3.up*block.size.y*.5f);
+                SyncBlockArt(block,obj);
             }
             var gone=new List<string>();
             foreach(var p in liveBlocks)if(!Data.referenceBlocks.Exists(b=>b.id==p.Key))gone.Add(p.Key);
-            foreach(var id in gone){liveBlocks[id].SetActive(false);UnityEngine.Object.Destroy(liveBlocks[id]);liveBlocks.Remove(id);}
+            foreach(var id in gone){liveBlocks[id].SetActive(false);UnityEngine.Object.Destroy(liveBlocks[id]);liveBlocks.Remove(id);blockModels.Remove(id);}
         }
 
         void DisposeReferenceBlocks()
         {
             foreach(var go in liveBlocks.Values)UnityEngine.Object.Destroy(go);
-            liveBlocks.Clear();
+            liveBlocks.Clear();blockModels.Clear();
             if(massMaterial)UnityEngine.Object.Destroy(massMaterial);
         }
 
@@ -171,10 +176,21 @@ namespace CinematicDirector
             if(GUILayout.Button("挪到此处"))placingBlock=block.id;
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if(GUILayout.Button("按参考重算") && float.TryParse(knownHeight,out float realH))
-                status=RebuildReferenceBlock(block.id,realH)?"已按原来两张立面和同名框更新。":"请先恢复源图、同名构件框与有效实高。";
-            if(GUILayout.Button("移除白模")){Remember();blocks.Remove(block);placingBlock=null;BlocksChanged();}
+            if(GUILayout.Button("按参考重算"))
+            {
+                if(!string.IsNullOrEmpty(block.sourceViewId))
+                    status=ApplySingleViewBlock(block.sourceViewId,block.name,block.singleViewDrawing,block.id,out string why)!=null?"已按原图标尺与底角更新。":why;
+                else if(float.TryParse(knownHeight,out float realH))
+                    status=RebuildReferenceBlock(block.id,realH)?"已按原来两张立面和同名框更新。":"请先恢复源图、同名构件框与有效实高。";
+            }
+            if(GUILayout.Button("移除白模"))
+            {
+                var view=Data.referenceViews.Find(v=>v.singleViewBlockId==block.id);
+                if(view!=null){RememberBlockAndView();view.singleViewBlockId=null;}else Remember();
+                blocks.Remove(block);placingBlock=null;BlocksChanged();
+            }
             GUILayout.EndHorizontal();
+            if (blocks.Contains(block)) DrawBlockArt(block);
         }
 
         void DrawMeasuredView(MapReferenceView source,string markName)

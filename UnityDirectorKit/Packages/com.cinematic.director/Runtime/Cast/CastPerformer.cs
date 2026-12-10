@@ -102,7 +102,8 @@ namespace CinematicDirector
             return index;
         }
 
-        internal void Sample(float seconds, float distance, float speed, float? slopeDegrees = null, int segment = -1)
+        internal void Sample(float seconds, float distance, float speed, float? slopeDegrees = null, int segment = -1,
+            bool evaluatePose = true)
         {
             RestoreContactPose();
             GaitHasSupport = slopeDegrees.HasValue;
@@ -125,7 +126,7 @@ namespace CinematicDirector
                 if (cue.duration <= 0f || seconds < cue.seconds || seconds > cue.seconds + cue.duration) continue;
                 Overlay(cue.motion, (seconds - cue.seconds) / cue.duration);
             }
-            graph.Evaluate(0f);
+            if (evaluatePose) graph.Evaluate(0f);
         }
 
         void SetLoop(CastMotion motion, float t, float weight, bool cycles = false)

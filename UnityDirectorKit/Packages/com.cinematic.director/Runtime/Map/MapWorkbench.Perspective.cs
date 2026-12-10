@@ -176,6 +176,11 @@ namespace CinematicDirector
             var view=SelectedReferenceView;
             if (!boardOpen || !output || view==null || imageTool==0 ||
                 (view.purpose!="透视" && view.purpose!="气氛")) return false;
+            if (imageTool==SingleViewMode)
+            {
+                DrawSingleViewViewport(rect,view);
+                return true;
+            }
             if (imageTool==6)
             {
                 DrawLandmarkViewport(rect,output,view);

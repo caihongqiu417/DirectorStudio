@@ -28,6 +28,7 @@ namespace CinematicDirector
     public sealed class ShotPose
     {
         public float time, yaw = 30, pitch = 42, distance = 24, focalLength = 34;
+        public float roll;
         public Vector3 target;
         public string[] subjects;
         public Vector3 subjectOffset;
@@ -67,7 +68,7 @@ namespace CinematicDirector
             bool shared=SameSubjects(a.subjects,b.subjects) && (a.subjectFill>0)==(b.subjectFill>0);
             if(!shared){a=Resolve(a);b=Resolve(b);}
             var blend=new ShotPose {target=Vector3.Lerp(a.target,b.target,t),yaw=Mathf.LerpAngle(a.yaw,b.yaw,t),
-                pitch=Mathf.Lerp(a.pitch,b.pitch,t),distance=Mathf.Lerp(a.distance,b.distance,t),
+                pitch=Mathf.Lerp(a.pitch,b.pitch,t),roll=Mathf.LerpAngle(a.roll,b.roll,t),distance=Mathf.Lerp(a.distance,b.distance,t),
                 focalLength=Mathf.Lerp(a.focalLength,b.focalLength,t)};
             if(!shared)return blend;
             blend.subjects=a.subjects;
@@ -79,7 +80,7 @@ namespace CinematicDirector
         public void Apply(float seconds, List<ShotPose> keys)
         {
             var p=Sample(seconds,keys);
-            var rotation = Quaternion.Euler(p.pitch, p.yaw, 0);
+            var rotation = Quaternion.Euler(p.pitch,p.yaw,p.roll);
             camera.transform.SetPositionAndRotation(p.target - rotation * Vector3.forward * p.distance, rotation);
             camera.fieldOfView = Camera.FocalLengthToFieldOfView(p.focalLength,SensorHeightMm);
         }

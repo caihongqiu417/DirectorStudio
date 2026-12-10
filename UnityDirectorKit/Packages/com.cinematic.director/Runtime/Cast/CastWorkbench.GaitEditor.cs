@@ -26,6 +26,8 @@ namespace CinematicDirector
             {
                 bool adaptFeet = GUILayout.Toggle(actor.adaptFeetToGround, "双脚随地面高低调整");
                 if (adaptFeet != actor.adaptFeetToGround) actor.adaptFeetToGround = adaptFeet;
+                if (actor.adaptFeetToGround)
+                    actor.lockPlantedFeet = GUILayout.Toggle(actor.lockPlantedFeet, "落脚时固定脚掌位置");
             }
             else GUILayout.Label("此外观尚未登记鞋底与支撑动作。");
             if (performer.HasTerrainGaits)

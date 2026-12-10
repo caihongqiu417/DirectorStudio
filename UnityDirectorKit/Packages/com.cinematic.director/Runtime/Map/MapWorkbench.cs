@@ -150,6 +150,8 @@ namespace CinematicDirector
         void DrawImport()
         {
             DrawReferenceBoard();
+            var view=SelectedReferenceView;
+            if(boardOpen && imageTool==SingleViewMode && (view?.purpose=="透视" || view?.purpose=="气氛"))return;
             GUILayout.Label("俯视布局与地形");
             GUILayout.BeginHorizontal();
 #if UNITY_STANDALONE_WIN || UNITY_EDITOR_WIN
@@ -559,7 +561,7 @@ namespace CinematicDirector
             if(entry.views!=null)
             {
                 Data.referenceViews=entry.views;ResetReferenceTextures();ResetViewSelection();
-                status="已撤销参考图修改。";return;
+                if(entry.json==null){status="已撤销参考图修改。";return;}
             }
             if(entry.placements){UndoPlacements(entry.json);return;}
             var views=Data.referenceViews;Data=JsonUtility.FromJson<MapData>(entry.json);Data.referenceViews=views;
@@ -597,11 +599,16 @@ namespace CinematicDirector
                 if(i+1>=points.Count && !closed) continue;
                 Vector2 b=project(points[(i+1)%points.Count]);
                 if(float.IsNaN(b.x)) continue;
-                Matrix4x4 old=GUI.matrix;
-                GUIUtility.RotateAroundPivot(Vector2.SignedAngle(Vector2.right,b-a),a);
-                Fill(new Rect(a.x,a.y,Vector2.Distance(a,b),1.5f),color);
-                GUI.matrix=old;
+                StrokeSegment(a,b,color);
             }
+        }
+
+        static void StrokeSegment(Vector2 a,Vector2 b,Color color)
+        {
+            Matrix4x4 old=GUI.matrix;
+            GUIUtility.RotateAroundPivot(Vector2.SignedAngle(Vector2.right,b-a),a);
+            Fill(new Rect(a.x,a.y,Vector2.Distance(a,b),1.5f),color);
+            GUI.matrix=old;
         }
         public void Dispose(){ResetReferenceTextures();DisposeReferenceBlocks();objects.Dispose();walks.Dispose();semantics.Dispose();reference.Dispose();stage.Dispose();UnityEngine.Object.Destroy(board);}
     }

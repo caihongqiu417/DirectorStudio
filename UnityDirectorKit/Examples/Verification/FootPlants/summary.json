@@ -1,0 +1,111 @@
+{
+  "error": "",
+  "unity": "6000.2.6f2",
+  "rewind": 0.0,
+  "footPriority": 1.1920928955078125e-07,
+  "handPriority": 1.1920928955078125e-07,
+  "translatedDeck": 0.0500350147485733,
+  "removedDeck": 0.0,
+  "heldAgainstSlidingDeck": 0.00040474807610735297,
+  "unknownMotion": 0.0,
+  "Einar": {
+    "off": {
+      "stances": 132,
+      "p95Cm": 11.0891,
+      "medianCm": 1.7707,
+      "maxCm": 19.0753,
+      "swingMedianCm": 8.0988,
+      "swingFootHeightMedianCm": 5.6277,
+      "lowerFootMinCm": -0.1165,
+      "lowerFootMaxCm": 0.5364,
+      "stanceGapP95Cm": 0.815,
+      "kneeMaxDegrees": 179.8298,
+      "kneeChange95Degrees": 12.4397,
+      "nearStraightFootFrames": 24,
+      "largestSupportDisplacement": [
+        19.07531938633092,
+        48,
+        1,
+        "heel"
+      ],
+      "evaluateMsMedian": 2.285,
+      "outwardP95": 9.2161,
+      "turnP95": 16.2489,
+      "returnP95": 5.7133
+    },
+    "on": {
+      "stances": 132,
+      "p95Cm": 2.1523,
+      "medianCm": 0.0184,
+      "maxCm": 7.6019,
+      "swingMedianCm": 8.3695,
+      "swingFootHeightMedianCm": 5.6277,
+      "lowerFootMinCm": -0.0943,
+      "lowerFootMaxCm": 0.9382,
+      "stanceGapP95Cm": 1.1627,
+      "kneeMaxDegrees": 179.8275,
+      "kneeChange95Degrees": 12.5472,
+      "nearStraightFootFrames": 3,
+      "largestSupportDisplacement": [
+        7.601877610888814,
+        49,
+        1,
+        "heel"
+      ],
+      "evaluateMsMedian": 6.202,
+      "outwardP95": 0.1586,
+      "turnP95": 5.5556,
+      "returnP95": 0.124
+    }
+  },
+  "Knight": {
+    "off": {
+      "stances": 170,
+      "p95Cm": 6.0238,
+      "medianCm": 2.0048,
+      "maxCm": 14.9617,
+      "swingMedianCm": 5.4325,
+      "swingFootHeightMedianCm": 0.9112,
+      "lowerFootMinCm": -0.5454,
+      "lowerFootMaxCm": 0.4083,
+      "stanceGapP95Cm": 0.3311,
+      "kneeMaxDegrees": 179.8002,
+      "kneeChange95Degrees": 27.9445,
+      "nearStraightFootFrames": 13,
+      "largestSupportDisplacement": [
+        14.961686054535567,
+        48,
+        1,
+        "ball"
+      ],
+      "evaluateMsMedian": 1.429,
+      "outwardP95": 2.8014,
+      "turnP95": 13.3262,
+      "returnP95": 3.881
+    },
+    "on": {
+      "stances": 170,
+      "p95Cm": 5.3227,
+      "medianCm": 0.331,
+      "maxCm": 12.6581,
+      "swingMedianCm": 5.8664,
+      "swingFootHeightMedianCm": 1.2242,
+      "lowerFootMinCm": -1.4487,
+      "lowerFootMaxCm": 1.0929,
+      "stanceGapP95Cm": 0.7957,
+      "kneeMaxDegrees": 179.7026,
+      "kneeChange95Degrees": 35.8732,
+      "nearStraightFootFrames": 1,
+      "largestSupportDisplacement": [
+        12.658097571887133,
+        49,
+        1,
+        "ball"
+      ],
+      "evaluateMsMedian": 2.62,
+      "outwardP95": 4.1351,
+      "turnP95": 9.619,
+      "returnP95": 3.5044
+    }
+  }
+}

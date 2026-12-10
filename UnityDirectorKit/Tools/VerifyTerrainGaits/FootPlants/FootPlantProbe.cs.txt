@@ -1,0 +1,201 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class FootPlantProbe : MonoBehaviour
+{
+    [Serializable] public sealed class Row
+    {
+        public string actor;
+        public int frame,side;
+        public bool locked;
+        public float heelWeight, ballWeight, gap, thigh, shin, kneeAngle, evaluationMs;
+        public Vector3 heel, ball, root, knee;
+    }
+    [Serializable] public sealed class Result
+    {
+        public string error="", unity;
+        public float rewind, footPriority, handPriority, translatedDeck, removedDeck, heldAgainstSlidingDeck, unknownMotion;
+        public List<Row> rows=new List<Row>();
+    }
+
+    sealed class Deck : ICastGround, ICastPlantSurface
+    {
+        public BoxCollider collider;
+        public float speed;
+        public bool TryAt(Vector3 p,out RaycastHit hit) => TryPick(new Ray(p + Vector3.up*15f, Vector3.down),out hit);
+        public bool TryPick(Ray r,out RaycastHit hit) => collider.Raycast(r,out hit,40);
+        public bool TryCarryPlant(Vector3 point,float plant,float now,out Vector3 carried,out Collider support)
+        {
+            carried=point + Vector3.right * speed * (now-plant);
+            support=collider;
+            return TryAt(carried,out _);
+        }
+        public void SetTime(float t)
+        {
+            collider.transform.position=Vector3.right*t*speed;
+            Physics.SyncTransforms();
+        }
+    }
+
+    DirectorWorkbench desk;
+    CastPerformer actor;
+    string dir;
+    Mesh bake;
+    SkinnedMeshRenderer[] shoes;
+    Result result=new Result();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        var dir=Environment.GetEnvironmentVariable("DIRECTOR_FOOT_PLANT");
+        if(string.IsNullOrEmpty(dir))return;
+        Application.runInBackground=true;
+        var probe=new GameObject("落脚固定实测").AddComponent<FootPlantProbe>();
+        probe.dir=dir;
+    }
+
+    IEnumerator Start()
+    {
+        yield return null;
+        IEnumerator run=Test();
+        while(true)
+        {
+            object value;
+            try { if(!run.MoveNext())break; value=run.Current; }
+            catch(Exception e){ result.error=e.ToString();Debug.LogException(e);break; }
+            yield return value;
+        }
+        File.WriteAllText(Path.Combine(dir,"result.json"),JsonUtility.ToJson(result));
+        Application.Quit(result.error.Length==0?0:1);
+    }
+
+    void At(float seconds)
+    {
+        desk.Seek(seconds);
+        desk.Cast.EvaluatePerformance(seconds,desk.Map.HeightAt,desk.Skills,desk.Map.SetTime);
+    }
+
+    void Bind(string id)
+    {
+        actor=desk.Cast.Performers[0];
+        var renderers=actor.Root.GetComponentsInChildren<SkinnedMeshRenderer>();
+        shoes=renderers.Where(s=>id=="Knight"?s.name=="Knight_LegLeft"||s.name=="Knight_LegRight":s.name.StartsWith("einar_boot_sole."))
+            .OrderBy(s=>s.name,StringComparer.Ordinal).ToArray();
+        if(shoes.Length!=2 || !actor.HasFootingProfile)throw new Exception("Both real shoes and their profile are required");
+    }
+    Transform Bone(HumanBodyBones b){if(!actor.TryBone(b,out var t)) throw new Exception(b.ToString()); return t;}
+    CastLimb Limb(int i)=>i==0?CastLimb.LeftFoot:CastLimb.RightFoot;
+
+    Row Read(int side,int frame,bool locked,string id)
+    {
+        if(!actor.TryFootSupport(Limb(side),out var foot))throw new Exception("Missing expected support track");
+        var hip=Bone(side==0?HumanBodyBones.LeftUpperLeg:HumanBodyBones.RightUpperLeg);
+        var knee=Bone(side==0?HumanBodyBones.LeftLowerLeg:HumanBodyBones.RightLowerLeg);
+        var ankle=Bone(side==0?HumanBodyBones.LeftFoot:HumanBodyBones.RightFoot);
+        var shoe=shoes[side];shoe.BakeMesh(bake,true);
+        var mat=shoe.transform.localToWorldMatrix;float min=float.PositiveInfinity;
+        foreach(var v in bake.vertices){var p=mat.MultiplyPoint3x4(v); min=Mathf.Min(min,p.y-desk.Map.HeightAt(p));}
+        return new Row{actor=id,frame=frame,side=side,locked=locked,heel=foot.heel, ball=foot.ball,heelWeight=foot.heelWeight,
+            ballWeight=foot.ballWeight,root=actor.Root.position,knee=knee.position,gap=min,
+            kneeAngle=Vector3.Angle(hip.position-knee.position,ankle.position-knee.position),
+            thigh=Vector3.Distance(hip.position,knee.position),shin=Vector3.Distance(knee.position,ankle.position)};
+    }
+
+    IEnumerator Test()
+    {
+        result.unity=Application.unityVersion;
+        desk=FindFirstObjectByType<DirectorWorkbench>();
+        string input=Path.Combine(dir,"work.director.json");
+        desk.OpenProject(input);
+        bool frames=Environment.GetEnvironmentVariable("DIRECTOR_PLANT_FRAMES")=="1";
+        var output=desk.ShotCamera;
+        var target=RenderTexture.GetTemporary(640,360,24);
+        var image=new Texture2D(640,360,TextureFormat.RGB24,false);
+        var prev=output.targetTexture;
+        var frameReady=new WaitForEndOfFrame();
+        bake=new Mesh();
+        foreach(string id in new[]{"Einar","Knight"})
+        {
+            var cast=desk.Cast.Data;
+            cast.actors[0].appearance=id;desk.Cast.Rebuild(cast);Bind(id);
+            for(int mode=0;mode<2;mode++)
+            {
+                actor.Actor.lockPlantedFeet=mode==1;
+                string folder=Path.Combine(dir,id+(mode==1?"-on":"-off"));
+                if(frames)Directory.CreateDirectory(folder);
+                for(int f=0;f<97;f++)
+                {
+                    float t=f/24f;
+                    var timer=System.Diagnostics.Stopwatch.StartNew();
+                    At(t);timer.Stop();
+                    for(int s=0;s<2;s++)
+                    {
+                        var row=Read(s,f,mode==1,id);
+                        row.evaluationMs=(float)timer.Elapsed.TotalMilliseconds;
+                        result.rows.Add(row);
+                    }
+                    if(frames)
+                    {
+                        yield return frameReady;
+                        output.targetTexture=target;output.Render();
+                        var previous=RenderTexture.active;RenderTexture.active=target;
+                        image.ReadPixels(new Rect(0,0,640,360),0,0);image.Apply();RenderTexture.active=previous;
+                        File.WriteAllBytes(Path.Combine(folder,f.ToString("D3")+".jpg"),image.EncodeToJPG(94));
+                        output.targetTexture=prev;
+                    }
+                    if(f%12==11)yield return null;
+                }
+            }
+            if(id=="Einar")
+            {
+                desk.SaveProject();File.Copy(input,Path.Combine(dir,"Saved.director.json"),true);
+                desk.OpenProject(input);Bind(id);
+            }
+            for(int f=96;f>=0;f--)
+            {
+                At(f/24f);
+                for(int s=0;s<2;s++){actor.TryFootSupport(Limb(s),out var foot);
+                    var old=result.rows[result.rows.Count-194+f*2+s];
+                    result.rewind=Mathf.Max(result.rewind,Vector3.Distance(foot.heel,old.heel),Vector3.Distance(foot.ball,old.ball));}
+            }
+        }
+        At(1);
+        foreach(var limb in new[]{CastLimb.LeftFoot,CastLimb.RightHand})
+        {
+            actor.TryContactPoint(limb,out var source);var dest=source+Vector3.up*.045f;
+            var clip=new CastContactClip{id="stage-pin",limb=limb,targetKind=CastContactTarget.Stage,start=.5f,end=1.5f,
+                localPoint=actor.Root.parent.InverseTransformPoint(dest),stopAtScenery=false};
+            actor.Actor.contacts.Add(clip);At(1);actor.TryContactPoint(limb,out var solved);
+            if(limb==CastLimb.LeftFoot)result.footPriority=Vector3.Distance(dest,solved);
+            else result.handPriority=Vector3.Distance(dest,solved);
+            actor.Actor.contacts.Remove(clip);
+        }
+        Vector3 UnknownPose(bool locked)
+        {
+            actor.Actor.lockPlantedFeet=locked;
+            At(1);actor.ApplySkillMotion("Strike",.5f);desk.Cast.ApplyContacts(1);
+            actor.TryContactPoint(CastLimb.LeftFoot,out var point);return point;
+        }
+        result.unknownMotion=Vector3.Distance(UnknownPose(false),UnknownPose(true));
+        // 旋转的独立踏板沿 X 移动。比较相同作品时刻的固定/平移动作，鞋的世界位置应随实际踏板变化。
+        var deckObject=new GameObject("可移动踏板");
+        var collider=deckObject.AddComponent<BoxCollider>();collider.size=new Vector3(20,.2f,20);
+        collider.transform.rotation=Quaternion.Euler(7,0,11);
+        var deck=new Deck{collider=collider};
+        desk.Cast.GroundSurface=deck;
+        Vector3 Foot(float t){deck.SetTime(t);desk.Cast.EvaluatePerformance(t,null,null,deck.SetTime);
+            actor.TryFootSupport(CastLimb.RightFoot,out var foot);return foot.heel;}
+        actor.Actor.route.Clear();actor.Actor.start=Vector3.zero;
+        var still=Foot(.6f);deck.speed=.08f;var moved=Foot(.6f);
+        result.translatedDeck=moved.x-still.x;
+        result.heldAgainstSlidingDeck=(Foot(.8f).x-moved.x)-deck.speed*.2f;
+        collider.enabled=false;var missing=Foot(.6f);actor.Actor.lockPlantedFeet=false;
+        result.removedDeck=Vector3.Distance(missing,Foot(.6f));
+        output.targetTexture=prev;RenderTexture.ReleaseTemporary(target);Destroy(image);Destroy(bake);Destroy(deckObject);
+    }
+}
