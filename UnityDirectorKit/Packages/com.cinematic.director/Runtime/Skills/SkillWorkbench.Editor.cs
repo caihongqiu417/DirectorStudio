@@ -13,13 +13,15 @@ namespace CinematicDirector
         static readonly string[] AreaNames = { "圆形", "扇形", "直线" };
         static readonly string[] SceneryModes = { "穿过布景", "受布景阻挡" };
         static readonly string[] WaveModes = { "整片起效", "随波扩展" };
+        static readonly string[] ReactionStyles = { "原有", "轻击", "重击" };
+        static readonly string[] ReactionPoses = { "按来向", "正面受击", "侧身受击", "格挡", "后撤" };
         static readonly Color[] Palette = {
             new Color(.16f,.88f,1f), new Color(1f,.50f,.12f), new Color(.65f,.44f,1f),
             new Color(.28f,1f,.59f), new Color(1f,.27f,.37f)
         };
 
         int selectedSkill, selectedActor, selectedUse = -1;
-        bool tuning, showLibrary, showRange = true, draggingRange;
+        bool tuning, showLibrary, showRange = true, draggingRange, editReaction;
         string libraryStatus;
         readonly List<SkillDefinition> localSkills = new List<SkillDefinition>();
         static string LibraryPath => Path.Combine(Application.persistentDataPath, "SkillLibrary");
@@ -61,6 +63,7 @@ namespace CinematicDirector
             GUILayout.Label("演员动作");
             int motion = GUILayout.SelectionGrid(Mathf.Max(0, Array.IndexOf(MotionKeys, current.motion)), MotionNames, 3);
             current.motion = MotionKeys[motion];
+            DrawReaction(current);
             GUILayout.Label("释放特效");
             current.effect = (SkillEffect)GUILayout.SelectionGrid((int)current.effect, EffectNames, 3);
             if (current.effect == SkillEffect.Wave)
@@ -124,6 +127,26 @@ namespace CinematicDirector
             DrawUses(cast, cursorSeconds);
         }
 
+        void DrawReaction(SkillDefinition skill)
+        {
+            GUILayout.BeginHorizontal();
+            GUILayout.Label("对手受击");
+            if (skill.reaction != null && skill.reaction.style != ReactionStyle.Original)
+                editReaction = GUILayout.Toggle(editReaction, "调受击", GUI.skin.button, GUILayout.Width(92));
+            GUILayout.EndHorizontal();
+            var before = skill.reaction?.style ?? ReactionStyle.Original;
+            var choice = (ReactionStyle)GUILayout.SelectionGrid((int)before, ReactionStyles, 3);
+            if (choice != before) skill.reaction = SkillReaction.Preset(choice);
+            if (choice == ReactionStyle.Original || !editReaction) return;
+
+            var response = skill.reaction;
+            response.pose = (ReactionPose)GUILayout.SelectionGrid((int)response.pose, ReactionPoses, 3);
+            response.weight = Slider("峰值权重", response.weight, 0, 1, "");
+            response.duration = Slider("总时长", response.duration, .12f, 2.5f, "s");
+            response.attack = Slider("进入", response.attack, 0, .6f, "s");
+            response.release = Slider("收回", response.release, 0, .8f, "s");
+        }
+
         void DrawUses(IList<CastPerformer> cast, float cursorSeconds)
         {
             if (Data.uses.Count == 0) return;
@@ -147,6 +170,9 @@ namespace CinematicDirector
                     if (cast[i].Id == use.casterId) selectedActor = i;
             }
             if (selectedUse < 0 || selectedUse >= Data.uses.Count) return;
+            string useId = Data.uses[selectedUse].id;
+            if (finishedUses.TryGetValue(useId, out int hits) && hits == 0)
+                GUILayout.Label("本次落空 · 无目标受击");
             foreach (var contact in contacts)
             {
                 if (contact.useId != Data.uses[selectedUse].id) continue;
@@ -155,6 +181,9 @@ namespace CinematicDirector
                 string description = target != null ? target.Label + "  ·  " + result : "冲击波触及布景";
                 GUILayout.Label(contact.time.ToString("0.00") + " s   " + description);
             }
+            foreach (var pair in reactions)
+                if (pair.Value.contact.useId == useId && !pair.Value.clipAvailable)
+                    GUILayout.Label((FindActor(cast, pair.Key)?.Label ?? "演员") + "缺少所选受击动作");
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("移到游标")) Data.uses[selectedUse].time = Mathf.Max(0, cursorSeconds);
             if (GUILayout.Button("改施法者")) Data.uses[selectedUse].casterId = cast[selectedActor].Id;

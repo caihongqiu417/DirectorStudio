@@ -10,5 +10,6 @@
 | `Map/Resources/DirectorMapArt/{ForestLitter,Gravel,Stone}.jpg` | Poly Haven，分别为 Forest Floor、Gravel Floor 和 Rock Face 03 的 1K 漫反射贴图，CC0 1.0。[Forest Floor](https://polyhaven.com/a/forest_floor) · [Gravel Floor](https://polyhaven.com/a/gravel_floor) · [Rock Face 03](https://polyhaven.com/a/rock_face_03) · [素材许可](https://polyhaven.com/license) |
 | `Map/Resources/CanyonPlan.bytes`、`IslandPlan.bytes` | 项目使用 Pillow 绘制的自有俯视示例，两份文件均为 PNG。绘制多边形、路径与保存步骤见[制图脚本](../Tools/MapAssistant/make_references.py)。 |
 | `Map/Resources/JadeCanyon.bytes` | 项目制作阶段生成的原创峡谷概念图，PNG。源作品与包内图像 SHA-256 均为 `3aaab2c94677466dbc3d9912ab6af3f4ca5ec2927b9f41bef295a1d2159a1095`。 |
+| `Resources/DirectorSkies/{海岸晨光,晴日薄云}.bytes` | Poly Haven 以 CC0 1.0 发布的两幅 1K OpenEXR。作者、原图与文件校验值见[全景素材](Panoramas-CC0.md)。 |
 
 Creative Commons 许可全文随包提供。[CC BY 4.0](CC-BY-4.0.txt) · [CC0 1.0](CC0-1.0.txt)

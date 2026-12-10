@@ -1,0 +1,130 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+// 复制到测试宿主的 Assets，正式 Windows 工作台另加 -audit-sky author 或 reopen。
+public sealed class SkyCheck : MonoBehaviour
+{
+    [Serializable] class Receipt
+    {
+        public string mode,skyName,graphics;
+        public int inputs,selectedSourceBytes;
+        public float lightDirectionError,rotatedLightError;
+        public Color32 marker,turned,dimmed,empty,restored,hostBefore,hostAfter;
+    }
+
+    static string Arg(string name)
+    {
+        var args=Environment.GetCommandLineArgs();int i=Array.IndexOf(args,name);
+        return i<0?null:args[i+1];
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot(){if(Arg("-audit-sky")!=null)new GameObject("全景复测").AddComponent<SkyCheck>();}
+    static void Check(bool condition,string why){if(!condition)throw new Exception(why);}
+
+    IEnumerator Start()
+    {
+        var run=Run();
+        while(true)
+        {
+            try {if(!run.MoveNext())break;}
+            catch(Exception e){Debug.LogException(e);Application.Quit(1);yield break;}
+            yield return run.Current;
+        }
+        Application.Quit(0);
+    }
+
+    IEnumerator Run()
+    {
+        string folder=Arg("-director-workspace");
+        var work=FindFirstObjectByType<DirectorWorkbench>();
+        var camera=work.ShotCamera;
+        var host=Camera.allCameras.Single(c=>c!=camera);
+        host.targetTexture=new RenderTexture(48,48,16);
+        var matte=RenderSettings.skybox;
+        var receipt=new Receipt {mode=Arg("-audit-sky"),graphics=SystemInfo.graphicsDeviceType.ToString()};
+        receipt.hostBefore=Sample(host);
+        if(receipt.mode=="author")
+        {
+            // 中央目的点在地面之上，视线仰 27 度，排除地形覆盖中心像素。
+            work.SetShot(new ShotPose {target=new Vector3(0,35,0),yaw=90,pitch=-27,distance=8,focalLength=40});
+            yield return null;
+            receipt.empty=Sample(camera);
+            var marker=new Texture2D(128,64,TextureFormat.RGB24,false);
+            for(int y=0;y<64;y++)for(int x=0;x<128;x++)
+                marker.SetPixel(x,y,x>=92&&x<100&&y>=39&&y<44?new Color(.95f,.16f,.09f):new Color(.12f,.18f,.42f));
+            marker.Apply();work.Lighting.SetPanorama("方位测试",marker.EncodeToPNG());Destroy(marker);
+            yield return null;
+            receipt.marker=Sample(camera);
+            Check(receipt.marker.r>receipt.marker.b*2,"forward does not see expected red marker: "+receipt.marker);
+            Vector3 expected=new Vector3(Mathf.Cos(27*Mathf.Deg2Rad),Mathf.Sin(27*Mathf.Deg2Rad),0);
+            var key=work.Lighting.SetKeyFromPanorama();
+            Check(key!=null,"missing light");
+            receipt.lightDirectionError=Vector3.Angle(-(Quaternion.Euler(key.rotation)*Vector3.forward),expected);
+            Check(receipt.lightDirectionError<8,"fitted direction");
+            work.Lighting.SetSkyView(90,0,true);
+            yield return null;
+            receipt.turned=Sample(camera);
+            Check(receipt.turned.b>receipt.turned.r*1.7f,"rotation did not move the marker");
+            var adjusted=work.Lighting.SetKeyFromPanorama();
+            Check(work.Lighting.Data.lights.Count==1 && key.id==adjusted.id,"duplicate key");
+            receipt.rotatedLightError=Vector3.Angle(-(Quaternion.Euler(adjusted.rotation)*Vector3.forward),
+                Quaternion.Euler(0,90,0)*expected);
+            Check(receipt.rotatedLightError<8,"rotated sky / light disagree");
+            work.Lighting.SetSkyView(0,-2,true);
+            yield return null;
+            receipt.dimmed=Sample(camera);
+            Check(receipt.dimmed.r<receipt.marker.r-25,"exposure");
+            work.Lighting.SetSkyView(0,0,false);
+            yield return null;
+            Check(Sample(camera).Equals(receipt.empty),"background not restored");
+            var old=work.Lighting.Data.sky;
+            var wrong=new Texture2D(16,16);wrong.Apply();
+            try{work.Lighting.SetPanorama("单面",wrong.EncodeToPNG());}catch(InvalidDataException){}
+            Destroy(wrong);Check(ReferenceEquals(work.Lighting.Data.sky,old),"invalid input erased earlier image");
+            var gray=new Texture2D(16,8,TextureFormat.RGB24,false);
+            gray.SetPixels(Enumerable.Repeat(Color.gray,128).ToArray());gray.Apply();
+            work.Lighting.SetPanorama("均匀光棚",gray.EncodeToPNG());Destroy(gray);
+            Check(work.Lighting.SetKeyFromPanorama()==null,"invented a sun in uniform lighting");
+            var presets=Resources.LoadAll<TextAsset>("DirectorSkies").OrderBy(p=>p.name,StringComparer.Ordinal).ToArray();
+            Check(presets.Length>=2,"missing real HDRs");
+            foreach(var p in presets)
+            {
+                work.Lighting.SetPanorama(p.name,p.bytes);
+                work.Lighting.SetSkyView(-35,-1,true);
+                yield return null;
+                var color=Sample(camera,Path.Combine(folder,p.name+".jpg"));
+                Check(!color.Equals(receipt.empty),"EXR image empty");
+                receipt.inputs++;
+            }
+            work.SaveProject();
+        }
+        else
+        {
+            work.OpenProject(Directory.GetFiles(folder,"*.director.json").Single());
+            yield return null;
+        }
+        receipt.skyName=work.Lighting.Data.sky.name;
+        receipt.selectedSourceBytes=Convert.FromBase64String(work.Lighting.Data.sky.imageBase64).Length;
+        receipt.restored=Sample(camera);
+        receipt.hostAfter=Sample(host);
+        Check(receipt.hostAfter.Equals(receipt.hostBefore) && RenderSettings.skybox==matte,"changed host environment");
+        File.WriteAllText(Path.Combine(folder,receipt.mode+".json"),JsonUtility.ToJson(receipt,true));
+    }
+
+    static Color32 Sample(Camera camera,string save=null)
+    {
+        camera.Render();
+        var before=RenderTexture.active;
+        var target=camera.targetTexture;RenderTexture.active=target;
+        var image=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+        image.ReadPixels(new Rect(0,0,target.width,target.height),0,0);image.Apply();
+        Color32 pixel=image.GetPixel(target.width/2,target.height/2);
+        if(save!=null)File.WriteAllBytes(save,image.EncodeToJPG(90));
+        Destroy(image);RenderTexture.active=before;
+        return pixel;
+    }
+}

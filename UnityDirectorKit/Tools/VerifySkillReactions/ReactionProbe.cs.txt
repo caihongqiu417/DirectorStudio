@@ -1,0 +1,173 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class ReactionProbe : MonoBehaviour
+{
+    [Serializable] class PoseSample
+    {
+        public string actor, clip;
+        public bool available;
+        public float time, weight, duration, phase, peakJointAngle, rootDistance, peakScaleChange;
+        public Vector3 hand;
+    }
+    [Serializable] class Frame { public string test; public float cursor; public PoseSample[] targets; }
+    [Serializable] class Report { public string pass, unity, gpu; public List<Frame> frames = new List<Frame>(); }
+    DirectorWorkbench d;
+    CastPerformer caster,front,side;
+    SkillDefinition light,heavy;
+    string folder,pass,work;
+    Report report;
+    Texture2D render;
+    static readonly Vector3 Front = new Vector3(1.4f,0,0), Side = new Vector3(1.3f,0,1.85f);
+    static string Arg(string name){var a=Environment.GetCommandLineArgs();return a[Array.IndexOf(a,name)+1];}
+    static void Check(bool value,string msg){if(!value)throw new InvalidOperationException(msg);}
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-reaction-pass")>=0)
+            new GameObject("受击实测").AddComponent<ReactionProbe>();
+    }
+
+    void Start()
+    {
+        try
+        {
+            d=FindFirstObjectByType<DirectorWorkbench>();folder=Arg("-evidence");pass=Arg("-reaction-pass");
+            work=Path.Combine(folder,"受击排演.director.json");
+            report=new Report{pass=pass,unity=Application.unityVersion,gpu=SystemInfo.graphicsDeviceName};
+            if(pass=="author")
+            {
+                var seed=new DirectorProject{title="受击排演",duration=5.2f,lighting=LightingData.ThreePoint(),
+                    skills=SkillData.CreateDefault(),viewPose=new ShotPose{yaw=20,pitch=20,distance=7.4f,focalLength=30,target=new Vector3(0,.82f,.65f)}};
+                File.WriteAllText(work,JsonUtility.ToJson(seed,true));
+            }
+            d.OpenProject(work);
+            if(pass=="author")Author();
+            caster=d.Cast.Performers[0];front=d.Cast.Performers[1];side=d.Cast.Performers[2];
+            light=d.Skills.Data.skills[0];heavy=d.Skills.Data.skills[1];
+            Check(light.reaction.style==ReactionStyle.Light && heavy.reaction.style==ReactionStyle.Heavy,"preset recovery");
+            Cases();
+            StartCoroutine(Film());
+        }
+        catch(Exception e){Debug.LogException(e);Application.Quit(1);}
+    }
+
+    void Author()
+    {
+        caster=d.Cast.AddActor(0,"Einar",new Vector3(-1.6f,0,0));
+        front=d.Cast.AddActor(1,"Einar",Front);side=d.Cast.AddActor(1,"Knight",Side);
+        caster.Actor.label="施法演员";front.Actor.label="正前演员";side.Actor.label="侧方演员";
+        foreach(var a in new[]{front,side})
+        {
+            a.Actor.route.Add(new CastWaypoint{seconds=2.85f,position=a.Actor.start});
+            a.Actor.route.Add(new CastWaypoint{seconds=3.65f,position=a.Actor.start+Vector3.right*3});
+        }
+        light=d.Skills.Data.skills[0];heavy=d.Skills.Data.skills[1];
+        for(int i=0;i<2;i++)
+        {
+            var skill=i==0?light:heavy;
+            skill.name=i==0?"试演轻击":"试演重击";skill.motion="Cast";skill.effect=SkillEffect.Bolt;skill.area=SkillArea.Disc;
+            skill.blockedByScenery=true;skill.range=4f;skill.windup=.30f;skill.active=.15f;skill.recovery=.47f;
+            skill.reaction=SkillReaction.Preset(i==0?ReactionStyle.Light:ReactionStyle.Heavy);
+        }
+        d.Skills.Place(light.id,caster.Id,.15f);d.Skills.Place(heavy.id,caster.Id,1.62f);d.Skills.Place(heavy.id,caster.Id,3.65f);
+        d.Map.PlaceObject("crate",new Vector2(-1,4));d.SaveProject();
+    }
+
+    Frame Sample(string test,float t)
+    {
+        d.Map.SetTime(t);d.Cast.Evaluate(t,d.Map.HeightAt);
+        var actors=new[]{caster,front,side};
+        var bones=actors.Select(a=>a.Root.GetComponentsInChildren<SkinnedMeshRenderer>()
+            .SelectMany(r=>r.bones).Where(b=>b!=null).Distinct().OrderBy(b=>b.name,StringComparer.Ordinal).ToArray()).ToArray();
+        var rotations=bones.Select(row=>row.Select(x=>x.localRotation).ToArray()).ToArray();
+        var scales=bones.Select(row=>row.Select(x=>x.localScale).ToArray()).ToArray();
+        var roots=actors.Select(a=>a.Root.position).ToArray();
+        d.Skills.Evaluate(t,d.Cast.Performers);
+        var frame=new Frame{test=test,cursor=t,targets=new PoseSample[3]};
+        for(int i=0;i<actors.Length;i++)
+        {
+            var actor=actors[i];var shot=new PoseSample{actor=actor.Id,clip="",hand=actor.Hand.position};
+            if(d.Skills.Reactions.TryGetValue(actor.Id,out var rx))
+            {
+                shot.clip=rx.motion.ToString();shot.available=rx.clipAvailable;shot.weight=rx.weight;
+                shot.time=rx.contact.time;shot.duration=rx.duration;shot.phase=rx.phase;
+            }
+            for(int j=0;j<bones[i].Length;j++)
+            {
+                shot.peakJointAngle=Mathf.Max(shot.peakJointAngle,Quaternion.Angle(bones[i][j].localRotation,rotations[i][j]));
+                shot.peakScaleChange=Mathf.Max(shot.peakScaleChange,Vector3.Distance(bones[i][j].localScale,scales[i][j]));
+            }
+            shot.rootDistance=Vector3.Distance(roots[i],actor.Root.position);
+            Check(shot.rootDistance<.00001f && shot.peakScaleChange<.001f,test+" translated/scaled bones "+i);
+            frame.targets[i]=shot;
+        }
+        report.frames.Add(frame);
+        return frame;
+    }
+
+    void Cases()
+    {
+        var warm=Sample("windup",.32f);
+        Check(warm.targets[0].peakJointAngle>1 && warm.targets.Skip(1).All(x=>x.clip==""),"windup");
+        var a=Sample("light",.60f);var b=Sample("heavy",2.20f);
+        foreach(var joint in a.targets.Skip(1))
+            Check(joint.clip=="HitSide" && joint.available && joint.peakJointAngle>1 && Math.Abs(joint.weight-.48f)<.001f,"light retarget");
+        foreach(var joint in b.targets.Skip(1))
+            Check(joint.clip=="Hit" && joint.available && joint.peakJointAngle>1 && Math.Abs(joint.weight-1f)<.001f,"heavy retarget");
+        var end=Sample("light-over",.94f);Check(end.targets.Skip(1).All(x=>x.clip==""),"light over");
+        var night=Sample("heavy-tail",2.72f);Check(night.targets[1].weight>0 && night.targets[1].weight<.40f,"release envelope");
+        var miss=Sample("miss-moving-targets",4.08f);
+        Check(miss.targets[0].peakJointAngle>1 && miss.targets.Skip(1).All(x=>x.clip=="" && x.peakJointAngle<.15f),"miss pose");
+
+        var box=d.Map.Data.placements.Single();d.Map.MovePlacement(box.id,new Vector2(0,0));
+        var block=Sample("cover",2.20f);
+        Check(block.targets[1].clip=="" && block.targets[1].peakJointAngle<.15f && block.targets[2].clip=="Hit","cover");
+        d.Map.MovePlacement(box.id,new Vector2(-1,4));
+        var again=Sample("rewind-heavy",2.20f);
+        for(int i=0;i<3;i++)Check(Vector3.Distance(b.targets[i].hand,again.targets[i].hand)<.001f,"restore hands");
+
+        var settings=heavy.reaction;var replacement=SkillReaction.Preset(ReactionStyle.Heavy);
+        heavy.reaction=replacement;
+        foreach(var pose in new[]{ReactionPose.Brace,ReactionPose.Dodge})
+        {
+            replacement.pose=pose;
+            var swapped=Sample("replacement-"+pose,2.20f);
+            Check(swapped.targets.Skip(1).All(x=>x.available && x.clip==(pose==ReactionPose.Brace?"Block":"Dodge")),"replacement");
+        }
+        replacement.pose=ReactionPose.Front;
+        replacement.weight=.25f;var low=Sample("same-clip-quarter",2.2f);
+        replacement.weight=1f;var high=Sample("same-clip-full",2.2f);
+        for(int i=1;i<=2;i++)Check(high.targets[i].peakJointAngle>low.targets[i].peakJointAngle*2,"actual pose weight "+i);
+        heavy.reaction=settings;
+        var overlay=d.Skills.Place(light.id,caster.Id,1.75f);
+        var interrupted=Sample("short-reaction-finishes-after-interrupting-heavy",2.60f);
+        Check(interrupted.targets.Skip(1).All(x=>x.clip==""),"old reaction resurfaced");
+        d.Skills.Data.uses.Remove(overlay);
+    }
+
+    IEnumerator Film()
+    {
+        string frames=Path.Combine(folder,"frames");Directory.CreateDirectory(frames);
+        int count=pass=="author"?125:1;
+        for(int i=0;i<count;i++)
+        {
+            int frame=pass=="author"?i:53;
+            d.Seek(frame/24f);yield return null;
+            try
+            {
+                var rt=d.ShotCamera.targetTexture;
+                if(!render)render=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+                var old=RenderTexture.active;RenderTexture.active=rt;render.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
+                render.Apply(false);RenderTexture.active=old;
+                File.WriteAllBytes(pass=="author"?Path.Combine(frames,i.ToString("D04")+".jpg"):Path.Combine(folder,"reopen-f53.jpg"),render.EncodeToJPG(92));
+            } catch(Exception e){Debug.LogException(e);Application.Quit(1);yield break;}
+        }
+        File.WriteAllText(Path.Combine(folder,pass+".json"),JsonUtility.ToJson(report,true));Application.Quit(0);
+    }
+}

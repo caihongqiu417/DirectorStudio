@@ -29,6 +29,7 @@ namespace CinematicDirector
         public float active = 0.24f;
         public float recovery = 0.46f;
         public float brightness = 1f;
+        public SkillReaction reaction;
         public float Duration => windup + active + recovery;
         public bool GrowingWave => expandWithWave && effect == SkillEffect.Wave;
         public float WaveRadius(float timeSinceRelease)

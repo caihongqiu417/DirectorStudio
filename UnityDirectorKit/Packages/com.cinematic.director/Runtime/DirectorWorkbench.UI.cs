@@ -101,7 +101,8 @@ namespace CinematicDirector
             if(GUI.Button(new Rect(right-235,8,70,33),"新建")) {
                 if(cast.Performers.Count>0 || map.Data.resolution>0 || map.Data.referenceViews.Count>0 ||
                    map.Data.placements.Count>0 || map.Data.HasTopology || map.Data.regions.Count>0 ||
-                   lighting.Data.lights.Count>0 || skills.Data.uses.Count>0 || project.cameraKeys.Count>0) SaveProject();
+                   lighting.Data.lights.Count>0 || !string.IsNullOrEmpty(lighting.Data.sky?.imageBase64) ||
+                   skills.Data.uses.Count>0 || project.cameraKeys.Count>0) SaveProject();
                 StartBlank(); showProjects=false;
             }
             if(width>1000) project.title=GUI.TextField(new Rect(right-448,10,200,29),project.title);
@@ -117,6 +118,7 @@ namespace CinematicDirector
                     case 2: skills.DrawEditor(cast.Performers,cursor); break;
                     case 3: DrawCamera(); break;
                     case 4:
+                        lighting.DrawSkyEditor();
                         lightGuide.Draw(map,cast,output,lens.pose.target,stage.transform);
                         lighting.DrawEditor();
                         break;

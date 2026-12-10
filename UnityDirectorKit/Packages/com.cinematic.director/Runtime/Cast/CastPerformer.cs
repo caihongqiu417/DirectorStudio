@@ -32,7 +32,7 @@ namespace CinematicDirector
         readonly List<float> lengths = new List<float>();
         readonly float phase;
 
-        float ClipLength(CastMotion motion) => slots.TryGetValue(motion, out int i) ? lengths[i] : 0f;
+        internal float ClipLength(CastMotion motion) => slots.TryGetValue(motion, out int i) ? lengths[i] : 0f;
 
         internal CastPerformer(CastActorData data, CastRig rig, Transform stage)
         {
@@ -120,13 +120,24 @@ namespace CinematicDirector
 
         void Overlay(CastMotion motion, float normalizedTime)
         {
-            if (!slots.TryGetValue(motion, out int index)) return;
             float t = Mathf.Clamp01(normalizedTime);
             float blend = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, t * 9f, (1f - t) * 7f));
+            BlendPose(motion, t, blend);
+        }
+
+        void BlendPose(CastMotion motion, float t, float blend)
+        {
+            if (!slots.TryGetValue(motion, out int index)) return;
             for (int i = 0; i < players.Count; i++)
                 mixer.SetInputWeight(i, mixer.GetInputWeight(i) * (1f - blend));
             players[index].SetTime(t * lengths[index]);
             mixer.SetInputWeight(index, mixer.GetInputWeight(index) + blend);
+        }
+
+        internal void ApplyReaction(CastMotion motion, float phase, float weight)
+        {
+            BlendPose(motion, phase, weight);
+            graph.Evaluate(0f);
         }
 
         public void ApplySkillMotion(string motion, float normalizedTime)

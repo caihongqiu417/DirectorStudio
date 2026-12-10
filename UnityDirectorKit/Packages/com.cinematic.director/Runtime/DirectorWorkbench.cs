@@ -64,10 +64,12 @@ namespace CinematicDirector
             output.farClipPlane = 220;
             output.allowHDR = true;
             lighting = new LightingWorkbench(stage.transform,previewLayer);
+            lighting.AttachSkyCamera(output);
             lightGuide = new DirectorLightingGuide(lighting);
             map = new MapWorkbench(stage.transform);
             map.SetReferenceCamera(output);
             cast = new CastWorkbench(stage.transform){ GroundSurface=map };
+            map.ReferenceCast=cast;
             skills = new SkillWorkbench(stage.transform);
             skills.SamplePose = cast.SamplePose;
             lens = new DirectorCamera(output) {Cast=cast.Performers};
@@ -91,7 +93,7 @@ namespace CinematicDirector
         void StartBlank()
         {
             filePath = null;
-            var fresh = new DirectorProject { skills = SkillData.CreateDefault(), lighting=LightingData.Empty() };
+            var fresh = new DirectorProject { map=MapData.ForNewMap(), skills=SkillData.CreateDefault(), lighting=LightingData.Empty() };
             BindProject(fresh);
             page = 0;
             status = "空白工程已打开";
@@ -99,9 +101,9 @@ namespace CinematicDirector
 
         void BindProject(DirectorProject value)
         {
-            project = value;
             lightGuide.Reset();
-            lighting.Rebuild(project.lighting);
+            lighting.Rebuild(value.lighting);
+            project = value;
             map.Rebuild(project.map);
             cast.Rebuild(project.cast);
             skills.Rebuild(project.skills);
@@ -125,7 +127,7 @@ namespace CinematicDirector
             if (recording) cursor = (float)recordedFrames / Fps;
             map.SetTime(cursor);
             cast.Evaluate(cursor,map.HeightAt);
-            skills.Evaluate(cursor,cast.Performers,cast.React);
+            skills.Evaluate(cursor,cast.Performers);
             if (!view) SetView(MovieWidth, MovieHeight);
             lens.Apply(cursor,project.cameraKeys);
             ApplyLayer(stage.transform);

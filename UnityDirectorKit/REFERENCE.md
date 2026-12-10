@@ -11,7 +11,19 @@
 
 演员根节点踩上桥面后，脚跟仍可能滑。两个演员都在画幅里时，前排演员仍可能挡住后排的脸。复看时先以作品帧率看完整动作，再循环具体的起脚、触地或受击段，观察人物和道具。当前包的 Windows 输出使用 Unity Built-in 管线，电影级皮肤、布料、路径追踪与高质量多人接触仍需各自的素材、实现和整段复测。[脚部接触与滑步清理研究](https://graphics.cs.wisc.edu/Papers/2002/KSG02/)
 
-## 从一次完整试拍检查制作质量
+## 从画师的工作顺序设计地编
+
+![David Revoy 为 Blender Studio 短片 Spring 绘制的山居日间原画，缩小显示](Examples/Spring/Spring-Reference.jpg)
+
+David Revoy，© Blender Foundation，CC BY 4.0。导演在《Spring》山居练习里能点出屋门、崖边木栏和远山。屋门与木栏可以给演员定行走目标。远山可只给远景定轮廓。要量门口到木栏多少米，还需要给画面加标尺或放置已知尺寸的三维物体。这个工程保留原画和标注，白模由导演搭建。[原作与改动](Examples/Spring/ARTWORK.md) · [可编辑工程](Examples/Spring/SpringEnvironment.director.json)
+
+《师父》的博物馆提供另一种起点。美术总监 Paul-Emile Boucher 把早期三维布局与 Servane Altermatt 的最终二维关键图放在一起，并展示不同展区的色调。用于导演工具时，走廊的连通、角色的位置、灯光颜色应当能各改各的。例如保留走廊与排好的走位，单独用一张室内稿调整灯色。《耻辱 2》的海湾气氛稿则将照进云层的阳光、雨幕和风尘画在同一个海湾中。远近景可以共用一张参考，局部天气和地形尺寸需要独立控制。[Altermatt 的概念原画，见 The Museum](https://www.servanealtermatt.com/sifu) · [Boucher 的制作对照](https://peboucher.artstation.com/projects/03BQ1e) · [Arkane 的 Karnaca 原画展，见 Sergey Kolesov 的 The Bay](https://bethesda.net/ja-JP/news/dishonored-2-karnaca-art-gallery)
+
+玩家圈一块空地说“把这里腾给两个人对戏”时，适合复用两个已有方法。FocalClick 接收已有分割和正负点击，先在较大区域找对象，再围绕修改位置精修。图 2 展示了上一轮已经选好的边界会怎样被误改。Infinigen Indoors 将物体尺寸、相互距离、可达性和摆放关系交给布局求解器。前者适合修改图中选区，后者启发白模摆放。接入本项目的候选方案是先预览会移动哪些物件，再由玩家确认；给原有镜头、其他演员和未选区物件保留稳定引用。两套求解器均未集成进本次客户端。可在山居通道和室内展厅分别移动一个物件，从玩家窗口检查可走宽度、镜头遮挡、撤销与重开。[FocalClick 论文，图 2](https://openaccess.thecvf.com/content/CVPR2022/papers/Chen_FocalClick_Towards_Practical_Interactive_Image_Segmentation_CVPR_2022_paper.pdf#page=2) · [作者代码](https://github.com/XavierCHEN34/ClickSEG) · [Infinigen Indoors 论文 §3.2](https://openaccess.thecvf.com/content/CVPR2024/papers/Raistrick_Infinigen_Indoors_Photorealistic_Indoor_Scenes_using_Procedural_Generation_CVPR_2024_paper.pdf) · [作者实现](https://github.com/princeton-vl/infinigen)
+
+## 早期双人试拍
+
+下面记录初版《潮岸交锋》发现的问题。后来在客户端重拍的海岸段落和跨地图复测见[《海风与群戏》制作记录](FILM_REVIEW.md)。
 
 《潮岸交锋》由导演从空白 Windows 工作台排成，两个角色都使用授权的 Einar 模型。制作时录了 5 个跟拍关键帧。另一个进程打开同一份工程后，重新录制 313 帧，两次输出的平均每通道绝对差为 0.002865 个 8 位色阶。两次图片文件的字节存在差异。这个检查验证同一工程能继续排和拍，手部接触和表演质量仍要在动作中看。[完整原速段落](Examples/TideRehearsal.mp4) · [可编辑工程](Examples/潮岸交锋.director.json)
 

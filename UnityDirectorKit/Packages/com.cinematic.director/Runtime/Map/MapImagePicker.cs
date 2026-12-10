@@ -40,7 +40,7 @@ namespace CinematicDirector
             return paths.Length>0?paths[0]:null;
         }
 
-        public static string[] Select(bool multiple,string title)
+        public static string[] Select(bool multiple,string title,string filter="概念图 (*.png, *.jpg, *.jpeg)\0*.png;*.jpg;*.jpeg\0\0")
         {
             const int capacity=32768; // UTF-16 路径容量，包含结尾的空字符。
             IntPtr file=Marshal.AllocHGlobal(capacity*sizeof(char));
@@ -49,7 +49,7 @@ namespace CinematicDirector
                 Marshal.Copy(new byte[capacity*sizeof(char)],0,file,capacity*sizeof(char));
                 var dialog=new OpenFileName {
                     size=Marshal.SizeOf(typeof(OpenFileName)), owner=GetActiveWindow(),
-                    filter="概念图 (*.png, *.jpg, *.jpeg)\0*.png;*.jpg;*.jpeg\0\0", filterIndex=1,
+                    filter=filter, filterIndex=1,
                     file=file, fileCapacity=capacity, title=title,
                     flags=0x80000 | 0x1000 | 0x800 | 0x8 | (multiple?0x200:0) // Explorer、文件与目录须存在、保留工作目录。
                 };

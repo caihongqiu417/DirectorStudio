@@ -1,0 +1,193 @@
+// Copy as a test-host Assets/SurfaceBoundaryProbe.cs. Inputs: -audit-boundary <output> -boundary-film <saved work>.
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class SurfaceBoundaryProbe : MonoBehaviour
+{
+    [Serializable] sealed class Take
+    {
+        public string name;public int frames,physicsQueries,checkedWetTexels,exposedWetTexels;
+        public float width,restoredWidth,maxHeightError,binaryRms,continuousRms,measuredSoftBand;
+        public bool sourcesUnchanged,groundMeshRetained,supportMaskRetained,undo,bridgeOn,bridgeOff,bridgeRestored,waterProtected;
+    }
+    [Serializable] sealed class Receipt {public string version,device,exception;public bool blankIsConstant;public List<Take> takes=new List<Take>();}
+    readonly Receipt receipt=new Receipt();
+    string output,film,frameRoot;
+    DirectorWorkbench desk;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        var args=Environment.GetCommandLineArgs();int i=Array.IndexOf(args,"-audit-boundary");if(i<0)return;
+        var runner=new GameObject("路肩材质验收").AddComponent<SurfaceBoundaryProbe>();
+        runner.output=Path.GetFullPath(args[i+1]);runner.film=args[Array.IndexOf(args,"-boundary-film")+1];
+        int frameArg=Array.IndexOf(args,"-boundary-frames");
+        runner.frameRoot=frameArg>=0 ? Path.GetFullPath(args[frameArg+1]) : Path.Combine(runner.output,"frames");
+        Application.runInBackground=true;
+    }
+    IEnumerator Start()
+    {
+        Directory.CreateDirectory(output);
+        var check=Run();
+        while(true)
+        {
+            object wait=null;
+            try{if(!check.MoveNext())break;wait=check.Current;}
+            catch(Exception e){receipt.exception=e.ToString();Debug.LogException(e);break;}
+            yield return wait;
+        }
+        File.WriteAllText(Path.Combine(output,"BoundaryResults.json"),JsonUtility.ToJson(receipt,true));
+        Application.Quit(string.IsNullOrEmpty(receipt.exception)?0:2);
+    }
+    static void Need(bool yes,string why){if(!yes)throw new Exception(why);}
+    static MapRegion Region(MapSurface kind,float x0,float x1,float z0,float z1)
+        => new MapRegion{name=kind.ToString(),surface=kind,outline=new[]{new Vector2(x0,z0),new Vector2(x1,z0),new Vector2(x1,z1),new Vector2(x0,z1)}};
+    static readonly Vector2 tangent=new Vector2(1f,.5f).normalized;
+    static readonly Vector2 normal=new Vector2(-.5f,1f).normalized;
+    const float HalfRoad=.96f;
+    static DirectorProject Embankment()
+    {
+        var p=new DirectorProject{title="斜路渡口",duration=4f,skills=SkillData.CreateDefault(),lighting=LightingData.ThreePoint(),
+            viewPose=new ShotPose{target=Vector3.zero,yaw=155,pitch=26,distance=15,focalLength=34}};
+        var map=p.map;map.widthMeters=32;map.resolution=40;map.referenceName="斜路测绘";map.referenceCells=new int[40*40];
+        for(int z=0;z<40;z++)for(int x=0;x<40;x++)
+        {
+            Vector2 point=new Vector2((x+.5f)/40-.5f,(z+.5f)/40-.5f)*32f;
+            var kind=Mathf.Abs(Vector2.Dot(point,normal))<=HalfRoad ? MapSurface.Road:MapSurface.Ground;
+            map.referenceCells[z*40+x]=(int)kind;
+        }
+        map.regions.Add(Region(MapSurface.Water,4,6,-16,16));
+        map.regions.Add(Region(MapSurface.Shallows,3.5f,4f,-16,16));
+        map.topology=new MapTopology();map.topology.AddRoute(map,"过水的木桥",new[]{new Vector2(-7,-7),new Vector2(10,-7)},1.7f);
+        var actor=new CastActorData{id="slope-director",appearance="Knight",label="过境演员",start=new Vector3(-5,0,-2.5f),team=-1};
+        actor.route.Add(new CastWaypoint{seconds=4,position=new Vector3(3,0,1.5f)});
+        p.cast.actors.Add(actor);p.cast.heroId=actor.id;return p;
+    }
+    float[] Support(out int hits)
+    {
+        float w=desk.Map.WidthMeters;var points=new float[37*37];hits=0;
+        for(int z=0;z<37;z++)for(int x=0;x<37;x++)
+        {
+            var p=new Vector3(((x+.37f)/37-.5f)*w,0,((z+.61f)/37-.5f)*w);
+            if(desk.Map.TryAt(p,out var h)){points[z*37+x]=h.point.y;hits++;}
+            else points[z*37+x]=float.NaN;
+        }
+        return points;
+    }
+    float Distance(Texture2D field,Vector2 p)
+        => field.GetPixelBilinear(p.x/desk.Map.WidthMeters+.5f,p.y/desk.Map.WidthMeters+.5f).r;
+    bool Paved(Vector2 p) => desk.Map.SurfaceAt(new Vector3(p.x,0,p.y))==MapSurface.Road;
+    float Edge(Vector2 at,Func<Vector2,bool> inside)
+    {
+        float a=0,b=2.25f;
+        for(int i=0;i<17;i++){float m=(a+b)*.5f;if(inside(at+normal*m))a=m;else b=m;}
+        return (a+b)*.5f;
+    }
+    void Calibrate(Take take,Texture2D field)
+    {
+        float raw=0,filtered=0;
+        for(int i=0;i<180;i++)
+        {
+            Vector2 at=tangent*Mathf.Lerp(-8f,1.8f,(i+.5f)/180);
+            float a=Edge(at,Paved)-HalfRoad,b=Edge(at,p=>Distance(field,p)>=0)-HalfRoad;
+            raw+=a*a;filtered+=b*b;
+        }
+        take.binaryRms=Mathf.Sqrt(raw/180);take.continuousRms=Mathf.Sqrt(filtered/180);
+        float inner=Edge(Vector2.zero,p=>Distance(field,p)>take.width*.5f);
+        float outer=Edge(Vector2.zero,p=>Distance(field,p)>-take.width*.5f);
+        take.measuredSoftBand=outer-inner;
+        Need(take.continuousRms<take.binaryRms && Mathf.Abs(take.measuredSoftBand-take.width)<.17f,"斜路边界或米制宽度不符 "+JsonUtility.ToJson(take));
+    }
+    void Capture(string path,Camera cam,Texture2D image)
+    {
+        var previous=RenderTexture.active;RenderTexture.active=cam.targetTexture;
+        image.ReadPixels(new Rect(0,0,image.width,image.height),0,0);image.Apply();RenderTexture.active=previous;
+        File.WriteAllBytes(path,image.EncodeToJPG(87));
+    }
+    IEnumerator Run()
+    {
+        yield return null;desk=FindFirstObjectByType<DirectorWorkbench>();
+        receipt.version=Application.unityVersion;receipt.device=SystemInfo.graphicsDeviceName;
+        var empty=desk.ShotCamera.transform.parent.Find("地图/地表").GetComponent<Renderer>().sharedMaterial;
+        receipt.blankIsConstant=empty.GetTexture("_BoundaryField").width==1 && desk.Map.TryAt(Vector3.zero,out _);
+        Need(receipt.blankIsConstant,"空白场地的常量底色与真实地面");
+        var wait=new WaitForEndOfFrame();
+        for(int c=0;c<2;c++)
+        {
+            string tag=c==0?"海岛":"斜路渡口";string work=Path.Combine(output,tag+".director.json");
+            if(c==0)File.Copy(film,work,true);else File.WriteAllText(work,JsonUtility.ToJson(Embankment(),true));
+            desk.OpenProject(work);desk.Seek(0);yield return wait;
+            var take=new Take{name=tag,width=c==0?.65f:.8f};receipt.takes.Add(take);
+            var root=desk.Cast.Performers[0].Root.parent;
+            var ground=root.Find("地图/地表").GetComponent<MeshRenderer>();
+            var mesh=ground.GetComponent<MeshCollider>().sharedMesh;
+            var samples=Support(out _);var labels=(int[])desk.Map.Data.referenceCells.Clone();
+            var cam=desk.ShotCamera;var rt=cam.targetTexture;
+            var image=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+            var mat=ground.sharedMaterial;
+            var before=new Material(mat){shader=Resources.Load<Shader>("SurfaceBoundaryBefore")};
+            Need(mat.shader.isSupported && before.shader && before.shader.isSupported,"着色器变体不可用");
+            var field=(Texture2D)mat.GetTexture("_BoundaryField");
+            Need(field && desk.Map.RoadShoulderMeters==.35f,"旧作品缺省软边");
+            desk.Map.SetRoadShoulderMeters(0);desk.Map.SetRoadShoulderMeters(take.width);
+            take.undo=desk.Map.UndoMapEdit() && desk.Map.RoadShoulderMeters==0;Need(take.undo,"撤销未恢复硬边");
+            // 撤销会重建同一舞台；从当前地表重新取材质和字段。
+            mat=ground.sharedMaterial;field=(Texture2D)mat.GetTexture("_BoundaryField");mesh=ground.GetComponent<MeshCollider>().sharedMesh;
+            desk.Map.SetRoadShoulderMeters(take.width);
+            take.groundMeshRetained=mesh==ground.GetComponent<MeshCollider>().sharedMesh;
+            var later=Support(out _);
+            take.supportMaskRetained=true;take.physicsQueries=samples.Length;
+            for(int i=0;i<samples.Length;i++)
+            {
+                if(float.IsNaN(samples[i])!=float.IsNaN(later[i]))take.supportMaskRetained=false;
+                if(!float.IsNaN(samples[i]))take.maxHeightError=Mathf.Max(take.maxHeightError,Mathf.Abs(samples[i]-later[i]));
+            }
+            take.sourcesUnchanged=labels.SequenceEqual(desk.Map.Data.referenceCells);
+            Need(take.sourcesUnchanged && take.groundMeshRetained && take.supportMaskRetained && take.maxHeightError<.00001f,"地表物理或原标注改变");
+            for(int z=1;z<field.height;z+=5)for(int x=1;x<field.width;x+=5)
+            {
+                float w=desk.Map.WidthMeters;
+                var kind=desk.Map.SurfaceAt(new Vector3(((x+.5f)/field.width-.5f)*w,0,((z+.5f)/field.height-.5f)*w));
+                if(kind!=MapSurface.Water && kind!=MapSurface.Shallows && kind!=MapSurface.Bridge) continue;
+                take.checkedWetTexels++;
+                if(field.GetPixel(x,z).a<.998f) take.exposedWetTexels++;
+            }
+            Need(take.checkedWetTexels>0 && take.exposedWetTexels==0,"路肩进入已标记的浅水、深水或桥面");
+            if(c==1)Calibrate(take,field);
+            string folder=Path.Combine(frameRoot,c.ToString());
+            var previousDir=Directory.CreateDirectory(Path.Combine(folder,"before"));var afterDir=Directory.CreateDirectory(Path.Combine(folder,"after"));
+            int frames=c==0?313:97;
+            for(int i=0;i<frames;i++)
+            {
+                desk.Seek(i/24f);yield return wait;
+                Capture(Path.Combine(afterDir.FullName,i.ToString("D4")+".jpg"),cam,image);
+                ground.sharedMaterial=before;cam.Render();
+                Capture(Path.Combine(previousDir.FullName,i.ToString("D4")+".jpg"),cam,image);
+                ground.sharedMaterial=mat;take.frames++;
+            }
+            desk.Seek(c==0?4f:2f);yield return wait;
+            desk.Map.SetRoadShoulderMeters(0);cam.Render();Capture(Path.Combine(output,tag+"-硬边.jpg"),cam,image);
+            desk.Map.SetRoadShoulderMeters(take.width);cam.Render();Capture(Path.Combine(output,tag+"-软边.jpg"),cam,image);
+            desk.SaveProject();desk.OpenProject(work);take.restoredWidth=desk.Map.RoadShoulderMeters;
+            Need(take.restoredWidth==take.width,"重开后宽度未保留");
+            if(c==1)
+            {
+                Vector3 bridge=new Vector3(5,0,-7),water=new Vector3(5,0,2.5f);
+                take.bridgeOn=desk.Map.TryAt(bridge,out var h) && h.collider.name.Contains("桥面");
+                var f=(Texture2D)ground.sharedMaterial.GetTexture("_BoundaryField");
+                take.waterProtected=!desk.Map.TryAt(water,out _) && f.GetPixelBilinear(water.x/32+.5f,water.z/32+.5f).a>.99f;
+                foreach(var crossing in desk.Map.Data.topology.crossings)crossing.enabled=false;
+                desk.Map.Rebuild(desk.Map.Data);take.bridgeOff=!desk.Map.TryAt(bridge,out _);
+                foreach(var crossing in desk.Map.Data.topology.crossings)crossing.enabled=true;
+                desk.Map.Rebuild(desk.Map.Data);take.bridgeRestored=desk.Map.TryAt(bridge,out _);
+                Need(take.bridgeOn && take.bridgeOff && take.bridgeRestored && take.waterProtected,"水面或断桥负例");
+            }
+            Destroy(image);Destroy(before);
+        }
+    }
+}

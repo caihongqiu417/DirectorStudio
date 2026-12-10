@@ -4,7 +4,13 @@
 
 ## 直接试用
 
-下载并解压 [Windows 客户端](Downloads/导演工作台-Windows.zip)，双击包中的启动脚本。在作品列表打开《潮岸交锋》，播放完整片段，然后试着把一名演员的终点挪远，或在镜头页只勾选其中一个人。两名演员各有三处走位，五个镜头关键帧按演员编号跟拍，施放时刻、范围与色彩都能继续改。[可单独下载的工程](Examples/潮岸交锋.director.json) · [13 秒原速试拍](Examples/TideRehearsal.mp4) · [参考方法与已知画质范围](REFERENCE.md)
+下载并解压 [Windows 客户端](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-environment-2026-12-11/DirectorWorkbench-Windows.zip)，双击「启动.cmd」，在工作台右上角点「打开」。发布包包含三份可编辑作品。地图、演员、技能、灯光和镜头的修改都保存在作品里。[制作记录与画面局限](FILM_REVIEW.md) · [技术参考](REFERENCE.md)
+
+- 《六人群戏》由三个对戏组合构成。一位演员的波环先后传到三人。试着挪开其中一人，再播放同一段，检查受击时刻。[工程](Examples/EnsembleSix.director.json) · [7.54 秒原速回放](Examples/EnsembleSix.mp4)
+- 《潮岸交锋-海风》保留了五个跟拍关键帧。打开「灯光 → 天空与远景」换天空，或在「地图 → 改地形」用米调整路肩。[工程](Examples/TideCoast.director.json) · [13.04 秒原速回放](Examples/TideCoast.mp4)
+- 《受击排演》由同一施法者演示不同反应和落空。打开「技能 → 对手受击」改变动作、权重和收回时间。[工程](Examples/EditableReactions.director.json)
+
+另有一份用画师原稿做的日间山居练习。在 GitHub 工程文件页点下载原始文件，放入客户端旁的 `Projects`，从「打开」选择它。「地图 → 场景 → 多视图参考板」内保留了 David Revoy 为《Spring》画的整幅山居、可编辑标记和空白舞台。[山居工程](Examples/Spring/SpringEnvironment.director.json) · [原画、署名与许可](Examples/Spring/ARTWORK.md) · [从环境原画搭景的研究](REFERENCE.md#从画师的工作顺序设计地编)
 
 ## 构建和启动
 

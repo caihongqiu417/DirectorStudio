@@ -19,7 +19,7 @@ namespace CinematicDirector
     }
 
     [Serializable]
-    public sealed class MapData
+    public sealed partial class MapData
     {
         public float widthMeters = 24f;
         public string referenceName = "";
@@ -47,6 +47,9 @@ namespace CinematicDirector
         public bool HasTopology => topology != null && topology.lanes != null && topology.lanes.Count > 0;
         public float forestDensity;
         public bool hasForestDensity;
+        public List<MapTreeHeight> treeHeights;
+        public float roadShoulderMeters;
+        public bool hasRoadShoulder;
         public List<MapPlacement> placements = new List<MapPlacement>();
         public List<MapRegion> regions = new List<MapRegion>();
     }
@@ -91,7 +94,6 @@ namespace CinematicDirector
 
         public static MapSurface At(MapData data, MapTopology topology, Vector2 p, out float rise)
         {
-            rise = 1.3f;
             MapSurface result = MapSurface.Ground;
             int n = data.resolution;
             if (n > 0 && data.referenceCells != null && data.referenceCells.Length == n * n)
@@ -101,6 +103,13 @@ namespace CinematicDirector
                 int z = Mathf.Clamp(Mathf.FloorToInt((p.y / width + .5f) * n), 0, n - 1);
                 result = (MapSurface)data.referenceCells[z * n + x];
             }
+            return ApplyLayers(data,topology,p,result,out rise);
+        }
+
+        // 材质在相邻参考格之间求覆盖率。手绘区和布景路线沿用物理查询的覆盖顺序。
+        internal static MapSurface ApplyLayers(MapData data,MapTopology topology,Vector2 p,MapSurface result,out float rise)
+        {
+            rise=1.3f;
             bool legacy=topology?.HasLegacyLandmarks==true;
             if(legacy)
             {

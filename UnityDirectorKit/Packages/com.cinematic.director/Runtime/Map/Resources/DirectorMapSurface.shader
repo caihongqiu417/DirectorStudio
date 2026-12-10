@@ -9,6 +9,11 @@ Shader "CinematicDirector/Map Surface"
         _Terrain("Terrain",Float)=0
         _Blockout("Blockout",Float)=0
         _SurfaceTime("Rehearsal time",Float)=0
+        [HideInInspector] _SurfaceTint("Terrain color and shallows",2D)="white"{}
+        [HideInInspector] _BoundaryField("Road distance and terrain weights",2D)="gray"{}
+        [HideInInspector] _RoadTint("Road tint",Vector)=(.76,.63,.44,1)
+        [HideInInspector] _MapMeters("Map width (m)",Float)=24
+        _RoadShoulder("Road shoulder (m)",Float)=.35
     }
     SubShader
     {
@@ -20,11 +25,14 @@ Shader "CinematicDirector/Map Surface"
         struct Input { float4 tint; float4 mask; float3 worldPos; };
         fixed4 _Color;
         sampler2D _Litter, _Gravel, _Stone;
+        sampler2D _SurfaceTint, _BoundaryField;
+        float4 _RoadTint;
+        float _MapMeters,_RoadShoulder;
         float _Terrain, _Blockout, _SurfaceTime;
         void vert(inout appdata_full v, out Input o)
         {
             UNITY_INITIALIZE_OUTPUT(Input,o);
-            o.tint=float4(v.color.rgb,v.texcoord1.x); o.mask=v.texcoord;
+            o.tint=float4(v.color.rgb,v.color.a*2); o.mask=v.texcoord;
             #ifndef UNITY_COLORSPACE_GAMMA
                 o.tint.rgb=GammaToLinearSpace(o.tint.rgb);
             #endif
@@ -50,7 +58,17 @@ Shader "CinematicDirector/Map Surface"
                 o.Albedo=lerp(float3(.23,.25,.25),base,.40);
                 return;
             }
-            float4 m=saturate(IN.mask);
+            float2 mapUV=mul(unity_WorldToObject,float4(IN.worldPos,1)).xz/_MapMeters+.5;
+            float4 soil=tex2D(_SurfaceTint,mapUV), field=tex2D(_BoundaryField,mapUV);
+            // 正值在路内；渐变总宽度按场景米数设定。水面和桥板会遮住路肩。
+            float halfFeather=max(_RoadShoulder*.5,max(fwidth(field.x)*.5,.0001));
+            float road=smoothstep(-halfFeather,halfFeather,field.x)*(1-saturate(field.w));
+            float4 m=float4(0,max(road,IN.mask.x),field.y*(1-road),field.z*(1-road));
+            base=lerp(soil.rgb,_RoadTint.rgb,road)*IN.tint.a;
+            #ifndef UNITY_COLORSPACE_GAMMA
+                base=GammaToLinearSpace(base);
+            #endif
+            base*=_Color.rgb;
             float3 average=float3(.23,.64,.13);
             float2 uv=p*.72;
             float litter=dot(tex2D(_Litter,uv*.8).rgb,average);
@@ -72,7 +90,7 @@ Shader "CinematicDirector/Map Surface"
             base*=surface*(.83+.24*noise);
 
             float river=smoothstep(.18,.81,m.w+(noise-.5)*.09);
-            float shallow=saturate(IN.tint.a+.65*(1-river));
+            float shallow=saturate(soil.a*(1-road)+.65*(1-river));
             float phase=sin(p.x*5.8+p.y*9.1+grain(p*.9)*5.7-_SurfaceTime*1.5);
             float weave=sin(p.x*12.8-p.y*4.7+.9*phase+_SurfaceTime*.75);
             float crest=smoothstep(.71,.96,phase*.69+weave*.31);

@@ -41,7 +41,7 @@ namespace CinematicDirector
             blockRoot=stageRoot;perspectiveRoot=stageRoot;
             board.name="地图俯视图";
             board.filterMode=FilterMode.Point;
-            Rebuild(new MapData());
+            Rebuild(MapData.ForNewMap());
         }
 
         public float HeightAt(Vector3 world) => stage.HeightAtWorld(world);
@@ -65,7 +65,7 @@ namespace CinematicDirector
             if(Data.regions==null) Data.regions=new List<MapRegion>();
             if(Data.placements==null) Data.placements=new List<MapPlacement>();
             ResetPlacementTools();
-            showColors=false;showMapSize=false;
+            showColors=false;showMapSize=false;shownShoulder=-1;
             history.Clear(); ClearDraft(); selected=-1;mapping=-1;tab=0;intent="";status="";
             widthInput=WidthMeters.ToString("0.#");
             ResetRoutes();
@@ -254,6 +254,7 @@ namespace CinematicDirector
 
         void DrawPainting()
         {
+            DrawRoadShoulder();
             geometryMode=GUILayout.Toolbar(geometryMode,Shapes);
             GUILayout.BeginHorizontal();
             if(GUILayout.Button(drawing?"重新圈画":"开始圈画")) { ClearDraft(); drawing=true; status="在俯视图或场景拖动，也可逐点点击套索。"; PaintBoard(null);}
@@ -376,6 +377,7 @@ namespace CinematicDirector
 
         void DrawLayers()
         {
+            DrawTreeHeights();
             DrawBoard();
             if(Data.regions.Count==0) GUILayout.Label("已应用的圈画修改会出现在这里。",WrapStyle());
             for(int i=Data.regions.Count-1;i>=0;i--)

@@ -14,6 +14,7 @@ namespace CinematicDirector
         readonly GameObject root;
         readonly Material material;
         readonly Material structures;
+        readonly MapSurfaceBoundary surfaceBoundary = new MapSurfaceBoundary();
         readonly MapScenery scenery;
         readonly MapRoadDeck roads;
         readonly Mesh terrain;
@@ -113,6 +114,7 @@ namespace CinematicDirector
         public void Build(MapData data)
         {
             Width=MapLayout.Width(data);
+            surfaceBoundary.Build(data,material,GroundColors);
             int stride = Cells + 1;
             var vertices = new Vector3[stride*stride];
             var colors = new Color[vertices.Length];
@@ -139,9 +141,9 @@ namespace CinematicDirector
                     Color c=kind==MapSurface.Ground && data.resolution==0
                         ? new Color(.35f,.36f,.37f,1f) : GroundColors[(int)kind];
                     float variation=.90f+.17f*noise;
-                    colors[i]=new Color(c.r*variation,c.g*variation,c.b*variation,c.a);
+                    colors[i]=new Color(c.r*variation,c.g*variation,c.b*variation,variation*.5f);
                     bool aquatic=kind==MapSurface.Water || kind==MapSurface.Shallows;
-                    masks.Add(new Vector4(kind==MapSurface.Forest || kind==MapSurface.SparseForest ? 1:0,
+                    masks.Add(new Vector4(kind==MapSurface.BlueBase || kind==MapSurface.RedBase ? 1:0,
                         kind==MapSurface.Road || kind==MapSurface.BlueBase || kind==MapSurface.RedBase ? 1:0,
                         kind==MapSurface.Ridge ? 1:0, aquatic ? 1:0));
                     water.Add(new Vector2(kind==MapSurface.Shallows ? 1:0,kind==MapSurface.Bridge ? 1:0));
@@ -188,6 +190,7 @@ namespace CinematicDirector
             roads.SetGroundArt(kit);
         }
         public void SetTime(float seconds) => material.SetFloat("_SurfaceTime",seconds);
+        public void SetRoadShoulder(float metres) => material.SetFloat("_RoadShoulder",metres);
 
         void Dress(MapData data)
         {
@@ -224,8 +227,7 @@ namespace CinematicDirector
                                 Mathf.PerlinNoise(32f+x/(2.3f*unit),17f+z/(2.3f*unit))));
                             if(chance < density*grove*(kind==MapSurface.Forest ? 1.14f : .38f))
                             {
-                                if(scenery.Blockout) pieces.Tree(p,scale*unit,rng);
-                                else scenery.Plant(p,scale*unit*1.38f,yaw,variant,false);
+                                PlaceTree(data,p,scale,unit,yaw,variant,rng,pieces);
                             }
                             else if (!scenery.Blockout && chance>1f-density*grove*.31f)
                                 scenery.Plant(p,scale*unit*.39f,yaw,variant,true);
@@ -353,6 +355,7 @@ namespace CinematicDirector
 
         public void Dispose()
         {
+            surfaceBoundary.Dispose();
             UnityEngine.Object.Destroy(root);
             UnityEngine.Object.Destroy(terrain); UnityEngine.Object.Destroy(modules); UnityEngine.Object.Destroy(material);
             UnityEngine.Object.Destroy(structures); scenery.Dispose(); roads.Dispose();

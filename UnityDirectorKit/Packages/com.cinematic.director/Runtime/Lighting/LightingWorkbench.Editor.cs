@@ -21,7 +21,8 @@ namespace CinematicDirector
             GUILayout.EndHorizontal();
             if (Data.lights.Count == 0)
             {
-                if (GUILayout.Button("使用三点布光")) Rebuild(LightingData.ThreePoint());
+                if (GUILayout.Button("使用三点布光"))
+                    foreach(var lamp in LightingData.ThreePoint().lights) Apply(lamp);
                 return;
             }
 
@@ -95,7 +96,7 @@ namespace CinematicDirector
             GUILayout.BeginHorizontal();
             GUILayout.Label(title,GUILayout.Width(83));
             float next = GUILayout.HorizontalSlider(value,Mathf.Min(low,value),Mathf.Max(high,value));
-            GUILayout.Label(next.ToString("0.##")+unit,GUILayout.Width(65));
+            GUILayout.Label(next.ToString("0.##")+unit,GUILayout.Width(84));
             GUILayout.EndHorizontal();
             return next;
         }

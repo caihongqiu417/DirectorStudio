@@ -1,0 +1,95 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+// 从与用户相同的 OpenProject 读工程。只量实例，不修改地图或文件。
+public sealed class TreeProbe : MonoBehaviour
+{
+    [Serializable] class Tree {public string prototype;public Vector3 basePoint;public float worldHeight,groundError,trunkHeight,trunkDiameter;public bool trunkHit;}
+    [Serializable] class Actor {public string label,appearance;public float height;}
+    [Serializable] class Sample {public string map,gpu;public int authoredTypes;public List<Tree> trees=new List<Tree>();public List<Actor> actors=new List<Actor>();}
+    static string Arg(string key){var args=Environment.GetCommandLineArgs();return args[Array.IndexOf(args,key)+1];}
+    IEnumerator Start()
+    {
+        var editor=DirectorWorkbench.Open();
+        yield return null;
+        try
+        {
+            if(editor.Map.Data.treeHeights.Count!=3)throw new Exception("New project missing three height ranges");
+            editor.OpenProject(Arg("-tree-project"));
+        }
+        catch(Exception error){Debug.LogException(error);Application.Quit(1);yield break;}
+        yield return null;
+        yield return null;
+        try
+        {
+            var sample=Read(editor);
+            if(sample.trees.Count==0 || sample.trees.Any(t=>t.groundError>.05f || !t.trunkHit))
+                throw new Exception("A measured tree missed the terrain or trunk ray");
+            File.WriteAllText(Arg("-tree-report"),JsonUtility.ToJson(sample,true));
+            CheckHostKit(editor);
+            Application.Quit(0);
+        }
+        catch(Exception error){Debug.LogException(error);Application.Quit(1);}
+    }
+
+    static Sample Read(DirectorWorkbench editor)
+    {
+        var sample=new Sample{map=editor.Map.Data.referenceName,gpu=SystemInfo.graphicsDeviceType.ToString(),
+            authoredTypes=editor.Map.Data.treeHeights?.Count??0};
+        foreach(var actor in editor.Cast.Performers)
+            sample.actors.Add(new Actor{label=actor.Label,appearance=actor.Actor.appearance,height=actor.FramingBounds.size.y});
+        var map=editor.ShotCamera.transform.parent.Find("地图");
+        var batch=map.Cast<Transform>().Single(t=>t.name=="地貌模型" && t.gameObject.activeSelf);
+        var trunks=batch.GetComponentsInChildren<CapsuleCollider>().Where(c=>c.name=="树干").ToArray();
+        var physics=map.gameObject.scene.GetPhysicsScene();
+        Physics.SyncTransforms();
+        foreach(Transform obj in batch)
+        {
+            if(!obj.name.StartsWith("CommonTree_") && !obj.name.StartsWith("Pine_"))continue;
+            var parts=obj.GetComponentsInChildren<Renderer>();
+            var box=parts[0].bounds;
+            foreach(var part in parts)box.Encapsulate(part.bounds);
+            var trunk=trunks.OrderBy(c=>(new Vector2(c.transform.position.x-obj.position.x,c.transform.position.z-obj.position.z)).sqrMagnitude).First();
+            var pos=trunk.transform.position;
+            var origin=trunk.bounds.center+Vector3.right*(trunk.bounds.extents.x+.04f);
+            bool hit=physics.Raycast(origin,Vector3.left,out var contact,.09f,Physics.AllLayers,QueryTriggerInteraction.Ignore) && contact.collider==trunk;
+            sample.trees.Add(new Tree{prototype=obj.name.Replace("(Clone)",""),basePoint=pos,worldHeight=box.size.y,
+                groundError=Mathf.Abs(editor.Map.HeightAt(pos)-box.min.y),trunkHeight=trunk.bounds.size.y,
+                trunkDiameter=trunk.bounds.size.x,trunkHit=hit});
+        }
+        return sample;
+    }
+
+    static void CheckHostKit(DirectorWorkbench editor)
+    {
+        var template=new GameObject("StudioBirch");
+        template.transform.position=Vector3.right*200;
+        var cube=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        cube.transform.SetParent(template.transform,false);
+        // 网格轴心在上方，带随模型缩放的作者 BoxCollider。
+        cube.transform.localPosition=Vector3.down*.5f;
+        cube.transform.localScale=new Vector3(.2f,2f,.4f);
+        var kit=ScriptableObject.CreateInstance<MapArtKit>();
+        kit.trees=new[]{template};kit.treeIds=new[]{"host.birch"};
+        editor.Map.SetArtKit(kit);
+        editor.Map.SetTreeHeight("host.birch",6f,6f);
+        var map=editor.ShotCamera.transform.parent.Find("地图");
+        var batch=map.Cast<Transform>().Single(t=>t.name=="地貌模型" && t.gameObject.activeSelf);
+        var trees=batch.Cast<Transform>().Where(t=>t.name=="StudioBirch(Clone)").ToArray();
+        if(trees.Length==0)throw new Exception("Host asset missing");
+        foreach(var tree in trees)
+        {
+            var mesh=tree.GetComponentInChildren<MeshRenderer>();
+            var collider=tree.GetComponentInChildren<BoxCollider>();
+            if(Mathf.Abs(mesh.bounds.size.y-6f)>.001f || Mathf.Abs(mesh.bounds.min.y-editor.Map.HeightAt(tree.position))>.02f
+                || Mathf.Abs(collider.bounds.size.y-6f)>.001f)throw new Exception("Host pivot or collider scaled incorrectly");
+        }
+        File.WriteAllText(Arg("-tree-report")+".host-kit.txt",trees.Length+" host.birch trees measured at 6 m with author BoxCollider and offset mesh pivot.");
+    }
+}

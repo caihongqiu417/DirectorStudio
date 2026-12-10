@@ -27,11 +27,16 @@ namespace CinematicDirector
 
         public void Rebuild(LightingData data)
         {
+            var next=data==null || data.version==0 ? LightingData.ThreePoint() : data;
+            // 确认作品内的图像能读，再撤下当前舞台的灯和背景。
+            var image=ReadSavedPanorama(next.sky,out bool linear);
             foreach (Light light in live.Values) Release(light);
             live.Clear();
             preview.Clear();
             aimLamp = null;
-            Data = data == null || data.version == 0 ? LightingData.ThreePoint() : data;
+            Data=next;
+            skyMessage=null;
+            ReplacePanorama(image,linear);
             foreach (var lamp in Data.lights) WriteLight(lamp);
             selected = Data.lights.Count == 0 ? null : Data.lights[0].id;
         }
@@ -138,6 +143,7 @@ namespace CinematicDirector
 
         public void Dispose()
         {
+            ReleasePanorama();
             // 退出 Player 时排演场可能先被 Unity 卸载；宿主主动关闭面板时由这里归还仍存活的灯组。
             if (root)
             {

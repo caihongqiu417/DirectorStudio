@@ -6,6 +6,14 @@ namespace CinematicDirector
 {
     public enum DirectorLightKind { Directional, Point, Spot }
 
+    [Serializable]
+    public sealed class PanoramaData
+    {
+        public string name, imageBase64;
+        public bool visible;
+        public float rotationDegrees, exposureEV;
+    }
+
     /// <summary>一盏随作品保存的实时灯。位置以排演场本地米计，欧拉角和聚光锥角以度计。</summary>
     [Serializable]
     public sealed class SceneLightData
@@ -26,6 +34,7 @@ namespace CinematicDirector
         // Unity 读取旧 JSON 时会为缺少的内联对象创建默认值。显式版本区分旧作品与已删光全部灯的作品。
         public int version;
         public List<SceneLightData> lights = new List<SceneLightData>();
+        public PanoramaData sky;
 
         public static LightingData Empty() => new LightingData { version = 1 };
 

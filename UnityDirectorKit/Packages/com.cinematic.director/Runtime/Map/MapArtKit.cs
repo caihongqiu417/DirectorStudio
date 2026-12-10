@@ -10,12 +10,14 @@ namespace CinematicDirector
     public sealed class MapArtKit : ScriptableObject
     {
         public GameObject[] trees = Array.Empty<GameObject>();
+        [Tooltip("可选。各树原型的稳定编号，随预制件一起排序；未指定时使用预制件名称。")]
+        public string[] treeIds = Array.Empty<string>();
         public GameObject[] shrubs = Array.Empty<GameObject>();
         public GameObject[] rocks = Array.Empty<GameObject>();
         public Texture2D ground, road, cliff;
     }
 
-    internal sealed class MapScenery : IDisposable
+    internal sealed partial class MapScenery : IDisposable
     {
         const string Folder="DirectorMapArt/";
         readonly Transform root;
@@ -55,6 +57,7 @@ namespace CinematicDirector
 
         public void Begin()
         {
+            treeRanges.Clear();
             if(batch) {batch.SetActive(false); Object.Destroy(batch);}
             batch=new GameObject("地貌模型");
             batch.transform.SetParent(root,false);
@@ -63,7 +66,7 @@ namespace CinematicDirector
         public void Plant(Vector3 p,float desiredHeight,float turn,int variant,bool shrub)
         {
             var choices=kit ? (shrub ? kit.shrubs : kit.trees) : (shrub ? defaultsShrubs : defaultsTrees);
-            Put(choices,p,desiredHeight,turn,variant,false);
+            Put(choices,p,desiredHeight,turn,variant,false,!shrub);
         }
 
         public void Rock(Vector3 p,float desiredHeight,float turn,int variant)
@@ -71,7 +74,7 @@ namespace CinematicDirector
             Put(kit ? kit.rocks : defaultsRocks,p,desiredHeight,turn,variant,true);
         }
 
-        void Put(GameObject[] choices,Vector3 p,float height,float turn,int variant,bool rock)
+        void Put(GameObject[] choices,Vector3 p,float height,float turn,int variant,bool rock,bool tree=false)
         {
             if(choices==null || choices.Length==0) return;
             var prefab=choices[variant%choices.Length];
@@ -90,8 +93,15 @@ namespace CinematicDirector
             instance.transform.localScale*=height/original;
             instance.transform.localRotation=Quaternion.Euler(rock ? Mathf.Sin(turn)*9f : 0f,turn,rock ? Mathf.Cos(turn)*11f : 0f);
             instance.transform.localPosition=p;
-            if(!kit && (rock || IsTree(prefab.name)))
-                AddObstacle(p,height*(rock ? .51f:.075f),height*(rock ? .88f:.72f),rock ? "崖石":"树干");
+            if(tree)
+            {
+                // 外部预制件的轴心可能在树冠。用可见网格底端贴地，自带的树干碰撞也随根结点移动。
+                float bottom=parts[0].bounds.min.y;
+                foreach(var part in parts) bottom=Mathf.Min(bottom,part.bounds.min.y);
+                instance.transform.position+=Vector3.up*(batch.transform.TransformPoint(p).y-bottom);
+                if(!instance.GetComponentInChildren<Collider>()) AddTreeTrunk(p,height);
+            }
+            else if(!kit && rock) AddObstacle(p,height*.51f,height*.88f,"崖石");
             if(kit) return;
             foreach(var part in parts)
             {
@@ -101,7 +111,7 @@ namespace CinematicDirector
             }
         }
 
-        static bool IsTree(string name)=>name.StartsWith("CommonTree") || name.StartsWith("Pine");
+        public void AddTreeTrunk(Vector3 p,float height)=>AddObstacle(p,height*.075f,height*.72f,"树干");
 
         public void AddObstacle(Vector3 p,float radius,float height,string label)
         {
