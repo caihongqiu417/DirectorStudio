@@ -1,0 +1,58 @@
+{
+  "unity": "6000.2.6f2",
+  "graphics": "Direct3D11",
+  "error": "",
+  "cases": [
+    {
+      "name": "shed",
+      "width": 1280,
+      "height": 720,
+      "recoveredSize": {
+        "x": 2.250000476837158,
+        "y": 2.3999998569488525,
+        "z": 1.649997591972351
+      },
+      "cameraLocation": {
+        "x": 5.400003433227539,
+        "y": 4.749999523162842,
+        "z": -11.299996376037598
+      },
+      "estimatedFocal": false,
+      "originAndPlane": true,
+      "undoGeometry": true,
+      "undoDrawing": true,
+      "wrongViewRejected": true,
+      "translatedHost": true,
+      "orthographicRejected": true,
+      "offAxisRejected": true,
+      "draftAssociation": true,
+      "storedArt": "castle-roof"
+    },
+    {
+      "name": "hall",
+      "width": 640,
+      "height": 850,
+      "recoveredSize": {
+        "x": 1.7999986410140991,
+        "y": 3.1000003814697266,
+        "z": 2.049999237060547
+      },
+      "cameraLocation": {
+        "x": -5.1999921798706055,
+        "y": 3.40000057220459,
+        "z": -7.600001811981201
+      },
+      "estimatedFocal": true,
+      "originAndPlane": true,
+      "undoGeometry": true,
+      "undoDrawing": true,
+      "wrongViewRejected": true,
+      "translatedHost": true,
+      "orthographicRejected": true,
+      "offAxisRejected": true,
+      "draftAssociation": true,
+      "storedArt": "castle-stairs"
+    }
+  ],
+  "phase": "reopen"
+}

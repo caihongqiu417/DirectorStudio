@@ -106,10 +106,13 @@ def serve(app, out, workspace):
                 time.sleep(.4)
             elif op=="click":
                 move(*v);time.sleep(.07);button(*v,True);time.sleep(.12);button(*v,False);time.sleep(.22)
-            elif op=="drag":
-                x,y,xx,yy=v;move(x,y);time.sleep(.08);button(x,y,True);time.sleep(.1)
-                for i in range(1,9):move(round(x+(xx-x)*i/8),round(y+(yy-y)*i/8),win32con.MK_LBUTTON);time.sleep(.04)
-                button(xx,yy,False);time.sleep(.2)
+            elif op in ("drag","orbit"):
+                x,y,xx,yy=v;move(x,y);time.sleep(.08)
+                down,up,mask=(win32con.WM_RBUTTONDOWN,win32con.WM_RBUTTONUP,win32con.MK_RBUTTON) if op=="orbit" else (
+                    win32con.WM_LBUTTONDOWN,win32con.WM_LBUTTONUP,win32con.MK_LBUTTON)
+                win32gui.PostMessage(h,down,mask,win32api.MAKELONG(x,y));time.sleep(.1)
+                for i in range(1,9):move(round(x+(xx-x)*i/8),round(y+(yy-y)*i/8),mask);time.sleep(.04)
+                win32gui.PostMessage(h,up,0,win32api.MAKELONG(xx,yy));time.sleep(.2)
             elif op=="wheel":
                 x,y,delta=v;move(x,y);time.sleep(.08);px,py=win32gui.ClientToScreen(h,(x,y))
                 win32gui.PostMessage(h,win32con.WM_MOUSEWHEEL,win32api.MAKELONG(0,delta&65535),win32api.MAKELONG(px&65535,py&65535));time.sleep(.35)

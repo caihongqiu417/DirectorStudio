@@ -1,0 +1,80 @@
+{
+  "unity": "6000.2.6f2",
+  "graphics": "Direct3D11",
+  "error": "",
+  "cases": [
+    {
+      "name": "shed",
+      "width": 1280,
+      "height": 720,
+      "recoveredSize": {
+        "x": 2.250000476837158,
+        "y": 2.3999998569488525,
+        "z": 1.649997591972351
+      },
+      "cameraLocation": {
+        "x": 5.400003433227539,
+        "y": 4.749999523162842,
+        "z": -11.299996376037598
+      },
+      "cameraErrorMeters": 5.4158290367922746e-06,
+      "cameraAngleErrorDegrees": 0.0,
+      "cornerErrorPixels": 0.00015850801719352603,
+      "boxTopErrorMeters": 1.1920928955078125e-07,
+      "estimatedFocal": false,
+      "manualDepthBothSides": true,
+      "originAndPlane": true,
+      "undoGeometry": true,
+      "undoDrawing": true,
+      "wrongViewRejected": true,
+      "draftAssociation": true,
+      "storedArt": "castle-roof",
+      "roofVertices": 346,
+      "stairsVertices": 162,
+      "roofChangedPixels": 31910,
+      "stairsChangedPixels": 22880,
+      "sameCollider": true,
+      "undoArt": true,
+      "hostMeshOnly": true,
+      "missingAssetRestored": true,
+      "visualBoundsError": 1.7881393432617188e-07
+    },
+    {
+      "name": "hall",
+      "width": 640,
+      "height": 850,
+      "recoveredSize": {
+        "x": 1.7999986410140991,
+        "y": 3.1000003814697266,
+        "z": 2.049999237060547
+      },
+      "cameraLocation": {
+        "x": -5.1999921798706055,
+        "y": 3.40000057220459,
+        "z": -7.600001811981201
+      },
+      "cameraErrorMeters": 7.878642463765573e-06,
+      "cameraAngleErrorDegrees": 0.0,
+      "cornerErrorPixels": 9.512918040854856e-05,
+      "boxTopErrorMeters": 7.748603820800781e-07,
+      "estimatedFocal": true,
+      "manualDepthBothSides": true,
+      "originAndPlane": true,
+      "undoGeometry": true,
+      "undoDrawing": true,
+      "wrongViewRejected": true,
+      "draftAssociation": true,
+      "storedArt": "castle-stairs",
+      "roofVertices": 346,
+      "stairsVertices": 162,
+      "roofChangedPixels": 42049,
+      "stairsChangedPixels": 27939,
+      "sameCollider": true,
+      "undoArt": true,
+      "hostMeshOnly": true,
+      "missingAssetRestored": true,
+      "visualBoundsError": 2.0647654253025394e-07
+    }
+  ],
+  "phase": "author"
+}

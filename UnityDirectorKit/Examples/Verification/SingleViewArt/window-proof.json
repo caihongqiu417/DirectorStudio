@@ -1,0 +1,72 @@
+{
+  "player": "ordinary Windows director workbench, Direct3D 11, native 1360x820. File picker, screen controls and reopen.",
+  "projects": [
+    {
+      "title": "山居搭景",
+      "id": "23417e1d0f1041a68b1020eac9c2c7ee",
+      "numberBefore": 1,
+      "numberAfter": 1,
+      "oldSize": {
+        "x": 5.865294933319092,
+        "y": 1.8338311910629272,
+        "z": 8.019972801208496
+      },
+      "savedSize": {
+        "x": 5.865294933319092,
+        "y": 6.58285665512085,
+        "z": 8.019972801208496
+      },
+      "position": {
+        "x": 3.8641517162323,
+        "y": 3.434202194213867
+      },
+      "yaw": -143.50408935546875,
+      "ruler": 2.0,
+      "manualDepth": false,
+      "assetId": "castle-roof",
+      "sha256": "fafbea40a95c66309461ed2f784632c41497d3bea4407d531d60d4b832d4bdba"
+    },
+    {
+      "title": "市场透视",
+      "id": "637f7a7150ce4de48bc79944eafdd562",
+      "numberBefore": 1,
+      "numberAfter": 1,
+      "oldSize": {
+        "x": 1.7303043603897095,
+        "y": 2.5512821674346924,
+        "z": 0.25
+      },
+      "savedSize": {
+        "x": 1.7303043603897095,
+        "y": 2.5512821674346924,
+        "z": 0.25
+      },
+      "position": {
+        "x": -3.1609835624694824,
+        "y": -0.45891833305358887
+      },
+      "yaw": 174.5674285888672,
+      "ruler": 1.2000000476837158,
+      "manualDepth": true,
+      "assetId": "",
+      "sha256": "457c202fad40431394d9ee1178e1420879efb3c89278718bc97df257d816a0d4"
+    }
+  ],
+  "sameCameraPixelRule": "Within the 3D viewport (430,127)-(1351,644), count pixels whose absolute RGB difference sums to more than 32.",
+  "pixels": {
+    "ridgeWhite -> ridgeRoof": 39621,
+    "ridgeRoof -> ridgeSteps": 28447,
+    "ridgeRoof -> ridgeUndoRoof": 0,
+    "springWhite -> springWhiteAgain": 0,
+    "springSteps -> springUndo": 0
+  },
+  "authorWindowPid": 56600,
+  "freshReopenPid": 50192,
+  "screenshots": {
+    "springReopen": "Spring-Ridge.png",
+    "marketReopen": "Ishtar-Reopen.png",
+    "secondView": "Spring-Orbit.png",
+    "modelComparison": "Spring-Models.jpg",
+    "stageView": "Spring-Stage.png"
+  }
+}

@@ -8,13 +8,19 @@ namespace CinematicDirector
         // 现有尺寸、相机校准与碰撞体都由体块持有。替换模型只重建它的可见子物体。
         readonly Dictionary<string,GameObject> blockModels=new Dictionary<string,GameObject>();
 
+        /// <summary>查询该宿主能否把这个素材编号用于摆件。包括内置形状和已登记模型。</summary>
+        public bool HasPlacementAsset(string assetId) => !string.IsNullOrEmpty(assetId) && objects.Known(assetId);
+
+        /// <summary>查询该宿主是否具有可沿三轴适配白模的静态网格。</summary>
+        public bool HasReferenceBlockModel(string assetId) => !string.IsNullOrEmpty(assetId) &&
+            objects.TryPrefab(assetId,out var prefab) && StaticBlockMeshes(prefab,out _,out _);
+
         /// <summary>将已登记的静态模型映入体块的局部包围盒。空 ID 恢复白模。</summary>
         public bool SetReferenceBlockArt(string blockId,string assetId,out string reason)
         {
             var block=Data.referenceBlocks.Find(item=>item.id==blockId);
             if(block==null){reason="未找到选中的体块。";return false;}
-            if(!string.IsNullOrEmpty(assetId) && (!objects.TryPrefab(assetId,out var prefab)
-                || !StaticBlockMeshes(prefab,out _,out _)))
+            if(!string.IsNullOrEmpty(assetId) && !HasReferenceBlockModel(assetId))
             {reason="素材需要包含有宽、高、深的静态网格。";return false;}
 
             reason="";

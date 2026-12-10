@@ -1,0 +1,324 @@
+using System;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class SingleViewProbe : MonoBehaviour
+{
+    [Serializable] class Case {
+        public string name;
+        public int width,height;
+        public Vector3 recoveredSize,cameraLocation;
+        public float cameraErrorMeters,cameraAngleErrorDegrees,cornerErrorPixels,boxTopErrorMeters;
+        public bool estimatedFocal,manualDepthBothSides,originAndPlane,undoGeometry,undoDrawing,wrongViewRejected;
+        public bool translatedHost,orthographicRejected,offAxisRejected,draftAssociation;
+        public string storedArt;
+        public int roofVertices,stairsVertices,roofChangedPixels,stairsChangedPixels;
+        public bool sameCollider,undoArt,hostMeshOnly,missingAssetRestored;
+        public float visualBoundsError;
+    }
+    [Serializable] class Report {public string unity,graphics,error;public Case[] cases;}
+    DirectorWorkbench desk;
+    string directory;
+    bool reopening;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        var args=Environment.GetCommandLineArgs();int i=Array.IndexOf(args,"-single-view-check");
+        if(i<0)return;
+        var probe=new GameObject("单图测量复核").AddComponent<SingleViewProbe>();
+        probe.directory=args[i+1];probe.reopening=Array.IndexOf(args,"-reopen-only")>=0;
+    }
+
+    void Start()
+    {
+        var report=new Report{unity=Application.unityVersion,graphics=SystemInfo.graphicsDeviceType.ToString()};
+        try
+        {
+            desk=FindFirstObjectByType<DirectorWorkbench>();
+            if(reopening)report.cases=new[]{Reopen("shed"),Reopen("hall")};
+            else report.cases=new[]{Run("shed",1280,720,new Vector3(4.2f,4.1f,-10),6f,false),
+                Run("hall",640,850,new Vector3(-3.8f,3.7f,-10),-8f,true)};
+        }
+        catch(Exception ex){report.error=ex.ToString();Debug.LogException(ex);}
+        File.WriteAllText(Path.Combine(directory,reopening?"reopened.json":"single-view.json"),JsonUtility.ToJson(report,true));
+        Application.Quit(string.IsNullOrEmpty(report.error)?0:2);
+    }
+
+    static void Need(bool ok,string reason){if(!ok)throw new InvalidOperationException(reason);}
+
+    Case Reopen(string label)
+    {
+        if(label=="shed")
+        {
+            desk.OpenProject(Path.Combine(directory,"older-project.director.json"));
+            var old=desk.Map.Data.referenceBlocks.Single(b=>b.name==label);
+            var oldView=desk.Map.Data.referenceViews.Single(v=>v.id==old.sourceViewId);
+            Need(string.IsNullOrEmpty(oldView.singleViewBlockId),"实际无此字段的旧作品不会选中任意体块");
+            Need(desk.Map.SetSingleViewDrawing(oldView.id,old.singleViewDrawing,old.id,out var whyOld),whyOld);
+            int count=desk.Map.Data.referenceBlocks.Count;
+            Need(desk.Map.ApplySingleViewBlock(oldView.id,label,old.singleViewDrawing,oldView.singleViewBlockId,out whyOld)?.id==old.id && desk.Map.Data.referenceBlocks.Count==count,whyOld);
+        }
+        desk.OpenProject(Path.Combine(directory,label+".director.json"));
+        var map=desk.Map;var block=map.Data.referenceBlocks.Single(b=>b.name==label);
+        var view=map.Data.referenceViews.Single(v=>v.id==block.sourceViewId);
+        var d=map.GetSingleViewDrawing(view.id);
+        Need(view.singleViewBlockId==block.id,"跨进程继续编辑同一体块");
+        int originalCount=map.Data.referenceBlocks.Count;
+        Need(map.ApplySingleViewBlock(view.id,label,d,view.singleViewBlockId,out var updateWhy)?.id==block.id
+            && map.Data.referenceBlocks.Count==originalCount,updateWhy);
+        Need(map.SetSingleViewDrawing(view.id,d,null,out var freshWhy) && string.IsNullOrEmpty(view.singleViewBlockId),freshWhy);
+        Need(map.UndoMapEdit(),"撤销另起草稿");
+        view=map.Data.referenceViews.Single(v=>v.id==block.sourceViewId);
+        Need(view.singleViewBlockId==block.id,"撤销另起草稿恢复体块关联");
+        Need(d.marked==255 && block.singleViewDrawing.marked==255,"新 Player 重开恢复全部原图点");
+        Need(map.TrySingleViewBlock(view.id,d,out var solved,out var why),why);
+        Need(Vector3.Distance(solved.size,block.size)<.0015f && Vector2.Distance(solved.position,block.position)<.0015f,"按原画重新测量");
+        string expectedArt=label=="shed"?"castle-roof":"castle-stairs";
+        Need(block.assetId==expectedArt,"新进程应恢复该体块上采用的模型");
+        var stored=map.Data.referenceBlocks.Count;
+        var sibling=map.AddReferenceView(view.GetImageBytes(),label+" another view");
+        var manual=d.Copy();manual.useEstimatedFocal=false;manual.verticalFov=49;
+        Need(map.ApplySingleViewBlock(sibling.id,"wrong",manual,block.id,out _)==null &&
+             map.Data.referenceBlocks.Count==stored,"有效的另一张图不可覆盖此块");
+        var incomplete=d.Copy();incomplete.marked=15;
+        Need(map.SetSingleViewDrawing(view.id,incomplete,out why) && !map.TrySingleViewBlock(view.id,incomplete,out _,out _),"可保存中途草稿");
+        Need(map.UndoMapEdit(),"撤销地图编辑");
+        var second=map.ApplySingleViewBlock(view.id,label+" 复制",d,null,out why);Need(second!=null,why);
+        Need(map.UndoMapEdit(),"撤销地图编辑");
+        Need(map.Data.referenceBlocks.Count==stored && !map.Data.referenceBlocks.Exists(b=>b.id==second.id) && map.Data.referenceViews.Single(v=>v.id==view.id).singleViewBlockId==block.id,"撤销新建恢复原块和原图关联");
+        var auxiliary=new GameObject("另一个宿主的标定镜头").AddComponent<Camera>();auxiliary.enabled=false;auxiliary.orthographic=true;
+        map.BindReferenceCamera(sibling.id,auxiliary);
+        Need(!map.TrySingleViewBlock(sibling.id,manual,out _,out _),"已绑定正交原图须拒绝");
+        auxiliary.orthographic=false;auxiliary.usePhysicalProperties=true;auxiliary.lensShift=new Vector2(.14f,0);
+        map.BindReferenceCamera(sibling.id,auxiliary);
+        Need(!map.TrySingleViewBlock(sibling.id,manual,out _,out _),"已知偏心主点须拒绝");Destroy(auxiliary.gameObject);
+
+        var host=new GameObject("旋转和平移后的独立舞台");
+        host.transform.SetPositionAndRotation(new Vector3(8f,2f,3f),Quaternion.Euler(0,32f,0));
+        using(var guest=new MapWorkbench(host.transform))
+        {
+            guest.Rebuild(map.Data);
+            var box=host.GetComponentsInChildren<BoxCollider>().Single(c=>c.name=="白模 / "+label);
+            var expected=host.transform.TransformPoint(new Vector3(solved.position.x,d.planeY+solved.size.y*.5f,solved.position.y));
+            Need(Vector3.Distance(box.transform.position,expected)<.001f,"独立宿主的舞台局部坐标");
+        }
+        Destroy(host);
+        return new Case{name=label,width=view.width,height=view.height,recoveredSize=solved.size,
+            cameraLocation=solved.cameraPosition,estimatedFocal=d.useEstimatedFocal,originAndPlane=true,undoDrawing=true,
+            undoGeometry=true,wrongViewRejected=true,translatedHost=true,orthographicRejected=true,offAxisRejected=true,storedArt=expectedArt,draftAssociation=true};
+    }
+
+    static Color32[] RenderArt(Camera cam, RenderTexture target,string path)
+    {
+        cam.Render();
+        var active=RenderTexture.active;RenderTexture.active=target;
+        var texture=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+        texture.ReadPixels(new Rect(0,0,target.width,target.height),0,0);texture.Apply();
+        var values=texture.GetPixels32();
+        File.WriteAllBytes(path,texture.EncodeToPNG());RenderTexture.active=active;Destroy(texture);
+        return values;
+    }
+
+    static int PixelChanges(Color32[] before,Color32[] after)
+    {
+        int changed=0;
+        for(int i=0;i<before.Length;i++)
+            if(Mathf.Abs(before[i].r-after[i].r)+Mathf.Abs(before[i].g-after[i].g)+Mathf.Abs(before[i].b-after[i].b)>32)changed++;
+        return changed;
+    }
+
+    static float FittingError(Transform box)
+    {
+        var art=box.Find("场景模型");Need(art,"需有可见静态模型");
+        var bounds=new Bounds();bool first=true;
+        foreach(var filter in art.GetComponentsInChildren<MeshFilter>())
+        {
+            var mesh=filter.sharedMesh;var local=mesh.bounds;
+            for(int k=0;k<8;k++)
+            {
+                var corner=new Vector3((k&1)==0?local.min.x:local.max.x,(k&2)==0?local.min.y:local.max.y,(k&4)==0?local.min.z:local.max.z);
+                var p=box.InverseTransformPoint(filter.transform.TransformPoint(corner));
+                if(first){first=false;bounds=new Bounds(p,Vector3.zero);}else bounds.Encapsulate(p);
+            }
+        }
+        return Mathf.Max(bounds.center.magnitude,(bounds.size-Vector3.one).magnitude);
+    }
+
+    void TestArt(MapWorkbench map,Case result,string id,Camera camera,RenderTexture target,BoxCollider collider)
+    {
+        var source=map.Data.referenceBlocks.Single(b=>b.id==id);
+        var savedSize=source.size;var yaw=source.yaw;var position=source.position;string marks=JsonUtility.ToJson(source.singleViewDrawing);
+        var white=collider.GetComponent<MeshRenderer>();white.gameObject.layer=24;
+        var light=new GameObject("模型比较用固定主光").AddComponent<Light>();light.type=LightType.Directional;light.cullingMask=1<<24;
+        light.transform.rotation=Quaternion.Euler(48,-25,0);light.intensity=1.3f;
+        var baseline=RenderArt(camera,target,Path.Combine(directory,result.name+"-white.png"));
+        Color32[] last=baseline;
+        foreach(string key in new[]{"castle-roof","castle-stairs"})
+        {
+            Need(map.SetReferenceBlockArt(id,key,out var why),why);
+            var renderers=collider.GetComponentsInChildren<MeshRenderer>().Where(r=>r.enabled).ToArray();
+            Need(renderers.Length>0 && !white.enabled,"白模面应被场景模型取代");
+            foreach(var r in renderers)r.gameObject.layer=24;
+            int count=renderers.Sum(r=>r.GetComponent<MeshFilter>().sharedMesh.vertexCount);
+            Need(renderers.Any(r=>r.sharedMaterials.Any(m=>m && m.mainTexture && m.mainTexture.name=="colormap")),"原套件纹理应实际绑定");
+            var next=RenderArt(camera,target,Path.Combine(directory,result.name+"-"+key+".png"));
+            int changed=PixelChanges(last,next);Need(changed>500,"同一台相机实际渲染应显著不同");
+            last=next;
+            if(key=="castle-roof"){result.roofVertices=count;result.roofChangedPixels=changed;}
+            else{result.stairsVertices=count;result.stairsChangedPixels=changed;}
+            result.visualBoundsError=Mathf.Max(result.visualBoundsError,FittingError(collider.transform));
+            Need(result.visualBoundsError<.00015f,"实际模型八角包围盒应适配体块外框");
+        }
+        Need(map.SetReferenceBlockArt(id,"",out var reason) && white.enabled,reason);
+        result.sameCollider=collider.GetComponentsInChildren<Collider>().Single()==collider
+            && collider.Raycast(new Ray(collider.bounds.center+Vector3.up*5,Vector3.down),out _,8);
+        Need(result.sameCollider,"模型切换后保留同一碰撞实例");
+        Need(map.UndoMapEdit(),"恢复上一次石阶");
+        result.undoArt=map.Data.referenceBlocks.Single(b=>b.id==id).assetId=="castle-stairs" && !white.enabled;
+        Need(result.undoArt,"撤销清除应恢复石阶的可见网格");
+
+        var custom=new GameObject("客户道具原点偏在柱子外");custom.SetActive(false);
+        var mesh=GameObject.CreatePrimitive(PrimitiveType.Cube);mesh.transform.SetParent(custom.transform,false);
+        mesh.transform.localPosition=new Vector3(7f,1.2f,-4f);mesh.transform.localRotation=Quaternion.Euler(5,21,4);
+        mesh.transform.localScale=new Vector3(.6f,1.2f,2f);custom.AddComponent<Rigidbody>().isKinematic=true;
+        map.RegisterPlacementPrefab("client-module","客方静态构件",custom);
+        Need(map.SetReferenceBlockArt(id,"client-module",out reason),reason);
+        result.hostMeshOnly=collider.GetComponentsInChildren<Collider>().Length==1
+            && !collider.GetComponentInChildren<Rigidbody>() && FittingError(collider.transform)<.00015f;
+        Need(result.hostMeshOnly,"客方素材层级与枢轴正确，同时没有复制多余碰撞、刚体");
+        var clone=JsonUtility.FromJson<MapData>(JsonUtility.ToJson(map.Data));
+        var stage=new GameObject("未注册客方素材的宿主");
+        using(var guest=new MapWorkbench(stage.transform))
+        {
+            guest.Rebuild(clone);
+            var placeholder=stage.GetComponentsInChildren<BoxCollider>().Single(c=>c.name=="白模 / "+result.name);
+            Need(placeholder.GetComponent<MeshRenderer>().enabled && guest.Data.referenceBlocks.Single(b=>b.id==id).assetId=="client-module","宿主缺资产仍保留ID与白模");
+            guest.RegisterPlacementPrefab("client-module","复原客方网格",custom);
+            result.missingAssetRestored=!placeholder.GetComponent<MeshRenderer>().enabled && FittingError(placeholder.transform)<.00015f;
+            Need(result.missingAssetRestored,"注册回相同素材后就地恢复");
+        }
+        Destroy(stage);
+        result.storedArt=result.name=="shed"?"castle-roof":"castle-stairs";
+        Need(map.SetReferenceBlockArt(id,result.storedArt,out reason),reason);
+        var current=map.Data.referenceBlocks.Single(b=>b.id==id);
+        Need(current.position==position && current.size==savedSize && current.yaw==yaw && JsonUtility.ToJson(current.singleViewDrawing)==marks,"改模型不修改尺点、角点和舞台姿态");
+        Destroy(custom);light.enabled=false;Destroy(light.gameObject);
+    }
+
+    Case Run(string label,int w,int h,Vector3 cameraOffset,float roll,bool estimateLens)
+    {
+        var report=new Case{name=label,width=w,height=h,estimatedFocal=estimateLens};
+        var map=desk.Map;
+        map.Rebuild(new MapData());
+        var camera=new GameObject(label+" 原图相机").AddComponent<Camera>();camera.enabled=false;
+        camera.backgroundColor=new Color(.19f,.23f,.28f);camera.clearFlags=CameraClearFlags.SolidColor;
+        camera.fieldOfView=49f;camera.cullingMask=1<<24;
+        var rt=new RenderTexture(w,h,24);camera.targetTexture=rt;camera.aspect=(float)w/h;
+        var origin=estimateLens?new Vector3(-1.4f,-.3f,2.4f):new Vector3(1.2f,.65f,-1.3f);
+        var foot=origin+new Vector3(.4f,0,1.3f);
+        float yaw=estimateLens?-19f:28f;
+        var rotation=Quaternion.Euler(0,yaw,0);
+        var sourceSize=estimateLens?new Vector3(1.8f,3.1f,2.05f):new Vector3(2.25f,2.4f,1.65f);
+        var width=rotation*Vector3.right*sourceSize.x;var depth=rotation*Vector3.forward*sourceSize.z;
+        var tall=Vector3.up*sourceSize.y;
+        camera.transform.position=origin+cameraOffset;
+        camera.transform.rotation=Quaternion.LookRotation(origin+new Vector3(.9f,.7f,2f)-camera.transform.position)*Quaternion.Euler(0,0,roll);
+        Vector2 UV(Vector3 p){var s=camera.WorldToViewportPoint(p);return new Vector2(s.x,s.y);}
+        var cube=GameObject.CreatePrimitive(PrimitiveType.Cube);cube.layer=24;
+        cube.transform.SetPositionAndRotation(foot+(width+depth+tall)*.5f,rotation);cube.transform.localScale=sourceSize;
+        var floor=GameObject.CreatePrimitive(PrimitiveType.Cube);floor.layer=24;floor.transform.position=origin+Vector3.down*.04f;floor.transform.localScale=new Vector3(15,.08f,16);
+        var ruler=GameObject.CreatePrimitive(PrimitiveType.Cube);ruler.layer=24;ruler.transform.position=origin+new Vector3(1f,.012f,0);
+        ruler.transform.localScale=new Vector3(2f,.018f,.045f);
+        cube.GetComponent<Renderer>().material.color=new Color(.38f,.68f,.70f);
+        floor.GetComponent<Renderer>().material.color=new Color(.33f,.32f,.26f);
+        ruler.GetComponent<Renderer>().material.color=new Color(1f,.75f,.26f);
+        var key=new GameObject("原图实拍灯").AddComponent<Light>();key.type=LightType.Directional;
+        key.cullingMask=1<<24;key.intensity=1.3f;key.transform.rotation=Quaternion.Euler(55f,-38f,0);
+        camera.Render();
+        var previous=RenderTexture.active;RenderTexture.active=rt;
+        var tex=new Texture2D(w,h,TextureFormat.RGB24,false);tex.ReadPixels(new Rect(0,0,w,h),0,0);tex.Apply();
+        RenderTexture.active=previous;byte[] bytes=tex.EncodeToPNG();File.WriteAllBytes(Path.Combine(directory,label+".png"),bytes);
+        Destroy(tex);cube.SetActive(false);floor.SetActive(false);ruler.SetActive(false);key.enabled=false;
+        Destroy(cube);Destroy(floor);Destroy(ruler);Destroy(key.gameObject);
+        var view=map.AddReferenceView(bytes,label);
+
+        Vector3 n=camera.transform.InverseTransformDirection(Vector3.up);
+        float gate=Mathf.Tan(camera.fieldOfView*.5f*Mathf.Deg2Rad);
+        Vector2 Horizon(float u)=>new Vector2(u,.5f-(n.x*(u-.5f)*2*gate*camera.aspect+n.z)/(n.y*2*gate));
+        var input=new SingleViewDrawing{marked=255,rulerMeters=2,planeY=origin.y,
+            stageOrigin=new Vector2(origin.x,origin.z),verticalFov=camera.fieldOfView,useEstimatedFocal=estimateLens};
+        input.points=new[]{Horizon(.14f),Horizon(.86f),UV(origin),UV(origin+Vector3.right*2),UV(foot),
+            UV(foot+width),UV(foot+depth),UV(foot+tall)};
+        if(estimateLens)
+        {
+            var along=Quaternion.Euler(0,45,0)*Vector3.right;var across=Quaternion.Euler(0,45,0)*Vector3.forward;
+            Vector2 Vanish(Vector3 dir)=>UV(camera.transform.position+dir*10000f);
+            ReferenceImageLine Edge(Vector2 v,Vector2 center)
+            {
+                Vector2 dir=(v-center).normalized;
+                float run=Mathf.Min((dir.x>=0?.98f-center.x:center.x-.02f)/Mathf.Abs(dir.x),
+                    (dir.y>=0?.98f-center.y:center.y-.02f)/Mathf.Abs(dir.y));
+                float back=Mathf.Min((dir.x>=0?center.x-.02f:.98f-center.x)/Mathf.Abs(dir.x),
+                    (dir.y>=0?center.y-.02f:.98f-center.y)/Mathf.Abs(dir.y));
+                return new ReferenceImageLine(center-dir*back,center+dir*run);
+            }
+            var edges=new[]{Edge(Vanish(along),new Vector2(.4f,.25f)),Edge(Vanish(along),new Vector2(.6f,.7f)),
+                Edge(Vanish(across),new Vector2(.7f,.23f)),Edge(Vanish(across),new Vector2(.4f,.72f))};
+            Need(map.SetReferenceFocalEdges(view.id,edges),"四条估焦线");
+            input.verticalFov=31f; // 采用估焦时必须覆盖这个故意错误的手填值。
+        }
+        Need(map.SetSingleViewDrawing(view.id,input,out var why),why);
+        Vector2 oldPoint=input.points[4];input.points[4]=Vector2.zero;
+        Need(map.GetSingleViewDrawing(view.id).points[4]==oldPoint,"草稿不能共享可变点数组");input.points[4]=oldPoint;
+        var draft=input.Copy();draft.rulerMeters=3;Need(map.SetSingleViewDrawing(view.id,draft,out why),why);
+        Need(map.UndoMapEdit(),"撤销地图编辑");report.undoDrawing=map.GetSingleViewDrawing(view.id).rulerMeters==2;Need(report.undoDrawing,"撤销草稿");
+        Need(map.TrySingleViewBlock(view.id,input,out var solved,out why),why);
+        report.recoveredSize=solved.size;report.cameraLocation=solved.cameraPosition;
+        report.cameraErrorMeters=Vector3.Distance(solved.cameraPosition,camera.transform.position);
+        report.cameraAngleErrorDegrees=Quaternion.Angle(solved.cameraRotation,camera.transform.rotation);
+        Need(Vector3.Distance(solved.size,sourceSize)<.0015f && report.cameraErrorMeters<.002f &&
+            report.cameraAngleErrorDegrees<.1f && Mathf.Abs(Mathf.DeltaAngle(yaw,solved.yaw))<.02f,"真实 Camera 与已知体块的姿态");
+        var manual=input.Copy();manual.manualDepth=true;manual.marked&=~(1<<6);manual.depthMeters=3.5f;
+        Need(map.TrySingleViewBlock(view.id,manual,out var plus,out why),why);manual.flipDepth=true;
+        Need(map.TrySingleViewBlock(view.id,manual,out var minus,out why),why);
+        report.manualDepthBothSides=Mathf.Abs(Vector2.Distance(plus.position,minus.position)-3.5f)<.001f;Need(report.manualDepthBothSides,"指定进深两侧");
+        var degenerate=input.Copy();degenerate.points[4]=(input.points[0]+input.points[1])*.5f;
+        Need(!map.TrySingleViewBlock(view.id,degenerate,out _,out _),"地平线上的落脚点应拒绝");
+        var block=map.ApplySingleViewBlock(view.id,label,input,null,out why);Need(block!=null,why);
+        Need(map.Data.referenceViews.Single(v=>v.id==view.id).singleViewBlockId==block.id,"初次应用记录体块ID");report.draftAssociation=true;
+        Need(map.ApplySingleViewBlock("other",label,input,block.id,out _)==null,"错图更新");report.wrongViewRejected=true;
+
+        var snapshot=map.Data.referenceBlocks.Find(b=>b.id==block.id);
+        string work=Path.Combine(directory,label+".director.json");
+        var project=new DirectorProject{title=label,map=map.Data,lighting=LightingData.Empty(),skills=SkillData.CreateDefault()};
+        File.WriteAllText(work,JsonUtility.ToJson(project,true));desk.OpenProject(work);
+        var reopened=map.Data.referenceBlocks.Find(b=>b.id==block.id);
+        Need(reopened!=null && reopened.sourceViewId==view.id && reopened.singleViewDrawing.marked==255,"打开另一份真实工作台作品");
+        var obj=desk.ShotCamera.gameObject.scene.GetRootGameObjects().SelectMany(o=>o.GetComponentsInChildren<BoxCollider>())
+            .Single(c=>c.name=="白模 / "+label);
+        var realCenter=foot+(width+depth+tall)*.5f;
+        report.originAndPlane=Vector3.Distance(obj.transform.position,realCenter)<.0015f;
+        Need(report.originAndPlane,"尺起点与水平尺面保留");Physics.SyncTransforms();
+        Need(obj.Raycast(new Ray(realCenter+Vector3.up*8,Vector3.down),out var hit,10f),"真实白模碰撞");
+        report.boxTopErrorMeters=Mathf.Abs(hit.point.y-(origin.y+sourceSize.y));Need(report.boxTopErrorMeters<.0015f,"白模碰撞与尺面");
+        for(int x=0;x<2;x++)for(int y=0;y<2;y++)for(int z=0;z<2;z++)
+        {
+            Vector3 actual=obj.transform.TransformPoint(new Vector3(x-.5f,y-.5f,z-.5f));
+            var original=UV(foot+width*x+tall*y+depth*z);
+            report.cornerErrorPixels=Mathf.Max(report.cornerErrorPixels,Vector2.Scale(UV(actual)-original,new Vector2(w,h)).magnitude);
+        }
+        Need(report.cornerErrorPixels<.1f,"八个角的真实 Camera 像素");
+        Need(map.ApplySingleViewBlock(view.id,label,manual,block.id,out why)!=null,why);
+        Need(map.UndoMapEdit(),"撤销地图编辑");
+        var restored=map.Data.referenceBlocks.Find(b=>b.id==block.id);
+        report.undoGeometry=Vector3.Distance(restored.size,snapshot.size)<.00001f && restored.singleViewDrawing.marked==255;
+        Need(report.undoGeometry,"撤销原位更新");
+        TestArt(map,report,block.id,camera,rt,obj);
+        project.map=map.Data;File.WriteAllText(work,JsonUtility.ToJson(project,true));
+        camera.targetTexture=null;rt.Release();Destroy(rt);Destroy(camera.gameObject);
+        return report;
+    }
+}
