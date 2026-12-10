@@ -1,0 +1,22 @@
+using System;
+using System.IO;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+
+public static class BuildFocal
+{
+    public static void Build()
+    {
+        Directory.CreateDirectory("Assets/Resources");
+        if (!AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/DirectorFocalNeutral.mat"))
+            AssetDatabase.CreateAsset(new Material(Shader.Find("Standard")),"Assets/Resources/DirectorFocalNeutral.mat");
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        new GameObject("焦距复测").AddComponent<FocalProbe>();
+        EditorSceneManager.SaveScene(scene,"Assets/Focal.unity");
+        var report=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=new[]{"Assets/Focal.unity"},
+            target=BuildTarget.StandaloneWindows64,locationPathName="Out/Focal/Focal.exe"});
+        if (report.summary.result!=BuildResult.Succeeded)throw new Exception("Build failed");
+    }
+}

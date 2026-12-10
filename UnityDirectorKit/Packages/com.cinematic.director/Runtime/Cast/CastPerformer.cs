@@ -1,0 +1,158 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+
+namespace CinematicDirector
+{
+    internal sealed class CastRig
+    {
+        public string id, label, hand;
+        public GameObject prefab;
+        public Material palette;
+        public float scale, yaw;
+        public Dictionary<CastMotion, AnimationClip> clips = new Dictionary<CastMotion, AnimationClip>();
+    }
+
+    public sealed partial class CastPerformer : IDisposable
+    {
+        public string Id => Actor.id;
+        public string Label => Actor.label;
+        public int Team => Actor.team;
+        public Transform Root { get; }
+        public Transform Hand { get; }
+        public CastActorData Actor { get; }
+        public float MaxHitDuration => Mathf.Max(ClipLength(CastMotion.Hit), ClipLength(CastMotion.HitSide));
+
+        readonly PlayableGraph graph;
+        readonly AnimationMixerPlayable mixer;
+        readonly Dictionary<CastMotion, int> slots = new Dictionary<CastMotion, int>();
+        readonly List<AnimationClipPlayable> players = new List<AnimationClipPlayable>();
+        readonly List<float> lengths = new List<float>();
+        readonly float phase;
+
+        float ClipLength(CastMotion motion) => slots.TryGetValue(motion, out int i) ? lengths[i] : 0f;
+
+        internal CastPerformer(CastActorData data, CastRig rig, Transform stage)
+        {
+            Actor = data;
+            Root = new GameObject(data.label).transform;
+            Root.SetParent(stage, false);
+            var model = UnityEngine.Object.Instantiate(rig.prefab, Root);
+            model.transform.localScale *= rig.scale;
+            model.transform.localRotation *= Quaternion.Euler(0f, rig.yaw, 0f);
+            if (rig.palette != null)
+                foreach (Renderer part in model.GetComponentsInChildren<Renderer>(true))
+                    part.sharedMaterial = rig.palette;
+
+            var animator = model.GetComponentInChildren<Animator>();
+            if (animator == null) animator = model.AddComponent<Animator>();
+            animator.applyRootMotion = false;
+            animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            Hand = FindHand(model.transform, animator, rig.hand);
+
+            graph = PlayableGraph.Create("群戏 / " + data.label);
+            graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+            mixer = AnimationMixerPlayable.Create(graph, rig.clips.Count);
+            foreach (var item in rig.clips)
+            {
+                var playable = AnimationClipPlayable.Create(graph, item.Value);
+                playable.SetApplyFootIK(false);
+                playable.SetSpeed(0);
+                int index = players.Count;
+                graph.Connect(playable, 0, mixer, index);
+                slots.Add(item.Key, index);
+                players.Add(playable);
+                lengths.Add(item.Value.length);
+            }
+            AnimationPlayableOutput.Create(graph, "演员姿态", animator).SetSourcePlayable(mixer);
+            graph.Play();
+            uint hash = 17;
+            foreach (char c in Id) hash = unchecked(hash * 31u + c);
+            phase = (hash % 997) / 997f;
+            Sample(0f, 0f, 0f);
+            CaptureFramingBounds();
+        }
+
+        static Transform FindHand(Transform model, Animator animator, string path)
+        {
+            if (!string.IsNullOrEmpty(path))
+            {
+                var exact = model.Find(path);
+                if (exact != null) return exact;
+                foreach (Transform child in model.GetComponentsInChildren<Transform>(true))
+                    if (child.name == path) return child;
+            }
+            if (animator.isHuman)
+            {
+                var hand = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                if (hand != null) return hand;
+            }
+            return model;
+        }
+
+        internal void Sample(float seconds, float distance, float speed)
+        {
+            for (int i = 0; i < players.Count; i++) mixer.SetInputWeight(i, 0f);
+            float move = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(speed / .7f));
+            bool walk = slots.ContainsKey(CastMotion.Walk), run = slots.ContainsKey(CastMotion.Run);
+            if (!walk && !run) move = 0f;
+            float runWeight = !run ? 0f : !walk ? 1f : Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(1.55f,2.95f,speed));
+            SetLoop(CastMotion.Idle, seconds + phase, 1f - move);
+            // Motion phase follows travelled metres so pausing or dragging backwards restores the same step.
+            SetLoop(CastMotion.Walk, distance/1.35f+phase, move*(1f-runWeight), true);
+            SetLoop(CastMotion.Run, distance/2.4f+phase, move*runWeight, true);
+            foreach (var cue in Actor.cues)
+            {
+                if (cue.duration <= 0f || seconds < cue.seconds || seconds > cue.seconds + cue.duration) continue;
+                Overlay(cue.motion, (seconds - cue.seconds) / cue.duration);
+            }
+            graph.Evaluate(0f);
+        }
+
+        void SetLoop(CastMotion motion, float t, float weight, bool cycles = false)
+        {
+            if (weight <= 0f || !slots.TryGetValue(motion, out int i)) return;
+            players[i].SetTime(Mathf.Repeat(cycles ? t * lengths[i] : t, Mathf.Max(.001f, lengths[i])));
+            mixer.SetInputWeight(i, weight);
+        }
+
+        void Overlay(CastMotion motion, float normalizedTime)
+        {
+            if (!slots.TryGetValue(motion, out int index)) return;
+            float t = Mathf.Clamp01(normalizedTime);
+            float blend = Mathf.SmoothStep(0f, 1f, Mathf.Min(1f, t * 9f, (1f - t) * 7f));
+            for (int i = 0; i < players.Count; i++)
+                mixer.SetInputWeight(i, mixer.GetInputWeight(i) * (1f - blend));
+            players[index].SetTime(t * lengths[index]);
+            mixer.SetInputWeight(index, mixer.GetInputWeight(index) + blend);
+        }
+
+        public void ApplySkillMotion(string motion, float normalizedTime)
+        {
+            if (!Enum.TryParse(motion, true, out CastMotion action)) return;
+            Overlay(action, normalizedTime);
+            graph.Evaluate(0f);
+        }
+
+        internal void React(float elapsed, Vector3 direction)
+        {
+            var motion = Vector3.Dot(Root.right, direction) > .3f && slots.ContainsKey(CastMotion.HitSide)
+                ? CastMotion.HitSide : CastMotion.Hit;
+            if (!slots.TryGetValue(motion, out int slot) || elapsed < 0f || elapsed >= lengths[slot]) return;
+            Overlay(motion, elapsed / Mathf.Max(.001f, lengths[slot]));
+            graph.Evaluate(0f);
+        }
+
+        public void Dispose()
+        {
+            if (graph.IsValid()) graph.Destroy();
+            if (Root)
+            {
+                Root.gameObject.SetActive(false);
+                UnityEngine.Object.Destroy(Root.gameObject);
+            }
+        }
+    }
+}

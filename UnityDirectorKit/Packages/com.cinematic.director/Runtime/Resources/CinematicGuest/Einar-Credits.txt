@@ -1,0 +1,20 @@
+Einar Rig (CC-BY) Blender Foundation | studio.blender.org
+
+Character from the Blender Studio open movie Charge. Einar v1 was released by Demeter Dzadik.
+Original character and source files: https://studio.blender.org/characters/einar/v1/
+Creative Commons Attribution 4.0 International: https://creativecommons.org/licenses/by/4.0/
+Official release ZIP SHA-256: 3cbb5a1dd9ffd3ca39edab420a83ea7f7db337b435a78ef27a0c87ff3e6977f7
+
+Director Studio previously adapted the original body, clothing, mechanical arm, groom, deform skeleton,
+PBR textures and four facial targets for runtime use. Reviewed Einar.glb SHA-256:
+570f130dbb5a19f0ba69c5953b9dbf3ddcb79890d06e9851bd11333c5d644239
+Cinematic Director additionally retargeted animation, baked 24 fps rotation and pelvis channels, converted
+the result to FBX, and rebuilt standard Unity materials. The original Blender/Cycles film rig remains
+available from Blender Studio. This adaptation is distributed under CC BY 4.0.
+
+Motion source: Quaternius, Universal Animation Library, CC0 1.0 Universal.
+https://quaternius.com/packs/universalanimationlibrary.html
+https://creativecommons.org/publicdomain/zero/1.0/
+Source ZIP SHA-256: 9964a9f9fcf8ac7579b6b2ff0344d2b08224f76dfe37f036256a1924f932b45f
+Selected takes: Idle_Loop, Walk_Loop, Jog_Fwd_Loop, Punch_Cross, Kick, Spell_Double_Enter,
+Hit_Chest, Hit_Shoulder_L, Dodge_Left, PunchKick_Enter.

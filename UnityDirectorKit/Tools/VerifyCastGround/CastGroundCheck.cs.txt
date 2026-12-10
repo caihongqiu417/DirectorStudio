@@ -1,0 +1,191 @@
+// Copy into a Unity host's Assets as CastGroundCheck.cs. Run the Windows Player with -audit-cast-ground <output>.
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections;
+using System.Collections.Generic;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class CastGroundCheck : MonoBehaviour
+{
+    [Serializable] sealed class Take
+    {
+        public string project;
+        public int frames,deckFrames;
+        public float highest,lowest,rootError,externalPoseError,absoluteError,uncoveredError,forwardWristTravel,rewindRoot,rewindWrist,reopenError;
+    }
+    [Serializable] sealed class Receipt
+    {
+        public string unity,graphics,device;
+        public Take[] takes=new Take[2];
+        public bool singleHost,emptyWater,offstage,uncoveredAfterRemovingBridge,pickIgnoresProp,propActuallyInWay,movedProp,paintedDeck,railExcluded,customCastMotion,customMeleeMotion;
+        public float propTop,unchangedRoot,missingBridgeRoot,paintedDeckY;
+        public string error;
+    }
+    DirectorWorkbench desk;
+    string folder,frames;
+    readonly Receipt report=new Receipt();
+    readonly WaitForEndOfFrame nextFrame=new WaitForEndOfFrame();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Begin()
+    {
+        var args=Environment.GetCommandLineArgs();int i=Array.IndexOf(args,"-audit-cast-ground");
+        if(i<0)return;
+        Application.runInBackground=true;
+        var runner=new GameObject("正式演员地形验收").AddComponent<CastGroundCheck>();
+        runner.folder=Path.GetFullPath(args[i+1]);
+        runner.frames=Path.Combine(Application.temporaryCachePath,"CastGroundFrames");
+        Directory.CreateDirectory(runner.folder);Directory.CreateDirectory(runner.frames);
+    }
+    IEnumerator Start()
+    {
+        var run=Check();
+        while(true)
+        {
+            object wait=null;
+            try {if(!run.MoveNext())break;wait=run.Current;}
+            catch(Exception e){report.error=e.ToString();Debug.LogException(e);break;}
+            yield return wait;
+        }
+        File.WriteAllText(Path.Combine(folder,"Player.json"),JsonUtility.ToJson(report,true));
+        bool pass=string.IsNullOrEmpty(report.error);
+        Debug.Log("CAST_GROUND "+(pass?"PASS":"FAIL")+" "+frames);
+        Application.Quit(pass?0:2);
+    }
+
+    static void Require(bool ok,string reason){if(!ok)throw new InvalidOperationException(reason);}
+    static MapRegion Rect(MapSurface kind,float left,float right,float bottom,float top,float rise,string name)
+        => new MapRegion{surface=kind,name=name,rise=rise,outline=new[]{new Vector2(left,bottom),new Vector2(right,bottom),new Vector2(right,top),new Vector2(left,top)}};
+
+    DirectorProject Make(bool bridge)
+    {
+        var project=new DirectorProject{title=bridge?"渡口排演":"台地排演",duration=4f,lighting=LightingData.ThreePoint(),skills=SkillData.CreateDefault(),
+            viewPose=new ShotPose{target=new Vector3(0,.9f,0),yaw=bridge?157f:170f,pitch=23f,distance=15f,focalLength=37f}};
+        var map=project.map;map.widthMeters=bridge?28f:24f;map.hasForestDensity=true;map.forestDensity=0f;
+        if(bridge)
+        {
+            map.regions.Add(Rect(MapSurface.Water,-2.1f,2.25f,-14,14,0,"河道"));
+            map.topology=new MapTopology();
+            map.topology.AddRoute(map,"东西渡口",new[]{new Vector2(-6,0),new Vector2(6,0)},1.75f);
+        }
+        else for(int i=0;i<5;i++)map.regions.Add(Rect(MapSurface.Ridge,-4f+i*1.45f,9f,-5f,6f,.36f*(i+1),"台阶 "+(i+1)));
+
+        var actor=new CastActorData{id=bridge?"ferry-actor":"ridge-actor",appearance=bridge?"Rogue_Hooded":"Knight",label="过场演员",
+            team=-1,start=new Vector3(-5.75f,0,0)};
+        actor.route.Add(new CastWaypoint{seconds=1.5f,position=new Vector3(0,bridge?0:.36f,0)});
+        actor.route.Add(new CastWaypoint{seconds=3f,position=new Vector3(5.75f,0,0)});
+        project.cast.actors.Add(actor);project.cast.heroId=actor.id;
+        project.cast.actors.Add(new CastActorData{id="suspended",appearance="Mage",label="悬停演员",team=-1,
+            absoluteHeight=true,start=new Vector3(3.55f,2.6f,2f)});
+        return project;
+    }
+
+    IEnumerator Check()
+    {
+        yield return null;
+        desk=FindFirstObjectByType<DirectorWorkbench>();
+        report.unity=Application.unityVersion;report.graphics=SystemInfo.graphicsDeviceType.ToString();report.device=SystemInfo.graphicsDeviceName;
+        report.singleHost=desk!=null && ReferenceEquals(desk.Cast.GroundSurface,desk.Map);
+        Require(report.singleHost,"导演工作台没有给正式演员配置舞台承重面");
+        for(int k=0;k<2;k++)
+        {
+            bool bridge=k==1;var project=Make(bridge);string path=Path.Combine(folder,project.title+".director.json");
+            File.WriteAllText(path,JsonUtility.ToJson(project,true));desk.OpenProject(path);
+            yield return nextFrame;
+            var actor=desk.Cast.Performers[0];var extra=desk.Cast.Performers[1];
+            var stage=actor.Root.parent;
+            var land=stage.Find("地图/地表").GetComponent<MeshCollider>();
+            var deck=stage.Find("地图/车道铺装与桥面").GetComponent<MeshCollider>();
+            var result=new Take{project=project.title,lowest=999};report.takes[k]=result;
+            var framePositions=new List<Vector3>();var frameHands=new List<Vector3>();
+            var frameDir=Path.Combine(frames,k.ToString());Directory.CreateDirectory(frameDir);
+            var csv=new System.Text.StringBuilder("frame,seconds,x,z,rootY,authoredOffset,physxY,physicalCollider,handY\n");
+            var rt=desk.ShotCamera.targetTexture;var image=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+            Vector3 oldHand=Vector3.zero;
+            for(int i=0;i<=72;i++)
+            {
+                float t=i/24f;desk.Seek(t);yield return nextFrame;
+                var actual=actor.Root.position;
+                var ray=new Ray(actual+Vector3.up*40f,Vector3.down);
+                Require(land.Raycast(ray,out var landHit,100f),"独立地表网格缺失");
+                var support=landHit;
+                if(deck.Raycast(ray,out var roadHit,100f) && roadHit.point.y>=support.point.y)
+                {support=roadHit;result.deckFrames++;}
+                float u=t<=1.5f?t/1.5f:(3f-t)/1.5f;
+                float offset=bridge?0:.36f*u*u*(3f-2f*u);
+                result.highest=Mathf.Max(result.highest,support.point.y);result.lowest=Mathf.Min(result.lowest,support.point.y);
+                result.rootError=Mathf.Max(result.rootError,Mathf.Abs(actual.y-support.point.y-offset));
+                result.absoluteError=Mathf.Max(result.absoluteError,Mathf.Abs(extra.Root.position.y-2.6f));
+                result.externalPoseError=Mathf.Max(result.externalPoseError,Vector3.Distance(actual,desk.Cast.SamplePose(actor.Id,t).position));
+                var hand=actor.Root.InverseTransformPoint(actor.Hand.position);
+                if(i>0)result.forwardWristTravel+=Vector3.Distance(oldHand,hand);
+                oldHand=hand;framePositions.Add(actual);frameHands.Add(actor.Hand.position);result.frames++;
+                csv.AppendFormat(System.Globalization.CultureInfo.InvariantCulture,"{0},{1:F6},{2:F6},{3:F6},{4:F6},{5:F6},{6:F6},{7},{8:F6}\n",
+                    i,t,actual.x,actual.z,actual.y,offset,support.point.y,support.collider.name,actor.Hand.position.y);
+
+                rt=desk.ShotCamera.targetTexture;var prev=RenderTexture.active;RenderTexture.active=rt;
+                image.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);image.Apply();RenderTexture.active=prev;
+                File.WriteAllBytes(Path.Combine(frameDir,i.ToString("D3")+".jpg"),image.EncodeToJPG(78));
+            }
+            Destroy(image);File.WriteAllText(Path.Combine(folder,project.title+".csv"),csv.ToString());
+            for(int i=69;i>=0;i-=7)
+            {
+                desk.Seek(i/24f);yield return nextFrame;
+                result.rewindRoot=Mathf.Max(result.rewindRoot,Vector3.Distance(framePositions[i],actor.Root.position));
+                result.rewindWrist=Mathf.Max(result.rewindWrist,Vector3.Distance(frameHands[i],actor.Hand.position));
+            }
+            desk.SaveProject();desk.OpenProject(path);desk.Seek(1.5f);yield return nextFrame;
+            actor=desk.Cast.Performers[0];
+            result.reopenError=Vector3.Distance(framePositions[36],actor.Root.position);
+            Require(result.rootError<.002f && result.rewindRoot<.001f && result.rewindWrist<.001f && result.reopenError<.001f &&
+                result.absoluteError<.001f && result.externalPoseError<.001f && result.forwardWristTravel>.25f &&
+                (bridge?result.deckFrames>50:result.highest-result.lowest>1f),"演员、骨骼、独立地面或重开复测不一致: "+JsonUtility.ToJson(result));
+            if(!bridge)continue;
+            var center=actor.Root.position;
+            var edge=new Vector3(0,6f,.86f);var rail=deck.GetComponents<MeshCollider>().Last();
+            report.railExcluded=rail!=deck && rail.Raycast(new Ray(edge,Vector3.down),out var railHit,10f)
+                && desk.Map.TryAt(edge,out var edgeHit) && edgeHit.collider==deck && railHit.point.y-edgeHit.point.y>.15f;
+            Require(report.railExcluded,"桥边栏杆抢占了桥面");
+            var prop=desk.Map.PlaceObject("crate",new Vector2(center.x,center.z));
+            var propCollider=stage.GetComponentsInChildren<Collider>().First(c=>c.name.Contains(prop.id.Substring(0,6)));
+            var cursorRay=new Ray(center+Vector3.up*6f,Vector3.down);
+            report.propActuallyInWay=propCollider.Raycast(cursorRay,out var onBox,10f) && onBox.point.y>center.y+.25f;report.propTop=onBox.point.y;
+            report.pickIgnoresProp=desk.Map.TryPick(cursorRay,out var pick) && pick.collider==deck;
+            yield return nextFrame;report.unchangedRoot=Mathf.Abs(center.y-actor.Root.position.y);
+            desk.Map.MovePlacement(prop.id,new Vector2(4f,-4f));yield return nextFrame;
+            report.movedProp=!propCollider.Raycast(cursorRay,out _,10f);
+            report.emptyWater=!desk.Map.TryAt(new Vector3(0,12,4f),out _);
+            report.offstage=!desk.Map.TryAt(new Vector3(126,0,0),out _);
+            foreach(var crossing in desk.Map.Data.topology.crossings)crossing.enabled=false;
+            desk.Map.Rebuild(desk.Map.Data);
+            actor.Actor.start=new Vector3(-5.75f,1.17f,0);actor.Actor.route[0].position=new Vector3(0,1.17f,0);
+            yield return nextFrame;
+            report.uncoveredAfterRemovingBridge=!desk.Map.TryAt(center,out _);report.missingBridgeRoot=actor.Root.position.y;
+            result.uncoveredError=Mathf.Abs(report.missingBridgeRoot-1.17f);
+            Require(report.propActuallyInWay && report.pickIgnoresProp && report.movedProp && report.unchangedRoot<.001f &&
+                report.emptyWater && report.offstage && report.uncoveredAfterRemovingBridge && result.uncoveredError<.001f,"水、挪箱、断桥反例失败");
+        }
+        var painted=new MapData();
+        painted.regions.Add(Rect(MapSurface.Bridge,-3.5f,3.5f,-.75f,.75f,0f,"手绘木桥"));desk.Map.Rebuild(painted);
+        yield return nextFrame;
+        report.paintedDeck=desk.Map.TryAt(Vector3.zero,out var hit) && hit.collider is BoxCollider && hit.collider.name=="木桥承重面";
+        report.paintedDeckY=hit.point.y;Require(report.paintedDeck,"手绘桥的可见板面与承重面不一致");
+        var model=Resources.Load<GameObject>("DirectorCast/Knight");
+        var clips=Resources.LoadAll<AnimationClip>("DirectorCast/Knight");
+        void Register(string id,CastMotion slot,string clipName)
+        {
+            var profile=ScriptableObject.CreateInstance<CastAppearance>();profile.appearanceId=id;profile.displayName=id;profile.prefab=model;
+            profile.motions=new[]{new CastMotionClip{motion=slot,clip=clips.First(c=>c.name.EndsWith(clipName))}};
+            desk.Cast.RegisterAppearance(profile);Destroy(profile);
+        }
+        Register("unknown-one",CastMotion.Cast,"Spellcast_Shoot");Register("unknown-two",CastMotion.Sweep,"1H_Melee_Attack_Slice_Horizontal");
+        desk.Cast.Rebuild(new CastData());desk.Cast.AddActor(0,"unknown-one",Vector3.left);desk.Cast.AddActor(1,"unknown-two",Vector3.right);
+        desk.Cast.GenerateFormation(1,1);
+        var a=desk.Cast.Data.actors[0].cues.Single();var b=desk.Cast.Data.actors[1].cues.Single();
+        report.customCastMotion=a.motion==CastMotion.Cast && !a.reactOnContact;
+        report.customMeleeMotion=b.motion==CastMotion.Sweep && b.reactOnContact;
+        Require(report.customCastMotion && report.customMeleeMotion,"未知外观的动作绑定错误");
+    }
+}

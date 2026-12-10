@@ -1,0 +1,108 @@
+// Copy into a Unity host's Assets directory as WalkPlayerAudit.cs before building a test Player.
+// Supply -audit-map-walk <output-directory> to record actual colliders and the selected actor at 24 fps.
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+public sealed class WalkPlayerAudit : MonoBehaviour
+{
+    [Serializable] public sealed class Receipts
+    {
+        public string unityVersion,device,graphics;
+        public MapWalkResult[] original,barrier,clear,missingBridge,bridgeRestored;
+        public int frames;
+        public float fps,travelDistance,wristMaxLocalChange,rewindError;
+    }
+
+    string folder,projectFile;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        var args=Environment.GetCommandLineArgs();
+        int index=Array.IndexOf(args,"-audit-map-walk");
+        if(index<0 || index+1==args.Length)return;
+        foreach(var workspace in FindObjectsByType<DirectorWorkbench>(FindObjectsSortMode.None))workspace.enabled=false;
+        var go=new GameObject("Windows Player / 双向试走验证");
+        var audit=go.AddComponent<WalkPlayerAudit>();
+        audit.folder=Path.GetFullPath(args[index+1]);
+        int fileIndex=Array.IndexOf(args,"-audit-map-project");
+        if(fileIndex>=0 && fileIndex+1<args.Length) audit.projectFile=Path.GetFullPath(args[fileIndex+1]);
+    }
+
+    IEnumerator Start()
+    {
+        Directory.CreateDirectory(folder);
+        Directory.CreateDirectory(Path.Combine(folder,"frames"));
+        var scene=SceneManager.CreateScene("通行实测",new CreateSceneParameters(LocalPhysicsMode.Physics3D));
+        var root=new GameObject("关卡实走");SceneManager.MoveGameObjectToScene(root,scene);
+        var map=new MapWorkbench(root.transform);
+        // 水域是一条连续带。车道和实际跨河桥均经 SDK 的公开入口生成和保存。
+        var data=new MapData{widthMeters=24f,resolution=48};
+        int n=data.resolution;data.referenceCells=new int[n*n];
+        for(int z=0;z<n;z++)for(int x=0;x<n;x++)
+        {
+            var surface=x>=22&&x<25 ? MapSurface.Water:MapSurface.Ground;
+            if(surface==MapSurface.Ground && ((x<14 && z>27)||(x>30 && z<16)))surface=MapSurface.Forest;
+            data.referenceCells[z*n+x]=(int)surface;
+        }
+        data.topology=new MapTopology();
+        data.topology.AddRoute(data,"北岸",new[]{new Vector2(-10,7),new Vector2(10,7)},1.7f);
+        data.topology.AddRoute(data,"渡口",new[]{new Vector2(-9,-9),new Vector2(9,9)},1.7f);
+        data.topology.AddRoute(data,"南径",new[]{new Vector2(-8,-10),new Vector2(6,-7)},1.4f);
+        if(!string.IsNullOrEmpty(projectFile))
+            data=JsonUtility.FromJson<DirectorProject>(File.ReadAllText(projectFile)).map;
+        map.Rebuild(data);
+        var report=new Receipts{unityVersion=Application.unityVersion,graphics=SystemInfo.graphicsDeviceType.ToString(),
+            device=SystemInfo.graphicsDeviceName,fps=24};
+        report.original=map.ValidateWalks().ToArray();
+        map.SetWalkBarrier(1,true);report.barrier=map.ValidateWalks().ToArray();
+        map.SetWalkBarrier(1,false);report.clear=map.ValidateWalks().ToArray();
+        var middle=data.topology.lanes[1];
+        var bridge=data.topology.crossings.Where(c=>c.laneId==middle.id)
+            .OrderBy(c=>Mathf.Abs((c.from+c.to)*.5f-.5f)).First();
+        bridge.enabled=false;map.Rebuild(data);report.missingBridge=map.ValidateWalks().ToArray();
+        bridge.enabled=true;map.Rebuild(data);report.bridgeRestored=map.ValidateWalks().ToArray();
+        map.PreviewWalk(2);
+        var actor=root.GetComponentsInChildren<Transform>().First(t=>t.name.StartsWith("试走演员 / "));
+        var hand=actor.GetComponentsInChildren<Transform>().First(t=>t.name=="handslot.r");
+        map.SetTime(0);
+        var start=actor.position;var localHand=actor.InverseTransformPoint(hand.position);
+        var cameraObj=new GameObject("实测跟拍");SceneManager.MoveGameObjectToScene(cameraObj,scene);
+        var cam=cameraObj.AddComponent<Camera>();cam.enabled=false;cam.fieldOfView=40f;
+        cam.clearFlags=CameraClearFlags.SolidColor;cam.backgroundColor=new Color(.1f,.14f,.17f);
+        cam.nearClipPlane=.09f;cam.farClipPlane=100f;
+        var lightObj=new GameObject("主光");SceneManager.MoveGameObjectToScene(lightObj,scene);
+        var key=lightObj.AddComponent<Light>();key.type=LightType.Directional;key.intensity=1.05f;
+        key.shadows=LightShadows.Soft;key.transform.rotation=Quaternion.Euler(40f,-30f,0f);
+        RenderSettings.ambientMode=AmbientMode.Flat;RenderSettings.ambientLight=new Color(.52f,.54f,.57f);
+        var rt=new RenderTexture(960,540,24);cam.targetTexture=rt;
+        var tex=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+        report.frames=Mathf.CeilToInt((middle.length/4f+1.15f)*24f);
+        for(int i=0;i<report.frames;i++)
+        {
+            map.SetTime(i/24f);
+            report.wristMaxLocalChange=Mathf.Max(report.wristMaxLocalChange,Vector3.Distance(localHand,actor.InverseTransformPoint(hand.position)));
+            cam.transform.position=actor.position+new Vector3(4.1f,3.4f,-5.4f);
+            cam.transform.LookAt(actor.position+Vector3.up*.87f);
+            cam.Render();RenderTexture.active=rt;
+            tex.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);tex.Apply(false);
+            File.WriteAllBytes(Path.Combine(folder,"frames",i.ToString("00000")+".jpg"),tex.EncodeToJPG(89));
+            if(i%6==0)yield return null;
+        }
+        report.travelDistance=Vector3.Distance(actor.position,start);
+        map.SetTime(2f);var previous=actor.position;var previousHand=hand.position;
+        map.SetTime(4f);map.SetTime(2f);report.rewindError=Mathf.Max((actor.position-previous).magnitude,(hand.position-previousHand).magnitude);
+        File.WriteAllText(Path.Combine(folder,"PlayerWalkResults.json"),JsonUtility.ToJson(report,true));
+        bool pass=report.original.All(r=>r.reached) && report.original.Length==6 &&
+            report.barrier.Count(r=>r.obstacle=="试走路障")==2 && report.clear.All(r=>r.reached) &&
+            report.missingBridge.Count(r=>!r.reached)==2 && report.bridgeRestored.All(r=>r.reached) &&
+            report.travelDistance>20f && report.wristMaxLocalChange>.1f && report.rewindError<.001f;
+        Debug.Log("MAP_WALK_PLAYER "+(pass?"PASS":"FAIL")+" "+folder);
+        map.Dispose();Application.Quit(pass?0:2);
+    }
+}

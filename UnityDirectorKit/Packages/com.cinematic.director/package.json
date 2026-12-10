@@ -1,0 +1,15 @@
+{
+  "name": "com.cinematic.director",
+  "version": "0.1.0",
+  "displayName": "Cinematic Director",
+  "description": "Player-side cinematic authoring, map editing and ensemble rehearsal.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.physics": "1.0.0",
+    "com.unity.modules.particlesystem": "1.0.0",
+    "com.unity.modules.imgui": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.imageconversion": "1.0.0"
+  }
+}

@@ -1,0 +1,204 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class SkillProbe : MonoBehaviour
+{
+    [Serializable] class Contact
+    {
+        public string target, skillUse, obstacle;
+        public float time;
+        public Vector3 point, normal;
+    }
+    [Serializable] class Observation
+    {
+        public string test;
+        public int frame;
+        public Contact[] contacts;
+        public string[] reactions;
+        public Vector3[] handPositions;
+    }
+    [Serializable] class Report
+    {
+        public string engine, gpu, pass, casterId, guardId, openId, crateId;
+        public int frames, fps;
+        public List<Observation> samples = new List<Observation>();
+    }
+
+    DirectorWorkbench director;
+    CastPerformer caster, guard, free;
+    SkillDefinition wave, bolt;
+    MapPlacement crate;
+    string folder, pass, work;
+    Report report;
+    Texture2D readback;
+    static readonly Vector3 CasterStart=new Vector3(-2.4f,0,0);
+    static readonly Vector3 GuardStart=new Vector3(2.4f,0,0);
+    static readonly Vector3 FreeStart=new Vector3(1.9f,0,2f);
+    static string Arg(string key){var args=Environment.GetCommandLineArgs();return args[Array.IndexOf(args,key)+1];}
+    static void Check(bool value,string message){if(!value)throw new InvalidOperationException(message);}
+
+    void Start()
+    {
+        try
+        {
+            folder=Arg("-evidence"); pass=Arg("-trial-pass");
+            work=Path.Combine(folder,"布景阻挡.director.json");
+            director=DirectorWorkbench.Open();
+            if(pass=="author")
+            {
+                var seed=new DirectorProject{title="布景阻挡",duration=3.5f,skills=SkillData.CreateDefault(),
+                    lighting=LightingData.ThreePoint(),viewPose=new ShotPose{yaw=12,pitch=16,distance=10.1f,focalLength=33,target=new Vector3(0,.92f,.57f)}};
+                File.WriteAllText(work,JsonUtility.ToJson(seed,true));
+            }
+            director.OpenProject(work);
+            if(pass=="author")Author();
+            var cast=director.Cast.Performers;
+            caster=cast[0]; guard=cast[1]; free=cast[2];
+            wave=director.Skills.Data.skills[0]; bolt=director.Skills.Data.skills[2];
+            crate=director.Map.Data.placements.Single();
+            report=new Report{pass=pass,engine=Application.unityVersion,gpu=SystemInfo.graphicsDeviceName,casterId=caster.Id,
+                guardId=guard.Id,openId=free.Id,crateId=crate.id,fps=24};
+            Check(wave.blockedByScenery && wave.GrowingWave && !bolt.blockedByScenery && Mathf.Abs(wave.blockingHeight-.65f)<.00001f,"skill settings");
+            Check(!JsonUtility.FromJson<SkillDefinition>("{\"id\":\"old\",\"range\":3}").blockedByScenery,"legacy default");
+            RunCases();
+            StartCoroutine(CaptureMovie());
+        }
+        catch(Exception e){Fail(e);}
+    }
+
+    void Author()
+    {
+        caster=director.Cast.AddActor(0,"Einar",CasterStart);
+        guard=director.Cast.AddActor(1,"Einar",GuardStart);
+        free=director.Cast.AddActor(1,"Einar",FreeStart);
+        caster.Actor.label="施法演员";guard.Actor.label="箱后演员";free.Actor.label="侧方演员";
+        guard.Actor.route.Add(new CastWaypoint{seconds=1.15f,position=GuardStart});
+        guard.Actor.route.Add(new CastWaypoint{seconds=1.73f,position=GuardStart+new Vector3(-.4f,0,-.7f)});
+        free.Actor.route.Add(new CastWaypoint{seconds=1.2f,position=FreeStart});
+        free.Actor.route.Add(new CastWaypoint{seconds=1.73f,position=FreeStart+new Vector3(-.50f,0,-.38f)});
+        var skills=director.Skills; wave=skills.Data.skills[0];bolt=skills.Data.skills[2];
+        wave.blockedByScenery=true;wave.expandWithWave=true;wave.blockingHeight=.65f;wave.range=5.8f;
+        wave.windup=.375f;wave.active=.65f;wave.recovery=.48f;
+        bolt.blockedByScenery=false;bolt.range=5.8f;bolt.width=6f;
+        bolt.windup=.375f;bolt.active=.30f;bolt.recovery=.55f;
+        skills.Place(wave.id,caster.Id,.125f);skills.Place(bolt.id,caster.Id,1.625f);
+        director.Map.PlaceObject("crate",Vector2.zero);
+        director.SaveProject();
+    }
+
+    void RunCases()
+    {
+        wave.expandWithWave=false;
+        Check(Read("before-release",11).contacts.Length==0,"early contact");
+        var first=Read("crate-in-front",15);Expect(first,guard.Id,false,true);Expect(first,free.Id,true,false);
+        var surface=first.contacts.Single(h=>h.target==guard.Id);
+        Check(Mathf.Abs(surface.point.x+.5f)<.002f && surface.normal.x<-.99f,"real crate face");
+        var second=Read("second-skill-passes",51);Expect(second,guard.Id,true,false);Expect(second,free.Id,true,false);
+        Read("past-both",80);
+        Check(Read("rewind-before",11).contacts.Length==0,"rewind early");
+        var repeated=Read("rewind-back-to-first",15);
+        Check(JsonUtility.ToJson(first.contacts[0])==JsonUtility.ToJson(repeated.contacts[0]),"rewind hit");
+        for(int i=0;i<3;i++)Check(Vector3.Distance(first.handPositions[i],repeated.handPositions[i])<.0002f,"rewind pose "+i);
+
+        director.Map.MovePlacement(crate.id,new Vector2(0,1.12f));
+        var other=Read("crate-shifted-to-other-target",15);Expect(other,guard.Id,true,false);Expect(other,free.Id,false,true);
+        director.Map.MovePlacement(crate.id,new Vector2(0,3.7f));
+        var removed=Read("crate-out-of-path",15);Expect(removed,guard.Id,true,false);Expect(removed,free.Id,true,false);
+        director.Map.MovePlacement(crate.id,Vector2.zero);
+        caster.Actor.start=CasterStart+Vector3.forward*2.5f;
+        var movedCaster=Read("caster-moved",15);Expect(movedCaster,guard.Id,true,false);Expect(movedCaster,free.Id,true,false);
+        caster.Actor.start=CasterStart;
+        var authoredGuardRoute=guard.Actor.route;
+        guard.Actor.route=new List<CastWaypoint>();
+        guard.Actor.route.Add(new CastWaypoint{seconds=.5f,position=GuardStart});
+        guard.Actor.route.Add(new CastWaypoint{seconds=.96f,position=GuardStart+Vector3.forward*2.4f});
+        var moved=Read("target-runs-out-of-cover",23);
+        var pair=moved.contacts.Where(h=>h.target==guard.Id).ToArray();
+        Check(pair.Length==2 && pair[0].obstacle!="" && pair[1].obstacle=="" && pair[1].time>pair[0].time,"later exposure");
+        guard.Actor.route=authoredGuardRoute;
+
+        wave.blockingHeight=1.25f;
+        var high=Read("above-crate",15);Expect(high,guard.Id,true,false);Expect(high,free.Id,true,false);
+        wave.blockingHeight=.65f;
+        var late=Read("baseline-restored",15);Expect(late,guard.Id,false,true);Expect(late,free.Id,true,false);
+        wave.expandWithWave=true;
+        var start=Read("wave-start",12);Check(start.contacts.Length==0,"wave hit before travelling");
+        var atBox=Read("wave-at-box",18);Expect(atBox,guard.Id,false,true);Expect(atBox,free.Id,false,false);
+        var atActor=Read("wave-at-side-actor",24);Expect(atActor,guard.Id,false,true);Expect(atActor,free.Id,true,false);
+        var actual=atActor.contacts.Single(h=>h.target==free.Id);
+        float radius=wave.WaveRadius(actual.time-.5f);
+        Check(radius>=Vector3.Distance(CasterStart,FreeStart) && wave.WaveRadius(actual.time-.5f-1f/30f)<Vector3.Distance(CasterStart,FreeStart),"wavefront alignment");
+
+        // 没有任何演员在作用范围里时，同一木箱也能接到波前并在碰撞面出现反馈。
+        var freeRoute=free.Actor.route;
+        guard.Actor.route=new List<CastWaypoint>();free.Actor.route=new List<CastWaypoint>();
+        guard.Actor.start=GuardStart+Vector3.right*8;free.Actor.start=FreeStart+Vector3.right*8;
+        var empty=Read("wave-hits-empty-set",22);
+        Check(empty.reactions.Length==0 && empty.contacts.Length==1 && string.IsNullOrEmpty(empty.contacts[0].target) &&
+              Mathf.Abs(empty.contacts[0].point.x+.5f)<.002f,"surface-only wave");
+        guard.Actor.start=GuardStart;free.Actor.start=FreeStart;guard.Actor.route=authoredGuardRoute;free.Actor.route=freeRoute;
+        Read("wave-rewind",11);
+        var replayWave=Read("wave-replay",24);
+        Check(atActor.contacts.Select(x=>JsonUtility.ToJson(x)).SequenceEqual(replayWave.contacts.Select(x=>JsonUtility.ToJson(x))),"wave replay");
+    }
+
+    static void Expect(Observation sample,string target,bool hit,bool blocked)
+    {
+        Check(sample.contacts.Any(h=>h.target==target && h.obstacle=="")==hit,sample.test+" hit");
+        Check(sample.contacts.Any(h=>h.target==target && h.obstacle!="")==blocked,sample.test+" block");
+        Check(sample.reactions.Contains(target)==hit,sample.test+" reaction "+target);
+    }
+
+    Observation Read(string label,int frame)
+    {
+        float time=frame/24f;
+        director.Map.SetTime(time);
+        director.Cast.Evaluate(time,director.Map.HeightAt);
+        var reacted=new List<string>();
+        director.Skills.Evaluate(time,director.Cast.Performers,(id,age,direction)=>{
+            reacted.Add(id);director.Cast.React(id,age,direction);
+        });
+        var copy=director.Skills.Contacts.Select(h=>new Contact{target=h.targetId,skillUse=h.useId,time=h.time,
+            point=h.point,normal=h.direction,obstacle=h.obstacle?h.obstacle.name:""}).ToArray();
+        var sample=new Observation{test=label,frame=frame,contacts=copy,reactions=reacted.ToArray(),
+            handPositions=director.Cast.Performers.Select(a=>a.Hand.position).ToArray()};
+        report.samples.Add(sample);
+        return sample;
+    }
+
+    IEnumerator CaptureMovie()
+    {
+        string frames=Path.Combine(folder,"frames");
+        Directory.CreateDirectory(frames);
+        int count=pass=="author"?84:1;
+        for(int i=0;i<count;i++)
+        {
+            int frame=pass=="author"?i:15;
+            director.Seek(frame/24f);
+            // Seek 的游标在宿主 LateUpdate 同时驱动角色、技能、机位，再从该导演相机读回。
+            yield return null;
+            try
+            {
+                RenderTexture rt=director.ShotCamera.targetTexture;
+                Check(rt!=null,"missing camera render");
+                if(!readback)readback=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+                var previous=RenderTexture.active;
+                RenderTexture.active=rt;
+                readback.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);
+                readback.Apply(false);
+                RenderTexture.active=previous;
+                string dest=pass=="author"?Path.Combine(frames,i.ToString("D04")+".jpg"):Path.Combine(folder,"reopen-f15.jpg");
+                File.WriteAllBytes(dest,readback.EncodeToJPG(91));
+            } catch(Exception e){Fail(e);yield break;}
+        }
+        report.frames=count;
+        File.WriteAllText(Path.Combine(folder,pass+".json"),JsonUtility.ToJson(report,true));
+        Application.Quit(0);
+    }
+    static void Fail(Exception e){Debug.LogException(e);Application.Quit(1);}
+}

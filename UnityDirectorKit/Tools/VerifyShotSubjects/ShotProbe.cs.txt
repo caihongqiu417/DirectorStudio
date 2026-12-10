@@ -1,0 +1,188 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+// 在 Windows Player 打开真实工作台。每次定位后经过 LateUpdate 才量相机与演员。
+public sealed class ShotProbe : MonoBehaviour
+{
+    [Serializable] class Report
+    {
+        public string mode,gpu;
+        public int frames,minVisiblePixels=int.MaxValue;
+        public float smallestMargin=1,skinMargin=1,rewindError,unboundActorError,subjectMove,detachError;
+        public Vector3[] path=new Vector3[97];
+        public Vector3 firstSize,secondSize;
+    }
+
+    DirectorWorkbench editor;
+    CastPerformer a,b,extra;
+    string folder;
+    Report result;
+    static string Arg(string name){var args=Environment.GetCommandLineArgs();return args[Array.IndexOf(args,name)+1];}
+    static void Require(bool ok,string reason){if(!ok)throw new Exception(reason);}
+
+    IEnumerator Start()
+    {
+        var test=Run();
+        while(true)
+        {
+            bool more;
+            try {more=test.MoveNext();}
+            catch(Exception e){Debug.LogException(e);Application.Quit(1);yield break;}
+            if(!more)break;
+            yield return test.Current;
+        }
+        Application.Quit(0);
+    }
+
+    IEnumerator Run()
+    {
+        folder=Arg("-evidence");
+        result=new Report {mode=Arg("-trial-pass"),gpu=SystemInfo.graphicsDeviceType.ToString()};
+        editor=DirectorWorkbench.Open();
+        yield return null;
+        if(result.mode=="author")
+        {
+            a=editor.Cast.AddActor(0,"Einar",new Vector3(-2,0,-1));
+            b=editor.Cast.AddActor(1,"Knight",new Vector3(1.5f,0,1));
+            extra=editor.Cast.AddActor(1,"Rogue_Hooded",new Vector3(-12,0,6));
+            a.Actor.route.Add(new CastWaypoint{seconds=4,position=new Vector3(3,1.25f,4)});
+            b.Actor.route.Add(new CastWaypoint{seconds=4,position=new Vector3(7,0,-2)});
+            yield return null;
+            Require(editor.SetShotSubjects(new[]{b.Id,a.Id,a.Id},.74f),"select actors");
+            Require(!editor.SetShotSubjects(new[]{"unknown"},.74f),"unknown actor accepted");
+            var shot=editor.ReadShot();
+            Require(shot.subjects.Length==2,"duplicate target");
+            shot.yaw=-26;shot.pitch=12;shot.focalLength=38;
+            editor.SetShot(shot);
+            editor.RecordShotKey();
+            editor.Seek(4);
+            yield return null;
+            shot.yaw=38;shot.pitch=9;shot.focalLength=54;shot.subjectFill=.83f;
+            editor.SetShot(shot);
+            editor.RecordShotKey();
+            editor.FollowShotTrack=true;
+            editor.SaveProject();
+        }
+        else
+        {
+            editor.OpenProject(Directory.GetFiles(folder,"*.director.json").Single());
+            a=editor.Cast.Performers[0];b=editor.Cast.Performers[1];extra=editor.Cast.Performers[2];
+            Require(editor.FollowShotTrack,"track not restored");
+        }
+
+        result.firstSize=a.FramingBounds.size;result.secondSize=b.FramingBounds.size;
+        for(int frame=0;frame<result.path.Length;frame++)
+        {
+            editor.Seek(frame/24f);
+            yield return null;
+            CheckViewport(a);CheckViewport(b);
+            result.path[frame]=editor.ShotCamera.transform.position;
+            result.frames++;
+            if(frame%12==0){CheckVisibleSkin(a);CheckVisibleSkin(b);}
+            if(frame%48==0 && result.mode=="author") SaveFrame(frame);
+        }
+        Require(result.smallestMargin>=.083f,"selected actors clipped");
+        Require(result.skinMargin>0,"visible skin crosses the frame");
+        editor.Seek(1);yield return null;
+        result.rewindError=(result.path[24]-editor.ShotCamera.transform.position).magnitude;
+        Require(result.rewindError<.001f,"rewinding depends on history");
+
+        a.Actor.label="改了显示名";
+        extra.Actor.start+=new Vector3(7,0,-5);
+        yield return null;
+        result.unboundActorError=(result.path[24]-editor.ShotCamera.transform.position).magnitude;
+        Require(result.unboundActorError<.001f,"unselected actor or rename affected camera");
+        var delta=new Vector3(4,0,0);
+        a.Actor.start+=delta;a.Actor.route[0].position+=delta;
+        b.Actor.start+=delta;b.Actor.route[0].position+=delta;
+        yield return null;
+        var move=editor.ShotCamera.transform.position-result.path[24];
+        result.subjectMove=move.magnitude;
+        Require((move-delta).magnitude<.002f,"moving actors did not carry camera");
+
+        Require(editor.SetShotSubjects(new[]{a.Id},.72f),"single subject");
+        yield return null;
+        CheckViewport(a);
+        var single=editor.ShotCamera.transform.position;
+        Require(editor.SetShotSubjects(Array.Empty<string>()),"fix shot");
+        a.Actor.start-=delta;a.Actor.route[0].position-=delta;
+        yield return null;
+        result.detachError=(editor.ShotCamera.transform.position-single).magnitude;
+        Require(result.detachError<.001f,"fixed camera still moves");
+
+        editor.FollowShotTrack=true;editor.Seek(0);
+        editor.Cast.RemoveActor(a.Id);yield return null;
+        CheckViewport(b);
+        editor.Cast.RemoveActor(b.Id);yield return null;
+        var stored=editor.ReadShot();
+        var rotation=Quaternion.Euler(stored.pitch,stored.yaw,0);
+        Require((editor.ShotCamera.transform.position-(stored.target-rotation*Vector3.forward*stored.distance)).magnitude<.002f,
+                "missing group lost stored shot");
+        File.WriteAllText(Path.Combine(folder,result.mode+".json"),JsonUtility.ToJson(result,true));
+    }
+
+    void CheckViewport(CastPerformer actor)
+    {
+        var bounds=actor.FramingBounds;
+        for(int i=0;i<8;i++)
+        {
+            var p=new Vector3((i&1)==0?bounds.min.x:bounds.max.x,(i&2)==0?bounds.min.y:bounds.max.y,
+                (i&4)==0?bounds.min.z:bounds.max.z);
+            var screen=editor.ShotCamera.WorldToViewportPoint(p);
+            Require(screen.z>editor.ShotCamera.nearClipPlane,"actor behind camera");
+            result.smallestMargin=Mathf.Min(result.smallestMargin,screen.x,1-screen.x,screen.y,1-screen.y);
+        }
+    }
+
+    // 固定灯光与机位，开关当前演员的绘制，独立量它实际覆盖的像素和到画边的距离。
+    void CheckVisibleSkin(CastPerformer actor)
+    {
+        var camera=editor.ShotCamera;
+        var target=camera.targetTexture;
+        var previous=RenderTexture.active;
+        var photo=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+        Color32[] Capture()
+        {
+            camera.Render();
+            RenderTexture.active=target;
+            photo.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
+            return photo.GetPixels32();
+        }
+
+        var visible=Capture();
+        var renderers=actor.Root.GetComponentsInChildren<Renderer>().Where(p=>p.enabled).ToArray();
+        foreach(var part in renderers)part.enabled=false;
+        var hidden=Capture();
+        foreach(var part in renderers)part.enabled=true;
+        camera.Render();
+        RenderTexture.active=previous;Destroy(photo);
+
+        int count=0;
+        for(int i=0;i<visible.Length;i++)
+        {
+            var p=visible[i];var q=hidden[i];
+            if(Mathf.Abs(p.r-q.r)+Mathf.Abs(p.g-q.g)+Mathf.Abs(p.b-q.b)<18)continue;
+            count++;
+            float x=(i%target.width+.5f)/target.width;
+            float y=(i/target.width+.5f)/target.height;
+            result.skinMargin=Mathf.Min(result.skinMargin,Mathf.Min(x,1-x),Mathf.Min(y,1-y));
+        }
+        result.minVisiblePixels=Mathf.Min(result.minVisiblePixels,count);
+        Require(count>100,"subject did not draw on camera: "+actor.Label+" pixels "+count+" bounds "+actor.FramingBounds);
+    }
+
+    void SaveFrame(int index)
+    {
+        var target=editor.ShotCamera.targetTexture;
+        var previous=RenderTexture.active;RenderTexture.active=target;
+        var photo=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+        photo.ReadPixels(new Rect(0,0,target.width,target.height),0,0);photo.Apply();
+        File.WriteAllBytes(Path.Combine(folder,"shot-"+index+".jpg"),photo.EncodeToJPG(88));
+        RenderTexture.active=previous;Destroy(photo);
+    }
+}

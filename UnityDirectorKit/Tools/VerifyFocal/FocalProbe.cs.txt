@@ -1,0 +1,206 @@
+using System;
+using System.Collections;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class FocalProbe : MonoBehaviour
+{
+    [Serializable] class Frame
+    {
+        public string name,referenceId;
+        public int width,height;
+        public float trueFov,exactFov,markedFov,endpointPixels,minFov,maxFov,persistedMm,lateFov;
+        public ReferenceImageLine[] truth,manual;
+        public string parallelRejection,shortRejection,unstableRejection,inconsistentRejection;
+        public bool cameraKeysPreserved,manualPosePreserved;
+    }
+    [Serializable] class Marks { public ReferenceImageLine[] shed,bridge; }
+    [Serializable] class Cases { public string engine,gpu;public Frame[] frames; }
+    [Serializable] class ReopenedFrame
+    {
+        public string name,referenceId;
+        public float cameraFov,boundFov;
+        public Vector3 worldPosition,worldAngles;
+        public int edgeCount;
+    }
+    [Serializable] class ReopenedCases { public string engine,gpu;public ReopenedFrame[] frames; }
+    const int ModelLayer=11;
+    string evidence,mode;
+    DirectorWorkbench director;
+    Cases run;
+    static string Arg(string key) {var a=Environment.GetCommandLineArgs();return a[Array.IndexOf(a,key)+1];}
+    static void Require(bool ok,string why) {if(!ok)throw new InvalidOperationException(why);}
+
+    IEnumerator Start()
+    {
+        var it=Run();
+        while(true)
+        {
+            bool next;
+            try {next=it.MoveNext();}
+            catch(Exception e){Debug.LogException(e);Application.Quit(1);yield break;}
+            if(!next)break;
+            yield return it.Current;
+        }
+        Application.Quit(0);
+    }
+
+    IEnumerator Run()
+    {
+        mode=Arg("-trial-pass");evidence=Arg("-evidence");
+        run=new Cases{engine=Application.unityVersion,gpu=SystemInfo.graphicsDeviceName,frames=new Frame[2]};
+        if(mode=="photos")
+        {
+            for(int i=0;i<2;i++)run.frames[i]=Photo(i);
+            File.WriteAllText(Path.Combine(evidence,"photo-geometry.json"),JsonUtility.ToJson(run,true));
+            yield break;
+        }
+        bool reopen=mode=="reopen";
+        run=JsonUtility.FromJson<Cases>(File.ReadAllText(Path.Combine(evidence,reopen?"author.json":"photo-geometry.json")));
+        var opened=new ReopenedCases{engine=Application.unityVersion,gpu=SystemInfo.graphicsDeviceName,frames=new ReopenedFrame[2]};
+        var manual=JsonUtility.FromJson<Marks>(File.ReadAllText(Arg("-marks")));
+        director=DirectorWorkbench.Open();
+        yield return null;
+        Camera output=FindObjectsByType<Camera>(FindObjectsInactive.Include,FindObjectsSortMode.None).Single(c=>c.name=="导演相机");
+        for(int i=0;i<run.frames.Length;i++)
+        {
+            var f=run.frames[i];
+            string file=Path.Combine(evidence,f.name+".director.json");
+            if(!reopen)
+            {
+                var project=new DirectorProject{skills=SkillData.CreateDefault(),viewPose=new ShotPose{pitch=49,yaw=-27,distance=21,focalLength=38},followCameraTrack=true};
+                project.cameraKeys.Add(new ShotPose{time=0,pitch=32,yaw=19,distance=12,focalLength=34});
+                project.cameraKeys.Add(new ShotPose{time=5,pitch=23,yaw=41,distance=9,focalLength=47});
+                File.WriteAllText(file,JsonUtility.ToJson(project,true));
+            }
+            director.OpenProject(file);
+            yield return null;
+            var map=director.Map;
+            if(reopen)
+            {
+                var v=map.SelectedReferenceView;
+                Require(v!=null && v.id==f.referenceId && v.camera.edges.Length==4,"saved lines lost");
+                Require(Mathf.Abs(output.fieldOfView-f.markedFov)<.015f,"reopened lens reset");
+                opened.frames[i]=new ReopenedFrame{name=f.name,referenceId=v.id,edgeCount=v.camera.edges.Length,
+                    cameraFov=output.fieldOfView,boundFov=v.camera.verticalFov,
+                    worldPosition=output.transform.position,worldAngles=output.transform.eulerAngles};
+                continue;
+            }
+            var view=map.AddReferenceView(File.ReadAllBytes(Path.Combine(evidence,f.name+".png")),f.name);
+            f.referenceId=view.id;f.endpointPixels=2;
+            Require(map.SetReferenceFocalEdges(view.id,f.truth),"truth outside image");
+            Require(map.EstimateReferenceFocal(view.id,output.aspect,f.endpointPixels,out var exact),exact.reason);
+            f.exactFov=exact.verticalFov;
+            Require(Mathf.Abs(exact.verticalFov-f.trueFov)<.015f,"exact focal mismatch "+exact.verticalFov);
+
+            var a=new ReferenceImageLine(new Vector2(.1f,.2f),new Vector2(.8f,.2f));
+            var b=new ReferenceImageLine(new Vector2(.1f,.6f),new Vector2(.8f,.6f));
+            var bad=(ReferenceImageLine[])f.truth.Clone();bad[0]=a;bad[1]=b;
+            map.SetReferenceFocalEdges(view.id,bad);float before=output.fieldOfView;
+            Require(!map.ApplyEstimatedReferenceFocal(view.id,2,true,out f.parallelRejection),"parallel accepted");
+            bad[0]=new ReferenceImageLine(new Vector2(.1f,.2f),new Vector2(.101f,.202f));
+            map.SetReferenceFocalEdges(view.id,bad);
+            Require(!map.ApplyEstimatedReferenceFocal(view.id,2,true,out f.shortRejection),"short edge accepted");
+            ReferenceImageLine Line(float x0,float y0,float x1,float y1) =>
+                new ReferenceImageLine(new Vector2(x0,y0),new Vector2(x1,y1));
+            var sensitive=new[]{Line(.1f,.3f,.9f,.35f),Line(.1f,.6f,.9f,.6467f),
+                Line(.1f,.25f,.85f,.02941f),Line(.1f,.60f,.85f,.68824f)};
+            map.SetReferenceFocalEdges(view.id,sensitive);
+            Require(!map.ApplyEstimatedReferenceFocal(view.id,2,true,out f.unstableRejection),"unstable finite vanishing points accepted");
+            var sameDirection=new[]{f.truth[0],f.truth[1],f.truth[0],f.truth[1]};
+            map.SetReferenceFocalEdges(view.id,sameDirection);
+            Require(!map.ApplyEstimatedReferenceFocal(view.id,2,true,out f.inconsistentRejection),"same vanishing point accepted");
+            Require(Mathf.Approximately(before,output.fieldOfView) && view.camera.version==0,"invalid write");
+
+            f.manual=i==0?manual.shed:manual.bridge;
+            Require(map.SetReferenceFocalEdges(view.id,f.manual),"manual markings");
+            Require(map.EstimateReferenceFocal(view.id,output.aspect,2,out var marked),marked.reason);
+            f.markedFov=marked.verticalFov;f.minFov=marked.minVerticalFov;f.maxFov=marked.maxVerticalFov;
+            Require(Mathf.Abs(f.markedFov-f.trueFov)<4,"manual result "+f.markedFov+" expected "+f.trueFov);
+            Vector3 pos=output.transform.position;Quaternion rotation=output.transform.rotation;
+            Require(map.ApplyEstimatedReferenceFocal(view.id,2,false,out string message),message);
+            Require(view.camera.version==0,"apply-only bound view");
+            Require(map.ApplyEstimatedReferenceFocal(view.id,2,true,out message),message);
+            Require(view.camera.version==1 && view.camera.edges.Length==4,"bind lost markings");
+            // 工作台的 LateUpdate 会再评估镜头，下一帧必须仍使用刚接受的焦距。
+            yield return null;yield return null;
+            f.lateFov=output.fieldOfView;
+            f.manualPosePreserved=(output.transform.position-pos).sqrMagnitude<.00001f && Quaternion.Angle(rotation,output.transform.rotation)<.01f;
+            Require(f.manualPosePreserved && Mathf.Abs(output.fieldOfView-f.markedFov)<.015f,"late pose/lens changed");
+            director.SaveProject();
+            var saved=JsonUtility.FromJson<DirectorProject>(File.ReadAllText(file));
+            f.persistedMm=saved.viewPose.focalLength;
+            f.cameraKeysPreserved=saved.cameraKeys.Count==2 && saved.cameraKeys[0].focalLength==34 && saved.cameraKeys[1].focalLength==47 && !saved.followCameraTrack;
+            Require(f.cameraKeysPreserved,"authored shots changed");
+        }
+        string receipt=reopen ? JsonUtility.ToJson(opened,true) : JsonUtility.ToJson(run,true);
+        File.WriteAllText(Path.Combine(evidence,mode+".json"),receipt);
+    }
+
+    Frame Photo(int index)
+    {
+        bool shed=index==0;
+        int fullW=shed?640:800,fullH=shed?480:450,w=fullW,h=shed?480:320;
+        var f=new Frame{name=shed?"shed":"bridge",width=w,height=h,trueFov=shed?48:56,truth=new ReferenceImageLine[4]};
+        var model=new GameObject("测试摄影棚");
+        var neutral=Resources.Load<Material>("DirectorFocalNeutral");
+        Color wood=shed?new Color(.53f,.38f,.24f):new Color(.48f,.31f,.19f);
+        void Box(string title,Vector3 position,Vector3 size,Color color)
+        {
+            var obj=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            obj.name=title;obj.layer=ModelLayer;obj.transform.SetParent(model.transform,false);
+            obj.transform.localPosition=position;obj.transform.localScale=size;
+            obj.GetComponent<Renderer>().material=new Material(neutral){color=color};
+        }
+        Box("地面",new Vector3(0,-.16f,0),new Vector3(30,.25f,30),new Color(.28f,.35f,.29f));
+        float left=shed?-2.15f:-1.8f,right=-left,front=shed?-1.5f:-2.6f,back=-front;
+        var points=new Vector3[8];
+        if(shed)
+        {
+            Box("木棚",new Vector3(0,1.22f,0),new Vector3(right-left,2.44f,back-front),wood);
+            Box("门",new Vector3(-.6f,.65f,front-.018f),new Vector3(.85f,1.3f,.045f),new Color(.22f,.26f,.24f));
+            Box("门窗",new Vector3(right+.008f,1.45f,0),new Vector3(.04f,.88f,1.0f),new Color(.25f,.32f,.33f));
+            for(int i=0;i<2;i++)
+            {
+                float y=i==0?.16f:2.32f;
+                points[2*i]=new Vector3(left,y,front-.038f);points[2*i+1]=new Vector3(right,y,front-.038f);
+                points[4+2*i]=new Vector3(right+.038f,y,front);points[5+2*i]=new Vector3(right+.038f,y,back);
+            }
+        }
+        else
+        {
+            Box("栈桥甲板",new Vector3(0,.49f,0),new Vector3(right-left,.22f,back-front),wood);
+            foreach(float x in new[]{left,right})foreach(float z in new[]{front,0,back})
+                Box("木桩",new Vector3(x,.78f,z),new Vector3(.09f,1.62f,.09f),wood);
+            points[0]=new Vector3(left,.62f,front);points[1]=new Vector3(right,.62f,front);
+            points[2]=new Vector3(left,.62f,back);points[3]=new Vector3(right,.62f,back);
+            points[4]=new Vector3(left,1.47f,front);points[5]=new Vector3(left,1.47f,back);
+            points[6]=new Vector3(right,1.47f,front);points[7]=new Vector3(right,1.47f,back);
+        }
+        for(int i=0;i<4;i++)
+        {
+            Vector3 from=points[2*i],to=points[2*i+1],delta=to-from;
+            Box("木边",.5f*(from+to),new Vector3(Mathf.Abs(delta.x)+.05f,.07f,Mathf.Abs(delta.z)+.05f),new Color(.82f,.69f,.43f));
+        }
+        var sun=new GameObject("试拍照明").AddComponent<Light>();sun.type=LightType.Directional;sun.intensity=1.4f;
+        sun.transform.rotation=Quaternion.Euler(46,-33,0);
+        var camera=new GameObject("参考拍摄").AddComponent<Camera>();
+        camera.enabled=false;camera.transform.position=shed?new Vector3(5.2f,3.6f,-6.1f):new Vector3(-4.6f,4.05f,-5.7f);
+        camera.transform.LookAt(new Vector3(0,shed?1.1f:.8f,0));camera.fieldOfView=f.trueFov;
+        camera.clearFlags=CameraClearFlags.SolidColor;camera.backgroundColor=new Color(.36f,.47f,.53f);
+        camera.targetTexture=new RenderTexture(fullW,fullH,24);camera.aspect=(float)fullW/fullH;camera.cullingMask=1<<ModelLayer;
+        camera.Render();var old=RenderTexture.active;RenderTexture.active=camera.targetTexture;
+        int bottom=(fullH-h)/2;
+        var image=new Texture2D(w,h,TextureFormat.RGB24,false);
+        image.ReadPixels(new Rect(0,bottom,w,h),0,0);image.Apply();
+        File.WriteAllBytes(Path.Combine(evidence,f.name+".png"),image.EncodeToPNG());
+        Vector2 ToImage(Vector3 world)
+        {var uv=camera.WorldToViewportPoint(world);return new Vector2(uv.x,(uv.y*fullH-bottom)/h);}
+        for(int i=0;i<4;i++)f.truth[i]=new ReferenceImageLine(ToImage(points[2*i]),ToImage(points[2*i+1]));
+        RenderTexture.active=old;model.SetActive(false);sun.enabled=false;
+        Destroy(model);Destroy(image);Destroy(camera.gameObject);Destroy(sun.gameObject);
+        return f;
+    }
+}

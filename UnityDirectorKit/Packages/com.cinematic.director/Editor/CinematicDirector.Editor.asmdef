@@ -1,0 +1,10 @@
+{
+  "name": "CinematicDirector.Editor",
+  "rootNamespace": "CinematicDirector",
+  "references": [
+    "CinematicDirector.Runtime"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

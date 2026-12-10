@@ -1,0 +1,48 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace CinematicDirector
+{
+    [Serializable]
+    public sealed class CastData
+    {
+        public List<CastActorData> actors = new List<CastActorData>();
+        public string heroId;
+    }
+
+    [Serializable]
+    public sealed class CastActorData
+    {
+        public string id;
+        public string label;
+        public string appearance;
+        public int team;
+        // 手工添加的演员可以和任何其他演员对戏。非负编号用于成组排演。
+        public const int Ungrouped=-1;
+        public Vector3 start;
+        // 默认将起点及走位点的 Y 当作离地高度。启用后直接按布景局部坐标排演。
+        public bool absoluteHeight;
+        public string targetId;
+        public List<CastWaypoint> route = new List<CastWaypoint>();
+        public List<CastCue> cues = new List<CastCue>();
+    }
+
+    [Serializable]
+    public sealed class CastWaypoint
+    {
+        public float seconds;
+        public Vector3 position;
+    }
+
+    [Serializable]
+    public sealed class CastCue
+    {
+        public float seconds;
+        public float duration = 1f;
+        public CastMotion motion;
+        public bool reactOnContact;
+        public float contactPhase = .5f;
+        public float reach = 1.95f;
+    }
+}

@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 36d2c727018d7f04d8c433d7ece64cfd, type: 3}
+  m_Name: Einar
+  m_EditorClassIdentifier: CinematicDirector.Runtime::CinematicDirector.CastAppearance
+  appearanceId: Einar
+  displayName: "\u57C3\u7EB3\u5C14"
+  prefab: {fileID: 4034950376154771053, guid: 83b6277bff4bd7b46b9aa801a335dd9d, type: 3}
+  handPath: DEF-Wrist.R
+  motions:
+  - motion: 0
+    clip: {fileID: -3100369314251171874, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  - motion: 1
+    clip: {fileID: 2667949614841947897, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  - motion: 2
+    clip: {fileID: 5522812681064789136, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  - motion: 3
+    clip: {fileID: -8000929409577499573, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  - motion: 4
+    clip: {fileID: 5310515003798896905, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  - motion: 5
+    clip: {fileID: -2041171903189940578, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  - motion: 6
+    clip: {fileID: -1304387373167265313, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  - motion: 7
+    clip: {fileID: -6183304526918825621, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  - motion: 8
+    clip: {fileID: -7523799387860143440, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  - motion: 9
+    clip: {fileID: -6801083763907307519, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  scale: 1
+  forwardOffset: 0
