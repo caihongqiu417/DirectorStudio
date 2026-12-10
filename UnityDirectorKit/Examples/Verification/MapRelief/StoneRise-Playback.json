@@ -1,0 +1,23 @@
+{
+  "decoder": "ffplay",
+  "clock": "video",
+  "requestedSpeed": 1,
+  "frameDropping": false,
+  "movie": "StoneRise.mp4",
+  "mediaSeconds": 6.833333,
+  "processWallSecondsIncludingStartup": 20.2314,
+  "privateDesktop": true,
+  "exit": 0,
+  "native": {
+    "width": 1920,
+    "height": 1080,
+    "r_frame_rate": "24/1",
+    "nb_frames": "164"
+  },
+  "review": {
+    "width": 1280,
+    "height": 720,
+    "r_frame_rate": "24/1",
+    "nb_frames": "164"
+  }
+}

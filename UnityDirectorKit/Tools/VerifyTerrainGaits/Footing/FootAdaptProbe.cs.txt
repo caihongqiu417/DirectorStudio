@@ -143,7 +143,6 @@ public sealed class FootAdaptProbe : MonoBehaviour
             }
         }
         desk.SaveProject();
-        File.Copy(file,Path.Combine(dir,"Footing.director.json"),true);
         Load(file);
         if(!actor.Actor.adaptFeetToGround || !actor.Actor.faceRouteAtRest)throw new Exception("Saved actor lost ground adaptation/facing");
         for(int f=96;f>=0;f--){At(f/24f);for(int s=0;s<2;s++){

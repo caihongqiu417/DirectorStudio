@@ -11,7 +11,7 @@ public sealed class LandmarkProbe : MonoBehaviour
     [Serializable] sealed class Measurement
     {
         public string unity, backend;
-        public float exactErrorMeters, orthographicErrorMeters, reloadedErrorMeters;
+        public float exactErrorMeters, orthographicErrorMeters, movedStageErrorMeters, reloadedErrorMeters;
         public float originalSpanMeters, estimatedSpanMeters, errorInA, errorInB, rayGap, angle;
         public Vector3 expected, located;
     }
@@ -121,6 +121,15 @@ public sealed class LandmarkProbe : MonoBehaviour
         result.estimatedSpanMeters=Vector3.Distance(lower.world,upper.world);
         result.angle=upper.angleDegrees;
         Require(result.exactErrorMeters<.001f && Mathf.Abs(result.estimatedSpanMeters-result.originalSpanMeters)<.001f,"known 3D endpoints");
+
+        // 宿主可以移动整个排演场。工程保存局部相机，量测结果应跟随舞台。
+        var stage=studio.ShotCamera.transform.parent;
+        var savedWorld=new Pose(stage.position,stage.rotation);
+        var localTop=stage.InverseTransformPoint(top);
+        stage.SetPositionAndRotation(new Vector3(14,3,-8),Quaternion.Euler(0,53,0));
+        result.movedStageErrorMeters=Vector3.Distance(stage.TransformPoint(localTop),Locate(map,a,b,TopMark).world);
+        Require(result.movedStageErrorMeters<.001f,"landmark in translated and rotated rehearsal");
+        stage.SetPositionAndRotation(savedWorld.position,savedWorld.rotation);
 
         // 偏移第二张图上的标点，保存两边原始像素误差；再撤销这笔编辑。
         Vector2 correct=ImagePoint(cameraB,b.width,top);

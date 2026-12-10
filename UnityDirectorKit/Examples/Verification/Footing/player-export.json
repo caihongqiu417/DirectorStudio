@@ -1,0 +1,55 @@
+{
+  "project": "坡道落脚排演",
+  "sourceSha256": "a0ebca03abed2bf36e314bde324620bc51b7366937e9b99ea5270aca260bc145",
+  "footingControlSaved": {
+    "disabled": [
+      false,
+      false
+    ],
+    "enabled": [
+      true,
+      true
+    ]
+  },
+  "input": "打开 / 演员 / 步态与步幅 / 保存工程 / 归零 / 播放 / 录制排演",
+  "export": {
+    "old": {
+      "sha256": "cae2c77c44a5d77008943f7cd80c7f85073ed16241f260de7cded1121b83a329",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 540,
+      "avg_frame_rate": "24/1",
+      "duration": "4.000000",
+      "nb_frames": "96",
+      "playback": {
+        "decoder": "ffplay",
+        "clock": "video",
+        "requestedSpeed": 1,
+        "frameDropping": false,
+        "mediaSeconds": 4.0,
+        "processWallSecondsIncludingStartup": 12.0745,
+        "privateDesktop": true,
+        "exit": 0
+      }
+    },
+    "enabled": {
+      "sha256": "1800ce70c95ed1ee1dbae7b047b399935610bf047937088b49a6cbeb3e088cbf",
+      "codec_name": "h264",
+      "width": 960,
+      "height": 540,
+      "avg_frame_rate": "24/1",
+      "duration": "4.000000",
+      "nb_frames": "96",
+      "playback": {
+        "decoder": "ffplay",
+        "clock": "video",
+        "requestedSpeed": 1,
+        "frameDropping": false,
+        "mediaSeconds": 4.0,
+        "processWallSecondsIncludingStartup": 12.1349,
+        "privateDesktop": true,
+        "exit": 0
+      }
+    }
+  }
+}

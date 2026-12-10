@@ -47,6 +47,9 @@ def main():
     receipt = json.loads((out / "result.json").read_text(encoding="utf-8"))
     if receipt.get("error"):
         raise RuntimeError(receipt["error"])
+    saved = (out / "work.director.json").read_bytes()
+    title = json.loads(saved)["title"]
+    (out / (title + ".director.json")).write_bytes(saved.rstrip(b"\r\n") + b"\n")
     subprocess.run([sys.executable, HERE / "assess.py", out], check=True)
     if args.frames:
         subprocess.run([sys.executable, HERE / "movie.py", out], check=True)

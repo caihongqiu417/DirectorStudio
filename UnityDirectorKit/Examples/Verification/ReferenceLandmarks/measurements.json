@@ -3,6 +3,7 @@
     "backend": "Direct3D11",
     "exactErrorMeters": 0.0000029682873901037967,
     "orthographicErrorMeters": 0.00012716323544736952,
+    "movedStageErrorMeters": 0.00000384438408218557,
     "reloadedErrorMeters": 0.0000029520851967390628,
     "originalSpanMeters": 1.600000023841858,
     "estimatedSpanMeters": 1.6000006198883057,

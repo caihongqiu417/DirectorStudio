@@ -25,3 +25,9 @@ fSpy 的图像标定工作流保留原图、导演标出的线和解算相机。
 ```powershell
 python Tools/VerifyReferenceLandmarks/verify.py --editor "$unity" --out "$env:TEMP/director-landmarks"
 ```
+
+## 单张主视图起白模的候选操作
+
+如果导演只有一张街景，可以让他在图里画地平线，再沿地面画一条已知长度的边，例如两米宽的门槛。沿用当前视角时，第一点就能充当舞台原点，门槛能定义舞台的一条轴。点出底面三个角，再把屋顶拉高，就得到可继续调整的体块。若画里能找到两组相互正交的水平直边，可用它们估焦；若背面被屋顶挡住，深度需要导演自己拉。建筑有几个不同的透视中心时，可把各局部用作造型参考。这个交互方案尚未进入发布的工作台。[fSpy 作者示例](https://fspy.io/tutorial/) · [SketchUp 的 Match Photo 操作](https://help.sketchup.com/en/sketchup/matching-photo-model-or-model-photo) · [Criminisi、Reid 与 Zisserman 的单视图量测](https://www.microsoft.com/en-us/research/publication/single-view-metrology/)
+
+一个独立数值试验采用 1280 × 720 的针孔图像、中心主点、方形像素、同一地平面、已知两米的地尺，且可看到代表进深的棱边。在理想标点下恢复出 3 × 2 × 2.4 米的体块。对每个端点独立加入正负 1.5 像素均匀扰动，500 次中深度的第 5 至 95 百分位为 1.82 至 2.19 米。图上的线段和机位决定了误差；这组范围只适用于该合成例子。复现需 Python 和 NumPy。[数值试验](single_view_check.py) · [原始结果](single_view_result.json)

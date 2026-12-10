@@ -1,6 +1,6 @@
 # 导演片场
 
-要在自己的 Unity 项目里安装导演工具，或直接用 Windows 客户端从空场搭景、排演员、设镜头，可以使用[通用 Unity 导演工作台](UnityDirectorKit/README.md)。工作台可用多视角概念原画对照布景与灯光，也能给演员的每段走位指定地形动作。[Windows 和 Unity 包](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-terrain-gaits-0.2.2) · [日景原画的实际窗口](UnityDirectorKit/Examples/Verification/ReferenceWipe/README.md) · [从空场排《上坡转身》](UnityDirectorKit/Examples/Verification/GaitAuthoring/README.md)
+玩家可用 Windows 导演工作台从空场搭景、排演员、设镜头。Unity 宿主也可安装同一套工具。0.2.3 支持从两幅已对齐的参考图定位地标、圈选地面按米升降、调整演员在坡道上的落脚与停步朝向。[Windows 和 Unity 包](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-footing-terrain-0.2.3) · [工作台说明](UnityDirectorKit/README.md) · [《Sintel》两幅环境原画](UnityDirectorKit/Examples/Ishtar/ARTWORK.md) · [完整坡道动作实测](UnityDirectorKit/Examples/Verification/Footing/README.md)
 
 导演片场是一个独立 Windows x64 剧情编辑器。玩家在同一个客户端摆演员和道具、排时间线、录入表情和对白、试机位与画风，输出视频、静帧或能继续修改的作品包。
 

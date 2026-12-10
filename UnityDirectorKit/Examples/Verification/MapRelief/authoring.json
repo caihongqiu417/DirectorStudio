@@ -44,7 +44,15 @@
       "sculptHeight": true,
       "heightDeltaMeters": 0.800000011920929,
       "featherMeters": 1.2000000476837158
-    }
+    },
+    "retuneOriginalOutline": {
+      "sameVertexCoordinates": true,
+      "beforeMeters": 0.800000011920929,
+      "retunedMeters": 1.0,
+      "undoRestoresEveryRegion": true
+    },
+    "freshWindowReopenImage": "StoneRise-Reopen.jpg",
+    "originalRateMovie": "StoneRise.mp4"
   },
   "PondCut": {
     "baseline": "Examples/MeasuredWalk.director.json",
@@ -83,6 +91,14 @@
       "sculptHeight": true,
       "heightDeltaMeters": -0.3499999940395355,
       "featherMeters": 1.0
-    }
+    },
+    "retuneOriginalOutline": {
+      "sameVertexCoordinates": true,
+      "beforeMeters": -0.3499999940395355,
+      "retunedMeters": -0.5,
+      "undoRestoresEveryRegion": true
+    },
+    "freshWindowReopenImage": "PondCut-Reopen.jpg",
+    "originalRateMovie": "PondCut.mp4"
   }
 }

@@ -1,0 +1,65 @@
+{
+  "conditions": "Synthetic 1280x720, square pixels, known image centre, undistorted pinhole. X/Z direction signs and shared ground are known. All observations include the depth edge.",
+  "groundRulerMeters": 2.0,
+  "exact": {
+    "focalPixels": 929.9999999999993,
+    "cameraHeightMeters": 3.1999999999999984,
+    "widthMeters": 2.9999999999999996,
+    "depthMeters": 2.0000000000000013,
+    "heightMeters": 2.3999999999999977,
+    "horizonEndpointsXYUpPixels": [
+      [
+        -1742.0248196396483,
+        567.2359974055897
+      ],
+      [
+        1021.123971142344,
+        567.2359974055897
+      ]
+    ]
+  },
+  "withIndependentUniformEndpointErrorPx": 1.5,
+  "trials": 500,
+  "sample5thAnd95thPercentiles": {
+    "focalPixels": [
+      867.8864088304974,
+      1001.5174958663428
+    ],
+    "cameraHeightMeters": [
+      3.0377671026372846,
+      3.3672288136523454
+    ],
+    "widthMeters": [
+      2.902563806840907,
+      3.1034201314645267
+    ],
+    "depthMeters": [
+      1.8200764406961247,
+      2.1932737806598923
+    ],
+    "heightMeters": [
+      2.3220365158543284,
+      2.4731121100952547
+    ]
+  },
+  "sameHorizonAndRuler": [
+    {
+      "assumedFocalPixels": 600.0,
+      "groundRulerMeters": 2.0,
+      "cameraHeightMeters": 3.2250152480195053,
+      "boxDepthMeters": 1.5017449566079986
+    },
+    {
+      "assumedFocalPixels": 930.0,
+      "groundRulerMeters": 2.0,
+      "cameraHeightMeters": 3.199999999999999,
+      "boxDepthMeters": 2.0000000000000018
+    },
+    {
+      "assumedFocalPixels": 1500.0,
+      "groundRulerMeters": 1.9999999999999998,
+      "cameraHeightMeters": 2.9518599270070145,
+      "boxDepthMeters": 2.766035556522596
+    }
+  ]
+}

@@ -43,9 +43,11 @@ python Tools/build_client.py --unity "$unity" --host "$hostProject" --out Builds
 
 ## 动态验证
 
+0.2.3 在同一台 Windows 机器上，用两个独立的 Unity 6000.2.6f2 宿主工程安装同一份 UPM 压缩包，一份为空场，另一份已有相机与碰撞体。两边都从 Windows Player 打开《岸边扶臂》。在第二份工程中，关闭工作台后原相机恢复了剔除掩码，射线仍能命中宿主的物体。表演、圈改、双图定位和原画取色另从玩家窗口操作。[两个宿主的逐项回执](Examples/Verification/Footing/installation.json)
+
 0.2.2 在空白 Unity 工程和已有相机、碰撞物体的独立工程中，均从发布的 TGZ 安装、构建 Windows Player，再重开双人接触排演。另以同一批旧工程在 0.2.1 和 0.2.2 上逐帧比较演员根、踝骨和蒙皮的位置。原画与灯光对照也通过普通窗口复查。[双宿主回执](Examples/Verification/GaitAuthoring/installation.json) · [三份旧作正播与倒带](Tools/VerifyGaitCompatibility/README.md) · [原画与灯光的实机窗口](Examples/Verification/ReferenceWipe/README.md)
 
-仓库另有一个使用真实 Einar 蒙皮的 HDRP 17.2 独立实验。镜头完整拍下抬腿到收腿，按 24 fps 回放。可以比较第 0、13、26 帧的光追轮廓和同一姿态冻结后的几何，并查看倒带重拍结果。0.2.2 下载包沿用 Built-in 渲染器。[27 帧原速动作](Examples/Verification/SkinnedFilm/Einar-Sweep.mp4) · [蒙皮、材质与实测条件](Tools/VerifySkinnedFilm/README.md)
+仓库另有一个使用真实 Einar 蒙皮的 HDRP 17.2 独立实验。镜头完整拍下抬腿到收腿，按 24 fps 回放。可以比较第 0、13、26 帧的光追轮廓和同一姿态冻结后的几何，并查看倒带重拍结果。0.2.3 下载包使用 Built-in 渲染器。电影路径追踪出片、折返时的水平锁脚，以及多角色表演的连续镜头质量仍在验证。[27 帧原速动作](Examples/Verification/SkinnedFilm/Einar-Sweep.mp4) · [蒙皮、材质与实测条件](Tools/VerifySkinnedFilm/README.md)
 
 0.2.1 发布包在两个独立 Unity 6000.2.6f2 宿主中从压缩包安装。一份是空场，一份已有相机和碰撞体。两边都构建 Windows Player，打开《岸边扶臂》并检验接触。关闭工作台后原相机恢复了剔除掩码，射线仍能命中宿主里的箱子。[本次安装与运行回执](Examples/Verification/MapFootprint/installation.json) · [0.2.0 记录](Examples/Verification/upm-install.json) · [复测步骤](Tools/VerifyUPM/README.md)
 
