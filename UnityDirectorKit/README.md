@@ -37,6 +37,8 @@ python Tools/build_client.py --unity "$unity" --host "$hostProject" --out Builds
 
 ## 动态验证
 
+仓库另有一个使用真实 Einar 蒙皮的 HDRP 17.2 独立实验。镜头完整拍下抬腿到收腿，按 24 fps 回放。可以比较第 0、13、26 帧的光追轮廓和同一姿态冻结后的几何，并查看倒带重拍结果。0.2.1 下载包沿用 Built-in 渲染器。[27 帧原速动作](Examples/Verification/SkinnedFilm/Einar-Sweep.mp4) · [蒙皮、材质与实测条件](Tools/VerifySkinnedFilm/README.md)
+
 0.2.1 发布包在两个独立 Unity 6000.2.6f2 宿主中从压缩包安装。一份是空场，一份已有相机和碰撞体。两边都构建 Windows Player，打开《岸边扶臂》并检验接触。关闭工作台后原相机恢复了剔除掩码，射线仍能命中宿主里的箱子。[本次安装与运行回执](Examples/Verification/MapFootprint/installation.json) · [0.2.0 记录](Examples/Verification/upm-install.json) · [复测步骤](Tools/VerifyUPM/README.md)
 
 以下命令使用独立宿主构建测试 Player。同机位演员取景与技能测试会重新打开保存的作品。技能测试另需 Pillow 和可在终端调用的 FFmpeg。

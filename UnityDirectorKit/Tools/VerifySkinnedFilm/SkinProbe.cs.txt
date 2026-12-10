@@ -1,0 +1,161 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using System.Reflection;
+using System.Diagnostics;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+using Debug=UnityEngine.Debug;
+
+public sealed class SkinProbe : MonoBehaviour
+{
+    public Camera cam;public Volume volume;public GameObject actor;public AnimationClip clip;
+    public int materialCount,baseColorMaps,normalMaps;
+    const int Samples=16,Fps=24;
+    [Serializable] public class Frame
+    {
+        public string image;public int sourceFrame,firstIteration,lastIteration,subframes;
+        public float seconds,maxVertexDelta,rmsVertexDelta;public Vector3 rootPosition;public bool completed;
+    }
+    [Serializable] public class Report
+    {
+        public string unity,gpu,api,clip,error;
+        public int sourceFrames,vertices,skinParts,staticParts,materials,baseMaps,normalMaps,spp,width,height;
+        public float originalClipSeconds,originalClipFps;
+        public bool runnerRT,assetRT,volumeActive;public double fullClipWallSeconds,outputFramesPerSecond;
+        public List<Frame> frames=new List<Frame>();
+    }
+    readonly Report result=new Report();readonly Stopwatch clock=new Stopwatch();
+    RenderTexture target;Texture2D readback;string folder;
+    HDRenderPipeline hd;HDCamera dc;PathTracing pt;PlayableGraph graph;AnimationClipPlayable motion;
+    SkinnedMeshRenderer[] skin;Renderer[] allParts;Mesh[] baked;MeshRenderer[] staticComparison;
+    Vector3[][] firstVertices;readonly List<Vector3> vertices=new List<Vector3>();
+    MethodInfo cameraData;FieldInfo manager,iter;
+    int step=-1,tick,frame,first,last,drawn;bool recording,finished;
+    float maxDelta,rmsDelta;float originalCaptureDt;
+    void Start()
+    {
+        try {Init();}catch(Exception e){Complete(e);}
+    }
+    void Init()
+    {
+        folder=Path.GetFullPath(Path.Combine(Application.dataPath,"..","Evidence"));
+        Directory.CreateDirectory(Path.Combine(folder,"motion"));
+        result.unity=Application.unityVersion;result.gpu=SystemInfo.graphicsDeviceName;result.api=SystemInfo.graphicsDeviceType.ToString();
+        result.clip=clip.name;result.originalClipSeconds=clip.length;result.originalClipFps=clip.frameRate;
+        result.sourceFrames=Mathf.CeilToInt(clip.length*Fps)+1;result.spp=Samples;result.width=512;result.height=384;
+        result.materials=materialCount;result.baseMaps=baseColorMaps;result.normalMaps=normalMaps;
+        target=new RenderTexture(result.width,result.height,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);
+        target.Create();cam.targetTexture=target;readback=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+        volume.profile.TryGet(out pt);originalCaptureDt=Time.captureDeltaTime;
+        var animator=actor.GetComponentInChildren<Animator>();animator.applyRootMotion=false;animator.cullingMode=AnimatorCullingMode.AlwaysAnimate;
+        graph=PlayableGraph.Create("每秒24个作品姿态");graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
+        motion=AnimationClipPlayable.Create(graph,clip);motion.SetSpeed(0);
+        AnimationPlayableOutput.Create(graph,"原绑定动作",animator).SetSourcePlayable(motion);graph.Play();
+        allParts=actor.GetComponentsInChildren<Renderer>(false).Where(r=>r.enabled).ToArray();
+        skin=allParts.OfType<SkinnedMeshRenderer>().ToArray();result.skinParts=skin.Length;result.staticParts=allParts.Length-skin.Length;
+        result.vertices=skin.Sum(r=>r.sharedMesh.vertexCount);firstVertices=new Vector3[skin.Length][];
+        baked=new Mesh[skin.Length];staticComparison=new MeshRenderer[skin.Length];
+        for(int i=0;i<skin.Length;i++)
+        {
+            var source=skin[i];baked[i]=new Mesh{name=source.name+" / frozen geometry"};baked[i].MarkDynamic();
+            var copy=new GameObject(source.name+" / snapshot");copy.transform.SetParent(source.transform,false);
+            copy.AddComponent<MeshFilter>().sharedMesh=baked[i];
+            var renderer=copy.AddComponent<MeshRenderer>();renderer.enabled=false;renderer.sharedMaterials=source.sharedMaterials;
+            renderer.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.DynamicGeometry;staticComparison[i]=renderer;
+        }
+        RenderPipelineManager.beginCameraRendering+=Prepare;
+        RenderPipelineManager.endCameraRendering+=Count;
+    }
+    void Prepare(ScriptableRenderContext c,Camera active){if(active==cam&&recording)hd.PrepareNewSubFrame();}
+    void Count(ScriptableRenderContext c,Camera active)
+    {
+        if(active!=cam||!recording||finished)return;
+        try{
+            var data=cameraData.Invoke(manager.GetValue(hd),new object[]{cam.GetInstanceID()});
+            last=(int)(uint)iter.GetValue(data);if(drawn==0)first=last;drawn++;
+        }catch(Exception e){Complete(e);}
+    }
+    void Update()
+    {
+        if(finished)return;
+        try {Tick();}catch(Exception e){Complete(e);}
+    }
+    void Tick()
+    {
+        if(tick++>5000)throw new Exception("采样超时 "+step+" / "+last);
+        if(tick<14)return;
+        if(hd==null)
+        {
+            hd=RenderPipelineManager.currentPipeline as HDRenderPipeline;
+            if(hd==null)throw new Exception("没有正在绘制的HDRP");
+            result.runnerRT=hd.rayTracingSupported; result.assetRT=((HDRenderPipelineAsset)GraphicsSettings.currentRenderPipeline).currentPlatformRenderPipelineSettings.supportRayTracing;
+            if(!result.runnerRT||!result.assetRT||!SystemInfo.supportsRayTracingShaders)throw new Exception("DXR 不可用");
+            dc=HDCamera.GetOrCreate(cam);
+            manager=typeof(HDRenderPipeline).GetField("m_SubFrameManager",BindingFlags.Instance|BindingFlags.NonPublic);
+            cameraData=manager.FieldType.GetMethod("GetCameraData",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public);
+            iter=cameraData.ReturnType.GetField("currentIteration",BindingFlags.Instance|BindingFlags.Public);
+            Begin(0);return;
+        }
+        if(last<Samples)return;
+        if(first!=1||last!=Samples||drawn!=Samples||!hd.IsFrameCompleted(dc))throw new Exception("HDRP帧未收敛");
+        Save();
+        if(step==result.sourceFrames-1){clock.Stop();result.fullClipWallSeconds=clock.Elapsed.TotalSeconds;result.outputFramesPerSecond=result.sourceFrames/result.fullClipWallSeconds;}
+        if(step==result.sourceFrames+4){Complete(null);return;}
+        Begin(step+1);
+    }
+    void Begin(int index)
+    {
+        if(recording){recording=false;hd.EndRecording();}
+        step=index;first=last=drawn=0;
+        // Film is rendered on native skins. Only the separate comparison images use immutable snapshots.
+        int count=result.sourceFrames;
+        frame=index<count?index : index==count+1?count/2:index==count+2?count-1:0;
+        bool freeze=index>=count&&index<=count+2,empty=index==count+3;
+        foreach(var part in allParts)part.enabled=!empty;
+        motion.SetTime(Mathf.Min(frame/(float)Fps,clip.length));graph.Evaluate(0);
+        if(step==0)clock.Restart();
+        double squared=0;maxDelta=0;
+        for(int i=0;i<skin.Length;i++)
+        {
+            var original=skin[i];original.BakeMesh(baked[i],true);baked[i].GetVertices(vertices);
+            if(index==0)firstVertices[i]=new Vector3[vertices.Count];
+            var transformToActor=actor.transform.worldToLocalMatrix*original.transform.localToWorldMatrix;
+            for(int j=0;j<vertices.Count;j++)
+            {
+                Vector3 pos=transformToActor.MultiplyPoint3x4(vertices[j]);
+                if(index==0)firstVertices[i][j]=pos;
+                float d=(pos-firstVertices[i][j]).sqrMagnitude;squared+=d;if(d>maxDelta)maxDelta=d;
+            }
+            original.enabled=!empty&&!freeze;staticComparison[i].enabled=freeze&&!empty;
+        }
+        rmsDelta=Mathf.Sqrt((float)(squared/result.vertices));maxDelta=Mathf.Sqrt(maxDelta);
+        pt.enable.Override(true);pt.maximumSamples.Override(Samples);hd.ResetPathTracing(dc);
+        Time.captureDeltaTime=1f/Fps;hd.BeginRecording(Samples,0);recording=true;
+    }
+    void Save()
+    {
+        int count=result.sourceFrames;
+        string image=step<count?"motion/"+frame.ToString("0000"):step==count+3?"absent":step==count+4?"return00":"baked-"+frame.ToString("0000");
+        var old=RenderTexture.active;RenderTexture.active=target;readback.ReadPixels(new Rect(0,0,target.width,target.height),0,0);
+        readback.Apply();RenderTexture.active=old;
+        File.WriteAllBytes(Path.Combine(folder,image+".png"),readback.EncodeToPNG());
+        result.volumeActive=dc.volumeStack.GetComponent<PathTracing>().enable.value;
+        result.frames.Add(new Frame{image=image,sourceFrame=frame,seconds=Mathf.Min(frame/(float)Fps,clip.length),
+            firstIteration=first,lastIteration=last,subframes=drawn,completed=hd.IsFrameCompleted(dc),
+            maxVertexDelta=maxDelta,rmsVertexDelta=rmsDelta,rootPosition=actor.transform.position});
+        File.WriteAllText(Path.Combine(folder,"skin.json"),JsonUtility.ToJson(result,true));
+    }
+    void Complete(Exception error)
+    {
+        finished=true;if(recording){recording=false;hd.EndRecording();}Time.captureDeltaTime=originalCaptureDt;
+        if(error!=null){result.error=error.ToString();Debug.LogException(error);}
+        if(folder!=null)File.WriteAllText(Path.Combine(folder,"skin.json"),JsonUtility.ToJson(result,true));
+        Application.Quit(error==null?0:2);
+    }
+    void OnDestroy(){if(graph.IsValid())graph.Destroy();}
+}

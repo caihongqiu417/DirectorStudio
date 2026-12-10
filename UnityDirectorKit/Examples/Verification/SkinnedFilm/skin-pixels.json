@@ -1,0 +1,53 @@
+{
+  "frames": 27,
+  "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "samplesPerFrame": 16,
+  "nativeVertices": 631277,
+  "skinParts": 187,
+  "maxDisplacementMeters": 2.344511032104492,
+  "maxRmsDisplacementMeters": 0.4598693251609802,
+  "rootTranslationDriftMeters": 0.0,
+  "maxSilhouetteChangeFrame": 8,
+  "startVsChangedIoU": 0.28492972972972974,
+  "startVsChangedDifferentMaskPixels": 16536,
+  "minSilhouettePixels": 10335,
+  "maxSilhouettePixels": 16483,
+  "frozenChecks": [
+    {
+      "frame": 0,
+      "nativePixels": 15576,
+      "bakedPixels": 15574,
+      "nativeToBakedSilhouetteIoU": 0.9998715973292245,
+      "nativeToBakedContourF1_2px": 1.0,
+      "frozenImageMeanAbsRGB8": 0.0005323621961805555
+    },
+    {
+      "frame": 13,
+      "nativePixels": 10335,
+      "bakedPixels": 10335,
+      "nativeToBakedSilhouetteIoU": 0.9998065015479877,
+      "nativeToBakedContourF1_2px": 0.9986329460013671,
+      "frozenImageMeanAbsRGB8": 0.0007680257161458334
+    },
+    {
+      "frame": 26,
+      "nativePixels": 15551,
+      "bakedPixels": 15551,
+      "nativeToBakedSilhouetteIoU": 1.0,
+      "nativeToBakedContourF1_2px": 1.0,
+      "frozenImageMeanAbsRGB8": 0.0014258490668402778
+    }
+  ],
+  "returnVsStartMeanAbsRGB8": 0.0,
+  "returnVsStartMaxChannel": 0,
+  "returnGeometryDeltaMeters": 8.463544531878142e-07,
+  "fullClipWallSeconds": 10.814454,
+  "outputFPS": 2.4966586385221112,
+  "minimumFrameMarginsLTRB": [
+    149,
+    45,
+    96,
+    35
+  ],
+  "edgeTouchFrames": []
+}

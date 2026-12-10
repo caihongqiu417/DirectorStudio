@@ -1,0 +1,538 @@
+{
+    "unity": "6000.2.6f2",
+    "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "api": "Direct3D12",
+    "clip": "Sweep",
+    "error": "",
+    "sourceFrames": 27,
+    "vertices": 631277,
+    "skinParts": 187,
+    "staticParts": 1,
+    "materials": 56,
+    "baseMaps": 16,
+    "normalMaps": 40,
+    "spp": 16,
+    "width": 512,
+    "height": 384,
+    "originalClipSeconds": 1.0833333730697632,
+    "originalClipFps": 24.0,
+    "runnerRT": true,
+    "assetRT": true,
+    "volumeActive": true,
+    "fullClipWallSeconds": 10.814454,
+    "outputFramesPerSecond": 2.4966586385221114,
+    "frames": [
+        {
+            "image": "motion/0000",
+            "sourceFrame": 0,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.0,
+            "maxVertexDelta": 0.0,
+            "rmsVertexDelta": 0.0,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0001",
+            "sourceFrame": 1,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.0416666679084301,
+            "maxVertexDelta": 0.07768411189317703,
+            "rmsVertexDelta": 0.055359359830617908,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0002",
+            "sourceFrame": 2,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.0833333358168602,
+            "maxVertexDelta": 0.22039879858493806,
+            "rmsVertexDelta": 0.14667944610118867,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0003",
+            "sourceFrame": 3,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.125,
+            "maxVertexDelta": 0.362531453371048,
+            "rmsVertexDelta": 0.22054742276668549,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0004",
+            "sourceFrame": 4,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.1666666716337204,
+            "maxVertexDelta": 0.6367871761322022,
+            "rmsVertexDelta": 0.282013475894928,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0005",
+            "sourceFrame": 5,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.2083333283662796,
+            "maxVertexDelta": 0.7977339625358582,
+            "rmsVertexDelta": 0.3278408646583557,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0006",
+            "sourceFrame": 6,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.25,
+            "maxVertexDelta": 1.2207014560699463,
+            "rmsVertexDelta": 0.38442960381507876,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0007",
+            "sourceFrame": 7,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.2916666567325592,
+            "maxVertexDelta": 2.3115904331207277,
+            "rmsVertexDelta": 0.457393616437912,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0008",
+            "sourceFrame": 8,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.3333333432674408,
+            "maxVertexDelta": 2.344511032104492,
+            "rmsVertexDelta": 0.4598693251609802,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0009",
+            "sourceFrame": 9,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.375,
+            "maxVertexDelta": 2.342938184738159,
+            "rmsVertexDelta": 0.4493190050125122,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0010",
+            "sourceFrame": 10,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.4166666567325592,
+            "maxVertexDelta": 2.3409266471862795,
+            "rmsVertexDelta": 0.4377290904521942,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0011",
+            "sourceFrame": 11,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.4583333432674408,
+            "maxVertexDelta": 2.3323612213134767,
+            "rmsVertexDelta": 0.42805004119873049,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0012",
+            "sourceFrame": 12,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.5,
+            "maxVertexDelta": 2.242975950241089,
+            "rmsVertexDelta": 0.41606563329696658,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0013",
+            "sourceFrame": 13,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.5416666865348816,
+            "maxVertexDelta": 1.936126708984375,
+            "rmsVertexDelta": 0.39808136224746706,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0014",
+            "sourceFrame": 14,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.5833333134651184,
+            "maxVertexDelta": 1.4871424436569214,
+            "rmsVertexDelta": 0.3783434331417084,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0015",
+            "sourceFrame": 15,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.625,
+            "maxVertexDelta": 1.1933091878890992,
+            "rmsVertexDelta": 0.36358222365379336,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0016",
+            "sourceFrame": 16,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.6666666865348816,
+            "maxVertexDelta": 1.030513882637024,
+            "rmsVertexDelta": 0.357562780380249,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0017",
+            "sourceFrame": 17,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.7083333134651184,
+            "maxVertexDelta": 0.8813837170600891,
+            "rmsVertexDelta": 0.35603368282318118,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0018",
+            "sourceFrame": 18,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.75,
+            "maxVertexDelta": 0.7123646140098572,
+            "rmsVertexDelta": 0.35069993138313296,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0019",
+            "sourceFrame": 19,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.7916666865348816,
+            "maxVertexDelta": 0.6927846074104309,
+            "rmsVertexDelta": 0.33052167296409609,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0020",
+            "sourceFrame": 20,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.8333333134651184,
+            "maxVertexDelta": 0.6321548223495483,
+            "rmsVertexDelta": 0.2903490960597992,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0021",
+            "sourceFrame": 21,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.875,
+            "maxVertexDelta": 0.5239455103874207,
+            "rmsVertexDelta": 0.23137333989143372,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0022",
+            "sourceFrame": 22,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.9166666865348816,
+            "maxVertexDelta": 0.3926778733730316,
+            "rmsVertexDelta": 0.16849403083324433,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0023",
+            "sourceFrame": 23,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.9583333134651184,
+            "maxVertexDelta": 0.25192394852638247,
+            "rmsVertexDelta": 0.10640222579240799,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0024",
+            "sourceFrame": 24,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 1.0,
+            "maxVertexDelta": 0.1278407722711563,
+            "rmsVertexDelta": 0.05374817177653313,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0025",
+            "sourceFrame": 25,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 1.0416666269302369,
+            "maxVertexDelta": 0.044088203459978107,
+            "rmsVertexDelta": 0.01972080208361149,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "motion/0026",
+            "sourceFrame": 26,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 1.0833333730697632,
+            "maxVertexDelta": 0.006834216415882111,
+            "rmsVertexDelta": 0.0033293464221060278,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "baked-0000",
+            "sourceFrame": 0,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.0,
+            "maxVertexDelta": 0.0,
+            "rmsVertexDelta": 0.0,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "baked-0013",
+            "sourceFrame": 13,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.5416666865348816,
+            "maxVertexDelta": 1.936126708984375,
+            "rmsVertexDelta": 0.39808139204978945,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "baked-0026",
+            "sourceFrame": 26,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 1.0833333730697632,
+            "maxVertexDelta": 0.006834412459284067,
+            "rmsVertexDelta": 0.0033293436281383039,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "absent",
+            "sourceFrame": 0,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.0,
+            "maxVertexDelta": 8.463544531878142e-7,
+            "rmsVertexDelta": 1.9023083552838217e-7,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        },
+        {
+            "image": "return00",
+            "sourceFrame": 0,
+            "firstIteration": 1,
+            "lastIteration": 16,
+            "subframes": 16,
+            "seconds": 0.0,
+            "maxVertexDelta": 8.463544531878142e-7,
+            "rmsVertexDelta": 1.9023083552838217e-7,
+            "rootPosition": {
+                "x": 0.0,
+                "y": 0.026000000536441804,
+                "z": 0.0
+            },
+            "completed": true
+        }
+    ]
+}

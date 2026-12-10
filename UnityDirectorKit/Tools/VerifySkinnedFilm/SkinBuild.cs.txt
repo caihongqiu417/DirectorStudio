@@ -1,0 +1,79 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
+
+public static class SkinBuild
+{
+    const string Guest="Assets/SkinExperiment/Einar/";
+    const string Converted="Assets/SkinExperiment/HDRPMaterials/";
+    public static void Run()
+    {
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        var prefab=AssetDatabase.LoadAssetAtPath<GameObject>(Guest+"EinarGuest.prefab");
+        var actor=(GameObject)PrefabUtility.InstantiatePrefab(prefab);
+        PrefabUtility.UnpackPrefabInstance(actor,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
+        actor.name="Einar";actor.transform.position=new Vector3(0,.026f,0);
+        Directory.CreateDirectory(Converted);
+        var replacements=new Dictionary<Material,Material>();
+        int baseMaps=0,normalMaps=0;
+        foreach(var part in actor.GetComponentsInChildren<Renderer>(true))
+        {
+            var slots=part.sharedMaterials;
+            for(int i=0;i<slots.Length;i++)
+            {
+                var src=slots[i];
+                if(!replacements.TryGetValue(src,out var dst))
+                {
+                    dst=new Material(Shader.Find("HDRP/Lit"));
+                    dst.SetColor("_BaseColor",src.GetColor("_Color"));
+                    dst.SetFloat("_Metallic",src.GetFloat("_Metallic"));
+                    dst.SetFloat("_Smoothness",src.GetFloat("_Glossiness"));
+                    var color=src.GetTexture("_MainTex");var normal=src.GetTexture("_BumpMap");
+                    if(color){dst.SetTexture("_BaseColorMap",color);baseMaps++;}
+                    if(normal){dst.SetTexture("_NormalMap",normal);dst.SetFloat("_NormalScale",src.GetFloat("_BumpScale"));normalMaps++;}
+                    HDMaterial.ValidateMaterial(dst);AssetDatabase.CreateAsset(dst,Converted+src.name+".mat");
+                    replacements.Add(src,dst);
+                }
+                slots[i]=dst;
+            }
+            part.sharedMaterials=slots;part.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.DynamicGeometry;
+            if(part is SkinnedMeshRenderer skinned)skinned.updateWhenOffscreen=true;
+        }
+        var clip=AssetDatabase.LoadAllAssetsAtPath(Guest+"Einar.fbx").OfType<AnimationClip>()
+            .First(c=>c.name=="Sweep" || c.name.EndsWith("|Sweep",StringComparison.Ordinal));
+        var obj=new GameObject("Portrait camera");
+        var cam=obj.AddComponent<Camera>();var hd=obj.AddComponent<HDAdditionalCameraData>();
+        hd.clearColorMode=HDAdditionalCameraData.ClearColorMode.Color;hd.backgroundColorHDR=new Color(.02f,.03f,.04f);
+        hd.volumeLayerMask=~0;hd.antialiasing=HDAdditionalCameraData.AntialiasingMode.None;hd.customRenderingSettings=true;
+        hd.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)FrameSettingsField.RayTracing]=true;
+        hd.renderingPathCustomFrameSettings.SetEnabled(FrameSettingsField.RayTracing,true);
+        cam.fieldOfView=39;cam.nearClipPlane=.05f;
+        cam.transform.position=new Vector3(1.35f,1.32f,3.45f);
+        cam.transform.LookAt(new Vector3(0,1.0f,0));
+        Key("Key",new Vector3(32,194,0),12000,new Color(1f,.90f,.79f));
+        Key("Fill",new Vector3(20,328,0),5200,new Color(.55f,.70f,1f));
+        var v=new GameObject("Studio volume").AddComponent<Volume>();v.isGlobal=true;
+        v.sharedProfile=AssetDatabase.LoadAssetAtPath<VolumeProfile>("Assets/FilmVolume.asset");
+        var probe=obj.AddComponent<SkinProbe>();probe.cam=cam;probe.actor=actor;probe.clip=clip;probe.volume=v;
+        probe.materialCount=replacements.Count;probe.baseColorMaps=baseMaps;probe.normalMaps=normalMaps;
+        EditorSceneManager.SaveScene(scene,"Assets/SkinExperiment/Performance.unity");
+        AssetDatabase.SaveAssets();
+        var r=BuildPipeline.BuildPlayer(new[]{"Assets/SkinExperiment/Performance.unity"},"Out/SkinPlayer/Skin.exe",
+            BuildTarget.StandaloneWindows64,BuildOptions.CompressWithLz4);
+        if(r.summary.result!=BuildResult.Succeeded)throw new Exception("Skin Player build failed");
+    }
+    static void Key(string name,Vector3 euler,float lux,Color color)
+    {
+        var light=new GameObject(name).AddComponent<Light>();light.type=LightType.Directional;
+        light.gameObject.AddComponent<HDAdditionalLightData>();light.transform.rotation=Quaternion.Euler(euler);
+        light.lightUnit=LightUnit.Lux;light.intensity=lux;light.color=color;
+        light.shadows=name=="Key"?LightShadows.Soft:LightShadows.None;
+    }
+}
