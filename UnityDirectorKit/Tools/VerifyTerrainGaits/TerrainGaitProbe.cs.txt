@@ -1,0 +1,309 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using CinematicDirector;
+using UnityEngine;
+
+// Runs in the normal DirectorWorkbench player. The probe owns only its removable test ramp.
+public sealed class TerrainGaitProbe : MonoBehaviour
+{
+    sealed class Ramp : ICastGround
+    {
+        public BoxCollider deck;
+        public bool TryPick(Ray ray, out RaycastHit hit) => deck.Raycast(ray, out hit, 80f);
+        public bool TryAt(Vector3 world, out RaycastHit hit)
+        {
+            world.y = 20f;
+            return TryPick(new Ray(world, Vector3.down), out hit);
+        }
+    }
+
+    [Serializable] sealed class Result
+    {
+        public string unity, api, gpu, asset, motion, uphillClip, downhillClip, steeperClip, error;
+        public bool recordedSources, cuePass, contactPass, noGroundPass, oldActorPass, formationPass, reopenPass,
+                    manualPass, manualReferencePreserved;
+        public float forwardSlope, reverseSlope, changedGroundSlope, uphillWeight, downhillWeight, midSlopeWeight,
+                     oldGroundAngle, editedGroundAngle, poseRewindErrorMeters, expectedSupportErrorMeters, speedError,
+                     slowerWeightAtMidSpeed, fasterWeightAtMidSpeed, manualBoundaryUpWeight, manualBoundaryDownWeight,
+                     filmMaxUphillWeight, filmMaxDownhillWeight, filmMinSlope, filmMaxSlope,
+                     lowestShoeAnchorGap, highestLowerShoeAnchorGap, steeperClipWeight, flatClipWeight;
+        public int frames;
+    }
+
+    string folder;
+    DirectorWorkbench desk;
+    CastAppearance profile;
+    CastGaitSample up, down;
+    CastPerformer actor;
+    Ramp ramp;
+    readonly Result result = new Result();
+    readonly WaitForEndOfFrame drawn = new WaitForEndOfFrame();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        string dir = Environment.GetEnvironmentVariable("DIRECTOR_TERRAIN_GAIT_TRIAL");
+        if (string.IsNullOrEmpty(dir)) return;
+        Application.runInBackground = true;
+        var runner = new GameObject("地形步态验证").AddComponent<TerrainGaitProbe>();
+        runner.folder = dir;
+    }
+
+    IEnumerator Start()
+    {
+        var check = Run();
+        while (true)
+        {
+            object next;
+            try { if (!check.MoveNext()) break; next = check.Current; }
+            catch (Exception e) { result.error=e.ToString(); Debug.LogException(e); break; }
+            yield return next;
+        }
+        File.WriteAllText(Path.Combine(folder, "terrain-gait.json"), JsonUtility.ToJson(result, true));
+        Application.Quit(string.IsNullOrEmpty(result.error) ? 0 : 2);
+    }
+
+    static void Require(bool ok, string message)
+    {
+        if (!ok) throw new InvalidOperationException(message);
+    }
+
+    CastGaitSample Diagnostic(CastAppearance p, CastMotion input, float angle, float speed)
+    {
+        return new CastGaitSample { id="test-"+input, motion=CastMotion.Walk, slopeDegrees=angle, speedMetersPerSecond=speed,
+            clip=p.motions.First(m => m.motion==input).clip };
+    }
+
+    void SelectInputs()
+    {
+        var profiles = Resources.LoadAll<CastAppearance>("DirectorCastProfiles");
+        bool diagnostic = Environment.GetEnvironmentVariable("DIRECTOR_TERRAIN_GAIT_DIAGNOSTIC") == "1";
+        if (diagnostic)
+        {
+            // Distinct mixer inputs only. These clips are never published as measured slope motion.
+            profile = Instantiate(profiles.First(p => p.appearanceId=="Einar"));
+            profile.appearanceId="diagnostic";
+            profile.terrainGaits = new[] {Diagnostic(profile, CastMotion.Dodge, -10f, 1.25f),
+                Diagnostic(profile, CastMotion.Walk, 0f, 1.25f), Diagnostic(profile, CastMotion.Run, 10f, 1.25f)};
+            desk.Cast.RegisterAppearance(profile);
+        }
+        else profile = profiles.First(p => p.terrainGaits != null && p.terrainGaits.Any(g => g.slopeDegrees > 0));
+        result.recordedSources = !diagnostic;
+        up = profile.terrainGaits.Where(g => g.clip && g.slopeDegrees>0f).OrderBy(g => g.slopeDegrees).First();
+        down = profile.terrainGaits.Where(g => g.clip && g.motion==up.motion && g.slopeDegrees<0f)
+                                   .OrderByDescending(g => g.slopeDegrees).First();
+        Require(up.clip!=down.clip, "上下坡需要两个独立可播放片段");
+        result.uphillClip=up.clip.name; result.downhillClip=down.clip.name;
+        result.asset=profile.appearanceId; result.motion=up.motion.ToString();
+    }
+
+    void SetRamp(float degrees)
+    {
+        ramp.deck.transform.rotation=Quaternion.Euler(0f,0f,degrees);
+        Physics.SyncTransforms();
+    }
+
+    void At(float seconds)
+    {
+        desk.Seek(seconds);
+        // The editor applies Seek in its next LateUpdate. The numerical checks use that same public
+        // evaluator immediately; the recorded pixels below are read after the actual LateUpdate.
+        desk.Cast.EvaluatePerformance(seconds,desk.Map.HeightAt,desk.Skills,desk.Map.SetTime);
+    }
+    Vector3 Boot()
+    {
+        Require(actor.TryContactPoint(CastLimb.LeftFoot,out Vector3 point),"脚底挂点缺失");
+        return point;
+    }
+
+    IEnumerator Run()
+    {
+        yield return null;
+        result.unity=Application.unityVersion; result.api=SystemInfo.graphicsDeviceType.ToString(); result.gpu=SystemInfo.graphicsDeviceName;
+        desk=FindFirstObjectByType<DirectorWorkbench>(); SelectInputs();
+        float targetSpeed=up.speedMetersPerSecond;
+        // A single Hermite segment between two stopping points reaches 1.5 times its mean speed at the midpoint.
+        float halfLength=targetSpeed*Mathf.Cos(up.slopeDegrees*Mathf.Deg2Rad)*2f/3f;
+        var project=new DirectorProject { title="坡道往返", duration=4f, lighting=LightingData.ThreePoint(), skills=SkillData.CreateDefault(),
+            viewPose=new ShotPose {target=new Vector3(0,.85f,0),yaw=12,pitch=8,distance=6.2f,focalLength=32} };
+        var data = new CastActorData {id="route-walker",appearance=profile.appearanceId,label="排演演员",team=-1,
+            start=new Vector3(-halfLength,0,0), useTerrainGaits=true};
+        data.route.Add(new CastWaypoint{seconds=2,position=new Vector3(halfLength,0,0)});
+        data.route.Add(new CastWaypoint{seconds=4,position=data.start}); project.cast.actors.Add(data);
+        string file=Path.Combine(folder,"坡道往返.director.json"); File.WriteAllText(file,JsonUtility.ToJson(project,true));
+        desk.OpenProject(file); actor=desk.Cast.Performers[0];
+        Require(actor.HasTerrainGaits, "演员未载入坡度样本");
+        var plane=GameObject.CreatePrimitive(PrimitiveType.Cube); plane.name="坡度标定板";
+        plane.transform.position=new Vector3(0,1f,0); plane.transform.localScale=new Vector3(22f,.16f,6f);
+        ramp=new Ramp{deck=plane.GetComponent<BoxCollider>()}; desk.Cast.GroundSurface=ramp;
+        SetRamp(up.slopeDegrees); At(1);
+        result.forwardSlope=actor.GaitSlopeDegrees; result.uphillWeight=actor.GetGaitWeight(up.clip);
+        result.speedError=Mathf.Abs(actor.GaitSpeedMetersPerSecond-targetSpeed);
+        Require(actor.GaitHasSupport && Mathf.Abs(result.forwardSlope-up.slopeDegrees)<.03f
+                && result.uphillWeight>.1f && result.speedError<.002f,"正向坡度、轨迹速度或动作选择错误");
+        Require(ramp.TryAt(actor.Root.position,out var hit), "实物斜面未命中");
+        result.expectedSupportErrorMeters=Mathf.Abs(hit.point.y-actor.Root.position.y);
+        Require(result.expectedSupportErrorMeters<.001f,"演员根未受真实坡面支撑");
+
+        SetRamp(-down.slopeDegrees); At(3); result.reverseSlope=actor.GaitSlopeDegrees;
+        result.downhillWeight=actor.GetGaitWeight(down.clip);
+        Require(Mathf.Abs(result.reverseSlope-down.slopeDegrees)<.03f && result.downhillWeight>.1f,"反向应选择下坡");
+        SetRamp(up.slopeDegrees*.5f); At(1); result.changedGroundSlope=actor.GaitSlopeDegrees;
+        result.midSlopeWeight=actor.GetGaitWeight(up.clip);
+        Require(result.midSlopeWeight>.02f && result.midSlopeWeight<result.uphillWeight-.02f,"坡度重叠应混合独立样本");
+        SetRamp(0); At(1);
+        var flat=profile.terrainGaits.First(g=>g.motion==up.motion && g.slopeDegrees==0);
+        result.flatClipWeight=actor.GetGaitWeight(flat.clip);
+        Require(result.flatClipWeight>.9f,"平地应选择登记的原始平地循环");
+        var steeper=profile.terrainGaits.Where(g=>g.motion==up.motion && g.slopeDegrees>up.slopeDegrees).FirstOrDefault();
+        if(steeper.clip)
+        {
+            SetRamp(steeper.slopeDegrees); At(1); result.steeperClip=steeper.clip.name;
+            result.steeperClipWeight=actor.GetGaitWeight(steeper.clip);
+            Require(result.steeperClipWeight>.9f,"第二个上行坡度锚点未被区分");
+        }
+
+        // 以下整段用正常地图图层与可编辑的弧形转身路线，打开工程无需测试专用碰撞体。
+        plane.SetActive(false);
+        desk.Cast.GroundSurface=desk.Map;
+        var movie=JsonUtility.FromJson<DirectorProject>(JsonUtility.ToJson(project));
+        movie.title="高地步态排演";
+        // 导演在石块之间留出约两米宽的走位区，让两只鞋都可观察并落在坡面上。
+        Vector3 center=new Vector3(6.2f,0,-1.6f);
+        movie.viewPose=new ShotPose{target=center+Vector3.up*1.32f,yaw=5f,pitch=9f,distance=5.2f,focalLength=40f};
+        movie.map.hasForestDensity=true; movie.map.forestDensity=0f;
+        for(int i=0;i<20;i++)
+        {
+            float x=center.x-3f+.3f*i;
+            movie.map.regions.Add(new MapRegion{name="坡面"+(i+1),surface=MapSurface.Ridge,
+                rise=.078f*(i+1),outline=new[]{new Vector2(x,center.z-.88f),new Vector2(x+.3f,center.z-.88f),
+                    new Vector2(x+.3f,center.z+.88f),new Vector2(x,center.z+.88f)}});
+        }
+        var route=movie.cast.actors[0];
+        route.start=center+new Vector3(-.87f*targetSpeed,0,-.14f);
+        route.route=new List<CastWaypoint> {
+            new CastWaypoint{seconds=1.4f,position=center+new Vector3(.57f*targetSpeed,0,-.14f)},
+            new CastWaypoint{seconds=2f,position=center+new Vector3(.96f*targetSpeed,0,0)},
+            new CastWaypoint{seconds=2.6f,position=center+new Vector3(.57f*targetSpeed,0,.14f)},
+            new CastWaypoint{seconds=4f,position=center+new Vector3(-.87f*targetSpeed,0,.14f)}};
+        string moviePath=Path.Combine(folder,movie.title+".director.json");
+        File.WriteAllText(moviePath,JsonUtility.ToJson(movie,true));
+        desk.OpenProject(moviePath); actor=desk.Cast.Performers[0];
+        var roots=new Vector3[97]; var boots=new Vector3[97];
+        var csv=new StringBuilder("frame,time,speed,slope,upWeight,downWeight,rootY,leftSoleY,leftSoleGap,rightSoleGap\n");
+        string frames=Path.Combine(folder,"frames"); Directory.CreateDirectory(frames);
+        var image=new Texture2D(640,360,TextureFormat.RGB24,false);
+        var preview=RenderTexture.GetTemporary(640,360,24);
+        for(int i=0;i<=96;i++)
+        {
+            At(i/24f); yield return drawn;
+            roots[i]=actor.Root.position; boots[i]=Boot();
+            Require(actor.TryContactPoint(CastLimb.RightFoot,out var rightSole),"缺少右鞋测量点");
+            Require(desk.Map.TryAt(boots[i],out var leftLand),"左鞋未覆盖真实地形");
+            Require(desk.Map.TryAt(rightSole,out var rightLand),"右鞋未覆盖真实地形");
+            float leftGap=boots[i].y-leftLand.point.y, rightGap=rightSole.y-rightLand.point.y;
+            float lowerShoe=Mathf.Min(leftGap,rightGap);
+            if(i==0) result.lowestShoeAnchorGap=result.highestLowerShoeAnchorGap=lowerShoe;
+            result.lowestShoeAnchorGap=Mathf.Min(result.lowestShoeAnchorGap,lowerShoe);
+            result.highestLowerShoeAnchorGap=Mathf.Max(result.highestLowerShoeAnchorGap,lowerShoe);
+            result.filmMaxUphillWeight=Mathf.Max(result.filmMaxUphillWeight,actor.GetGaitWeight(up.clip));
+            result.filmMaxDownhillWeight=Mathf.Max(result.filmMaxDownhillWeight,actor.GetGaitWeight(down.clip));
+            result.filmMinSlope=Mathf.Min(result.filmMinSlope,actor.GaitSlopeDegrees);
+            result.filmMaxSlope=Mathf.Max(result.filmMaxSlope,actor.GaitSlopeDegrees);
+            csv.AppendLine(string.Format(CultureInfo.InvariantCulture,"{0},{1:F4},{2:F5},{3:F5},{4:F6},{5:F6},{6:F6},{7:F6},{8:F6},{9:F6}",
+                i,i/24f,actor.GaitSpeedMetersPerSecond,actor.GaitSlopeDegrees,actor.GetGaitWeight(up.clip),
+                actor.GetGaitWeight(down.clip),roots[i].y,boots[i].y,leftGap,rightGap));
+            if (result.recordedSources)
+            {
+                Graphics.Blit(desk.ShotCamera.targetTexture,preview);
+                var prior=RenderTexture.active; RenderTexture.active=preview;
+                image.ReadPixels(new Rect(0,0,640,360),0,0); image.Apply(); RenderTexture.active=prior;
+                File.WriteAllBytes(Path.Combine(frames,i.ToString("0000")+".png"),image.EncodeToPNG());
+            }
+        }
+        result.frames=97; RenderTexture.ReleaseTemporary(preview); Destroy(image);
+        File.WriteAllText(Path.Combine(folder,"frames.csv"),csv.ToString());
+        desk.OpenProject(moviePath); actor=desk.Cast.Performers[0];
+        for(int i=96;i>=0;i--)
+        {
+            At(i/24f);
+            result.poseRewindErrorMeters=Mathf.Max(result.poseRewindErrorMeters,Vector3.Distance(Boot(),boots[i]),
+                                                    Vector3.Distance(actor.Root.position,roots[i]));
+        }
+        Require(result.poseRewindErrorMeters<.001f,"重开后逆序姿态未复现");
+        Require(result.filmMaxUphillWeight>.02f && result.filmMaxDownhillWeight>.02f,"正式地形应在往返途中选择到两个不同动作");
+        desk.OpenProject(file); actor=desk.Cast.Performers[0];
+        plane.SetActive(true); desk.Cast.GroundSurface=ramp; SetRamp(up.slopeDegrees);
+        var authored=actor.Actor;
+        authored.cues.Add(new CastCue{motion=CastMotion.Block,seconds=.7f,duration=.6f}); At(1);
+        result.cuePass=actor.GetGaitWeight(up.clip)<.001f;
+        Require(result.cuePass,"动作段应能完全覆盖基础步态"); authored.cues.Clear(); At(1);
+        Require(actor.TryContactPoint(CastLimb.RightHand,out var palm),"缺少右掌接触端");
+        Require(actor.TryBone(HumanBodyBones.RightUpperArm,out var shoulder),"缺少右上臂");
+        var target=Vector3.MoveTowards(palm,shoulder.position,.02f);
+        authored.contacts.Add(new CastContactClip{id="mark",limb=CastLimb.RightHand,targetKind=CastContactTarget.Stage,
+            localPoint=actor.Root.parent.InverseTransformPoint(target),start=.6f,end=1.4f,stopAtScenery=false});
+        At(1); Require(actor.TryContactPoint(CastLimb.RightHand,out palm),"无接触点");
+        result.contactPass=Vector3.Distance(target,palm)<.01f;
+        Require(result.contactPass,"地形步态后仍应求解手接触"); authored.contacts.Clear();
+        ramp.deck.enabled=false; Physics.SyncTransforms(); At(1);
+        result.noGroundPass=!actor.GaitHasSupport; Require(result.noGroundPass,"无支撑面应退出地形匹配");
+        ramp.deck.enabled=true; SetRamp(up.slopeDegrees);
+        authored.useTerrainGaits=false; At(1); var oldBoot=actor.Root.InverseTransformPoint(Boot()); SetRamp(down.slopeDegrees); At(1);
+        // 场地绕中点旋转，比较同一根坐标系中的脚而非摄像机投影。
+        var missingField=JsonUtility.FromJson<CastActorData>("{\"id\":\"old\",\"appearance\":\"Einar\"}");
+        result.oldActorPass=!missingField.useTerrainGaits && !actor.GaitHasSupport &&
+                            (oldBoot-actor.Root.InverseTransformPoint(Boot())).magnitude<.001f;
+        Require(result.oldActorPass,"禁用地形样本的旧作应始终使用原动作"); authored.useTerrainGaits=true;
+        plane.SetActive(false); desk.Cast.GroundSurface=desk.Map; desk.OpenProject(file); actor=desk.Cast.Performers[0]; At(1);
+        result.oldGroundAngle=actor.GaitSlopeDegrees;
+        var map=desk.Map.Data; map.regions.Add(new MapRegion {name="导演圈改高地",surface=MapSurface.Ridge,rise=.20f,
+            outline=new[]{new Vector2(0,-5),new Vector2(8,-5),new Vector2(8,5),new Vector2(0,5)}});
+        desk.Map.Rebuild(map); At(1); result.editedGroundAngle=actor.GaitSlopeDegrees;
+        Require(actor.GaitHasSupport && Mathf.Abs(result.editedGroundAngle-result.oldGroundAngle)>2f,"圈改高地需要在同一作品时刻改选坡度");
+        result.reopenPass=actor.Actor.useTerrainGaits;
+        var formed=desk.Cast.AddActor(0,profile.appearanceId,Vector3.zero);
+        formed.Actor.useTerrainGaits=false; formed.Actor.SetGaitCycleMeters(CastMotion.Walk,1.73f);
+        string id=formed.Id; desk.Cast.GenerateFormation(1,1);
+        var retained=desk.Cast.Data.actors.Find(a=>a.id==id);
+        result.formationPass=retained!=null && !retained.useTerrainGaits && Mathf.Abs(retained.GaitCycleMeters(CastMotion.Walk)-1.73f)<.0001f
+                             && desk.Cast.Data.actors.Exists(a=>a.team==1 && a.useTerrainGaits);
+        Require(result.formationPass && result.reopenPass,"旧演员步长或地形开关在保存/重排丢失");
+
+        // 单独的数学对照。以现有两个不同动作占两个速度点，只检查混合权重，不给素材添加采集条件。
+        var controlled=Instantiate(profile); controlled.appearanceId="mathematical-speed-test";
+        var slow=Diagnostic(controlled,CastMotion.Walk,0,1.2f);
+        var fast=Diagnostic(controlled,CastMotion.Run,0,1.5f);
+        controlled.terrainGaits=new[]{slow,fast};
+        desk.Cast.RegisterAppearance(controlled);
+        var subject=desk.Cast.AddActor(-1,controlled.appearanceId,new Vector3(-.9f,0,0));
+        subject.Actor.route.Add(new CastWaypoint{seconds=2,position=new Vector3(.9f,0,0)});
+        plane.SetActive(true); SetRamp(0); desk.Cast.GroundSurface=ramp; At(1f);
+        result.slowerWeightAtMidSpeed=subject.GetGaitWeight(slow.clip);
+        result.fasterWeightAtMidSpeed=subject.GetGaitWeight(fast.clip);
+        Require(Mathf.Abs(result.slowerWeightAtMidSpeed-.5f)<.001f && Mathf.Abs(result.fasterWeightAtMidSpeed-.5f)<.001f,
+                "相同坡度上两段动作未按当前平移速度插值");
+        var handPicked=desk.Cast.AddActor(-1,profile.appearanceId,new Vector3(-1.4f,0,2));
+        handPicked.Actor.useTerrainGaits=false;
+        var a=new CastWaypoint{seconds=1,position=new Vector3(0,0,2),gaitAppearance=profile.appearanceId,gaitSample=down.id};
+        var b=new CastWaypoint{seconds=2,position=new Vector3(1.4f,0,2),gaitAppearance=profile.appearanceId,gaitSample=up.id};
+        handPicked.Actor.route.Add(a); handPicked.Actor.route.Add(b);
+        Require(!string.IsNullOrEmpty(a.gaitSample) && !string.IsNullOrEmpty(b.gaitSample),"手选样本需稳定编号");
+        At(.5f); float selected=handPicked.GetGaitWeight(down.clip); At(1);
+        result.manualBoundaryUpWeight=handPicked.GetGaitWeight(up.clip);
+        result.manualBoundaryDownWeight=handPicked.GetGaitWeight(down.clip);
+        At(1.5f); float next=handPicked.GetGaitWeight(up.clip); At(.5f);
+        result.manualPass=selected>.99f && next>.99f && Mathf.Abs(handPicked.GetGaitWeight(down.clip)-selected)<.0001f &&
+                          Mathf.Abs(result.manualBoundaryDownWeight-.5f)<.001f && Mathf.Abs(result.manualBoundaryUpWeight-.5f)<.001f;
+        Require(result.manualPass,"手选两段走位的姿势、倒带或交界权重错误");
+        a.gaitSample="unavailable-id"; At(.55f);
+        var restored=JsonUtility.FromJson<CastActorData>(JsonUtility.ToJson(handPicked.Actor));
+        result.manualReferencePreserved=restored.route[0].gaitSample=="unavailable-id" && handPicked.GetGaitWeight(down.clip)<.001f;
+        Require(result.manualReferencePreserved,"外观缺片应回到基础步态并保存手选编号");
+    }
+}

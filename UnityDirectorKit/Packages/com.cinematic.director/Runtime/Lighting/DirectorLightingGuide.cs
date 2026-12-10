@@ -11,7 +11,7 @@ namespace CinematicDirector
         readonly LightingWorkbench work;
         readonly MapIntent model=new MapIntent("/lighting");
         string words="", message="", actorId;
-        bool open, useReference=true;
+        bool open, useReference=true,compareReference;
         int sideChoice;
         static readonly string[] SideLabels={"按参考","从左照","从右照"};
 
@@ -19,7 +19,7 @@ namespace CinematicDirector
 
         public void Reset()
         {
-            model.Cancel();work.ClearPreview();message="";actorId=null;sampleTarget=0;
+            model.Cancel();work.ClearPreview();message="";actorId=null;sampleTarget=0;compareReference=false;
         }
 
         public void Draw(MapWorkbench map,CastWorkbench cast,Camera camera,Vector3 cameraTarget,Transform stage)
@@ -33,6 +33,8 @@ namespace CinematicDirector
                 if(chosen!=useReference){useReference=chosen;Invalidate();}
                 GUILayout.Label(reference.name);
                 if(useReference) DrawSamplingTools(map,reference);
+                compareReference=GUILayout.Toggle(compareReference,"与原画左右对照",GUI.skin.button);
+                if(compareReference) map.DrawReferenceSplitControl();
             }
             if(map.Data.referenceViews.Count>1 && GUILayout.Button("更换参考图"))
             {

@@ -12,7 +12,7 @@ namespace CinematicDirector
     }
 
     [Serializable]
-    public sealed class CastActorData
+    public sealed partial class CastActorData
     {
         public string id;
         public string label;
@@ -34,6 +34,9 @@ namespace CinematicDirector
     {
         public float seconds;
         public Vector3 position;
+        // 此走位点是该段的终点。引用外观内的动作编号，调整到达时刻或路点位置仍沿用原选择。
+        public string gaitAppearance;
+        public string gaitSample;
     }
 
     [Serializable]

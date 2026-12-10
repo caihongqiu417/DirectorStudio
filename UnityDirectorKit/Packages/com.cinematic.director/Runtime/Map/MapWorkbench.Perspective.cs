@@ -11,7 +11,8 @@ namespace CinematicDirector
         int imageTool, imageAsset;
         float imageOpacity = .52f;
         string perspectiveStatus;
-        static readonly string[] ImageModes = { "关闭", "叠图对齐", "点图放置", "复核落点", "描边估焦" };
+        static readonly string[] ImageModes = { "关闭", "叠图对齐", "点图放置", "复核落点", "描边估焦", "左右对照" };
+        float referenceSplit = .5f;
 
         public void SetReferenceCamera(Camera output) => editingCamera = output;
 
@@ -20,6 +21,22 @@ namespace CinematicDirector
             float w = Mathf.Min(frame.width,frame.height*imageAspect);
             float h = w/imageAspect;
             return new Rect(frame.center.x-w*.5f,frame.center.y-h*.5f,w,h);
+        }
+
+        internal void DrawReferenceSplitControl()
+        {
+            GUILayout.Label("左边原画，右边舞台");
+            referenceSplit=GUILayout.HorizontalSlider(referenceSplit,0f,1f);
+        }
+
+        internal void DrawReferenceSplit(Rect frame,MapReferenceView view)
+        {
+            if (Event.current.type!=EventType.Repaint || referenceSplit<=0f) return;
+            var area=FitReference(frame,(float)view.width/view.height);
+            var cut=new Rect(area.x,area.y,area.width*referenceSplit,area.height);
+            // 屏幕上的半幅仍取原图同一半。移动分界线时，建筑和人物轮廓留在原处。
+            GUI.DrawTextureWithTexCoords(cut,GetReferenceTexture(view.id),new Rect(0,0,referenceSplit,1));
+            if (referenceSplit<1f) Fill(new Rect(cut.xMax-1,cut.y,2,cut.height),Color.white);
         }
 
         public bool BindReferenceCamera(string viewId,Camera output)
@@ -95,7 +112,8 @@ namespace CinematicDirector
             GUILayout.Label("从这张原画摆景");
             imageTool=GUILayout.SelectionGrid(imageTool,ImageModes,2);
             if (imageTool==0) return;
-            if (imageTool==4) DrawFocalEditor(view);
+            if (imageTool==5) DrawReferenceSplitControl();
+            else if (imageTool==4) DrawFocalEditor(view);
             else if (imageTool==1)
             {
                 GUILayout.Label("调镜头，让地面和地标与叠图重合。");
@@ -141,6 +159,11 @@ namespace CinematicDirector
             var view=SelectedReferenceView;
             if (!boardOpen || !output || view==null || imageTool==0 ||
                 (view.purpose!="透视" && view.purpose!="气氛")) return false;
+            if (imageTool==5)
+            {
+                DrawReferenceSplit(rect,view);
+                return true;
+            }
             var area=FitReference(rect,(float)view.width/view.height);
             var e=Event.current;
             if (e.type==EventType.Repaint)

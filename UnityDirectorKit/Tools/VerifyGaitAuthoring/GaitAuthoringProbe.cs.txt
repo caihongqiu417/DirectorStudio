@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+// 放在独立测试宿主的 Assets 中，从普通工作台入口保存、重开与倒带。两个造型用于对照之前的独立鞋底量测。
+public sealed class GaitAuthoringProbe : MonoBehaviour
+{
+    [Serializable] sealed class Case
+    {
+        public string appearance;
+        public float walkLeft, walkRight, runLeft, runRight, maxFootChangeMeters, maxRewindErrorMeters;
+    }
+    [Serializable] sealed class Report
+    {
+        public string unity, graphics;
+        public List<Case> actors = new List<Case>();
+        public List<string> checks = new List<string>();
+        public string failure;
+    }
+
+    string folder;
+    readonly Report report = new Report();
+    DirectorWorkbench studio;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        var args = Environment.GetCommandLineArgs();
+        int at = Array.IndexOf(args, "-verify-gait-authoring");
+        if (at < 0) return;
+        var probe = new GameObject("步幅编排验证").AddComponent<GaitAuthoringProbe>();
+        probe.folder = args[at + 1];
+    }
+
+    void Check(bool ok, string what)
+    {
+        if (!ok) throw new InvalidOperationException(what);
+        report.checks.Add(what);
+    }
+
+    void Start()
+    {
+        Directory.CreateDirectory(folder);
+        report.unity = Application.unityVersion;
+        report.graphics = SystemInfo.graphicsDeviceType.ToString();
+        try
+        {
+            studio = FindFirstObjectByType<DirectorWorkbench>();
+            var cast = studio.Cast;
+            var a = cast.AddActor(CastActorData.Ungrouped, "Einar", new Vector3(-3,0,0)).Actor;
+            var b = cast.AddActor(CastActorData.Ungrouped, "Knight", new Vector3(-3,0,2)).Actor;
+            foreach (var actor in new[] { a, b })
+                actor.route.Add(new CastWaypoint { seconds = 4f, position = actor.start + new Vector3(5f,0,0) });
+            var routeBefore = JsonUtility.ToJson(a.route[0]);
+            Check(a.useTerrainGaits && b.useTerrainGaits, "new actors enable registered terrain motions");
+            Check(!JsonUtility.FromJson<CastActorData>("{\"id\":\"old\"}").useTerrainGaits, "legacy actor keeps original gait selection");
+
+            // 两个角色分别测量。核实现场脚的位置和作品数据不会因打开测量而改变。
+            foreach (var performer in cast.Performers)
+            {
+                var actor = performer.Actor;
+                var item = new Case { appearance = actor.appearance };
+                var original = Frames(performer);
+                string serialized = JsonUtility.ToJson(actor);
+                var footBefore = Shoe(performer);
+                Check(cast.TryMeasureGaitCycle(actor.id, CastMotion.Walk, out item.walkLeft, out item.walkRight), item.appearance + " walk measurement");
+                Check(cast.TryMeasureGaitCycle(actor.id, CastMotion.Run, out item.runLeft, out item.runRight), item.appearance + " run measurement");
+                Check(Vector3.Distance(footBefore,Shoe(performer)) < .00001f && JsonUtility.ToJson(actor)==serialized,
+                    item.appearance + " measurement preserves visible pose and authored data");
+                Check(item.runLeft > 0f && item.runRight > 0f, item.appearance + " both running soles move");
+                float left = item.appearance == "Einar" ? 1.460f : .571f;
+                float right = item.appearance == "Einar" ? 1.400f : .654f;
+                Check(Mathf.Abs(item.walkLeft-left)<.012f && Mathf.Abs(item.walkRight-right)<.012f, item.appearance + " matches independent flat-cycle measurements");
+                Check(actor.GaitCycleMeters(CastMotion.Walk)==1.35f && actor.GaitCycleMeters(CastMotion.Run)==2.4f,
+                    item.appearance + " original phase lengths");
+
+                actor.SetGaitCycleMeters(CastMotion.Walk, .83f);
+                var tuned = Frames(performer);
+                item.maxFootChangeMeters = Difference(original,tuned);
+                Check(item.maxFootChangeMeters>.005f, item.appearance+" changed shoe trajectory");
+                studio.Cast.Evaluate(3.5f,studio.Map.HeightAt);
+                item.maxRewindErrorMeters = Difference(tuned,Frames(performer));
+                Check(item.maxRewindErrorMeters<.0001f, item.appearance+" rewind gives same shoe trajectory");
+                actor.SetGaitCycleMeters(CastMotion.Walk, 0f);
+                Check(Difference(original,Frames(performer))<.0001f, item.appearance+" reset restores original geometry");
+                report.actors.Add(item);
+            }
+
+            a.SetGaitCycleMeters(CastMotion.Walk,.92f);
+            a.SetGaitCycleMeters(CastMotion.Run,2.1f);
+            b.SetGaitCycleMeters(CastMotion.Run,1.6f);
+            Check(b.GaitCycleMeters(CastMotion.Walk)==1.35f, "actor and motion values remain independent");
+            a.appearance = "Knight";
+            cast.Rebuild(cast.Data);
+            Check(a.GaitCycleMeters(CastMotion.Walk)==1.35f, "swapped appearance uses own value");
+            a.SetGaitCycleMeters(CastMotion.Walk,.67f);
+            a.appearance = "Einar";
+            cast.Rebuild(cast.Data);
+            Check(a.GaitCycleMeters(CastMotion.Walk)==.92f, "returning appearance restores its own calibration");
+            Check(JsonUtility.ToJson(a.route[0])==routeBefore, "route and arrival time unchanged");
+            Check(!cast.TryMeasureGaitCycle(a.id,CastMotion.Strike,out _,out _),"non-gait action has no cycle estimate");
+            studio.SaveProject();
+            var args = Environment.GetCommandLineArgs();
+            var workspace = args[Array.IndexOf(args,"-director-workspace")+1];
+            studio.OpenProject(Directory.GetFiles(workspace,"*.director.json").Single());
+            var reopened = cast.Performers.First(p=>p.Id==a.id).Actor;
+            Check(reopened.GaitCycleMeters(CastMotion.Walk)==.92f && reopened.GaitCycleMeters(CastMotion.Run)==2.1f &&
+                reopened.gaitCycles.Count==3 && cast.Performers.First(p=>p.Id==b.id).Actor.GaitCycleMeters(CastMotion.Run)==1.6f, "saved work restores both actors and alternate appearance");
+        }
+        catch (Exception e) { report.failure=e.ToString(); Debug.LogException(e); }
+        File.WriteAllText(Path.Combine(folder,"gait-authoring.json"),JsonUtility.ToJson(report,true));
+        Application.Quit(report.failure==null ? 0 : 1);
+    }
+
+    Vector3[] Frames(CastPerformer performer)
+    {
+        var result = new Vector3[25];
+        for (int i=0;i<result.Length;i++)
+        {
+            studio.Cast.Evaluate(1.35f+i/24f,studio.Map.HeightAt);
+            result[i]=Shoe(performer);
+        }
+        return result;
+    }
+
+    static Vector3 Shoe(CastPerformer performer)
+    {
+        if (!performer.TryContactPoint(CastLimb.LeftFoot,out var left))
+            throw new InvalidOperationException("Missing registered left sole");
+        return left;
+    }
+
+    static float Difference(Vector3[] a,Vector3[] b)
+    {
+        float delta=0f;
+        for(int i=0;i<a.Length;i++) delta=Mathf.Max(delta,Vector3.Distance(a[i],b[i]));
+        return delta;
+    }
+}

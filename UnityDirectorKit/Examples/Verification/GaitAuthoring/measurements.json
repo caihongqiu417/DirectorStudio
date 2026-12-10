@@ -1,0 +1,53 @@
+{
+    "unity": "6000.2.6f2",
+    "graphics": "Direct3D11",
+    "actors": [
+        {
+            "appearance": "Einar",
+            "walkLeft": 1.459938406944275,
+            "walkRight": 1.4003366231918336,
+            "runLeft": 5.756828784942627,
+            "runRight": 5.739418029785156,
+            "maxFootChangeMeters": 0.7482786178588867,
+            "maxRewindErrorMeters": 0.0
+        },
+        {
+            "appearance": "Knight",
+            "walkLeft": 0.571104884147644,
+            "walkRight": 0.654138445854187,
+            "runLeft": 2.6424622535705568,
+            "runRight": 2.618018388748169,
+            "maxFootChangeMeters": 0.348550409078598,
+            "maxRewindErrorMeters": 0.0
+        }
+    ],
+    "checks": [
+        "new actors enable registered terrain motions",
+        "legacy actor keeps original gait selection",
+        "Einar walk measurement",
+        "Einar run measurement",
+        "Einar measurement preserves visible pose and authored data",
+        "Einar both running soles move",
+        "Einar matches independent flat-cycle measurements",
+        "Einar original phase lengths",
+        "Einar changed shoe trajectory",
+        "Einar rewind gives same shoe trajectory",
+        "Einar reset restores original geometry",
+        "Knight walk measurement",
+        "Knight run measurement",
+        "Knight measurement preserves visible pose and authored data",
+        "Knight both running soles move",
+        "Knight matches independent flat-cycle measurements",
+        "Knight original phase lengths",
+        "Knight changed shoe trajectory",
+        "Knight rewind gives same shoe trajectory",
+        "Knight reset restores original geometry",
+        "actor and motion values remain independent",
+        "swapped appearance uses own value",
+        "returning appearance restores its own calibration",
+        "route and arrival time unchanged",
+        "non-gait action has no cycle estimate",
+        "saved work restores both actors and alternate appearance"
+    ],
+    "failure": ""
+}

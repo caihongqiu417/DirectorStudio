@@ -23,6 +23,10 @@ David Revoy，© Blender Foundation，CC BY 4.0。导演在《Spring》山居练
 
 ## 原画怎样控制场景尺寸
 
+《对马岛之魂》概念美术负责人 Ian Jun Wei Chiew 展示了赤岛村怎样从“医药传承、安静又有些神秘”发展到浅色石地、纸张、鸟笼、白色植物和雾。导演若喜欢这幅图，可以只借它的明度和物件密度，也可以专门参考巷子的走向。工作台里的「透视」「气氛」和「俯视」分别供这几种用法选择。比如在晴天的原稿上圈出一块亮地，导演应当能决定用它给表演留空地、给道具落位，还是只用来对照受光。这些操作会写入不同的场景属性。[作者文章，Environments 一节](https://blog.playstation.com/2020/10/26/from-brush-to-blade-the-concept-art-process-behind-ghost-of-tsushima/)
+
+新加的「左右对照」沿用电影审片软件 Open RV 的划像操作。左边揭开导入的原画，右边保留当前舞台，推动同一个分界就能比同一处的轮廓与色块。地图和灯光共用一套等比取图，竖幅与宽幅都在摄影画幅中居中。半透明的「叠图对齐」继续用于校准镜头，逐帧导出只读取摄影机渲染。可在《Spring》山居原稿里选择屋顶轮廓练习，再用另一张画给演员试光。[Open RV 手册 §5.6.2](https://aswf-openrv.readthedocs.io/en/latest/rv-manuals/rv-user-manual/rv-user-manual-chapter-five.html) · [Blender 摄影机参考图的透明度与画幅](https://docs.blender.org/manual/en/3.5/render/cameras.html#background-images) · [划像和原画机位](Packages/com.cinematic.director/Runtime/Map/MapWorkbench.Perspective.cs)
+
 SideFX 的 Project Titan 让作者在关卡里摆体块，建筑工具沿体块放置模块并生成屋顶。这个操作值得借到工作台里。导演先给门洞定净宽、给平台定高度，再把白模换成模块化的石门或木门。验收时可以换一套美术件，再让两个演员穿过门洞。Infinigen Indoors 的做法补上了摆放关系。它用约束描述家具靠墙、物体搁在支撑面等关系，作者的示例还演示了如何换用外部模型。两者都是后续布局设计的参考。[SideFX 制作演示](https://www.sidefx.com/tutorials/project-titan-building-tool/) · [Infinigen 论文第 5 页](https://openaccess.thecvf.com/content/CVPR2024/papers/Raistrick_Infinigen_Indoors_Photorealistic_Indoor_Scenes_using_Procedural_Generation_CVPR_2024_paper.pdf#page=5) · [外部模型与摆放约束](https://infinigen.cs.princeton.edu/docs/latest/StaticAssets.html)
 
 在 0.2.0 发布客户端下载包中打开空白 24 米方台，通过「地图 → 选俯视图」导入含有一个直径 192 像素圆池的横图。点击生成地形，从俯视镜头看，圆池变窄。保存工程后沿中心两轴数底格，1024 × 512 像素横图得到 4.5 × 9 米，512 × 1024 像素竖图得到 9 × 4.5 米。若让长边占 24 米并保留原比例，两次都应得到 4.5 × 4.5 米。偏差出在从底格到世界的换算。导入页确认生成地形后替换整张底图，另画的区域与路线仍由作品保存。[客户端试验、两份可编辑工程和测量脚本](Examples/Verification/MapAspect/README.md) · [源图采样](Packages/com.cinematic.director/Runtime/Map/MapReference.cs) · [场景米数换算](Packages/com.cinematic.director/Runtime/Map/MapData.cs) · [材质边界取样](Packages/com.cinematic.director/Runtime/Map/MapSurfaceBoundary.cs)

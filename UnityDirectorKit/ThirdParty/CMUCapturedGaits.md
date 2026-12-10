@@ -1,0 +1,7 @@
+# Captured gaits for Einar
+
+The data used in this project was obtained from [mocap.cs.cmu.edu](https://mocap.cs.cmu.edu/). The database was created with funding from NSF EIA-0196217. Carnegie Mellon University Graphics Lab captured subject 74 trial 19 and subject 114 trial 09. CMU permits using the motion data in products and prohibits reselling the capture data itself, including converted data. [CMU usage terms and measurement scale](https://mocap.cs.cmu.edu/faqs.php)
+
+Bruce Hahne (cgspeed) converted 74_19 to BVH. The source file is preserved in the public CMU BVH mirror. EntVista Studio converted and cleaned 114_09 for its MetriXel CMU mocap collection. The Director Workbench selected measured single cycles, retargeted them to Einar's deform joints, removed path travel, corrected their loop seams and exported Unity Generic animation assets. Original capture files can be obtained from their respective sources. [74_19 BVH and conversion notes](https://github.com/una-dinosauria/cmu-mocap/tree/09a07f54f3bbb58797325f009282d0b2048a2871) · [EntVista terms](https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/blob/6fb1a0e673f023f44684fd53aeb695e492aa36d5/LICENSE.md)
+
+Einar Rig (CC-BY) Blender Foundation, published by Demeter Dzadik for Blender Studio's film *Charge*. This project has adapted the rig and animation for use in Unity. [Einar](https://studio.blender.org/characters/einar/v1/) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)

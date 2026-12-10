@@ -11,6 +11,7 @@ namespace CinematicDirector
         public string id, label, hand;
         public GameObject prefab;
         public CastSkeleton skeleton;
+        public CastGaitSample[] terrainGaits;
         public Material palette;
         public float scale, yaw, groundOffsetMeters;
         public Dictionary<CastMotion, AnimationClip> clips = new Dictionary<CastMotion, AnimationClip>();
@@ -59,16 +60,8 @@ namespace CinematicDirector
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
             mixer = AnimationMixerPlayable.Create(graph, rig.clips.Count);
             foreach (var item in rig.clips)
-            {
-                var playable = AnimationClipPlayable.Create(graph, item.Value);
-                playable.SetApplyFootIK(false);
-                playable.SetSpeed(0);
-                int index = players.Count;
-                graph.Connect(playable, 0, mixer, index);
-                slots.Add(item.Key, index);
-                players.Add(playable);
-                lengths.Add(item.Value.length);
-            }
+                slots.Add(item.Key, AddClip(item.Value));
+            BindTerrainGaits(rig);
             AnimationPlayableOutput.Create(graph, "演员姿态", animator).SetSourcePlayable(mixer);
             graph.Play();
             uint hash = 17;
@@ -95,18 +88,37 @@ namespace CinematicDirector
             return model;
         }
 
-        internal void Sample(float seconds, float distance, float speed)
+        int AddClip(AnimationClip clip)
+        {
+            int index = players.Count;
+            if (mixer.GetInputCount() <= index) mixer.SetInputCount(index + 1);
+            var playable = AnimationClipPlayable.Create(graph, clip);
+            playable.SetApplyFootIK(false);
+            playable.SetSpeed(0);
+            graph.Connect(playable, 0, mixer, index);
+            players.Add(playable);
+            lengths.Add(clip.length);
+            return index;
+        }
+
+        internal void Sample(float seconds, float distance, float speed, float? slopeDegrees = null, int segment = -1)
         {
             RestoreContactPose();
+            GaitHasSupport = slopeDegrees.HasValue;
+            GaitSlopeDegrees = slopeDegrees.GetValueOrDefault();
+            GaitSpeedMetersPerSecond = speed;
             for (int i = 0; i < players.Count; i++) mixer.SetInputWeight(i, 0f);
             float move = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(speed / .7f));
-            bool walk = slots.ContainsKey(CastMotion.Walk), run = slots.ContainsKey(CastMotion.Run);
+            float requestedMove = move;
+            bool walk = slots.ContainsKey(CastMotion.Walk) || (GaitHasSupport && walkGaits.Count > 0);
+            bool run = slots.ContainsKey(CastMotion.Run) || (GaitHasSupport && runGaits.Count > 0);
             if (!walk && !run) move = 0f;
             float runWeight = !run ? 0f : !walk ? 1f : Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(1.55f,2.95f,speed));
             SetLoop(CastMotion.Idle, seconds + phase, 1f - move);
             // Motion phase follows travelled metres so pausing or dragging backwards restores the same step.
-            SetLoop(CastMotion.Walk, distance/1.35f+phase, move*(1f-runWeight), true);
-            SetLoop(CastMotion.Run, distance/2.4f+phase, move*runWeight, true);
+            SetGait(CastMotion.Walk, walkGaits, distance / Actor.GaitCycleMeters(CastMotion.Walk) + phase, move * (1f - runWeight));
+            SetGait(CastMotion.Run, runGaits, distance / Actor.GaitCycleMeters(CastMotion.Run) + phase, move * runWeight);
+            ApplySegmentGait(segment, seconds, distance, requestedMove);
             foreach (var cue in Actor.cues)
             {
                 if (cue.duration <= 0f || seconds < cue.seconds || seconds > cue.seconds + cue.duration) continue;

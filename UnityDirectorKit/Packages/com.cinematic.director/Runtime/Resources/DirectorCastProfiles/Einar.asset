@@ -38,6 +38,31 @@ MonoBehaviour:
     clip: {fileID: -7523799387860143440, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
   - motion: 9
     clip: {fileID: -6801083763907307519, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+  terrainGaits:
+  - id: ual-einar-walk-v1
+    motion: 1
+    clip: {fileID: 2667949614841947897, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
+    slopeDegrees: 0
+    speedMetersPerSecond: 1.09496
+    leftPlantPhase: 0.1166667
+  - id: cmu-74-19-172-257-v1
+    motion: 1
+    clip: {fileID: 7400000, guid: afd3b5cdb83d47a478707ae71b411130, type: 2}
+    slopeDegrees: 14.38372250
+    speedMetersPerSecond: 0.82303595
+    leftPlantPhase: 0.78823529
+  - id: cmu-114-09-582-780-v1
+    motion: 1
+    clip: {fileID: 7400000, guid: f6e233ebb234cb9458b0d1507a4d8f8e, type: 2}
+    slopeDegrees: 21.68117527
+    speedMetersPerSecond: 0.54041244
+    leftPlantPhase: 0.72727273
+  - id: cmu-114-09-781-954-v1
+    motion: 1
+    clip: {fileID: 7400000, guid: dc830fbe5e241f9429a48d739b8ebf19, type: 2}
+    slopeDegrees: -23.20227296
+    speedMetersPerSecond: 0.56597825
+    leftPlantPhase: 0.95953757
   scale: 1
   groundOffsetMeters: 0.026
   forwardOffset: 0

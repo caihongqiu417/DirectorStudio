@@ -70,7 +70,7 @@ namespace CinematicDirector
                 throw new ArgumentException("角色配置需要 ID 和模型。", nameof(profile));
             var rig = new CastRig { id=profile.appearanceId, label=profile.displayName, prefab=profile.prefab,
                 hand=profile.handPath, scale=profile.scale, yaw=profile.forwardOffset, skeleton=profile.skeleton,
-                groundOffsetMeters=profile.groundOffsetMeters };
+                groundOffsetMeters=profile.groundOffsetMeters, terrainGaits=profile.terrainGaits };
             foreach (var item in profile.motions)
                 if (item.clip) rig.clips[item.motion] = item.clip;
             Store(rig);
@@ -106,7 +106,7 @@ namespace CinematicDirector
             var rig = rigs[appearanceId];
             var actor = new CastActorData {
                 id=Guid.NewGuid().ToString("N"), team=team, appearance=appearanceId, start=localStart,
-                label="演员 "+(Data.actors.Count+1)
+                label="演员 "+(Data.actors.Count+1), useTerrainGaits=true
             };
             var rival = team==CastActorData.Ungrouped ? null : Data.actors.Find(a=>a.team>=0 && a.team!=team);
             if (rival!=null)
@@ -147,7 +147,12 @@ namespace CinematicDirector
                 {
                     var actor = new CastActorData();
                     actor.id = i < previous.Count ? previous[i].id : Guid.NewGuid().ToString("N");
-                    if (i < previous.Count) actor.contacts = previous[i].contacts;
+                    actor.useTerrainGaits = i >= previous.Count || previous[i].useTerrainGaits;
+                    if (i < previous.Count)
+                    {
+                        actor.contacts = previous[i].contacts;
+                        actor.gaitCycles = previous[i].gaitCycles;
+                    }
                     actor.appearance = i < previous.Count ? previous[i].appearance : styles[(team+i) % styles.Count];
                     actor.label = i < previous.Count ? previous[i].label : (team == 0 ? "甲组 " : "乙组 ") + (i+1);
                     actor.team = team;
@@ -229,9 +234,15 @@ namespace CinematicDirector
         }
 
         Pose Position(CastActorData actor, float seconds, out float distance, out float speed)
+            => Position(actor, seconds, out distance, out speed, out _, out _, out _);
+
+        Pose Position(CastActorData actor, float seconds, out float distance, out float speed,
+                      out Vector3 worldVelocity, out bool supported, out int segment)
         {
-            Vector3 local = RouteAt(actor, seconds, out Vector3 velocity, out distance);
+            Vector3 local = RouteAt(actor, seconds, out Vector3 velocity, out distance, out segment);
             velocity.y = 0f;
+            worldVelocity = stage.TransformVector(velocity);
+            worldVelocity.y = 0f;
             Vector3 face = velocity;
             speed = velocity.magnitude;
             if (speed < .55f && !string.IsNullOrEmpty(actor.targetId) && byId.TryGetValue(actor.targetId, out var other))
@@ -241,11 +252,14 @@ namespace CinematicDirector
                 face = Vector3.Lerp(toward.normalized, velocity.normalized, speed/.55f);
             }
             if (face.sqrMagnitude < .001f) face = actor.team == 0 ? Vector3.right : Vector3.left;
-            return new Pose(RootPosition(actor,local), Quaternion.LookRotation(stage.TransformDirection(face.normalized), Vector3.up));
+            return new Pose(RootPosition(actor,local,out supported), Quaternion.LookRotation(stage.TransformDirection(face.normalized), Vector3.up));
         }
 
-        Vector3 RootPosition(CastActorData actor,Vector3 local)
+        Vector3 RootPosition(CastActorData actor,Vector3 local) => RootPosition(actor,local,out _);
+
+        Vector3 RootPosition(CastActorData actor,Vector3 local,out bool supported)
         {
+            supported=false;
             Vector3 world=stage.TransformPoint(local);
             if(actor.absoluteHeight) return world;
 
@@ -254,6 +268,7 @@ namespace CinematicDirector
             {
                 // 没有承重面时保留该时刻的作者高度，倒带不依赖上一帧的着地点。
                 if(!GroundSurface.TryAt(world,out var hit)) return world;
+                supported=true;
                 height=hit.point.y;
             }
             else if(ground!=null) height=ground(world);
@@ -275,13 +290,18 @@ namespace CinematicDirector
         }
 
         static Vector3 RouteAt(CastActorData actor, float seconds, out Vector3 velocity, out float distance)
+            => RouteAt(actor, seconds, out velocity, out distance, out _);
+
+        static Vector3 RouteAt(CastActorData actor, float seconds, out Vector3 velocity, out float distance, out int segment)
         {
             velocity = Vector3.zero;
             distance = 0f;
+            segment = -1;
             for (int i = 0; i < actor.route.Count; i++)
             {
                 Vector3 a=Point(actor,i-1), b=Point(actor,i);
                 if (seconds > TimeOf(actor,i)) { distance += Vector3.Distance(a,b); continue; }
+                segment = i;
                 float duration=Mathf.Max(.01f, TimeOf(actor,i)-TimeOf(actor,i-1));
                 float t=Mathf.Clamp01((seconds-TimeOf(actor,i-1))/duration), t2=t*t;
                 Vector3 m=Tangent(actor,i-1)*duration, n=Tangent(actor,i)*duration;
@@ -304,12 +324,34 @@ namespace CinematicDirector
             lastTime = seconds;
             foreach (var performer in performers)
             {
-                var pose = Position(performer.Actor, seconds, out float distance, out float speed);
+                var actor = performer.Actor;
+                var pose = Position(actor, seconds, out float distance, out float speed, out var velocity, out bool supported, out int segment);
+                float? slope = null;
+                if (supported && actor.useTerrainGaits && performer.HasTerrainGaits && velocity.sqrMagnitude > .0001f)
+                {
+                    slope = SampleRouteSlope(actor, seconds, out float surfaceLengthPerPlanarMeter);
+                    if (slope.HasValue) speed = velocity.magnitude * surfaceLengthPerPlanarMeter;
+                }
                 performer.Root.SetPositionAndRotation(pose.position, pose.rotation);
-                performer.Sample(seconds, distance, speed);
+                performer.Sample(seconds, distance, speed, slope, segment);
             }
             foreach (var performer in performers)
                 SampleContacts(performer, seconds);
+        }
+
+        float? SampleRouteSlope(CastActorData actor, float seconds, out float surfaceLengthPerPlanarMeter)
+        {
+            // 在作品时刻前后各看半个短步，采样同一条弯曲路线；用承重面高度，不把作者加的腾空高度算入坡度。
+            const float halfStepSeconds = .18f;
+            surfaceLengthPerPlanarMeter = 1f;
+            Vector3 before = stage.TransformPoint(RouteAt(actor, Mathf.Max(0f, seconds - halfStepSeconds), out _, out _));
+            Vector3 after = stage.TransformPoint(RouteAt(actor, seconds + halfStepSeconds, out _, out _));
+            if (!GroundSurface.TryAt(before, out var start) || !GroundSurface.TryAt(after, out var end)) return null;
+            Vector3 delta = end.point - start.point;
+            float span = new Vector2(delta.x, delta.z).magnitude;
+            if (span <= .001f) return null;
+            surfaceLengthPerPlanarMeter = delta.magnitude / span;
+            return Mathf.Atan2(delta.y, span) * Mathf.Rad2Deg;
         }
 
         void SampleContacts(CastPerformer source, float seconds)

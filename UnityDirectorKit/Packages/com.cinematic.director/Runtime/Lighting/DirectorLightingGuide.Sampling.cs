@@ -42,7 +42,12 @@ namespace CinematicDirector
         internal bool DrawSamplingViewport(Rect frame,MapWorkbench map)
         {
             var view=map.SelectedReferenceView;
-            if(!open || !useReference || sampleTarget==0 || view==null || view.id!=sampleView)return false;
+            if(!open || view==null)return false;
+            if(!useReference || sampleTarget==0 || view.id!=sampleView)
+            {
+                if(compareReference) map.DrawReferenceSplit(frame,view);
+                return false;
+            }
             Rect area=MapWorkbench.FitReference(frame,(float)view.width/view.height);
             int control=GUIUtility.GetControlID(0xB813,FocusType.Passive);
             var e=Event.current;

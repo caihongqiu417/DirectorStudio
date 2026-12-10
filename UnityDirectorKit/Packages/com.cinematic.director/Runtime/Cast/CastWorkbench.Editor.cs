@@ -42,7 +42,14 @@ namespace CinematicDirector
             var performer=performers[selected];
             var actor=performer.Actor;
 
-            editContacts=GUILayout.Toggle(editContacts,"手脚接触",GUI.skin.button);
+            GUILayout.BeginHorizontal();
+            bool nextContacts=GUILayout.Toggle(editContacts,"手脚接触",GUI.skin.button);
+            if (nextContacts && !editContacts) editGait=false;
+            editContacts=nextContacts;
+            bool nextGait=GUILayout.Toggle(editGait,"步态与步幅",GUI.skin.button);
+            if (nextGait && !editGait) editContacts=false;
+            editGait=nextGait;
+            GUILayout.EndHorizontal();
             if(editContacts)
             {
                 placePoint=false;
@@ -50,6 +57,12 @@ namespace CinematicDirector
                 return;
             }
             pickingContact=false;
+            if (editGait)
+            {
+                placePoint=false;
+                DrawGait(performer);
+                return;
+            }
 
             GUILayout.BeginHorizontal();
             GUILayout.Label("演员", GUILayout.Width(40));

@@ -130,7 +130,13 @@ def serve(app, out, workspace):
         while win32event.WaitForSingleObject(proc,0)==win32con.WAIT_TIMEOUT:
             file=out/"command.json"
             if not file.exists():time.sleep(.15);continue
-            req=json.loads(file.read_text("utf8"));file.unlink()
+            # Windows can briefly retain the rename handle after the sender publishes the file.
+            try:
+                req=json.loads(file.read_text("utf8"))
+                file.unlink()
+            except (FileNotFoundError, PermissionError):
+                time.sleep(.05)
+                continue
             result={"id":req["id"]}
             try:
                 for a in req["actions"]:perform(a)
