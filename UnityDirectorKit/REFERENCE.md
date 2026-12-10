@@ -43,6 +43,8 @@ Holden 等人的《Learned Motion Matching》第 3 节给出了传统动作匹�
 
 同一仓库的原版客户端已经有逐帧匹配的实现。`DirectorLocomotion.At` 按排演帧缓存选择，改走位后重算；`Choose` 比较前方轨迹、转向、速度、双脚位置和接触标志。其动作目录包括起步、不平地面和收步的 BVH。移到可安装的 SDK 时，值得复用的是特征计算与动作选择，以及倒带必须选回同一源帧的测试。原实现直接读取原版演员、走位轨与动作库，0.2.1 可移植客户端则在 `CastPerformer` 中按行程和速度混合已注册剪辑。要验证移植是否有效，应从同一导演工程在平地、斜坡和急弯分别读出所选源帧、脚接触时段与相对地面滑移，再比较换骨架后的整段原速回放。[原版匹配器](../Assets/Runtime/DirectorLocomotion.cs) · [原版动作目录与出处](../Assets/StreamingAssets/Locomotion/catalog.json) · [0.2.1 剪辑播放器](Packages/com.cinematic.director/Runtime/Cast/CastPerformer.cs)
 
+针对高低地形，要另读原版的 `TerrainMocapMatcher.Select`。它从工程登记的 BVH 取出有双腿映射的动作，通过 `ActorMotionRetarget.Binding` 在角色身上测量，将其按 24 Hz 索引成根部和左右脚的样本。`Choose` 同时读取导演路线与布景；`BlendWalking` 再把所选动作应用到当前骨架。迁到可移植客户端时，地面查询可以使用正在排演的宿主舞台，并需在换地形后重新验证已缓存的源帧选择与倒带。这个依赖与前述仅按轨迹和姿态选帧的实现有别。[地形动捕选择器](../Assets/Runtime/TerrainMocapMatcher.cs) · [角色骨架重定向](../Assets/Runtime/ActorMotionRetarget.cs)
+
 ## 电影导出与普通工作台的渲染管线
 
 在 Windows 独立 HDRP 17.2 宿主里，先固定机位、材质和曝光，分别记录光栅、路径追踪 1 次与 32 次采样，再让物体运动一周。按 24 fps 导出时，每个作品时刻实际累积 8 次后才推进。与第一帧相同的姿态重拍后像素一致。实验尺寸为 384 × 216，使用不透明金属、普通漫反射和一件透明折射材质。用于电影出片时，还需要独立检查人物蒙皮、头发、布料、透明技能粒子、拖尾和快门取样。原版 Studio 还保留了自己的计算着色器追踪器，移植前需核查收集的是当前排演场的几何和材质，以及形变如何更新。可安装工作台本次发布保持现有的 Built-in 预览和出片。[实测图、影片及复测源码](Tools/VerifyFilmLighting/README.md) · [原版场景收集](../Assets/Runtime/TraceScene.cs) · [Unity 17.2 路径追踪限制](https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.2/manual/path-tracing-limitations.html)
