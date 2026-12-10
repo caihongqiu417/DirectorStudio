@@ -2,6 +2,10 @@
 
 玩家在独立 Windows 客户端编辑地形、参考图、演员走位、技能、镜头和灯光，并保存为可重开的 `.director.json` 工程。这个目录提供制作客户端的 UPM 包。运行已构建的 Win64 客户端时，玩家无需安装 Unity。
 
+## 直接试用
+
+下载并解压 [Windows 客户端](Downloads/导演工作台-Windows.zip)，双击包中的启动脚本。在作品列表打开《潮岸交锋》，播放完整片段，然后试着把一名演员的终点挪远，或在镜头页只勾选其中一个人。两名演员各有三处走位，五个镜头关键帧按演员编号跟拍，施放时刻、范围与色彩都能继续改。[可单独下载的工程](Examples/潮岸交锋.director.json) · [13 秒原速试拍](Examples/TideRehearsal.mp4) · [参考方法与已知画质范围](REFERENCE.md)
+
 ## 构建和启动
 
 安装带 Windows Build Support 的 Unity 6 和 Python 3。项目使用 Built-in Render Pipeline，实测版本为 6000.2.6f2。先执行 `git lfs pull` 下载模型与贴图。进入 `UnityDirectorKit` 目录，在 PowerShell 中运行：
