@@ -1,0 +1,306 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Security.Cryptography;
+using CinematicDirector;
+using UnityEngine;
+
+// 在正式独立工作台中运行；只通过当前游戏场景的材质和碰撞器取样。
+public sealed class FootprintProbe : MonoBehaviour
+{
+    [Serializable] sealed class Report
+    {
+        public string mode, unity, graphics, error;
+        public List<string> checks = new List<string>();
+        public List<string> grids = new List<string>();
+        public List<Vector2> pondMeters = new List<Vector2>();
+        public MapWalkResult[] walks, blocked, cleared;
+        public int actorSupportSamples;
+        public float maxActorError;
+    }
+
+    readonly Report report = new Report();
+    DirectorWorkbench desk;
+    MapWorkbench Map => desk.Map;
+    string evidence, mode;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        var args = Environment.GetCommandLineArgs();
+        int i = Array.IndexOf(args, "-footprint");
+        if (i < 0) return;
+        var probe = new GameObject("俯视布局对照").AddComponent<FootprintProbe>();
+        probe.mode = args[i+1];
+        probe.evidence = Path.GetFullPath(args[i+2]);
+    }
+
+    void Start()
+    {
+        report.mode = mode; report.unity = Application.unityVersion;
+        report.graphics = SystemInfo.graphicsDeviceType.ToString();
+        Directory.CreateDirectory(evidence);
+        try
+        {
+            desk = FindFirstObjectByType<DirectorWorkbench>();
+            Need(desk != null, "找到真实工作台");
+            if (mode == "legacy" || mode == "compare") Legacy(mode == "legacy");
+            else if (mode == "author") Author();
+            else if (mode == "reopen") Reopen();
+            else throw new ArgumentException(mode);
+        }
+        catch (Exception ex) { report.error = ex.ToString(); Debug.LogException(ex); }
+        File.WriteAllText(Path.Combine(evidence, mode+".json"), JsonUtility.ToJson(report,true));
+        Application.Quit(string.IsNullOrEmpty(report.error) ? 0 : 2);
+    }
+
+    void Need(bool ok, string what)
+    {
+        if (!ok) throw new InvalidOperationException(what);
+        report.checks.Add(what);
+    }
+
+    static void Assert(bool ok, string why)
+    {
+        if (!ok) throw new InvalidOperationException(why);
+    }
+
+    string Work(string name) => Path.Combine(evidence,name+".director.json");
+
+    void OpenBlank(string name)
+    {
+        var project = new DirectorProject { title=name, lighting=LightingData.Empty(), skills=SkillData.CreateDefault() };
+        project.map.hasForestDensity=true;
+        project.map.forestDensity=0;
+        File.WriteAllText(Work(name),JsonUtility.ToJson(project,true));
+        desk.OpenProject(Work(name));
+    }
+
+    // 两种原创色块布局只在内存中生成。圆的直径为图像长边的 3/16。
+    static byte[] Diagram(int w, int h)
+    {
+        int radius = Mathf.RoundToInt(Mathf.Max(w,h)*3/32f);
+        var pixels = new Color32[w*h];
+        for (int y=0;y<h;y++)
+            for (int x=0;x<w;x++)
+            {
+                float dx=x+.5f-w*.5f, dy=y+.5f-h*.5f;
+                pixels[y*w+x] = dx*dx+dy*dy<=radius*radius
+                    ? new Color32(61,124,141,255) : new Color32(159,150,111,255);
+            }
+        var texture = new Texture2D(w,h,TextureFormat.RGB24,false);
+        texture.SetPixels32(pixels); texture.Apply();
+        var bytes=texture.EncodeToPNG(); Destroy(texture);
+        return bytes;
+    }
+
+    static MapCellMark[] Seeds(MapSurface center) => new[] {
+        MapCellMark.At(new Vector2(.5f,.5f),center),
+        MapCellMark.At(new Vector2(.9f,.08f),MapSurface.Ground)
+    };
+
+    static readonly BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
+    static object Read(object owner,string name) => owner.GetType().GetField(name,Private).GetValue(owner);
+    static object Call(object owner,string name,params object[] args) =>
+        owner.GetType().GetMethod(name,Private|BindingFlags.Public).Invoke(owner,args);
+
+    // 调用与标记面板相同的选择、写回、刷新路径；不写保存字段来伪造标记。
+    void PaintSourceMark()
+    {
+        object reference=Read(Map,"reference");
+        object corrections=reference.GetType().GetField("Corrections").GetValue(reference);
+        var contour=new[]{new Vector2(.20f,.62f),new Vector2(.29f,.62f),
+                          new Vector2(.29f,.73f),new Vector2(.20f,.73f)};
+        Call(corrections,"SelectPolygon",contour);
+        Call(Map,"Remember");
+        Call(corrections,"Commit",MapSurface.Ridge);
+        Call(reference,"SaveMapping",Map.Data);
+        Call(Map,"Refresh");
+    }
+
+    // 通过签名解析新增公开入口，使同一个测具也能在尚无该方法的 0.2.0 生成真实旧工程。
+    void Footprint(bool keep,float longEdge,Vector2? center=null)
+    {
+        Type[] types = center.HasValue ? new[]{typeof(bool),typeof(float),typeof(Vector2)} : new[]{typeof(bool),typeof(float)};
+        var setter = typeof(MapWorkbench).GetMethod("SetReferenceFootprint",types);
+        Assert(setter!=null,"缺少公开 SetReferenceFootprint");
+        var args = center.HasValue ? new object[]{keep,longEdge,center.Value} : new object[]{keep,longEdge};
+        setter.Invoke(Map,args);
+    }
+
+    static Vector3 Point(float x,float z) => new Vector3(x,0,z);
+    MapSurface At(float x,float z) => Map.SurfaceAt(Point(x,z));
+
+    string Grid(string label)
+    {
+        // Map.SurfaceAt 对同一世界格中心的结果不能因打开旧工程而改变。
+        const int n=64;
+        var cells=new byte[n*n];
+        for(int z=0;z<n;z++) for(int x=0;x<n;x++)
+            cells[z*n+x]=(byte)At((x+.5f)*24/n-12,(z+.5f)*24/n-12);
+        using (var hash=SHA256.Create())
+        {
+            string result=BitConverter.ToString(hash.ComputeHash(cells)).Replace("-","").ToLowerInvariant();
+            report.grids.Add(label+" "+result);return result;
+        }
+    }
+
+    Vector2 Pond(Vector2 center,MapSurface surface)
+    {
+        Vector2 extent=Vector2.zero;
+        for(int i=-1000;i<1000;i++)
+        {
+            float d=(i+.5f)*.012f;
+            if(At(center.x+d,center.y)==surface) extent.x+=.012f;
+            if(At(center.x,center.y+d)==surface) extent.y+=.012f;
+        }
+        report.pondMeters.Add(extent);
+        return extent;
+    }
+
+    void Legacy(bool create)
+    {
+        foreach(int width in new[]{256,512})
+        {
+            string name="legacy-"+width;
+            if(create)
+            {
+                OpenBlank(name);
+                Map.ImportReferencePng(Diagram(width,256),name);
+                Map.SetReferenceSeeds(Seeds(MapSurface.Water));
+                PaintSourceMark();desk.SaveProject();
+            }
+            else desk.OpenProject(Work(name));
+            Grid(name);
+            Vector2 size=Pond(Vector2.zero,MapSurface.Water);
+            float ratio=width==256?1:2;
+            Need(Mathf.Abs(size.y/size.x-ratio)<.12f,"旧图保留原比例结果 "+name);
+            Need(At(-6,4.3f)==MapSurface.Ridge,"旧图局部标记 "+name);
+            Need(Map.Data.referenceSeeds.Length==2,"旧图保留两枚种子 "+name);
+            CheckMaterial(0,0,true);CheckMaterial(-6,4.3f,false,true);
+        }
+    }
+
+    void Author()
+    {
+        OpenBlank("editable");
+        // 已有原始森林和独立圈画。删掉圈画应露出原始底格。
+        var original=Map.Data;
+        original.resolution=64;
+        original.referenceCells=Enumerable.Repeat((int)MapSurface.Forest,64*64).ToArray();
+        original.regions.Add(new MapRegion{name="可移除高地",rise=.7f,surface=MapSurface.Ridge,outline=new[]{
+            new Vector2(-2,8),new Vector2(2,8),new Vector2(2,10),new Vector2(-2,10)}});
+        Map.Rebuild(original);
+        var wide=Diagram(512,256);
+        Map.ImportReferencePng(wide,"自定义布局");
+        Map.SetReferenceSeeds(Seeds(MapSurface.Water));PaintSourceMark();
+        var size=Pond(Vector2.zero,MapSurface.Water);
+        Need(Mathf.Abs(size.x-4.5f)<.50f && Mathf.Abs(size.y-4.5f)<.50f,"横图默认保持正圆");
+        Need(At(-6,2.1f)==MapSurface.Ridge && At(-6,4.3f)==MapSurface.Ground,"标记按源图 UV 落在世界格");
+        Need(At(0,9)==MapSurface.Ridge && At(0,11)==MapSurface.Forest,"框外保留底格和独立圈画");
+        original=Map.Data;
+        original.regions.Clear();Map.Rebuild(original);
+        Need(At(0,9)==MapSurface.Forest,"删掉框外圈画恢复旧森林");
+        string landscape=Grid("wide-fit");
+
+        Footprint(false,24);
+        size=Pond(Vector2.zero,MapSurface.Water);
+        Need(Mathf.Abs(size.y/size.x-2)<.15f && At(0,11)==MapSurface.Ground,"主动铺满方形");
+        Footprint(true,24);
+        Need(Grid("wide-restored")==landscape,"反复铺满与等比，没有烘焙残留");
+
+        var shifted=new Vector2(2,-1);
+        Footprint(true,16,shifted);
+        var ruler=typeof(MapWorkbench).GetMethod("CalibrateReferenceDistance");
+        Assert(ruler!=null,"缺少两点标距入口");
+        Vector2 from=new Vector2(.25f,.20f), to=new Vector2(.75f,.80f);
+        // 16×8 米图上，同一条斜线的位移分别为 8 和 4.8 米。
+        float metres=new Vector2(8,4.8f).magnitude;
+        Footprint(true,20,shifted);
+        Need((bool)ruler.Invoke(Map,new object[]{from,to,metres}),"斜向像素标尺接收已知米数");
+        Need(!(bool)ruler.Invoke(Map,new object[]{from,from,metres}),"同一点无法标定");
+        size=Pond(shifted,MapSurface.Water);
+        Need(Mathf.Abs(size.x-3)<.6f && Mathf.Abs(size.y-3)<.6f,"缩放并平移，同一圆仍为正圆");
+        Need(At(-2,.4f)==MapSurface.Ridge && At(0,11)==MapSurface.Forest,"平移标记及框外底格");
+        CheckMaterial(2,-1,true);CheckMaterial(0,11,false);
+        Map.SetReferenceSeeds(Seeds(MapSurface.Shallows));
+        Need(At(2,-1)==MapSurface.Shallows && Map.TryAt(Point(2,-1),out _),"改种子后浅滩可支撑");
+        Map.SetReferenceSeeds(Seeds(MapSurface.Water));
+        Need(At(2,-1)==MapSurface.Water && !Map.TryAt(Point(2,-1),out _),"改回深水不支撑");
+        var before=Grid("before-replace");
+        Map.ImportReferencePng(Diagram(256,512),"自定义布局");
+        size=Pond(Vector2.zero,MapSurface.Water);
+        Need(Map.Data.referenceSeeds.Length==0 && Map.Data.referenceMarks.Length==0,"同名新图不继承源种子与标记");
+        Need(Mathf.Abs(size.x-4.5f)<.55f && Mathf.Abs(size.y-4.5f)<.55f,"独立竖图保持正圆");
+        Call(Map,"Undo");
+        Need(Grid("after-undo")==before && Map.Data.referenceSeeds.Length==2 && Map.Data.referenceMarks.Length>0,"撤销换图恢复布局及源标记");
+        Map.ImportReferencePng(wide,"同一文件重命名");
+        Need(Map.Data.referenceSeeds.Length==2 && Map.Data.referenceMarks.Length>0,"同图异名重导保留源标记");
+        Footprint(true,16,shifted);
+        Need(Grid("same-image")==before,"重导同内容和改标保留框外");
+        CheckWalk(true);
+        desk.SaveProject();
+        Grid("persisted");
+    }
+
+    void Reopen()
+    {
+        desk.OpenProject(Work("editable"));
+        Need(Map.Data.referenceSeeds.Length==2 && Map.Data.referenceMarks.Length>0,"另一进程重开源标记");
+        Need(At(2,-1)==MapSurface.Water && At(0,11)==MapSurface.Forest,"另一进程重开标定与框外底格");
+        CheckMaterial(2,-1,true);CheckMaterial(0,11,false);
+        CheckWalk(false);Grid("persisted");
+    }
+
+    void CheckMaterial(float x,float z,bool wet,bool high=false)
+    {
+        var terrain=FindObjectsByType<MeshCollider>(FindObjectsSortMode.None)
+            .First(c=>c.name=="地表" && c.gameObject.scene==desk.ShotCamera.gameObject.scene);
+        var material=terrain.GetComponent<MeshRenderer>().sharedMaterial;
+        var boundary=(Texture2D)material.GetTexture("_BoundaryField");
+        var color=boundary.GetPixelBilinear(x/Map.WidthMeters+.5f,z/Map.WidthMeters+.5f);
+        Need((wet ? color.b>.9f : color.b<.1f) && (!high || color.g>.9f),"地表材质权重 "+x+","+z);
+        Need(terrain.Raycast(new Ray(Point(x,z)+Vector3.up*10,Vector3.down),out var meshHit,20),"实际地形网格 "+x+","+z);
+        bool support=Map.TryAt(Point(x,z),out var hit);
+        Need(support!=wet && (!support || Mathf.Abs(hit.point.y-meshHit.point.y)<.002f),"地形承重 "+x+","+z);
+    }
+
+    void CheckWalk(bool create)
+    {
+        if(create)
+        {
+            var data=Map.Data;data.topology=new MapTopology();
+            data.topology.AddRoute(data,"穿过原画边框",new[]{new Vector2(-4,-8),new Vector2(-4,7)},1.6f);
+            Map.Rebuild(data);
+            foreach(bool reverse in new[]{false,true})
+            {
+                float a=reverse?7:-8, b=reverse?-8:7;
+                var actor=desk.Cast.AddActor(-1,"Knight",Point(-4,a));
+                actor.Actor.route.Add(new CastWaypoint{seconds=3,position=Point(-4,b)});
+            }
+        }
+        report.walks=Map.ValidateWalks().ToArray();
+        Need(report.walks.Length==2 && report.walks.All(r=>r.reached && r.supportRays>20 && r.bodySweeps>10),"去程与回程实际支撑与胶囊扫掠");
+        Map.SetWalkBarrier(0,true);report.blocked=Map.ValidateWalks().ToArray();
+        Need(report.blocked.All(r=>!r.reached && r.obstacle=="试走路障"),"放入真实路障后双向受阻");
+        Map.SetWalkBarrier(0,false);report.cleared=Map.ValidateWalks().ToArray();
+        Need(report.cleared.All(r=>r.reached),"移除路障后双向恢复");
+        var cast=desk.Cast;
+        Need(cast.Performers.Count==2 && ReferenceEquals(cast.GroundSurface,Map),"两位正式演员使用此地图");
+        for(int i=0;i<=72;i++)
+        {
+            cast.Evaluate(i/24f,Map.HeightAt);
+            foreach(var actor in cast.Performers)
+            {
+                var root=actor.Root.position;
+                Assert(Map.TryAt(root,out var hit),"演员走到无支撑处");
+                report.actorSupportSamples++;
+                report.maxActorError=Mathf.Max(report.maxActorError,Mathf.Abs(root.y-hit.point.y));
+            }
+        }
+        Need(report.maxActorError<.002f,"演员根部采样误差低于 2 毫米");
+        Need(cast.Performers[0].Root.position.z>6.9f && cast.Performers[1].Root.position.z< -7.9f,"两人以相反方向到达各自终点");
+    }
+}

@@ -1,0 +1,185 @@
+{
+    "mode": "reopen",
+    "unity": "6000.2.6f2",
+    "graphics": "Direct3D11",
+    "error": "",
+    "checks": [
+        "找到真实工作台",
+        "另一进程重开源标记",
+        "另一进程重开标定与框外底格",
+        "地表材质权重 2,-1",
+        "实际地形网格 2,-1",
+        "地形承重 2,-1",
+        "地表材质权重 0,11",
+        "实际地形网格 0,11",
+        "地形承重 0,11",
+        "去程与回程实际支撑与胶囊扫掠",
+        "放入真实路障后双向受阻",
+        "移除路障后双向恢复",
+        "两位正式演员使用此地图",
+        "演员根部采样误差低于 2 毫米",
+        "两人以相反方向到达各自终点"
+    ],
+    "grids": [
+        "persisted 90b96a1f30a1c6771c433b62791f5a207618935e13e5cb59507ef73cee3b14ca"
+    ],
+    "pondMeters": [],
+    "walks": [
+        {
+            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneName": "穿过原画边框",
+            "direction": "去程",
+            "reason": "到达",
+            "obstacle": "",
+            "reached": true,
+            "lengthMetres": 15.0,
+            "walkedMetres": 15.0,
+            "stoppedAtMetres": 15.0,
+            "radiusMetres": 0.2199999988079071,
+            "lastSupported": {
+                "x": -4.0,
+                "y": 0.04800000041723251,
+                "z": 7.0
+            },
+            "blockedPosition": {
+                "x": -4.0,
+                "y": 0.04800000041723251,
+                "z": 7.0
+            },
+            "supportRays": 285,
+            "bodySweeps": 94,
+            "bodyOverlaps": 95
+        },
+        {
+            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneName": "穿过原画边框",
+            "direction": "回程",
+            "reason": "到达",
+            "obstacle": "",
+            "reached": true,
+            "lengthMetres": 15.0,
+            "walkedMetres": 15.0,
+            "stoppedAtMetres": 15.0,
+            "radiusMetres": 0.2199999988079071,
+            "lastSupported": {
+                "x": -4.0,
+                "y": 0.047999996691942218,
+                "z": -8.0
+            },
+            "blockedPosition": {
+                "x": -4.0,
+                "y": 0.047999996691942218,
+                "z": -8.0
+            },
+            "supportRays": 285,
+            "bodySweeps": 94,
+            "bodyOverlaps": 95
+        }
+    ],
+    "blocked": [
+        {
+            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneName": "穿过原画边框",
+            "direction": "去程",
+            "reason": "身体移动途中受阻",
+            "obstacle": "试走路障",
+            "reached": false,
+            "lengthMetres": 15.0,
+            "walkedMetres": 7.021276473999023,
+            "stoppedAtMetres": 7.180850982666016,
+            "radiusMetres": 0.2199999988079071,
+            "lastSupported": {
+                "x": -4.0,
+                "y": 0.04800000041723251,
+                "z": -0.9787235260009766
+            },
+            "blockedPosition": {
+                "x": -4.0,
+                "y": 0.7816863656044006,
+                "z": -0.6599999666213989
+            },
+            "supportRays": 138,
+            "bodySweeps": 45,
+            "bodyOverlaps": 45
+        },
+        {
+            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneName": "穿过原画边框",
+            "direction": "回程",
+            "reason": "身体移动途中受阻",
+            "obstacle": "试走路障",
+            "reached": false,
+            "lengthMetres": 15.0,
+            "walkedMetres": 7.021276473999023,
+            "stoppedAtMetres": 7.180850982666016,
+            "radiusMetres": 0.2199999988079071,
+            "lastSupported": {
+                "x": -4.0,
+                "y": 0.04800000041723251,
+                "z": -0.021276477724313737
+            },
+            "blockedPosition": {
+                "x": -4.0,
+                "y": 0.7816863656044006,
+                "z": -0.3400000035762787
+            },
+            "supportRays": 138,
+            "bodySweeps": 45,
+            "bodyOverlaps": 45
+        }
+    ],
+    "cleared": [
+        {
+            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneName": "穿过原画边框",
+            "direction": "去程",
+            "reason": "到达",
+            "obstacle": "",
+            "reached": true,
+            "lengthMetres": 15.0,
+            "walkedMetres": 15.0,
+            "stoppedAtMetres": 15.0,
+            "radiusMetres": 0.2199999988079071,
+            "lastSupported": {
+                "x": -4.0,
+                "y": 0.04800000041723251,
+                "z": 7.0
+            },
+            "blockedPosition": {
+                "x": -4.0,
+                "y": 0.04800000041723251,
+                "z": 7.0
+            },
+            "supportRays": 285,
+            "bodySweeps": 94,
+            "bodyOverlaps": 95
+        },
+        {
+            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneName": "穿过原画边框",
+            "direction": "回程",
+            "reason": "到达",
+            "obstacle": "",
+            "reached": true,
+            "lengthMetres": 15.0,
+            "walkedMetres": 15.0,
+            "stoppedAtMetres": 15.0,
+            "radiusMetres": 0.2199999988079071,
+            "lastSupported": {
+                "x": -4.0,
+                "y": 0.047999996691942218,
+                "z": -8.0
+            },
+            "blockedPosition": {
+                "x": -4.0,
+                "y": 0.047999996691942218,
+                "z": -8.0
+            },
+            "supportRays": 285,
+            "bodySweeps": 94,
+            "bodyOverlaps": 95
+        }
+    ],
+    "actorSupportSamples": 146,
+    "maxActorError": 0.0
+}

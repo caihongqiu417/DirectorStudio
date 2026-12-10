@@ -1,4 +1,5 @@
 using System;
+using System.Security.Cryptography;
 using UnityEngine;
 
 namespace CinematicDirector
@@ -13,12 +14,23 @@ namespace CinematicDirector
         public readonly MapReferenceCorrections Corrections = new MapReferenceCorrections();
         public readonly MapSurfaceSeeds Seeds=new MapSurfaceSeeds();
         string previewJpeg;
+        string imageHash;
+        int[] underlay;
+        public MapImageFootprint Footprint;
         public int Count { get; private set; }
         public string Name { get; private set; }
         public Texture2D Preview { get; private set; }
 
-        public void Read(byte[] png, string name)
+        public void Read(byte[] png, string name, MapData current)
         {
+            string hash;
+            using (var sha = SHA256.Create()) hash = Convert.ToBase64String(sha.ComputeHash(png));
+            if (hash == current.referenceImageHash)
+            {
+                RestoreMapping(current);
+                Name = name;
+                return;
+            }
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (!ImageConversion.LoadImage(texture, png))
             {
@@ -36,6 +48,10 @@ namespace CinematicDirector
             if (Preview != null) UnityEngine.Object.Destroy(Preview);
             Preview = texture;
             Name = name;
+            imageHash = hash;
+            Footprint = new MapImageFootprint { pixels = new Vector2Int(texture.width, texture.height),
+                preserveAspect = true, longEdge = 1f };
+            underlay = CaptureUnderlay(current);
             Corrections.Restore(null);
             previewJpeg = EncodePreview(texture);
             Seeds.Read(pixels);
@@ -95,12 +111,29 @@ namespace CinematicDirector
             return best;
         }
 
-        public int[] MakeCells()
+        int[] MakeCells()
         {
             int[] cells = new int[labels.Length];
             for (int i = 0; i < cells.Length; i++) cells[i] = (int)categories[labels[i]];
             Seeds.ApplyTo(cells);
             Corrections.ApplyTo(cells);
+            return Footprint.Project(cells, underlay);
+        }
+
+        // 仅取原始地表，圈改、路网与摆件依旧由各自的图层求值。外来宿主可提供不同分辨率的旧底格。
+        static int[] CaptureUnderlay(MapData data)
+        {
+            int n = data.resolution;
+            if (n <= 0 || data.referenceCells == null || (long)n * n != data.referenceCells.Length) return null;
+            if (n == Size) return (int[])data.referenceCells.Clone();
+            var cells = new int[Size * Size];
+            for (int z = 0; z < Size; z++)
+                for (int x = 0; x < Size; x++)
+                {
+                    int row = Mathf.FloorToInt((z + .5f) / Size * n);
+                    int col = Mathf.FloorToInt((x + .5f) / Size * n);
+                    cells[z * Size + x] = data.referenceCells[row * n + col];
+                }
             return cells;
         }
 
@@ -125,6 +158,9 @@ namespace CinematicDirector
         {
             Seeds.Save(data);
             data.referenceName=Name;
+            data.referenceFootprint=Footprint;
+            data.referenceImageHash=imageHash;
+            data.referenceUnderlay=underlay;
             data.resolution=Size;
             data.referenceCells=MakeCells();
             data.referenceColors=new Color[Count];
@@ -142,6 +178,9 @@ namespace CinematicDirector
             if(data.referenceLabels==null || data.referenceLabels.Length!=labels.Length ||
                 data.referenceColors==null || data.referenceTags==null) return;
             Name=data.referenceName;
+            imageHash=data.referenceImageHash;
+            underlay=data.referenceUnderlay;
+            Footprint=data.referenceFootprint;
             Count=data.referenceColors.Length;
             Array.Copy(data.referenceColors,colors,Count);
             Array.Copy(data.referenceTags,categories,Count);
@@ -159,6 +198,9 @@ namespace CinematicDirector
                 Preview=new Texture2D(Size,Size,TextureFormat.RGBA32,false) {filterMode=FilterMode.Point};
                 Preview.SetPixels(pixels);Preview.Apply();
             }
+            // 旧工程只有预览图可供重新标尺，打开时仍照原来的方台拉伸。
+            if (Footprint.pixels.x <= 0 || Footprint.pixels.y <= 0)
+                Footprint = new MapImageFootprint { pixels = new Vector2Int(Preview.width, Preview.height), longEdge = 1f };
             Seeds.Restore(data,Preview);
         }
 
@@ -167,6 +209,9 @@ namespace CinematicDirector
             if (Preview != null) UnityEngine.Object.Destroy(Preview);
             Preview=null;
             previewJpeg=null;
+            imageHash=null;
+            underlay=null;
+            Footprint=default;
             Corrections.Reset();
             Seeds.Dispose();
             Name="";

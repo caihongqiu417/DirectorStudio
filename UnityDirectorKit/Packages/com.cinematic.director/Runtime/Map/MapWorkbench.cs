@@ -70,6 +70,7 @@ namespace CinematicDirector
             widthInput=WidthMeters.ToString("0.#");
             ResetRoutes();
             reference.RestoreMapping(Data);
+            ResetFootprintEditor();
             Refresh();
         }
 
@@ -163,13 +164,16 @@ namespace CinematicDirector
             {
                 if(!reference.Seeds.Draw(reference.Preview,SetReferenceSeeds))
                 {
-                    Rect preview=GUILayoutUtility.GetRect(80,116,GUILayout.ExpandWidth(true));
-                    GUI.DrawTexture(preview,reference.Preview,ScaleMode.ScaleToFit);
+                    DrawFootprintEditor();
+                    bool wasEnabled=GUI.enabled;
+                    GUI.enabled=wasEnabled && FootprintInputValid();
                     if(GUILayout.Button("用这张图生成地形"))
                     {
+                        reference.Footprint=pendingFootprint;
                         ApplyReferenceLayout();
                         status="已生成地形，可在场景上画路线或放物件。";
                     }
+                    GUI.enabled=wasEnabled;
                 }
                 showColors=GUILayout.Toggle(showColors,"调整图上各区域的用途",GUI.skin.button);
                 if(showColors) DrawReferenceColors();
@@ -189,8 +193,8 @@ namespace CinematicDirector
         {
             try
             {
-                reference.Read(File.ReadAllBytes(file),Path.GetFileNameWithoutExtension(file));
-                mapping=-1;showColors=false;status="确认预览后，点击生成地形。";
+                ReadTopImage(File.ReadAllBytes(file),Path.GetFileNameWithoutExtension(file));
+                status="确认预览后，点击生成地形。";
             }
             catch(Exception ex) {status="读取图片失败："+ex.Message;}
         }
@@ -240,7 +244,7 @@ namespace CinematicDirector
             foreach(var region in Data.regions)
                 for(int i=0;i<region.outline.Length;i++) region.outline[i]*=ratio;
             foreach(var prop in Data.placements){prop.position*=ratio;prop.sideOffset*=ratio;}
-            Data.widthMeters=width;Data.topology?.Resize(Data,ratio);ResetRoutes();ClearDraft();Refresh();
+            Data.widthMeters=width;Data.topology?.Resize(Data,ratio);ResetFootprintEditor();ResetRoutes();ClearDraft();Refresh();
             status="地图平面和图层已等比缩放。山高、道具及演员保留实际米制尺寸。";
         }
 
@@ -248,7 +252,7 @@ namespace CinematicDirector
         {
             var bytes=Resources.Load<TextAsset>(key);
             if(bytes==null) {status="未找到参考图："+key; return;}
-            try { reference.Read(bytes.bytes,label); mapping=-1;showColors=false;status="已读取"+label+"。确认预览后，点击生成地形。"; }
+            try { ReadTopImage(bytes.bytes,label);status="已读取"+label+"。确认预览后，点击生成地形。"; }
             catch(Exception ex) {status=ex.Message;}
         }
 
@@ -311,6 +315,7 @@ namespace CinematicDirector
         public void DrawViewport(Rect guiRect,Camera cam)
         {
             if(cam==null||guiRect.width<1||guiRect.height<1) return;
+            if(tab==0 && showFootprint && reference.Preview) DrawFootprintInScene(guiRect,cam);
             if(tab==0 && placingBlock!=null && HandleBlockPlacement(guiRect,cam))return;
             if(tab==0 && DrawPerspectiveViewport(guiRect,cam))return;
             if(tab==4){PlacementViewport(guiRect,cam);return;}
@@ -496,7 +501,7 @@ namespace CinematicDirector
             if(Data.placements==null) Data.placements=new List<MapPlacement>();
             ResetPlacementTools();
             if(!Data.HasTopology && !(Data.topology?.HasLegacyLandmarks ?? false)) Data.topology=null;
-            reference.RestoreMapping(Data);mapping=-1;ResetRoutes();ClearDraft();selected=-1;Refresh();status="已撤销上一步地图修改。";
+            reference.RestoreMapping(Data);ResetFootprintEditor();mapping=-1;ResetRoutes();ClearDraft();selected=-1;Refresh();status="已撤销上一步地图修改。";
         }
 
         void InvalidateProposal()

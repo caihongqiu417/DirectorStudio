@@ -25,6 +25,10 @@ namespace CinematicDirector
         public string referenceName = "";
         public int resolution;
         public int[] referenceCells;
+        public MapImageFootprint referenceFootprint;
+        public string referenceImageHash;
+        // 上一张图留下的底格。移动或缩小当前图时，重新露出这些地表。
+        public int[] referenceUnderlay;
         public Color[] referenceColors;
         public int[] referenceLabels;
         public MapSurface[] referenceTags;
