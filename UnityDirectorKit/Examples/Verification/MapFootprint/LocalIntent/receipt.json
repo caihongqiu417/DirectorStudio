@@ -1,0 +1,40 @@
+{
+  "playerInput": "圈内变浅滩",
+  "action": "预览修改 → 应用 → 保存 → 撤销 → 保存",
+  "parser": "工作台本地词表",
+  "previewAreaSquareMeters": 7.3,
+  "selectionWorldXZ": [
+    {
+      "x": 1.8929572105407715,
+      "y": -4.056337833404541
+    },
+    {
+      "x": 4.428168296813965,
+      "y": -4.056337833404541
+    },
+    {
+      "x": 4.428168296813965,
+      "y": -6.760563373565674
+    },
+    {
+      "x": 1.8929572105407715,
+      "y": -6.760563373565674
+    }
+  ],
+  "geometricPolygonAreaM2": 6.8558,
+  "terrainGridCellCentersInside": 49,
+  "terrainGridCellCentersOutside": 4047,
+  "projectMapChangedFieldsAfterApply": [
+    "regions"
+  ],
+  "allOriginalRegionsRetained": true,
+  "roadIdenticalAfterApply": true,
+  "actorRouteIdenticalAfterApply": true,
+  "allMapFieldsIdenticalAfterUndo": true,
+  "images": [
+    "before.png",
+    "preview.png",
+    "applied.png",
+    "undo.png"
+  ]
+}

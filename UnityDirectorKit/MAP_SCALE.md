@@ -24,4 +24,6 @@
 
 ## 双池步道的标尺与沿岸走位
 
+若只想改变一处岸边，可以在「改地形」里圈出要改的范围，输入「圈内变浅滩」，看预览后应用。实际试验圈中了 64 × 64 地形格中的 49 格。保存后仅地图的区域列表增加一块浅滩，原来的道路、演员走位和其他区域逐项相同；在同次编辑撤销并保存，地图全部字段恢复。本版这个命令走客户端的本地词表。[前后窗口、撤销与字段对照](Examples/Verification/MapFootprint/LocalIntent/README.md)
+
 随包的《双池步道》由导演从普通客户端创建。两枚池心之间标为 10 米，图幅长宽为 17.89 × 8.94 米，图心偏离舞台中心。打开「图幅与标尺 → 用图中两点标尺」，可以在原图上重新看到当时选的两点。沿岸步道长 11.97 米，从两个方向测试都能到达。工程还留有两段可改的演员走位、一个路标和一盏灯。可以拖动路线控制点或移走路标，再复测哪一方向能通行。[工程](Examples/MeasuredWalk.director.json) · [原始双池图](Examples/Verification/MapFootprint/错位双池.png) · [重开后的标尺实拍](Examples/Verification/MapFootprint/MeasuredWalk-ruler.png) · [双向路测](Examples/Verification/MapFootprint/MeasuredWalk-route.json) · [第一次试走影片](Examples/Verification/MapFootprint/MeasuredWalk-first.mp4) · [反向试走影片](Examples/Verification/MapFootprint/MeasuredWalk-second.mp4)

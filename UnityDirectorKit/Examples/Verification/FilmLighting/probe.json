@@ -1,0 +1,275 @@
+{
+    "unity": "6000.2.6f2",
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "api": "Direct3D12",
+    "driver": "Direct3D 12 [level 12.1]",
+    "pipeline": "UnityEngine.Rendering.HighDefinition.HDRenderPipeline",
+    "error": "",
+    "rayShaders": true,
+    "pipelineRT": true,
+    "assetRT": true,
+    "actualVolumeEnabled": true,
+    "frames": [
+        {
+            "image": "raster",
+            "firstIteration": 0,
+            "lastIteration": 0,
+            "renderedSubframes": 3,
+            "frameCompleted": true,
+            "actorX": 0.7599999904632568,
+            "workSeconds": 0.0
+        },
+        {
+            "image": "spp01",
+            "firstIteration": 1,
+            "lastIteration": 1,
+            "renderedSubframes": 1,
+            "frameCompleted": true,
+            "actorX": 0.7599999904632568,
+            "workSeconds": 0.0
+        },
+        {
+            "image": "spp32",
+            "firstIteration": 1,
+            "lastIteration": 32,
+            "renderedSubframes": 32,
+            "frameCompleted": true,
+            "actorX": 0.7599999904632568,
+            "workSeconds": 0.0
+        },
+        {
+            "image": "motion/0000",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 0.7599999904632568,
+            "workSeconds": 0.0
+        },
+        {
+            "image": "motion/0001",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.01364266872406,
+            "workSeconds": 0.0416666679084301
+        },
+        {
+            "image": "motion/0002",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.25,
+            "workSeconds": 0.0833333358168602
+        },
+        {
+            "image": "motion/0003",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.4529646635055543,
+            "workSeconds": 0.125
+        },
+        {
+            "image": "motion/0004",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.608704924583435,
+            "workSeconds": 0.1666666716337204
+        },
+        {
+            "image": "motion/0005",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.7066073417663575,
+            "workSeconds": 0.2083333283662796
+        },
+        {
+            "image": "motion/0006",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.7400000095367432,
+            "workSeconds": 0.25
+        },
+        {
+            "image": "motion/0007",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.7066073417663575,
+            "workSeconds": 0.2916666567325592
+        },
+        {
+            "image": "motion/0008",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.608704924583435,
+            "workSeconds": 0.3333333432674408
+        },
+        {
+            "image": "motion/0009",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.4529646635055543,
+            "workSeconds": 0.375
+        },
+        {
+            "image": "motion/0010",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.25,
+            "workSeconds": 0.4166666567325592
+        },
+        {
+            "image": "motion/0011",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 1.0136425495147706,
+            "workSeconds": 0.4583333432674408
+        },
+        {
+            "image": "motion/0012",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 0.7599999308586121,
+            "workSeconds": 0.5
+        },
+        {
+            "image": "motion/0013",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 0.5063573122024536,
+            "workSeconds": 0.5416666865348816
+        },
+        {
+            "image": "motion/0014",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 0.26999980211257937,
+            "workSeconds": 0.5833333134651184
+        },
+        {
+            "image": "motion/0015",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 0.06703522801399231,
+            "workSeconds": 0.625
+        },
+        {
+            "image": "motion/0016",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": -0.08870496600866318,
+            "workSeconds": 0.6666666865348816
+        },
+        {
+            "image": "motion/0017",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": -0.18660737574100495,
+            "workSeconds": 0.7083333134651184
+        },
+        {
+            "image": "motion/0018",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": -0.2200000286102295,
+            "workSeconds": 0.75
+        },
+        {
+            "image": "motion/0019",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": -0.18660733103752137,
+            "workSeconds": 0.7916666865348816
+        },
+        {
+            "image": "motion/0020",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": -0.08870496600866318,
+            "workSeconds": 0.8333333134651184
+        },
+        {
+            "image": "motion/0021",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 0.06703557819128037,
+            "workSeconds": 0.875
+        },
+        {
+            "image": "motion/0022",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 0.2700002193450928,
+            "workSeconds": 0.9166666865348816
+        },
+        {
+            "image": "motion/0023",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 0.5063575506210327,
+            "workSeconds": 0.9583333134651184
+        },
+        {
+            "image": "repeat00",
+            "firstIteration": 1,
+            "lastIteration": 8,
+            "renderedSubframes": 8,
+            "frameCompleted": true,
+            "actorX": 0.7599999904632568,
+            "workSeconds": 0.0
+        },
+        {
+            "image": "noGlass32",
+            "firstIteration": 1,
+            "lastIteration": 32,
+            "renderedSubframes": 32,
+            "frameCompleted": true,
+            "actorX": 0.7599999904632568,
+            "workSeconds": 0.0
+        }
+    ]
+}

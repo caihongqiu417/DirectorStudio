@@ -1,0 +1,107 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Reflection;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
+
+public sealed class FilmProbe : MonoBehaviour
+{
+    public Camera cam;public Volume volume;public Transform actor;public Renderer glass;
+    [Serializable] public class Frame {public string image;public int firstIteration,lastIteration,renderedSubframes;public bool frameCompleted;public float actorX,workSeconds;}
+    [Serializable] public class Report {public string unity,device,api,driver,pipeline,error;public bool rayShaders,pipelineRT,assetRT,actualVolumeEnabled; public List<Frame> frames=new List<Frame>();}
+    readonly Report report=new Report();
+    string folder;RenderTexture target;Texture2D readback;HDRenderPipeline hd;HDCamera hdCam;PathTracing pt;
+    int tick,shot=-1,lastIteration,firstIteration=-1,framesAtShot;
+    bool armed,recording,done;float dt;
+    FieldInfo manager,iteration;MethodInfo cameraData;
+    int Iteration() {var m=manager.GetValue(hd);var data=cameraData.Invoke(m,new object[]{cam.GetInstanceID()});return (int)(uint)iteration.GetValue(data);}
+    void Start()
+    {
+        folder=Path.GetFullPath(Path.Combine(Application.dataPath,"..","Evidence")); Directory.CreateDirectory(folder);Directory.CreateDirectory(Path.Combine(folder,"motion"));
+        report.unity=Application.unityVersion;report.device=SystemInfo.graphicsDeviceName;report.api=SystemInfo.graphicsDeviceType.ToString();report.driver=SystemInfo.graphicsDeviceVersion;
+        report.rayShaders=SystemInfo.supportsRayTracingShaders;
+        target=new RenderTexture(384,216,24,RenderTextureFormat.ARGB32,RenderTextureReadWrite.sRGB);target.Create();cam.targetTexture=target;
+        readback=new Texture2D(target.width,target.height,TextureFormat.RGB24,false);
+        volume.profile.TryGet(out pt);dt=Time.captureDeltaTime;
+        RenderPipelineManager.beginCameraRendering+=BeginCamera;
+        RenderPipelineManager.endCameraRendering+=EndCamera;
+    }
+    void BeginCamera(ScriptableRenderContext ctx,Camera c)
+    {
+        if(c==cam&&recording)hd.PrepareNewSubFrame();
+    }
+    void EndCamera(ScriptableRenderContext ctx,Camera c)
+    {
+        if(c!=cam||!armed||done)return;
+        try
+        {
+            framesAtShot++;lastIteration=Iteration();
+            if(firstIteration<0)firstIteration=lastIteration;
+        }
+        catch(Exception e){Finish(e);}
+    }
+    void Update()
+    {
+        if(done)return;
+        try {Step();}catch(Exception e){Finish(e);}
+    }
+    void Step()
+    {
+        if(tick++>1400)throw new Exception("stage timeout "+shot+" iter="+lastIteration);
+        if(tick<12)return;
+        if(hd==null)
+        {
+            hd=RenderPipelineManager.currentPipeline as HDRenderPipeline;
+            if(hd==null)throw new Exception("HDRP was not created");
+            report.pipeline=hd.GetType().FullName;report.pipelineRT=hd.rayTracingSupported;
+            report.assetRT=((HDRenderPipelineAsset)GraphicsSettings.currentRenderPipeline).currentPlatformRenderPipelineSettings.supportRayTracing;
+            Write();
+            if(!report.rayShaders||!report.pipelineRT||report.api!="Direct3D12")throw new Exception("Ray shader path unavailable");
+            hdCam=HDCamera.GetOrCreate(cam);
+            // Read the official per-camera accumulation pass counter, updated after the actual render graph pass.
+            manager=typeof(HDRenderPipeline).GetField("m_SubFrameManager",BindingFlags.Instance|BindingFlags.NonPublic);
+            cameraData=manager.FieldType.GetMethod("GetCameraData",BindingFlags.Instance|BindingFlags.NonPublic|BindingFlags.Public);
+            iteration=cameraData.ReturnType.GetField("currentIteration",BindingFlags.Public|BindingFlags.Instance);
+            StartShot(0);return;
+        }
+        int n=Samples(shot);
+        if(framesAtShot<n || (shot>0 && lastIteration<n))return;
+        string name=shot==0?"raster":shot==1?"spp01":shot==2?"spp32":shot==27?"repeat00":shot==28?"noGlass32":"motion/"+(shot-3).ToString("0000");
+        var path=Path.Combine(folder,name+".png");var active=RenderTexture.active;RenderTexture.active=target;
+        readback.ReadPixels(new Rect(0,0,target.width,target.height),0,0);readback.Apply();RenderTexture.active=active;
+        File.WriteAllBytes(path,readback.EncodeToPNG());
+        var currentVolume=hdCam.volumeStack.GetComponent<PathTracing>();
+        report.actualVolumeEnabled=currentVolume.enable.value;
+        report.frames.Add(new Frame{image=name,firstIteration=firstIteration,lastIteration=lastIteration,renderedSubframes=framesAtShot,
+            frameCompleted=hd.IsFrameCompleted(hdCam),actorX=actor.position.x,workSeconds=shot<3||shot>=27?0:(shot-3)/24f});
+        Write();
+        if(shot>0 && (framesAtShot!=n || firstIteration!=1 || !report.actualVolumeEnabled || !hd.IsFrameCompleted(hdCam)))
+            throw new Exception("actual path sample/iteration disagreement at "+shot+" ("+firstIteration+","+lastIteration+" vs "+framesAtShot+")");
+        if(shot==28){Finish(null);return;}StartShot(shot+1);
+    }
+    static int Samples(int index)=>index==0?3:index==1?1:index==2||index==28?32:8;
+    void StartShot(int index)
+    {
+        if(recording){recording=false;hd.EndRecording();}
+        shot=index;framesAtShot=0;firstIteration=-1;armed=true;
+        int frame=index>=3&&index<27 ? index-3 : 0;
+        glass.enabled=index!=28;
+        var pos=actor.position;pos.x=.76f+(index>=3?.98f*Mathf.Sin(frame*2*Mathf.PI/24):0);actor.position=pos;
+        pt.enable.Override(index>0);
+        if(index>0)
+        {
+            int n=Samples(index);
+            pt.maximumSamples.Override(n);hd.ResetPathTracing(hdCam);
+            Time.captureDeltaTime=1f/24;hd.BeginRecording(n,0);recording=true;
+        }
+    }
+    void Write()=>File.WriteAllText(Path.Combine(folder,"probe.json"),JsonUtility.ToJson(report,true));
+    void Finish(Exception error)
+    {
+        done=true; armed=false; if(recording){recording=false;hd.EndRecording();}Time.captureDeltaTime=dt;
+        if(error!=null){report.error=error.ToString();Debug.LogException(error);}
+        Write();Application.Quit(error==null?0:2);
+    }
+}

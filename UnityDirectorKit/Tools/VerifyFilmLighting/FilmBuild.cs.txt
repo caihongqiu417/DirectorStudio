@@ -1,0 +1,84 @@
+using System;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEditor.Build.Reporting;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
+
+public static class FilmBuild
+{
+    static Material MakeMaterial(string name, Color color, float metal=0, float smooth=.4f)
+    {
+        var m=new Material(Shader.Find("HDRP/Lit"));
+        m.SetColor("_BaseColor",color);m.SetFloat("_Metallic",metal);m.SetFloat("_Smoothness",smooth);
+        HDMaterial.ValidateMaterial(m);
+        AssetDatabase.CreateAsset(m,"Assets/"+name+".mat");
+        return m;
+    }
+    static GameObject Item(string name,PrimitiveType type,Vector3 position,Vector3 size,Material material)
+    {
+        var o=GameObject.CreatePrimitive(type);o.name=name;o.transform.position=position;o.transform.localScale=size;
+        var r=o.GetComponent<MeshRenderer>();r.sharedMaterial=material;r.rayTracingMode=UnityEngine.Experimental.Rendering.RayTracingMode.DynamicTransform;
+        return o;
+    }
+
+    public static void Run()
+    {
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64,false);
+        PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64,new[]{GraphicsDeviceType.Direct3D12});
+        PlayerSettings.colorSpace=ColorSpace.Linear;
+        PlayerSettings.allowHDRDisplaySupport=false;
+        var a=ScriptableObject.CreateInstance<HDRenderPipelineAsset>();
+        var s=a.currentPlatformRenderPipelineSettings;s.supportRayTracing=true;s.supportVFXRayTracing=false;
+        s.supportedRayTracingMode=RenderPipelineSettings.SupportedRayTracingMode.Quality;
+        a.currentPlatformRenderPipelineSettings=s;
+        AssetDatabase.CreateAsset(a,"Assets/FilmPipeline.asset");
+        GraphicsSettings.defaultRenderPipeline=a;
+        for (int i=0;i<QualitySettings.names.Length;i++) {
+          QualitySettings.SetQualityLevel(i,false);QualitySettings.renderPipeline=a;
+        }
+        typeof(HDRenderPipeline).Assembly.GetType("UnityEngine.Rendering.HighDefinition.HDRenderPipelineGlobalSettings")
+            .GetMethod("Ensure",BindingFlags.NonPublic|BindingFlags.Static)
+            .Invoke(null,new object[]{true});
+
+        var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene);
+        var clay=MakeMaterial("Clay",new Color(.55f,.52f,.44f));
+        var cold=MakeMaterial("Blue",new Color(.022f,.17f,.32f),.1f,.52f);
+        var red=MakeMaterial("Warm",new Color(.63f,.034f,.014f));
+        var mirror=MakeMaterial("Metal",new Color(.9f,.9f,.9f),1,.95f);
+        Item("Ground",PrimitiveType.Cube,new Vector3(0,-.12f,0),new Vector3(7,.24f,8),clay);
+        Item("Wall",PrimitiveType.Cube,new Vector3(0,1.4f,2.2f),new Vector3(6.3f,2.8f,.15f),clay);
+        Item("Red bounce",PrimitiveType.Cube,new Vector3(-2.5f,1.35f,.5f),new Vector3(.16f,2.7f,3.8f),red);
+        Item("Mirror",PrimitiveType.Sphere,new Vector3(-.63f,.73f,.24f),Vector3.one*1.46f,mirror);
+        var body=Item("Moving blue",PrimitiveType.Sphere,new Vector3(.74f,.48f,-.40f),Vector3.one*.96f,cold);
+        var glassMaterial=MakeMaterial("Glass",new Color(.34f,.73f,.80f,.35f),0,.94f);
+        glassMaterial.SetFloat("_SurfaceType",1);glassMaterial.SetFloat("_RefractionModel",2);
+        glassMaterial.SetFloat("_Ior",1.46f);glassMaterial.SetFloat("_Thickness",.45f);
+        glassMaterial.SetColor("_TransmittanceColor",new Color(.38f,.81f,.95f));glassMaterial.SetFloat("_ATDistance",.65f);
+        glassMaterial.renderQueue=3000;HDMaterial.ValidateMaterial(glassMaterial);
+        var glass=Item("Transparent HDRP Lit",PrimitiveType.Sphere,new Vector3(1.55f,.56f,.57f),Vector3.one*1.12f,glassMaterial);
+        var lit=new GameObject("Key");lit.transform.rotation=Quaternion.Euler(46,-26,0);
+        var key=lit.AddComponent<Light>();key.type=LightType.Directional;lit.AddComponent<HDAdditionalLightData>();
+        key.lightUnit=LightUnit.Lux;key.intensity=13000;key.shadows=LightShadows.Soft;
+        var camObj=new GameObject("Film Camera");var cam=camObj.AddComponent<Camera>();
+        var add=camObj.AddComponent<HDAdditionalCameraData>();add.clearColorMode=HDAdditionalCameraData.ClearColorMode.Color;
+        add.backgroundColorHDR=new Color(.08f,.09f,.12f);add.volumeLayerMask=~0;add.antialiasing=HDAdditionalCameraData.AntialiasingMode.None;
+        add.customRenderingSettings=true;add.renderingPathCustomFrameSettingsOverrideMask.mask[(uint)FrameSettingsField.RayTracing]=true;
+        add.renderingPathCustomFrameSettings.SetEnabled(FrameSettingsField.RayTracing,true);
+        cam.transform.position=new Vector3(.5f,1.5f,-5.7f);cam.transform.LookAt(new Vector3(0,.85f,.15f));cam.fieldOfView=35;cam.nearClipPlane=.05f;
+
+        var volume=new GameObject("Volume").AddComponent<Volume>();volume.isGlobal=true;volume.priority=1000;
+        var profile=ScriptableObject.CreateInstance<VolumeProfile>();AssetDatabase.CreateAsset(profile,"Assets/FilmVolume.asset");volume.sharedProfile=profile;
+        var p=profile.Add<PathTracing>(true);p.enable.value=false;p.maximumSamples.value=32;p.maximumDepth.value=5;p.seedMode.value=SeedMode.Repeating;
+        AssetDatabase.AddObjectToAsset(p,profile);
+        var exp=profile.Add<Exposure>(true);exp.mode.value=ExposureMode.Fixed;exp.fixedExposure.value=10;AssetDatabase.AddObjectToAsset(exp,profile);
+        var probe=camObj.AddComponent<FilmProbe>();probe.cam=cam;probe.volume=volume;probe.actor=body.transform;
+        probe.glass=glass.GetComponent<Renderer>();
+        EditorUtility.SetDirty(profile);AssetDatabase.SaveAssets();
+        EditorSceneManager.SaveScene(scene,"Assets/Film.unity");
+        var result=BuildPipeline.BuildPlayer(new[]{"Assets/Film.unity"},"Out/Player/Film.exe",BuildTarget.StandaloneWindows64,BuildOptions.CompressWithLz4);
+        if(result.summary.result!=BuildResult.Succeeded)throw new Exception("HDRP build failed");
+    }
+}
