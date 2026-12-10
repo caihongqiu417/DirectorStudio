@@ -11,6 +11,9 @@ namespace CinematicDirector
         public bool preserveAspect;
         public float longEdge;
         public Vector2 center;
+        // 作者最近一次采用的标尺。两端为原图 UV，米数保留当时输入的依据。
+        public Vector2 rulerStart, rulerEnd;
+        public float rulerMeters;
 
         internal Vector2 Size
         {

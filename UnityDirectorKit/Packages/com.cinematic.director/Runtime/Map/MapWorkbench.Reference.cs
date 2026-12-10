@@ -38,7 +38,13 @@ namespace CinematicDirector
 
         /// <summary>用俯视图中一段已知距离标定长边并应用。两个图点使用左下角为原点的 UV。</summary>
         public bool CalibrateReferenceDistance(Vector2 fromUv, Vector2 toUv, float meters)
-            => TryCalibratedEdge(fromUv, toUv, meters, out float edge) && SetReferenceFootprint(true, edge);
+        {
+            if (!TryCalibratedEdge(fromUv, toUv, meters, out float edge)) return false;
+            reference.Footprint.rulerStart = fromUv;
+            reference.Footprint.rulerEnd = toUv;
+            reference.Footprint.rulerMeters = meters;
+            return SetReferenceFootprint(true, edge);
+        }
 
         bool TryCalibratedEdge(Vector2 fromUv, Vector2 toUv, float meters, out float edge)
         {

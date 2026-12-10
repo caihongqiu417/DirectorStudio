@@ -13,6 +13,8 @@ import uuid
 
 import pywintypes
 import win32con
+import win32event
+import win32process
 import win32service
 from PIL import Image, ImageStat
 
@@ -58,24 +60,33 @@ def pack(source, output, archive=None):
 def private_player(app, path, env):
     desktop_name = "DirectorUPM-"+uuid.uuid4().hex[:12]
     desktop = win32service.CreateDesktop(desktop_name,0,win32con.MAXIMUM_ALLOWED,pywintypes.SECURITY_ATTRIBUTES())
-    start = subprocess.STARTUPINFO()
+    start = win32process.STARTUPINFO()
     start.lpDesktop = "winsta0\\"+desktop_name
     try:
-        subprocess.run([str(app),"-force-d3d11","-screen-fullscreen","0","-screen-width","1000","-screen-height","700",
-                        "-logFile",str(path/"Player.log"),"-director-workspace",str(path/"works")],
-                       cwd=app.parent,env=env,startupinfo=start,check=True,timeout=360)
+        argv=[str(app),"-force-d3d11","-screen-fullscreen","0","-screen-width","1000","-screen-height","700",
+              "-logFile",str(path/"Player.log"),"-director-workspace",str(path/"works")]
+        process,thread,_,_=win32process.CreateProcess(str(app),subprocess.list2cmdline(argv),None,None,
+                                                      False,win32con.CREATE_UNICODE_ENVIRONMENT,env,str(app.parent),start)
+        thread.Close()
+        try:
+            if win32event.WaitForSingleObject(process,360000)!=win32event.WAIT_OBJECT_0:
+                raise TimeoutError(f"Runtime trial did not complete: {path}")
+            code=win32process.GetExitCodeProcess(process)
+            if code:raise subprocess.CalledProcessError(code,argv)
+        finally:
+            process.Close()
     finally:
         desktop.CloseDesktop()
 
 
-def verify_host(variant, archive, unity, project):
+def verify_host(variant, archive, unity, project, resume=False):
     trial = archive.parent/variant
     host = trial/"Project"
     for child in ["Assets/Editor","Packages","ProjectSettings","Input"]:
         (host/child).mkdir(parents=True,exist_ok=True)
-    if (host/"Library").exists():
-        raise ValueError(f"Use a fresh host directory without Library: {host}")
     local_archive = host/"Input"/archive.name
+    if (host/"Library").exists() and not (resume and local_archive.exists() and digest(local_archive)==digest(archive)):
+        raise ValueError(f"Use a fresh host directory without Library: {host}")
     shutil.copyfile(archive,local_archive)
     spec = "file:../Input/"+archive.name
     save(host/"Packages/manifest.json",{"dependencies":{"com.cinematic.director":spec}})
@@ -123,12 +134,13 @@ if __name__=="__main__":
     for name in ["source","output","unity","project"]:
         parser.add_argument("--"+name,required=True,type=Path)
     parser.add_argument("--archive",type=Path,help="Verify a pre-packed file without rewriting it")
+    parser.add_argument("--resume-fixture",action="store_true",help="Rebuild the same trial host after editing only its test fixture")
     choices=parser.parse_args()
     output=choices.output.resolve()
     output.mkdir(parents=True,exist_ok=True)
     archive=pack(choices.source.resolve(),output,choices.archive)
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
-        trials=[pool.submit(verify_host,name,archive,choices.unity.resolve(),choices.project.resolve()) for name in ["empty","existing"]]
+        trials=[pool.submit(verify_host,name,archive,choices.unity.resolve(),choices.project.resolve(),choices.resume_fixture) for name in ["empty","existing"]]
         proof=[job.result() for job in trials]
     save(output/"two-hosts.json",proof)
     print(f"{archive}: {digest(archive)}, passed both clean hosts")

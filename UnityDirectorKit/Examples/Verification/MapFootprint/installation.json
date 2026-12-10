@@ -1,0 +1,67 @@
+{
+  "archive": {
+    "name": "com.cinematic.director",
+    "version": "0.2.1",
+    "filename": "com.cinematic.director-0.2.1.tgz",
+    "bytes": 60772909,
+    "sha256": "072c4c5832d10c4ad26c41909734682a42c5addb92ed97e86090fa1ab30f3efe",
+    "entries": 369,
+    "integrity": "sha512-c6VISuHm6fa0erk8R18735FtDGvGuxLQ/wGssApK7XPSgthL4S+c4Hy9S895UgpcrLkchwqTCG/GX7iMj1paHw=="
+  },
+  "hosts": [
+    {
+      "host": "empty",
+      "unity": "6000.2.6f2",
+      "packageSource": "LocalTarball",
+      "viewportPixels": [
+        960,
+        540
+      ],
+      "inputProjectSha256": "381a7c0fdaa2a48cb2a5688a44b7fd148fde392f8c2b59c9deebeb2dad3a76b6",
+      "runtime": {
+        "scene": "empty",
+        "graphics": "Direct3D11",
+        "contactMesh": "arm_guard_sign",
+        "contactStatus": "Reached",
+        "sourceActor": "19a8d2edb7824b808b5db0958ff6fa38",
+        "partner": "d0aa1fbc83f64631a801d5b3724dfb2c",
+        "initialCameras": 0,
+        "actorCount": 2,
+        "initialMask": 0,
+        "activeMask": 0,
+        "restoredMask": 0,
+        "gapMeters": 2.384185791015625e-07,
+        "hostPropSurvived": false,
+        "isolatedPhysics": true,
+        "stageUnloaded": true
+      }
+    },
+    {
+      "host": "existing",
+      "unity": "6000.2.6f2",
+      "packageSource": "LocalTarball",
+      "viewportPixels": [
+        960,
+        540
+      ],
+      "inputProjectSha256": "381a7c0fdaa2a48cb2a5688a44b7fd148fde392f8c2b59c9deebeb2dad3a76b6",
+      "runtime": {
+        "scene": "existing",
+        "graphics": "Direct3D11",
+        "contactMesh": "arm_guard_sign",
+        "contactStatus": "Reached",
+        "sourceActor": "19a8d2edb7824b808b5db0958ff6fa38",
+        "partner": "d0aa1fbc83f64631a801d5b3724dfb2c",
+        "initialCameras": 1,
+        "actorCount": 2,
+        "initialMask": 1073741829,
+        "activeMask": 5,
+        "restoredMask": 1073741829,
+        "gapMeters": 2.384185791015625e-07,
+        "hostPropSurvived": true,
+        "isolatedPhysics": true,
+        "stageUnloaded": true
+      }
+    }
+  ]
+}

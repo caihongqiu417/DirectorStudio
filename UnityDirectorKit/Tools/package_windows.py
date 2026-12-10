@@ -16,6 +16,7 @@ def main():
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--project", type=Path, action="append", default=[])
     parser.add_argument("--notice", type=Path, action="append", default=[])
+    parser.add_argument("--reference", type=Path, action="append", default=[], help="Include a source image in References")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -47,7 +48,7 @@ def main():
         if work.get("version") != 1 or "cast" not in work or "map" not in work:
             parser.error(f"{source} is not a director work")
         titles.append(work.get("title") or source.name)
-    for folder, sources in (("Projects", args.project), ("ThirdParty", args.notice)):
+    for folder, sources in (("Projects", args.project), ("ThirdParty", args.notice), ("References", args.reference)):
         names = {name.casefold() for name in files}
         for source in sources:
             path = folder + "/" + source.name
@@ -58,11 +59,14 @@ def main():
 
     launcher = '@echo off\r\nstart "" "%~dp0' + player.name + '" -director-workspace "%~dp0Projects" %*\r\n'
     guide = ("解压后双击「启动.cmd」。右上角「新建」可从空场开始，「打开」可继续一份作品。\n"
+             "在「地图 → 场景」选俯视图，可展开「图幅与标尺」输入长边米数，或点图上两点定尺，再点击生成地形。\n"
              "「演员 → 手脚接触」可选演员、摆件或舞台落点，并把区间写入时间线。\n"
              "在「镜头」选择录制画幅和 PNG 或 JPG，点「录制排演」输出 24 fps 帧序列。\n"
              "可编辑工程在 Projects 文件夹，素材署名和许可见 ThirdParty。\n")
     if titles:
         guide += "\n随包作品\n" + "\n".join(titles) + "\n"
+    if args.reference:
+        guide += "\n俯视原图位于 References 文件夹。在「地图 → 场景」点「选俯视图」可重新导入。\n"
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.NamedTemporaryFile(dir=args.out.parent, delete=False) as handle:
         temporary = Path(handle.name)

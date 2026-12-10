@@ -1,0 +1,95 @@
+{
+  "scope": "Base actor roots, 24 fps, zero-based inclusive intervals. Skin, reactive offsets and air choreography are outside this measurement.",
+  "cases": {
+    "blank": {
+      "projectSha256": "c477e7b0287d3711282bab4c90abea85d45cad2d361e29ab173f8a6a46b5a5a1",
+      "changedFromBlank": [],
+      "movie": "EnsembleControl.mp4",
+      "movieSha256": "a31bce9fee6364fb4bfe2e602332a09e052a610f21f5fc5388d836e29137c12a",
+      "stream": {
+        "width": 960,
+        "height": 540,
+        "r_frame_rate": "24/1",
+        "nb_frames": "181"
+      },
+      "playbackSpeed": 1,
+      "frameDropping": false,
+      "actorSamples": 1086,
+      "bySurface": {
+        "Ground": 1086
+      },
+      "unsupportedSamples": 0,
+      "unsupportedActorFrames": {}
+    },
+    "pond": {
+      "projectSha256": "1ca26f093bf083aa003f361ff52df2856d848da2bd66936956cd2459e4204a58",
+      "changedFromBlank": [
+        "title",
+        "map"
+      ],
+      "movie": "TwinPoolsEnsemble.mp4",
+      "movieSha256": "637acf9782c2862d38aafddd312196ef0333bd9d2693424ff929772d5c49b06c",
+      "stream": {
+        "width": 960,
+        "height": 540,
+        "r_frame_rate": "24/1",
+        "nb_frames": "181"
+      },
+      "playbackSpeed": 1,
+      "frameDropping": false,
+      "actorSamples": 1086,
+      "bySurface": {
+        "Water": 51,
+        "Ground": 1035
+      },
+      "unsupportedSamples": 51,
+      "unsupportedActorFrames": {
+        "47b6d1d02d3247dd9d5e0e88006c1d20": {
+          "actorLabel": "甲组 1",
+          "frames": 7,
+          "intervals": [
+            [
+              0,
+              6
+            ]
+          ]
+        },
+        "151ca6253a72498290beb6fac83ddb03": {
+          "actorLabel": "乙组 3",
+          "frames": 44,
+          "intervals": [
+            [
+              0,
+              43
+            ]
+          ]
+        }
+      }
+    },
+    "shallow": {
+      "projectSha256": "5a816880d755f5edbd41173da2a23b5e9f11e86c42926aed2d1b9d9ba0c85ca4",
+      "changedFromBlank": [
+        "title",
+        "map",
+        "viewPose"
+      ],
+      "movie": "EnsembleShallows.mp4",
+      "movieSha256": "2b18d1e75420b54b532c73d68d97a8c45e2bcd8ce15e9c2db92aeab67bbfcd01",
+      "stream": {
+        "width": 960,
+        "height": 540,
+        "r_frame_rate": "24/1",
+        "nb_frames": "181"
+      },
+      "playbackSpeed": 1,
+      "frameDropping": false,
+      "actorSamples": 1086,
+      "bySurface": {
+        "Shallows": 51,
+        "Ground": 1035
+      },
+      "unsupportedSamples": 0,
+      "unsupportedActorFrames": {}
+    }
+  }
+}

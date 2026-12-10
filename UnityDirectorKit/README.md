@@ -4,12 +4,15 @@
 
 ## 直接试用
 
-下载并解压 [Windows 客户端](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-contact-2026-12-11/DirectorWorkbench-Windows.zip)，双击「启动.cmd」，在右上角点「打开」。发布包包含五份可编辑作品。演员、动作、技能、地图、灯光和镜头都可以单独修改。已有 Unity 项目可以从 Package Manager 的 **Install package from tarball** 安装[同版 UPM 包 0.2.0](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-contact-2026-12-11/com.cinematic.director-0.2.0.tgz)。[接触排演方法与验收](CONTACTS.md) · [海岸和群戏制作记录](FILM_REVIEW.md) · [地编与灯光研究](REFERENCE.md)
+下载并解压 [Windows 客户端 0.2.1](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-map-scale-2026-12-11/DirectorWorkbench-Windows.zip)，双击「启动.cmd」。在右上角点「新建」从空场开始，或点「打开」选择随包的六份可编辑作品。已有 Unity 项目可以从 Package Manager 的 **Install package from tarball** 安装[同版 UPM 包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-map-scale-2026-12-11/com.cinematic.director-0.2.1.tgz)。[接触排演方法与验收](CONTACTS.md) · [海岸和群戏制作记录](FILM_REVIEW.md) · [地编与灯光研究](REFERENCE.md)
+
+在「地图 → 场景」选自己的俯视图，展开「图幅与标尺」。可直接填写图像长边米数，也可在图中点两个位置，用实际距离定尺。点舞台平面图放置图心，确认视口黄框，再按「用这张图生成地形」。换一张图时，框外仍露出原先的地表，作者另画的道路和高地可以继续调整。打开旧工程会保留它排演时的比例。[两种图幅与旧工程的实测](Tools/VerifyMapFootprint/README.md)
 
 - 《岸边扶臂》在 2.40 秒处让手掌跟住另一演员的护臂。从「演员 → 手脚接触」可以换手、换表面、缩短扶住对方的时间，或指定碰到对方才播放反应。[工程](Examples/ForearmContact.director.json) · [客户端生成的 1080p MP4](Examples/ForearmContact.mp4)
 - 《两种骨架的接触》让 Einar 触到骑士头盔，再让骑士走开。前后机位可以分别观察掌垫、手指、头盔边缘及松手。[工程](Examples/TwoRigContact.director.json) · [正面](Examples/ContactFront.mp4) · [反面](Examples/ContactReverse.mp4)
 
 - 《六人群戏》由三个对戏组合构成。一位演员的波环先后传到三人。试着挪开其中一人，再播放同一段，检查受击时刻。[工程](Examples/EnsembleSix.director.json) · [7.54 秒原速回放](Examples/EnsembleSix.mp4)
+- 《双池步道》从一张有两个水池的俯视稿起步。打开「地图 → 场景 → 图幅与标尺」可看到原图两点之间标定的 10 米；换到「画路线」能查看沿岸路线，并让 Einar 去程、回程各走一次。[图幅与操作实录](MAP_SCALE.md)
 - 《潮岸交锋-海风》保留了五个跟拍关键帧。打开「灯光 → 天空与远景」换天空，或在「地图 → 改地形」用米调整路肩。[工程](Examples/TideCoast.director.json) · [13.04 秒原速回放](Examples/TideCoast.mp4)
 - 《受击排演》包含三次施放。打开「技能 → 对手受击」，把第一招从侧身轻击改为后撤，再改变权重和收回时间。发布包自带初始版，附加工程保存了同一轮修改，两个文件只差六项受击参数。[随包初始工程](Examples/ReactionRehearsal.director.json) · [编辑后的对照工程](Examples/EditableReactions.director.json)
 
@@ -34,7 +37,7 @@ python Tools/build_client.py --unity "$unity" --host "$hostProject" --out Builds
 
 ## 动态验证
 
-0.2.0 发布包在两个独立 Unity 6000.2.6f2 宿主中从压缩包安装。两边构建的 Windows Player 均打开《岸边扶臂》、定位到 2.40 秒并保存。已有相机和碰撞体的宿主在关闭工作台后恢复了相机原有的剔除掩码，物理射线仍能命中原场景的箱子。[安装与运行回执](Examples/Verification/upm-install.json) · [复测步骤](Tools/VerifyUPM/README.md)
+0.2.1 发布包在两个独立 Unity 6000.2.6f2 宿主中从压缩包安装。一份是空场，一份已有相机和碰撞体。两边都构建 Windows Player，打开《岸边扶臂》并检验接触。关闭工作台后原相机恢复了剔除掩码，射线仍能命中宿主里的箱子。[本次安装与运行回执](Examples/Verification/MapFootprint/installation.json) · [0.2.0 记录](Examples/Verification/upm-install.json) · [复测步骤](Tools/VerifyUPM/README.md)
 
 以下命令使用独立宿主构建测试 Player。同机位演员取景与技能测试会重新打开保存的作品。技能测试另需 Pillow 和可在终端调用的 FFmpeg。
 

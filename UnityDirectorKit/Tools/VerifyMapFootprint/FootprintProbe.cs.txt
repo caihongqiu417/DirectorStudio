@@ -236,6 +236,7 @@ public sealed class FootprintProbe : MonoBehaviour
         Need(Mathf.Abs(size.x-4.5f)<.55f && Mathf.Abs(size.y-4.5f)<.55f,"独立竖图保持正圆");
         Call(Map,"Undo");
         Need(Grid("after-undo")==before && Map.Data.referenceSeeds.Length==2 && Map.Data.referenceMarks.Length>0,"撤销换图恢复布局及源标记");
+        CheckRuler();
         Map.ImportReferencePng(wide,"同一文件重命名");
         Need(Map.Data.referenceSeeds.Length==2 && Map.Data.referenceMarks.Length>0,"同图异名重导保留源标记");
         Footprint(true,16,shifted);
@@ -248,10 +249,21 @@ public sealed class FootprintProbe : MonoBehaviour
     void Reopen()
     {
         desk.OpenProject(Work("editable"));
+        CheckRuler();
         Need(Map.Data.referenceSeeds.Length==2 && Map.Data.referenceMarks.Length>0,"另一进程重开源标记");
         Need(At(2,-1)==MapSurface.Water && At(0,11)==MapSurface.Forest,"另一进程重开标定与框外底格");
         CheckMaterial(2,-1,true);CheckMaterial(0,11,false);
         CheckWalk(false);Grid("persisted");
+    }
+
+    void CheckRuler()
+    {
+        // 重开时面板从作品恢复两点和米数。该反射读数使同一份测具可编入 0.2.0 的旧档生成器。
+        Need((int)Read(Map,"rulerPoints")==2 && (bool)Read(Map,"measuringImage"),"展开图幅可重看已有标尺");
+        Need((Vector2)Read(Map,"rulerStart")==new Vector2(.25f,.20f) &&
+             (Vector2)Read(Map,"rulerEnd")==new Vector2(.75f,.80f),"原图标尺两端恢复");
+        Need(Mathf.Abs(float.Parse((string)Read(Map,"rulerDistance"))-new Vector2(8,4.8f).magnitude)<.0001f,
+             "面板读回作者原先输入的距离");
     }
 
     void CheckMaterial(float x,float z,bool wet,bool high=false)

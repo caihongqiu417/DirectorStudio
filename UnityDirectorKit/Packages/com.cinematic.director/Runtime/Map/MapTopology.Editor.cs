@@ -81,7 +81,8 @@ namespace CinematicDirector
             Rect row=GUILayoutUtility.GetRect(50,178,GUILayout.ExpandWidth(true));
             float edge=Mathf.Min(row.width,row.height);
             Rect image=new Rect(row.center.x-edge*.5f,row.y,edge,edge);
-            GUI.DrawTexture(image,reference.Preview!=null?(Texture)reference.Preview:board,ScaleMode.StretchToFill,false);
+            // 路线点使用舞台米制坐标。底图也显示已应用的地表、圈改和路网。
+            GUI.DrawTexture(image,board,ScaleMode.StretchToFill,false);
             Vector2 Project(Vector2 p)=>new Vector2(image.x+(p.x/WidthMeters+.5f)*edge,image.y+(.5f-p.y/WidthMeters)*edge);
             Vector2? Unproject(Vector2 p)=>new Vector2((Mathf.Clamp01((p.x-image.x)/edge)-.5f)*WidthMeters,
                 (.5f-Mathf.Clamp01((p.y-image.y)/edge))*WidthMeters);

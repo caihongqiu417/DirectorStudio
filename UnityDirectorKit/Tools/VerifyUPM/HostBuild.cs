@@ -3,7 +3,6 @@ using System.IO;
 using CinematicDirector;
 using UnityEditor;
 using UnityEditor.Build.Reporting;
-using UnityEditor.PackageManager;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -14,7 +13,7 @@ public static class HostBuild
     public static void Run()
     {
         string output=Environment.GetEnvironmentVariable("DIRECTOR_UPM_TRIAL");
-        var package=PackageInfo.FindForAssembly(typeof(DirectorWorkbench).Assembly);
+        var package=UnityEditor.PackageManager.PackageInfo.FindForAssembly(typeof(DirectorWorkbench).Assembly);
         var receipt=new Installation {version=package.version,packageId=package.packageId,
             resolved=package.resolvedPath,source=package.source.ToString(),unity=Application.unityVersion};
         File.WriteAllText(Path.Combine(output,"installation.json"),JsonUtility.ToJson(receipt,true));

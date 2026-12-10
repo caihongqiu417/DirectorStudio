@@ -26,6 +26,9 @@
         "同名新图不继承源种子与标记",
         "独立竖图保持正圆",
         "撤销换图恢复布局及源标记",
+        "展开图幅可重看已有标尺",
+        "原图标尺两端恢复",
+        "面板读回作者原先输入的距离",
         "同图异名重导保留源标记",
         "重导同内容和改标保留框外",
         "去程与回程实际支撑与胶囊扫掠",
@@ -63,7 +66,7 @@
     ],
     "walks": [
         {
-            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneId": "36182eb3cbd441488d84e81c26784d59",
             "laneName": "穿过原画边框",
             "direction": "去程",
             "reason": "到达",
@@ -88,7 +91,7 @@
             "bodyOverlaps": 95
         },
         {
-            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneId": "36182eb3cbd441488d84e81c26784d59",
             "laneName": "穿过原画边框",
             "direction": "回程",
             "reason": "到达",
@@ -115,7 +118,7 @@
     ],
     "blocked": [
         {
-            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneId": "36182eb3cbd441488d84e81c26784d59",
             "laneName": "穿过原画边框",
             "direction": "去程",
             "reason": "身体移动途中受阻",
@@ -140,7 +143,7 @@
             "bodyOverlaps": 45
         },
         {
-            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneId": "36182eb3cbd441488d84e81c26784d59",
             "laneName": "穿过原画边框",
             "direction": "回程",
             "reason": "身体移动途中受阻",
@@ -167,7 +170,7 @@
     ],
     "cleared": [
         {
-            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneId": "36182eb3cbd441488d84e81c26784d59",
             "laneName": "穿过原画边框",
             "direction": "去程",
             "reason": "到达",
@@ -192,7 +195,7 @@
             "bodyOverlaps": 95
         },
         {
-            "laneId": "24f0f5528dad49b08689914219f37b38",
+            "laneId": "36182eb3cbd441488d84e81c26784d59",
             "laneName": "穿过原画边框",
             "direction": "回程",
             "reason": "到达",

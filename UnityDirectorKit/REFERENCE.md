@@ -27,9 +27,19 @@ SideFX 的 Project Titan 让作者在关卡里摆体块，建筑工具沿体块�
 
 在 0.2.0 发布客户端下载包中打开空白 24 米方台，通过「地图 → 选俯视图」导入含有一个直径 192 像素圆池的横图。点击生成地形，从俯视镜头看，圆池变窄。保存工程后沿中心两轴数底格，1024 × 512 像素横图得到 4.5 × 9 米，512 × 1024 像素竖图得到 9 × 4.5 米。若让长边占 24 米并保留原比例，两次都应得到 4.5 × 4.5 米。偏差出在从底格到世界的换算。导入页确认生成地形后替换整张底图，另画的区域与路线仍由作品保存。[客户端试验、两份可编辑工程和测量脚本](Examples/Verification/MapAspect/README.md) · [源图采样](Packages/com.cinematic.director/Runtime/Map/MapReference.cs) · [场景米数换算](Packages/com.cinematic.director/Runtime/Map/MapData.cs) · [材质边界取样](Packages/com.cinematic.director/Runtime/Map/MapSurfaceBoundary.cs)
 
-拟议的交互是让导演给俯视图标定长边米数，先在场景中看见原图的覆盖框，再应用。框内的地表、点选和碰撞使用同一套像素到米的变换；框外保留原有底格。已有工程按原来保存的比例重开，导演可以主动重新标定。GDAL 对像素中心、两个采样轴和世界坐标的定义可直接用来写换算测试。透视原画有另一套几何条件，需要参考相机、已知尺寸或多视角对应点。日照和材质稿则可以单独用作美术参考。这里提出的覆盖框和区域更新尚待在工作台实现。[GDAL 的像素坐标变换](https://gdal.org/en/stable/tutorials/geotransforms_tut.html) · [fSpy 的相机匹配与导出参数](https://fspy.io/)
+0.2.1 的「图幅与标尺」让导演给俯视图填写长边米数，也可以在图上点一段已知距离。假设 1024 × 512 像素的图里有一座长 128 像素的桥，作者指定桥长 3 米，整图长边就是 24 米、短边是 12 米。导演可在平面图上点放图心，随后检查舞台视口的黄框，再按「用这张图生成地形」。源图上的示例点与局部标注始终用图像坐标，地表网格按舞台格心反查源图并写入分类。地形渲染、碰撞和走位读取同一份场地分类。移走底图后，露出的部分来自该图导入之前保存的底格。世界中的道路、摆件和圈改仍可各自移动和撤销。[像素覆盖与格心换算](Packages/com.cinematic.director/Runtime/Map/MapImageFootprint.cs) · [GDAL 像素坐标定义](https://gdal.org/en/stable/tutorials/geotransforms_tut.html)
+
+旧工程重开时保留原来的形状。若主动切到「保持原图比例」，旧工程用自身保存的缩略图恢复长宽比。新图保存原始像素尺寸和内容指纹，重新选择同一个文件可以接着改原有标注。同名而内容不同的图会获得自己的标注；旧图在舞台上已经生成的原始分类可作为它的底层。地图目前使用 64 × 64 个地表类别格，24 米舞台上每格宽 0.375 米。原图像素很多时，细沟和窄路仍可能小于一个分类格。透视原画则通过参考相机、已知尺寸或多视角对应点定位。日照和材质稿可以单独用作美术参考。[导入与标尺 SDK](Packages/com.cinematic.director/Runtime/Map/MapWorkbench.Reference.cs) · [fSpy 相机匹配](https://fspy.io/)
 
 Guerrilla 的 Gilbert Sanders 在 GDC 的植被报告里把局部稳定和确定性列为美术可控的摆放要求。对导演工具，可以用一个很直接的操作检验它。锁定远景的一棵树，圈出两人表演的空地，把原先挡住手臂的灌木移开，再撤销。固定一个机位看，被圈中的灌木应移走又回来，远景树的位置和已经排好的镜头应能逐项对上。这个试验也适用于室内布景和岩石，是后续 PCG 局部重算的验收用例。[GDC 制作课件](https://media.gdcvault.com/gdc2018/presentations/gilbert_sanders_between_tech_and.pdf#page=8) · [2017 GDC 摆放系统](https://www.gdcvault.com/play/1024120/GPU-Based-Run-Time-Procedural)
+
+## 换地形后怎样挑下一步动作
+
+同一段群戏从空场挪到有水的场地，导演仍然想保留出招时刻和镜头。要让演员自然走到原定位置，有两个能分别验证的问题。先沿导演画的路线查询每一步有无支撑、可走的宽度和高度变化；再比较脚落地后的滑移、重心和转身。前一项可以用当前运行时逐帧复测。后一项需要测量骨骼与实际表面，并在原速影像中核对。[换场工程与两次实际输出](MAP_SCALE.md#同一段六人群戏换一处场地)
+
+Holden 等人的《Learned Motion Matching》第 3 节给出了传统动作匹配的一个可复现基线。查询包括接下来几个时刻的位置和朝向、当前两脚的位置与速度，以及髋部速度。作者示例的 `database.h` 把按帧保存的特征与接触状态放进动作库，`controller.cpp` 在播放时查找合适的帧并过渡。用于本工具时，未来轨迹可取自导演画的路径；落脚处的地表来自当前舞台；匹配目标和调试显示可以共用这两份输入。它适合作为新动作库的实现依据，加入运行时前还要在两种骨架、斜坡和转弯上量滑步。该仓库代码采用 MIT，作者单独注明原始动作数据为 CC BY-NC-ND 4.0；对外分发的商业演示需另选有相应授权的动作数据。[论文 §3](https://theorangeduck.com/media/uploads/other_stuff/Learned_Motion_Matching.pdf#page=3) · [数据库源码](https://github.com/orangeduck/Motion-Matching/blob/main/database.h) · [控制器与数据许可说明](https://github.com/orangeduck/Motion-Matching#learned-motion-matching)
+
+作者还在《Code vs Data Driven Displacement》中演示了锁足与逆运动学的适用范围。脚触地时记录落点，支撑期间让这只脚留在原位；演员推着墙仍继续播走路时，要回到轨迹、速度和动作选择检查。AI4Animation 的《Neural State Machine》把目标物体的形状、位置与交互动作联系起来，可参考其中同一角色对不同座椅和门的接近方式。这里保留为后续表演工具的研究依据。[锁足演示及实现](https://theorangeduck.com/page/code-vs-data-driven-displacement#sliding-and-foot-locking) · [作者的交互样例](https://github.com/sebastianstarke/AI4Animation/blob/master/AI4Animation/SIGGRAPH_Asia_2019/ReadMe.md)
 
 ## 早期双人试拍
 

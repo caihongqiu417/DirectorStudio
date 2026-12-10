@@ -1,0 +1,54 @@
+{
+    "results": [
+        {
+            "laneId": "4f31776f268a4d87a72bd352dfdc2077",
+            "laneName": "池岸步道",
+            "direction": "去程",
+            "reason": "到达",
+            "obstacle": "",
+            "reached": true,
+            "lengthMetres": 11.969114303588868,
+            "walkedMetres": 11.969114303588868,
+            "stoppedAtMetres": 11.969114303588868,
+            "radiusMetres": 0.2199999988079071,
+            "lastSupported": {
+                "x": 6.59132719039917,
+                "y": 0.04800000041723251,
+                "z": 0.6322112083435059
+            },
+            "blockedPosition": {
+                "x": 6.59132719039917,
+                "y": 0.04800000041723251,
+                "z": 0.6322112083435059
+            },
+            "supportRays": 228,
+            "bodySweeps": 75,
+            "bodyOverlaps": 76
+        },
+        {
+            "laneId": "4f31776f268a4d87a72bd352dfdc2077",
+            "laneName": "池岸步道",
+            "direction": "回程",
+            "reason": "到达",
+            "obstacle": "",
+            "reached": true,
+            "lengthMetres": 11.969114303588868,
+            "walkedMetres": 11.969114303588868,
+            "stoppedAtMetres": 11.969114303588868,
+            "radiusMetres": 0.2199999988079071,
+            "lastSupported": {
+                "x": -3.8943653106689455,
+                "y": 0.04800000041723251,
+                "z": -4.9206109046936039
+            },
+            "blockedPosition": {
+                "x": -3.8943653106689455,
+                "y": 0.04800000041723251,
+                "z": -4.9206109046936039
+            },
+            "supportRays": 228,
+            "bodySweeps": 75,
+            "bodyOverlaps": 76
+        }
+    ]
+}

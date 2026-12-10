@@ -14,6 +14,13 @@ python Tools/VerifyMapFootprint/verify.py --editor <Unity.exe> --host <测试宿
 
 地图生成、种子、标尺、世界地表、碰撞、演员和工程读写用正式 SDK。当前局部圈标和撤销只有 GUI 入口，探针调用和按钮相同的方法。材质检查读取地表 Renderer 实际绑定的 `_BoundaryField` 纹理，在水内、高地及框外取样。这里的结果限于绑定权重，不等同于最终画面的逐像素比对。
 
+要复查另一份导演作品，可将本目录的 `PerformanceSupport.cs.txt` 复制到测试宿主的 `Assets/PerformanceSupport.cs`，然后从 `UnityDirectorKit` 目录运行以下命令。探针以 24 fps 依次取演员原定走位，在实际地形查询根部支撑，逐帧写出演员 ID、世界坐标、地表类别和支撑结果。空中表演也可能合理地出现无支撑；应在该演员的动作上下文里读这些记录。
+
+```powershell
+python Tools/build_client.py --unity <Unity.exe> --host <测试宿主> --out <输出目录>/Director.exe
+& <输出目录>/Director.exe -batchmode -force-d3d11 -director-support-report <工程完整路径> <输出CSV完整路径>
+```
+
 ## 0.2.1 实测
 
 Unity 6000.2.6f2，Windows x64，Direct3D 11。下表是从地形分类读取的东西、南北直径，两轴的采样间隔均为 0.012 米。

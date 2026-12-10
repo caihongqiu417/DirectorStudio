@@ -16,8 +16,11 @@ namespace CinematicDirector
             pendingFootprint = reference.Footprint;
             footprintLength = (pendingFootprint.longEdge * WidthMeters).ToString("G7");
             showFootprint = false;
-            measuringImage = false;
-            rulerPoints = 0;
+            measuringImage = pendingFootprint.rulerMeters > 0f;
+            rulerPoints = measuringImage ? 2 : 0;
+            rulerStart = pendingFootprint.rulerStart;
+            rulerEnd = pendingFootprint.rulerEnd;
+            rulerDistance = measuringImage ? pendingFootprint.rulerMeters.ToString("G7") : "2";
         }
 
         bool FootprintInputValid()
@@ -32,7 +35,7 @@ namespace CinematicDirector
             var size = new Vector2(texture.width, texture.height) * scale;
             var image = new Rect(frame.center - size * .5f, size);
             GUI.DrawTexture(image, texture);
-            if (showFootprint && measuringImage) DrawImageRuler(image);
+            if (showFootprint && measuringImage && pendingFootprint.preserveAspect) DrawImageRuler(image);
 
             Vector2 meters = pendingFootprint.Size * WidthMeters;
             showFootprint = GUILayout.Toggle(showFootprint, $"图幅与标尺　{meters.x:0.##} × {meters.y:0.##} 米", GUI.skin.button);
@@ -59,15 +62,24 @@ namespace CinematicDirector
                 rulerDistance = GUILayout.TextField(rulerDistance);
                 bool enabled = GUI.enabled;
                 float edge = 0f;
-                GUI.enabled = enabled && rulerPoints == 2 && float.TryParse(rulerDistance, out float distance) &&
+                float distance = 0f;
+                GUI.enabled = enabled && rulerPoints == 2 && float.TryParse(rulerDistance, out distance) &&
                     TryCalibratedEdge(rulerStart, rulerEnd, distance, out edge);
                 if (GUILayout.Button("采用标尺"))
                 {
                     pendingFootprint.longEdge = edge / WidthMeters;
+                    pendingFootprint.rulerStart = rulerStart;
+                    pendingFootprint.rulerEnd = rulerEnd;
+                    pendingFootprint.rulerMeters = distance;
                     footprintLength = edge.ToString("G7");
                 }
                 GUI.enabled = enabled;
                 GUILayout.EndHorizontal();
+                if (rulerPoints == 2)
+                {
+                    float current = Vector2.Scale(rulerEnd - rulerStart, pendingFootprint.Size * WidthMeters).magnitude;
+                    GUILayout.Label($"当前图幅中两点相距 {current:0.###} 米");
+                }
             }
             DrawStagePlacement();
         }

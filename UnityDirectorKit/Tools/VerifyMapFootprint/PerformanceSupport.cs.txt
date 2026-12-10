@@ -1,0 +1,52 @@
+using System;
+using System.Globalization;
+using System.IO;
+using CinematicDirector;
+using UnityEngine;
+
+// 任意保存作品的逐帧地面检查。测试场景在独立 Player 中用正式入口打开作品。
+public sealed class PerformanceSupport : MonoBehaviour
+{
+    string work, output;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        var args = Environment.GetCommandLineArgs();
+        int i = Array.IndexOf(args, "-director-support-report");
+        if (i < 0) return;
+        var audit = new GameObject("演出走位承重检查").AddComponent<PerformanceSupport>();
+        audit.work = args[i + 1];
+        audit.output = args[i + 2];
+    }
+
+    void Start()
+    {
+        try
+        {
+            DirectorProject source = JsonUtility.FromJson<DirectorProject>(File.ReadAllText(work));
+            var studio = FindFirstObjectByType<DirectorWorkbench>();
+            studio.OpenProject(work);
+            if (studio.Cast.Performers.Count != source.cast.actors.Count)
+                throw new InvalidDataException("未打开作品中的全部演员。");
+            using (var csv = new StreamWriter(output))
+            {
+                csv.WriteLine("frame,actor,absoluteHeight,surface,supported,x,y,z");
+                for (int frame = 0; frame < Mathf.CeilToInt(source.duration * 24f); frame++)
+                {
+                    studio.Cast.Evaluate(frame / 24f, studio.Map.HeightAt);
+                    foreach (var performer in studio.Cast.Performers)
+                    {
+                        Vector3 root = performer.Root.position;
+                        bool supported = studio.Map.TryAt(root, out _);
+                        csv.WriteLine(string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3},{4},{5:R},{6:R},{7:R}",
+                            frame, performer.Actor.id, performer.Actor.absoluteHeight, studio.Map.SurfaceAt(root),
+                            supported, root.x, root.y, root.z));
+                    }
+                }
+            }
+            Application.Quit(0);
+        }
+        catch (Exception e) { Debug.LogException(e); Application.Quit(1); }
+    }
+}

@@ -1,0 +1,19 @@
+{
+  "references": {
+    "横幅圆池.png": "78e9d37d6ce3c20194917eeff2fc60cfb263e5a2174d2943ec9693509103d804",
+    "错位双池.png": "f1fdc66bdfa7a138f1d743a86c0264f98911949909413dae87991a30b7cf584f"
+  },
+  "version": "0.2.1",
+  "files": 157,
+  "size": 98241917,
+  "sha256": "2600820268b1936fecb79febb3f4e342a2d0aa65390e96f0ace5cb3d7affc9d0",
+  "nativeMovieDllSha256": "0cc0773d29d4be80c706c16d0c9c44c8e18e7a05b66ca576576ed9646797feda",
+  "projects": {
+    "岸边扶臂.director.json": "381a7c0fdaa2a48cb2a5688a44b7fd148fde392f8c2b59c9deebeb2dad3a76b6",
+    "两种骨架的接触.director.json": "ddb10107e0f72c293c6dd7306c5890bec1ce0b31b6ce57e364dbd6961d1a7122",
+    "六人群戏.director.json": "bdc5de38805c8532cc4caafb21335a7d98cd999e5fa0a0ec5367ed1998a9fb1e",
+    "受击排演.director.json": "8ae78d01e8fddd13b3417b67e3466f9f5550dc5dfc70f267807fa7c41aeb181f",
+    "潮岸交锋-海风.director.json": "1abfd668937e8f031c3c6cea07125280650c5559955dfe07437679b93b92788a",
+    "双池步道.director.json": "4e5b7917c8973f2935953a07220fd630e6f4ef6de424a63c9ae01d8e54c27720"
+  }
+}
