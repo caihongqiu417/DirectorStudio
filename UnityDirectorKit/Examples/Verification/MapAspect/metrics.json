@@ -1,0 +1,60 @@
+[
+  {
+    "input": "横幅.png",
+    "project": "横幅圆池.director.json",
+    "originalPixels": [
+      1024,
+      512
+    ],
+    "sourceDiameterPixels": [
+      192,
+      192
+    ],
+    "grid": [
+      64,
+      64
+    ],
+    "widthMeters": 24.0,
+    "centerMapSurface": 2,
+    "cornerMapSurface": 0,
+    "cellMeters": 0.375,
+    "diameterCellsXZ": [
+      12,
+      24
+    ],
+    "diameterMetersXZ": [
+      4.5,
+      9.0
+    ],
+    "diameterRatioXZ": 0.5
+  },
+  {
+    "input": "竖幅.png",
+    "project": "竖幅圆池.director.json",
+    "originalPixels": [
+      512,
+      1024
+    ],
+    "sourceDiameterPixels": [
+      192,
+      192
+    ],
+    "grid": [
+      64,
+      64
+    ],
+    "widthMeters": 24.0,
+    "centerMapSurface": 2,
+    "cornerMapSurface": 0,
+    "cellMeters": 0.375,
+    "diameterCellsXZ": [
+      24,
+      12
+    ],
+    "diameterMetersXZ": [
+      9.0,
+      4.5
+    ],
+    "diameterRatioXZ": 2.0
+  }
+]

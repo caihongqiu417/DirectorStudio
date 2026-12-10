@@ -25,9 +25,11 @@ David Revoy，© Blender Foundation，CC BY 4.0。导演在《Spring》山居练
 
 SideFX 的 Project Titan 让作者在关卡里摆体块，建筑工具沿体块放置模块并生成屋顶。这个操作值得借到工作台里。导演先给门洞定净宽、给平台定高度，再把白模换成模块化的石门或木门。验收时可以换一套美术件，再让两个演员穿过门洞。Infinigen Indoors 的做法补上了摆放关系。它用约束描述家具靠墙、物体搁在支撑面等关系，作者的示例还演示了如何换用外部模型。两者都是后续布局设计的参考。[SideFX 制作演示](https://www.sidefx.com/tutorials/project-titan-building-tool/) · [Infinigen 论文第 5 页](https://openaccess.thecvf.com/content/CVPR2024/papers/Raistrick_Infinigen_Indoors_Photorealistic_Indoor_Scenes_using_Procedural_Generation_CVPR_2024_paper.pdf#page=5) · [外部模型与摆放约束](https://infinigen.cs.princeton.edu/docs/latest/StaticAssets.html)
 
-0.2.0 的俯视底图有一个会改变走位的比例问题。按当前代码复算，将一张 1024 × 512 像素的俯视稿铺到 24 米方台，图中直径 192 像素的圆在舞台两轴上分别占 4.5 米和 9 米。若按原比例铺成 24 × 12 米，两轴都应占 4.5 米。原图预览是正确的，偏差出在底格到世界坐标的换算。当前在地编导入页更换图片会先显示预览，确认生成地形后替换整张底图，另画的区域与路线仍由作品保存。[源图采样](Packages/com.cinematic.director/Runtime/Map/MapReference.cs) · [场景米数换算](Packages/com.cinematic.director/Runtime/Map/MapData.cs) · [材质边界取样](Packages/com.cinematic.director/Runtime/Map/MapSurfaceBoundary.cs)
+在 0.2.0 发布客户端下载包中打开空白 24 米方台，通过「地图 → 选俯视图」导入含有一个直径 192 像素圆池的横图。点击生成地形，从俯视镜头看，圆池变窄。保存工程后沿中心两轴数底格，1024 × 512 像素横图得到 4.5 × 9 米，512 × 1024 像素竖图得到 9 × 4.5 米。若让长边占 24 米并保留原比例，两次都应得到 4.5 × 4.5 米。偏差出在从底格到世界的换算。导入页确认生成地形后替换整张底图，另画的区域与路线仍由作品保存。[客户端试验、两份可编辑工程和测量脚本](Examples/Verification/MapAspect/README.md) · [源图采样](Packages/com.cinematic.director/Runtime/Map/MapReference.cs) · [场景米数换算](Packages/com.cinematic.director/Runtime/Map/MapData.cs) · [材质边界取样](Packages/com.cinematic.director/Runtime/Map/MapSurfaceBoundary.cs)
 
 拟议的交互是让导演给俯视图标定长边米数，先在场景中看见原图的覆盖框，再应用。框内的地表、点选和碰撞使用同一套像素到米的变换；框外保留原有底格。已有工程按原来保存的比例重开，导演可以主动重新标定。GDAL 对像素中心、两个采样轴和世界坐标的定义可直接用来写换算测试。透视原画有另一套几何条件，需要参考相机、已知尺寸或多视角对应点。日照和材质稿则可以单独用作美术参考。这里提出的覆盖框和区域更新尚待在工作台实现。[GDAL 的像素坐标变换](https://gdal.org/en/stable/tutorials/geotransforms_tut.html) · [fSpy 的相机匹配与导出参数](https://fspy.io/)
+
+Guerrilla 的 Gilbert Sanders 在 GDC 的植被报告里把局部稳定和确定性列为美术可控的摆放要求。对导演工具，可以用一个很直接的操作检验它。锁定远景的一棵树，圈出两人表演的空地，把原先挡住手臂的灌木移开，再撤销。固定一个机位看，被圈中的灌木应移走又回来，远景树的位置和已经排好的镜头应能逐项对上。这个试验也适用于室内布景和岩石，是后续 PCG 局部重算的验收用例。[GDC 制作课件](https://media.gdcvault.com/gdc2018/presentations/gilbert_sanders_between_tech_and.pdf#page=8) · [2017 GDC 摆放系统](https://www.gdcvault.com/play/1024120/GPU-Based-Run-Time-Procedural)
 
 ## 早期双人试拍
 
