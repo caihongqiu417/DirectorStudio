@@ -1,0 +1,54 @@
+using System;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class MovieProbe : MonoBehaviour
+{
+    sealed class CancelAfterFrames : IProgress<float>
+    {
+        public CancellationTokenSource source;
+        public void Report(float fraction) { if(fraction>.19f)source.Cancel(); }
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Install()
+    {
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-movie-evidence")>=0)
+            new GameObject("导出影片实测").AddComponent<MovieProbe>();
+    }
+    async void Start()
+    {
+        string[] args=Environment.GetCommandLineArgs();string folder=args[Array.IndexOf(args,"-movie-evidence")+1];
+        try
+        {
+            foreach (string name in new[]{"540","1080","2160","film"})
+            {
+                string result=await DirectorMovieEncoder.EncodeAsync(Path.Combine(folder,name),Path.Combine(folder,name+".mp4"),24,CancellationToken.None);
+                Debug.Log("H264 写完 "+Path.GetFileName(result));
+            }
+            string good=Path.Combine(folder,"540.mp4"),old=Path.Combine(folder,"替换测试.mp4");File.Copy(good,old,true);
+            using(var cancelled=new CancellationTokenSource())
+            {
+                try
+                {
+                    await DirectorMovieEncoder.EncodeAsync(Path.Combine(folder,"2160"),old,24,cancelled.Token,new CancelAfterFrames{source=cancelled});
+                    throw new Exception("Encoder ignored cancellation");
+                } catch(OperationCanceledException) when(cancelled.IsCancellationRequested) { }
+            }
+            foreach(string kind in new[]{"bad-size","missing-frame"})
+            {
+                try {await DirectorMovieEncoder.EncodeAsync(Path.Combine(folder,kind),old,24,CancellationToken.None);throw new Exception("Bad input accepted");}
+                catch(IOException){} catch(InvalidDataException){}
+            }
+            if(Convert.ToBase64String(File.ReadAllBytes(good))!=Convert.ToBase64String(File.ReadAllBytes(old)))
+                throw new Exception("Cancelled or failed export modified an existing film");
+            if(Directory.GetFiles(folder,"*.partial.mp4").Length!=0)throw new Exception("Found partial film");
+            await DirectorMovieEncoder.EncodeAsync(Path.Combine(folder,"1080"),old,24,CancellationToken.None);
+            File.WriteAllText(Path.Combine(folder,"player.txt"),"Unity "+Application.unityVersion+" Windows x64\n"+
+                "4 encodes, failed size, missing frame, cancellation and replacement passed\n"); Application.Quit(0);
+        }
+        catch(Exception e){File.WriteAllText(Path.Combine(folder,"failure.txt"),e.ToString());Debug.LogException(e);Application.Quit(1);}
+    }
+}

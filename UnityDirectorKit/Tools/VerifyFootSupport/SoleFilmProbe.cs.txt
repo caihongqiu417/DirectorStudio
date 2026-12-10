@@ -1,0 +1,45 @@
+using System;
+using System.Collections;
+using System.IO;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class SoleFilmProbe : MonoBehaviour
+{
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-sole-film")>=0)
+            new GameObject("Footwork playback review").AddComponent<SoleFilmProbe>();
+    }
+    IEnumerator Start()
+    {
+        yield return null;
+        var args=Environment.GetCommandLineArgs();int i=Array.IndexOf(args,"-sole-film");
+        var director=FindFirstObjectByType<DirectorWorkbench>();
+        var profile=Instantiate(Resources.Load<CastAppearance>("DirectorCastProfiles/Einar"));
+        float measuredOffset=profile.groundOffsetMeters;
+        for(int pass=0;pass<2;pass++)
+        {
+            profile.groundOffsetMeters=pass==0?0:measuredOffset;
+            director.Cast.RegisterAppearance(profile);
+            director.OpenProject(args[i+1]);
+            director.SetShot(new ShotPose {yaw=90,pitch=8,distance=4.9f,focalLength=39,target=new Vector3(0,.95f,.52f)});
+            string folder=Path.Combine(args[i+2],pass==0?"before":"after");
+            Directory.CreateDirectory(folder);
+            Texture2D frame=null;
+            for(int f=0;f<=72;f++)
+            {
+                director.Seek(f/24f);yield return null;
+                var screen=director.ShotCamera.targetTexture;
+                if(!frame)frame=new Texture2D(screen.width,screen.height,TextureFormat.RGB24,false);
+                var previous=RenderTexture.active;RenderTexture.active=screen;
+                frame.ReadPixels(new Rect(0,0,frame.width,frame.height),0,0);frame.Apply();
+                RenderTexture.active=previous;
+                File.WriteAllBytes(Path.Combine(folder,f.ToString("0000")+".jpg"),frame.EncodeToJPG(94));
+            }
+            Destroy(frame);
+        }
+        Application.Quit(0);
+    }
+}

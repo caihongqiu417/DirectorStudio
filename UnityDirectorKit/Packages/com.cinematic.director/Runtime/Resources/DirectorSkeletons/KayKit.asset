@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63fa1a1d4df44f84bcdc6071f14b4569, type: 3}
+  m_Name: KayKit
+  m_EditorClassIdentifier: CinematicDirector.Runtime::CinematicDirector.CastSkeleton
+  bones:
+  - bone: 0
+    path: hips
+  - bone: 1
+    path: upperleg.l
+  - bone: 2
+    path: upperleg.r
+  - bone: 3
+    path: lowerleg.l
+  - bone: 4
+    path: lowerleg.r
+  - bone: 5
+    path: foot.l
+  - bone: 6
+    path: foot.r
+  - bone: 7
+    path: spine
+  - bone: 8
+    path: chest
+  - bone: 10
+    path: head
+  - bone: 13
+    path: upperarm.l
+  - bone: 14
+    path: upperarm.r
+  - bone: 15
+    path: lowerarm.l
+  - bone: 16
+    path: lowerarm.r
+  - bone: 17
+    path: wrist.l
+  - bone: 18
+    path: wrist.r
+  - bone: 19
+    path: toes.l
+  - bone: 20
+    path: toes.r
+  anchors:
+  - limb: 0
+    childPath: hand.l
+    localPoint: {x: -0.000119333999, y: 0.000473112916, z: -0.000918108271}
+  - limb: 2
+    childPath: toes.l
+    localPoint: {x: -1.45882751E-07, y: -0.000344913889, z: -0.000262296322}
+  - limb: 1
+    childPath: hand.r
+    localPoint: {x: -5.78791442E-05, y: 0.000326361158, z: -0.000904509914}
+  - limb: 3
+    childPath: toes.r
+    localPoint: {x: 6.16603018E-07, y: 0.000249865145, z: -0.000233783197}

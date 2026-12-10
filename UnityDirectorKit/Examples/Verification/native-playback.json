@@ -1,0 +1,11 @@
+{
+  "decoder": "ffplay",
+  "clock": "video",
+  "requestedSpeed": 1,
+  "frameDropping": false,
+  "movie": "\u5cb8\u8fb9\u6276\u81c2-\u5ba2\u6237\u7aef.mp4",
+  "mediaSeconds": 5.625,
+  "processWallSecondsIncludingStartup": 12.6059,
+  "privateDesktop": true,
+  "exit": 0
+}

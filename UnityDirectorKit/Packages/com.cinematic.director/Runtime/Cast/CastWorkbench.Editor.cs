@@ -42,6 +42,15 @@ namespace CinematicDirector
             var performer=performers[selected];
             var actor=performer.Actor;
 
+            editContacts=GUILayout.Toggle(editContacts,"手脚接触",GUI.skin.button);
+            if(editContacts)
+            {
+                placePoint=false;
+                DrawContacts(actor);
+                return;
+            }
+            pickingContact=false;
+
             GUILayout.BeginHorizontal();
             GUILayout.Label("演员", GUILayout.Width(40));
             actor.label=GUILayout.TextField(actor.label);
@@ -111,9 +120,10 @@ namespace CinematicDirector
             if (chosen>=0 && chosen!=option) cue.motion=cueMotions[chosen];
             cue.seconds=Slider("开始",cue.seconds,0f,Mathf.Max(15f,cue.seconds+1f),"秒");
             cue.duration=Slider("时长",cue.duration,.2f,4f,"秒");
-            cue.reactOnContact=GUILayout.Toggle(cue.reactOnContact,"够到面向的演员时触发受击");
+            cue.reactOnContact=GUILayout.Toggle(cue.reactOnContact,"按站位范围触发受击");
             if (cue.reactOnContact)
             {
+                GUILayout.Label("按手脚实际触点判定可在「手脚接触」中设置。");
                 cue.contactPhase=Slider("接触进度",cue.contactPhase,0f,1f,"");
                 cue.reach=Slider("接触距离",cue.reach,.2f,5f,"米");
             }
@@ -164,6 +174,7 @@ namespace CinematicDirector
         void SelectActor(int index)
         {
             selected=index; routeIndex=-1; cueIndex=0; placePoint=false;
+            pickingContact=false;contactNotice="";
         }
 
         static int Count(string label,int count)
@@ -191,6 +202,11 @@ namespace CinematicDirector
             if (performers.Count==0 || !cam || rect.width<1f || rect.height<1f) return;
             Event e=Event.current;
             var actor=performers[selected].Actor;
+            if(editContacts)
+            {
+                DrawContactViewport(rect,cam,actor);
+                return;
+            }
             if (placePoint && e.type==EventType.KeyDown && e.keyCode==KeyCode.Escape)
             {
                 placePoint=false; e.Use(); return;

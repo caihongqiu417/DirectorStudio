@@ -1,0 +1,86 @@
+"""Bundle a built Windows director client and the editable works selected for distribution."""
+import argparse
+import json
+import os
+from pathlib import Path
+import tempfile
+import zipfile
+
+
+ROOT = Path(__file__).resolve().parents[1]
+BUNDLE = "导演工作台/"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--player", type=Path, required=True)
+    parser.add_argument("--project", type=Path, action="append", default=[])
+    parser.add_argument("--notice", type=Path, action="append", default=[])
+    parser.add_argument("--out", type=Path, required=True)
+    args = parser.parse_args()
+
+    player = args.player.resolve()
+    data_folder = player.parent / (player.stem + "_Data")
+    if not player.is_file() or not data_folder.is_dir():
+        parser.error("Select the built Player .exe beside its _Data directory")
+    files = {player.name: player, "UnityPlayer.dll": player.parent / "UnityPlayer.dll"}
+    for name in ("UnityCrashHandler64.exe", "GameAssembly.dll", "baselib.dll", "WinPixEventRuntime.dll"):
+        source = player.parent / name
+        if source.is_file():
+            files[name] = source
+    for folder in (data_folder, *(player.parent / n for n in ("MonoBleedingEdge", "D3D12", "ThirdPartyNotices"))):
+        for source in folder.rglob("*"):
+            if source.is_file() and source.suffix.lower() not in {".pdb", ".mdb", ".log"}:
+                files[source.relative_to(player.parent).as_posix()] = source
+
+    for source in (ROOT / "ThirdParty").iterdir():
+        if source.is_file():
+            files["ThirdParty/" + source.name] = source
+    for relative in ("Tools/PrepareCast/ASSETS.md", "Tools/PrepareMapArt/ASSETS.md",
+                     "Packages/com.cinematic.director/Runtime/Resources/CinematicGuest/Einar-Credits.txt"):
+        files[relative] = ROOT / relative
+    titles = []
+    for source in args.project:
+        if not source.name.lower().endswith(".director.json"):
+            parser.error("A work must end in .director.json")
+        work = json.loads(source.read_bytes())
+        if work.get("version") != 1 or "cast" not in work or "map" not in work:
+            parser.error(f"{source} is not a director work")
+        titles.append(work.get("title") or source.name)
+    for folder, sources in (("Projects", args.project), ("ThirdParty", args.notice)):
+        names = {name.casefold() for name in files}
+        for source in sources:
+            path = folder + "/" + source.name
+            if path.casefold() in names:
+                parser.error(f"Two files would be distributed as {path}")
+            files[path] = source
+            names.add(path.casefold())
+
+    launcher = '@echo off\r\nstart "" "%~dp0' + player.name + '" -director-workspace "%~dp0Projects" %*\r\n'
+    guide = ("解压后双击「启动.cmd」。右上角「新建」可从空场开始，「打开」可继续一份作品。\n"
+             "「演员 → 手脚接触」可选演员、摆件或舞台落点，并把区间写入时间线。\n"
+             "在「镜头」选择录制画幅和 PNG 或 JPG，点「录制排演」输出 24 fps 帧序列。\n"
+             "可编辑工程在 Projects 文件夹，素材署名和许可见 ThirdParty。\n")
+    if titles:
+        guide += "\n随包作品\n" + "\n".join(titles) + "\n"
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=args.out.parent, delete=False) as handle:
+        temporary = Path(handle.name)
+    try:
+        with zipfile.ZipFile(temporary, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as archive:
+            for name, source in sorted(files.items()):
+                archive.write(source, BUNDLE + name)
+            archive.writestr(BUNDLE + "启动.cmd", launcher.encode("utf-8"))
+            archive.writestr(BUNDLE + "使用说明.txt", guide.encode("utf-8-sig"))
+        with zipfile.ZipFile(temporary) as archive:
+            bad = archive.testzip()
+            if bad:
+                raise IOError(f"Damaged ZIP entry: {bad}")
+        os.replace(temporary, args.out)
+    finally:
+        temporary.unlink(missing_ok=True)
+    print(args.out)
+
+
+if __name__ == "__main__":
+    main()

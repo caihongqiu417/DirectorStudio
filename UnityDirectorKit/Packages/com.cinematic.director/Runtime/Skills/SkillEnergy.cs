@@ -21,7 +21,7 @@ namespace CinematicDirector
         readonly Vector3[] path = new Vector3[65];
         Matrix4x4 toLocal;
         float lightLevel;
-        SkillScenery scenery;
+        RehearsalScenery scenery;
         Vector3 releaseOrigin;
         SkillDefinition wave;
         SkillUse use;
@@ -55,7 +55,7 @@ namespace CinematicDirector
             lightLevel = 0;
         }
 
-        public void Cast(SkillDefinition ability, Pose pose, Vector3 hand, float time, SkillScenery obstacles,
+        public void Cast(SkillDefinition ability, Pose pose, Vector3 hand, float time, RehearsalScenery obstacles,
                          Dictionary<Collider, SkillContact> surfaceHits, SkillUse release)
         {
             scenery = null;

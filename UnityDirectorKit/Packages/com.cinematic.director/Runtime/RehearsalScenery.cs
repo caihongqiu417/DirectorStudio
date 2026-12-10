@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 namespace CinematicDirector
 {
     /// <summary>只查询本排演场的实体布景。范围按演员站位判断，碰到的表面来自场景碰撞体。</summary>
-    sealed class SkillScenery
+    sealed class RehearsalScenery
     {
         readonly Transform stage;
         readonly PhysicsScene world;
@@ -17,7 +17,7 @@ namespace CinematicDirector
         Vector3 lastOrigin;
         Collider inside;
 
-        public SkillScenery(Transform stage)
+        public RehearsalScenery(Transform stage)
         {
             this.stage = stage;
             world = stage.gameObject.scene.GetPhysicsScene();

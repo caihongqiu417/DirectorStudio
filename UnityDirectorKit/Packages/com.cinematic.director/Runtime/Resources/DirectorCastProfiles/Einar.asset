@@ -16,6 +16,7 @@ MonoBehaviour:
   displayName: "\u57C3\u7EB3\u5C14"
   prefab: {fileID: 4034950376154771053, guid: 83b6277bff4bd7b46b9aa801a335dd9d, type: 3}
   handPath: DEF-Wrist.R
+  skeleton: {fileID: 11400000, guid: 0c6d8c7aabb24759bc58fda24a4fe50e, type: 2}
   motions:
   - motion: 0
     clip: {fileID: -3100369314251171874, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
@@ -38,4 +39,5 @@ MonoBehaviour:
   - motion: 9
     clip: {fileID: -6801083763907307519, guid: dc7f9a69688563747b2e2af2b010b7ec, type: 3}
   scale: 1
+  groundOffsetMeters: 0.026
   forwardOffset: 0

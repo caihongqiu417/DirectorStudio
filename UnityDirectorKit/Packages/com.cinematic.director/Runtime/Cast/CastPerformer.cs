@@ -10,8 +10,9 @@ namespace CinematicDirector
     {
         public string id, label, hand;
         public GameObject prefab;
+        public CastSkeleton skeleton;
         public Material palette;
-        public float scale, yaw;
+        public float scale, yaw, groundOffsetMeters;
         public Dictionary<CastMotion, AnimationClip> clips = new Dictionary<CastMotion, AnimationClip>();
     }
 
@@ -40,6 +41,7 @@ namespace CinematicDirector
             Root = new GameObject(data.label).transform;
             Root.SetParent(stage, false);
             var model = UnityEngine.Object.Instantiate(rig.prefab, Root);
+            model.transform.localPosition += Vector3.up * rig.groundOffsetMeters;
             model.transform.localScale *= rig.scale;
             model.transform.localRotation *= Quaternion.Euler(0f, rig.yaw, 0f);
             if (rig.palette != null)
@@ -51,6 +53,7 @@ namespace CinematicDirector
             animator.applyRootMotion = false;
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             Hand = FindHand(model.transform, animator, rig.hand);
+            BindContactSkeleton(model.transform, animator, rig.skeleton);
 
             graph = PlayableGraph.Create("群戏 / " + data.label);
             graph.SetTimeUpdateMode(DirectorUpdateMode.Manual);
@@ -94,6 +97,7 @@ namespace CinematicDirector
 
         internal void Sample(float seconds, float distance, float speed)
         {
+            RestoreContactPose();
             for (int i = 0; i < players.Count; i++) mixer.SetInputWeight(i, 0f);
             float move = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(speed / .7f));
             bool walk = slots.ContainsKey(CastMotion.Walk), run = slots.ContainsKey(CastMotion.Run);
@@ -136,6 +140,7 @@ namespace CinematicDirector
 
         internal void ApplyReaction(CastMotion motion, float phase, float weight)
         {
+            RestoreContactPose();
             BlendPose(motion, phase, weight);
             graph.Evaluate(0f);
         }
@@ -143,6 +148,7 @@ namespace CinematicDirector
         public void ApplySkillMotion(string motion, float normalizedTime)
         {
             if (!Enum.TryParse(motion, true, out CastMotion action)) return;
+            RestoreContactPose();
             Overlay(action, normalizedTime);
             graph.Evaluate(0f);
         }
@@ -151,13 +157,20 @@ namespace CinematicDirector
         {
             var motion = Vector3.Dot(Root.right, direction) > .3f && slots.ContainsKey(CastMotion.HitSide)
                 ? CastMotion.HitSide : CastMotion.Hit;
+            React(elapsed,motion);
+        }
+
+        internal void React(float elapsed, CastMotion motion)
+        {
             if (!slots.TryGetValue(motion, out int slot) || elapsed < 0f || elapsed >= lengths[slot]) return;
+            RestoreContactPose();
             Overlay(motion, elapsed / Mathf.Max(.001f, lengths[slot]));
             graph.Evaluate(0f);
         }
 
         public void Dispose()
         {
+            ReleaseContactSurface();
             if (graph.IsValid()) graph.Destroy();
             if (Root)
             {

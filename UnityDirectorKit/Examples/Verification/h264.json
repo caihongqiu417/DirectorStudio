@@ -1,0 +1,99 @@
+{
+  "sequences": [
+    {
+      "source": "540",
+      "width": 960,
+      "height": 540,
+      "frames": 12,
+      "fps": "24/1",
+      "first": 0.0,
+      "last": 0.458333,
+      "duration": 0.5,
+      "maxAbsTimestampError": 3.333333333521704e-07,
+      "meanRGB8Error": [
+        1.2552007780349794,
+        1.7495918531378603,
+        1.7458531057098765
+      ],
+      "worstColorMarkerError": 3,
+      "PSNR": 42.89522033529585,
+      "range": "tv",
+      "matrix": "bt709",
+      "profile": "High",
+      "encoderTag": "AVC Coding",
+      "size": 5516
+    },
+    {
+      "source": "1080",
+      "width": 1920,
+      "height": 1080,
+      "frames": 12,
+      "fps": "24/1",
+      "first": 0.0,
+      "last": 0.458333,
+      "duration": 0.5,
+      "maxAbsTimestampError": 3.333333333521704e-07,
+      "meanRGB8Error": [
+        1.612463750643004,
+        1.5217361512988683,
+        2.1118707400977366
+      ],
+      "worstColorMarkerError": 3,
+      "PSNR": 40.603752350750796,
+      "range": "tv",
+      "matrix": "bt709",
+      "profile": "High",
+      "encoderTag": "AVC Coding",
+      "size": 14091
+    },
+    {
+      "source": "2160",
+      "width": 3840,
+      "height": 2160,
+      "frames": 12,
+      "fps": "24/1",
+      "first": 0.0,
+      "last": 0.458333,
+      "duration": 0.5,
+      "maxAbsTimestampError": 3.333333333521704e-07,
+      "meanRGB8Error": [
+        1.242889087818287,
+        1.74521340703768,
+        1.7431778167599024
+      ],
+      "worstColorMarkerError": 3,
+      "PSNR": 43.336676267666114,
+      "range": "tv",
+      "matrix": "bt709",
+      "profile": "High",
+      "encoderTag": "AVC Coding",
+      "size": 9363
+    },
+    {
+      "source": "film",
+      "width": 960,
+      "height": 540,
+      "frames": 73,
+      "fps": "24/1",
+      "first": 0.0,
+      "last": 3.0,
+      "duration": 3.041625,
+      "maxAbsTimestampError": 3.33333333379926e-07,
+      "meanRGB8Error": [
+        1.6955736829866395,
+        2.0127965394047016,
+        1.7508395431675967
+      ],
+      "worstColorMarkerError": null,
+      "PSNR": 40.41720832446485,
+      "range": "tv",
+      "matrix": "bt709",
+      "profile": "High",
+      "encoderTag": "AVC Coding",
+      "size": 1062812
+    }
+  ],
+  "normalPlayer": "Unity 6000.2.6f2 Windows x64\n4 encodes, failed size, missing frame, cancellation and replacement passed\n",
+  "originalFramesPreserved": true,
+  "systemEncoder": "Windows Media Foundation Sink Writer H.264"
+}

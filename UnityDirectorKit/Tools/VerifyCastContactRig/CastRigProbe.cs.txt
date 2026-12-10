@@ -1,0 +1,149 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class CastRigProbe : MonoBehaviour
+{
+    [Serializable] class Row
+    {
+        public string actor;
+        public int poseSamples, limbs;
+        public float largestReachableGap, minimumMiss = 100, maximumMiss, maximumLengthChange, maximumRootDrift, maximumWeightZeroChange, repeatSeekGap;
+    }
+    [Serializable] class Report
+    {
+        public string unity, error;
+        public bool humanoidAvatarValid, missingRigRejected;
+        public List<Row> actors = new List<Row>();
+    }
+    static readonly HumanBodyBones[,] joints = {
+        {HumanBodyBones.LeftUpperArm,HumanBodyBones.LeftLowerArm,HumanBodyBones.LeftHand},
+        {HumanBodyBones.RightUpperArm,HumanBodyBones.RightLowerArm,HumanBodyBones.RightHand},
+        {HumanBodyBones.LeftUpperLeg,HumanBodyBones.LeftLowerLeg,HumanBodyBones.LeftFoot},
+        {HumanBodyBones.RightUpperLeg,HumanBodyBones.RightLowerLeg,HumanBodyBones.RightFoot}
+    };
+    static void Require(bool success, string reason) { if (!success) throw new InvalidOperationException(reason); }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Run()
+    {
+        var argv = Environment.GetCommandLineArgs();
+        int index = Array.IndexOf(argv, "-cast-rig-receipt");
+        if (index < 0) return;
+        var report = new Report { unity=Application.unityVersion };
+        try
+        {
+            var stage = new GameObject("Test Stage").transform;
+            using (var cast = new CastWorkbench(stage))
+            {
+                var human = CreateHumanoid();
+                report.humanoidAvatarValid = human.GetComponent<Animator>().isHuman;
+                Require(report.humanoidAvatarValid, "AvatarBuilder could not map the independent T-pose");
+                Register(cast, "StudioHumanoid", human);
+                Register(cast, "NoSkeleton", new GameObject("No limb bindings"));
+                var absent = cast.AddActor(-1, "NoSkeleton", Vector3.zero);
+                report.missingRigRejected = !absent.TryContactPoint(CastLimb.LeftHand, out _) &&
+                    !absent.SolveContact(CastLimb.LeftHand, Vector3.up, 1, out float gap) && float.IsPositiveInfinity(gap);
+                Require(report.missingRigRejected, "Unmapped model produced a contact");
+                foreach (string id in new[]{"Einar","Knight","StudioHumanoid"})
+                {
+                    var actor = cast.AddActor(-1,id,new Vector3(report.actors.Count*2,0,0));
+                    var result = new Row { actor=id };
+                    ProbeActor(cast, actor, result);
+                    report.actors.Add(result);
+                    Require(result.largestReachableGap < .002f && result.maximumLengthChange < .001f &&
+                        result.maximumRootDrift < .0001f && result.minimumMiss > .445f && result.maximumMiss < .455f &&
+                        result.maximumWeightZeroChange < .0001f && result.repeatSeekGap < .0001f, "Pose bounds failed for "+id);
+                }
+            }
+        }
+        catch (Exception e) { report.error = e.ToString(); }
+        File.WriteAllText(argv[index+1], JsonUtility.ToJson(report,true));
+        Application.Quit(string.IsNullOrEmpty(report.error) ? 0 : 1);
+    }
+
+    static void ProbeActor(CastWorkbench cast, CastPerformer actor, Row row)
+    {
+        var initial = new Vector3[4];
+        for (int frame=0; frame<49; frame++)
+        {
+            // 两秒演出，最后倒带回开头。故意把每个肢体留在够不到的姿态再跳帧。
+            float time = frame==48 ? 0 : frame/24f;
+            cast.Evaluate(time, p=>0f);
+            actor.ApplySkillMotion("Sweep", Mathf.Repeat(time/2,1));
+            row.poseSamples++;
+            for (int i=0; i<4; i++)
+            {
+                var limb=(CastLimb)i;
+                Require(actor.TryBone(joints[i,0],out var upper) && upper, "Missing upper: "+limb);
+                Require(actor.TryBone(joints[i,1],out var middle) && middle, "Missing middle: "+limb);
+                Require(actor.TryBone(joints[i,2],out var end) && end, "Missing end: "+limb);
+                Require(actor.TryContactPoint(limb,out var authored),"Missing anchor: "+limb);
+                if(frame==0) initial[i]=authored;
+                if(frame==48)row.repeatSeekGap=Mathf.Max(row.repeatSeekGap,Vector3.Distance(initial[i],authored));
+                var root=actor.Root.position;
+                float a=Vector3.Distance(upper.position,middle.position), b=Vector3.Distance(middle.position,end.position);
+                float lever=Vector3.Distance(middle.position,authored);
+                var dir=((authored-upper.position).normalized+new Vector3(.19f, .13f, -.22f)).normalized;
+                var target=upper.position+dir*(.5f*(a+lever+Mathf.Abs(a-lever)));
+                Require(actor.SolveContact(limb,target,.55f,out _),"Half-weight solve");
+                Require(actor.SolveContact(limb,target,0,out _),"Weight zero");
+                Require(actor.TryContactPoint(limb,out var zero),"Restored anchor");
+                row.maximumWeightZeroChange=Mathf.Max(row.maximumWeightZeroChange,Vector3.Distance(authored,zero));
+                Require(actor.SolveContact(limb,target,1,out float gap),"Reach solve");
+                row.largestReachableGap=Mathf.Max(row.largestReachableGap,gap);
+                var far=upper.position+dir*(a+lever+.45f);
+                Require(actor.SolveContact(limb,far,1,out float miss),"Miss solve");
+                row.minimumMiss=Mathf.Min(row.minimumMiss,miss);row.maximumMiss=Mathf.Max(row.maximumMiss,miss);
+                row.maximumLengthChange=Mathf.Max(row.maximumLengthChange,
+                    Mathf.Abs(a-Vector3.Distance(upper.position,middle.position)),Mathf.Abs(b-Vector3.Distance(middle.position,end.position)));
+                row.maximumRootDrift=Mathf.Max(row.maximumRootDrift,Vector3.Distance(actor.Root.position,root));
+                row.limbs++;
+            }
+        }
+    }
+
+    static void Register(CastWorkbench cast,string id,GameObject prefab)
+    {
+        var profile=ScriptableObject.CreateInstance<CastAppearance>();
+        profile.appearanceId=profile.displayName=id;profile.prefab=prefab;cast.RegisterAppearance(profile);
+    }
+
+    static GameObject CreateHumanoid()
+    {
+        var model=new GameObject("Independent t-pose");
+        var names=new List<HumanBone>();
+        var transforms=new List<Transform> { model.transform };
+        Transform Add(Transform parent,string name,Vector3 offset)
+        {
+            var bone=new GameObject("joint_"+name).transform;
+            bone.SetParent(parent,false);bone.localPosition=offset;transforms.Add(bone);
+            names.Add(new HumanBone{boneName=bone.name,humanName=name,limit=new HumanLimit{useDefaultValues=true}});
+            return bone;
+        }
+        var hips=Add(model.transform,"Hips",Vector3.up*.95f);
+        var spine=Add(hips,"Spine",Vector3.up*.16f);
+        var chest=Add(spine,"Chest",Vector3.up*.20f);
+        var neck=Add(chest,"Neck",Vector3.up*.19f);
+        Add(neck,"Head",Vector3.up*.12f);
+        foreach(var side in new[]{"Left","Right"})
+        {
+            var right=Vector3.right*(side=="Left"?-1:1);
+            var clavicle=Add(chest,side+"Shoulder",Vector3.up*.14f+right*.07f);
+            var shoulder=Add(clavicle,side+"UpperArm",right*.115f);
+            var elbow=Add(shoulder,side+"LowerArm",right*.28f);
+            Add(elbow,side+"Hand",right*.23f);
+            var hip=Add(hips,side+"UpperLeg",right*.11f);
+            var knee=Add(hip,side+"LowerLeg",Vector3.down*.43f+Vector3.forward*.015f);
+            var foot=Add(knee,side+"Foot",Vector3.down*.43f-Vector3.forward*.015f);
+            Add(foot,side+"Toes",Vector3.forward*.14f);
+        }
+        var skeleton=transforms.ConvertAll(t=>new SkeletonBone{name=t.name,position=t.localPosition,rotation=t.localRotation,scale=t.localScale});
+        var avatar=AvatarBuilder.BuildHumanAvatar(model,new HumanDescription {human=names.ToArray(),skeleton=skeleton.ToArray(),
+            upperArmTwist=.5f,lowerArmTwist=.5f,upperLegTwist=.5f,lowerLegTwist=.5f,feetSpacing=0,armStretch=.05f,legStretch=.05f});
+        model.AddComponent<Animator>().avatar=avatar;
+        return model;
+    }
+}

@@ -1,0 +1,130 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63fa1a1d4df44f84bcdc6071f14b4569, type: 3}
+  m_Name: Einar
+  m_EditorClassIdentifier: CinematicDirector.Runtime::CinematicDirector.CastSkeleton
+  bones:
+  - bone: 0
+    path: DEF-Thighs_Center
+  - bone: 1
+    path: DEF-Thigh.L
+  - bone: 2
+    path: DEF-Thigh.R
+  - bone: 3
+    path: DEF-Knee.L
+  - bone: 4
+    path: DEF-Knee.R
+  - bone: 5
+    path: DEF-Foot.L
+  - bone: 6
+    path: DEF-Foot.R
+  - bone: 7
+    path: DEF-Spine
+  - bone: 8
+    path: DEF-Chest
+  - bone: 9
+    path: DEF-Neck
+  - bone: 10
+    path: DEF-Head
+  - bone: 11
+    path: DEF-Shoulder.L
+  - bone: 12
+    path: DEF-Shoulder.R
+  - bone: 13
+    path: DEF-UpperArm.L
+  - bone: 14
+    path: DEF-UpperArm.R
+  - bone: 15
+    path: DEF-Forearm.L
+  - bone: 16
+    path: DEF-Forearm.R
+  - bone: 17
+    path: DEF-Wrist.L
+  - bone: 18
+    path: DEF-Wrist.R
+  - bone: 19
+    path: DEF-Toes.L
+  - bone: 20
+    path: DEF-Toes.R
+  - bone: 24
+    path: DEF-Finger_Thumb1.L
+  - bone: 25
+    path: DEF-Finger_Thumb2.L
+  - bone: 26
+    path: DEF-Finger_Thumb3.L
+  - bone: 27
+    path: DEF-Finger_Index1.L
+  - bone: 28
+    path: DEF-Finger_Index2.L
+  - bone: 29
+    path: DEF-Finger_Index3.L
+  - bone: 30
+    path: DEF-Finger_Middle1.L
+  - bone: 31
+    path: DEF-Finger_Middle2.L
+  - bone: 32
+    path: DEF-Finger_Middle3.L
+  - bone: 33
+    path: DEF-Finger_Ring1.L
+  - bone: 34
+    path: DEF-Finger_Ring2.L
+  - bone: 35
+    path: DEF-Finger_Ring3.L
+  - bone: 36
+    path: DEF-Finger_Pinky1.L
+  - bone: 37
+    path: DEF-Finger_Pinky2.L
+  - bone: 38
+    path: DEF-Finger_Pinky3.L
+  - bone: 39
+    path: DEF-Finger_Thumb1.R
+  - bone: 40
+    path: DEF-Finger_Thumb2.R
+  - bone: 41
+    path: DEF-Finger_Thumb3.R
+  - bone: 42
+    path: DEF-Finger_Index1.R
+  - bone: 43
+    path: DEF-Finger_Index2.R
+  - bone: 44
+    path: DEF-Finger_Index3.R
+  - bone: 45
+    path: DEF-Finger_Middle1.R
+  - bone: 46
+    path: DEF-Finger_Middle2.R
+  - bone: 47
+    path: DEF-Finger_Middle3.R
+  - bone: 48
+    path: DEF-Finger_Ring1.R
+  - bone: 49
+    path: DEF-Finger_Ring2.R
+  - bone: 50
+    path: DEF-Finger_Ring3.R
+  - bone: 51
+    path: DEF-Finger_Pinky1.R
+  - bone: 52
+    path: DEF-Finger_Pinky2.R
+  - bone: 53
+    path: DEF-Finger_Pinky3.R
+  anchors:
+  - limb: 0
+    childPath: DEF-Finger_Middle_Carpal.L
+    localPoint: {x: 8.9201887E-05, y: 0.000208633501, z: 0.000137280382}
+  - limb: 2
+    childPath: 
+    localPoint: {x: 8.0599857E-06, y: 0.00174450595, z: 0.000483884709}
+  - limb: 1
+    childPath: DEF-Finger_Index_Carpal.R/DEF-Finger_Index1.R
+    localPoint: {x: 8.73042154E-05, y: 0.00027672053, z: 0.000184245815}
+  - limb: 3
+    childPath: 
+    localPoint: {x: -8.05960735E-06, y: 0.00174450153, z: 0.000483881508}

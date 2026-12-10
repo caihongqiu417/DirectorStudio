@@ -1,0 +1,61 @@
+{
+  "unity": "6000.2.6f2",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "observations": 23,
+  "identicalSavedSamplesInSeparateHost": true,
+  "trackedActorFrames": 146,
+  "worstTargetTriangleErrorMeters": 0.0,
+  "peakReachedGapMeters": 4.4410711552700377e-07,
+  "shots": [
+    {
+      "movie": "正面接触.mp4",
+      "frames": 73,
+      "fps": 24,
+      "size": [
+        960,
+        540
+      ],
+      "reopenedFrame24MeanRgb8Delta": [
+        0.0004938271604938272,
+        0.00041280864197530866,
+        0.00029128086419753085
+      ],
+      "playback": {
+        "decoder": "ffplay",
+        "clock": "video",
+        "requestedSpeed": 1,
+        "frameDropping": false,
+        "movie": "正面接触.mp4",
+        "mediaSeconds": 3.041667,
+        "processWallSecondsIncludingStartup": 9.708,
+        "privateDesktop": true,
+        "exit": 0
+      }
+    },
+    {
+      "movie": "反面接触.mp4",
+      "frames": 73,
+      "fps": 24,
+      "size": [
+        960,
+        540
+      ],
+      "reopenedFrame24MeanRgb8Delta": [
+        7.523148148148149e-05,
+        7.523148148148149e-05,
+        7.330246913580247e-05
+      ],
+      "playback": {
+        "decoder": "ffplay",
+        "clock": "video",
+        "requestedSpeed": 1,
+        "frameDropping": false,
+        "movie": "反面接触.mp4",
+        "mediaSeconds": 3.041667,
+        "processWallSecondsIncludingStartup": 9.2724,
+        "privateDesktop": true,
+        "exit": 0
+      }
+    }
+  ]
+}

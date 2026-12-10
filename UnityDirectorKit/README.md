@@ -4,13 +4,18 @@
 
 ## 直接试用
 
-下载并解压 [Windows 客户端](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-environment-2026-12-11/DirectorWorkbench-Windows.zip)，双击「启动.cmd」，在工作台右上角点「打开」。发布包包含三份可编辑作品。地图、演员、技能、灯光和镜头的修改都保存在作品里。[制作记录与画面局限](FILM_REVIEW.md) · [技术参考](REFERENCE.md)
+下载并解压 [Windows 客户端](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-contact-2026-12-11/DirectorWorkbench-Windows.zip)，双击「启动.cmd」，在右上角点「打开」。发布包包含五份可编辑作品。演员、动作、技能、地图、灯光和镜头都可以单独修改。已有 Unity 项目可以从 Package Manager 的 **Install package from tarball** 安装[同版 UPM 包 0.2.0](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-contact-2026-12-11/com.cinematic.director-0.2.0.tgz)。[接触排演方法与验收](CONTACTS.md) · [海岸和群戏制作记录](FILM_REVIEW.md) · [地编与灯光研究](REFERENCE.md)
+
+- 《岸边扶臂》在 2.40 秒处让手掌跟住另一演员的护臂。从「演员 → 手脚接触」可以换手、换表面、缩短扶住对方的时间，或指定碰到对方才播放反应。[工程](Examples/ForearmContact.director.json) · [客户端生成的 1080p MP4](Examples/ForearmContact.mp4)
+- 《两种骨架的接触》让 Einar 触到骑士头盔，再让骑士走开。前后机位可以分别观察掌垫、手指、头盔边缘及松手。[工程](Examples/TwoRigContact.director.json) · [正面](Examples/ContactFront.mp4) · [反面](Examples/ContactReverse.mp4)
 
 - 《六人群戏》由三个对戏组合构成。一位演员的波环先后传到三人。试着挪开其中一人，再播放同一段，检查受击时刻。[工程](Examples/EnsembleSix.director.json) · [7.54 秒原速回放](Examples/EnsembleSix.mp4)
 - 《潮岸交锋-海风》保留了五个跟拍关键帧。打开「灯光 → 天空与远景」换天空，或在「地图 → 改地形」用米调整路肩。[工程](Examples/TideCoast.director.json) · [13.04 秒原速回放](Examples/TideCoast.mp4)
 - 《受击排演》包含三次施放。打开「技能 → 对手受击」，把第一招从侧身轻击改为后撤，再改变权重和收回时间。发布包自带初始版，附加工程保存了同一轮修改，两个文件只差六项受击参数。[随包初始工程](Examples/ReactionRehearsal.director.json) · [编辑后的对照工程](Examples/EditableReactions.director.json)
 
 另有一份用画师原稿做的日间山居练习。在 GitHub 工程文件页点下载原始文件，放入客户端旁的 `Projects`，从「打开」选择它。「地图 → 场景 → 多视图参考板」内保留了 David Revoy 为《Spring》画的整幅山居、可编辑标记和空白舞台。[山居工程](Examples/Spring/SpringEnvironment.director.json) · [原画、署名与许可](Examples/Spring/ARTWORK.md) · [从环境原画搭景的研究](REFERENCE.md#从画师的工作顺序设计地编)
+
+在「镜头」底部选 540p、1080p 或 2160p，然后点「录制排演」。工作台用导演相机逐帧重绘，保留 JPG 或无损 PNG，并可在后台通过 Windows Media Foundation 合成无声 H.264 MP4。可以在合成时继续编辑，点「打开输出目录」查看影片与原帧。[视频导出实现与测量](Tools/WindowsMovie/README.md)
 
 ## 构建和启动
 
@@ -28,6 +33,8 @@ python Tools/build_client.py --unity "$unity" --host "$hostProject" --out Builds
 已有 Unity 宿主可在 Package Manager 中选择 **Install package from disk**，打开 `Packages/com.cinematic.director/package.json`。通过菜单「GameObject / 影视 / 导演工作台」放入组件，或在运行时调用 `DirectorWorkbench.Open()`。地图、演员、技能和灯光通过同一工作台公开给宿主使用。素材可在运行时通过 `CastWorkbench.RegisterAppearance`、`MapWorkbench.RegisterPlacementPrefab` 和 `MapWorkbench.SetArtKit` 替换。语义工作进程为可选组件，此目录中的客户端可直接运行手工编辑功能。
 
 ## 动态验证
+
+0.2.0 发布包在两个独立 Unity 6000.2.6f2 宿主中从压缩包安装。两边构建的 Windows Player 均打开《岸边扶臂》、定位到 2.40 秒并保存。已有相机和碰撞体的宿主在关闭工作台后恢复了相机原有的剔除掩码，物理射线仍能命中原场景的箱子。[安装与运行回执](Examples/Verification/upm-install.json) · [复测步骤](Tools/VerifyUPM/README.md)
 
 以下命令使用独立宿主构建测试 Player。同机位演员取景与技能测试会重新打开保存的作品。技能测试另需 Pillow 和可在终端调用的 FFmpeg。
 

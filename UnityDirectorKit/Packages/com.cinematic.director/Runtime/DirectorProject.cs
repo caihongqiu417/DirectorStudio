@@ -4,12 +4,17 @@ using UnityEngine;
 
 namespace CinematicDirector
 {
+    public enum DirectorFrameSize { Preview540, FullHD1080, UHD2160 }
+
     [Serializable]
     public sealed class DirectorProject
     {
         public int version = 1;
         public string title = "新排演";
         public float duration = 12f;
+        public DirectorFrameSize outputSize;
+        public bool losslessFrames;
+        public bool framesOnly;
         public MapData map = new MapData();
         public LightingData lighting;
         public CastData cast = new CastData();

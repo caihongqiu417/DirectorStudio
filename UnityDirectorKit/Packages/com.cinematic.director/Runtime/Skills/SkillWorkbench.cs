@@ -19,13 +19,14 @@ namespace CinematicDirector
         const float ContactHz = 30f;
         const float ImpactSeconds = 0.42f;
         readonly SkillEnergy energy;
-        readonly SkillScenery scenery;
+        readonly RehearsalScenery scenery;
         readonly List<SkillContact> contacts = new List<SkillContact>();
         readonly Dictionary<Collider, SkillContact> surfaceHits = new Dictionary<Collider, SkillContact>();
         /// <summary>当前游标评估的接触。obstacle 非空时，point 和 direction 是布景表面位置和外法线。</summary>
         public IReadOnlyList<SkillContact> Contacts => contacts;
         readonly Dictionary<string, Motion> motions = new Dictionary<string, Motion>();
         readonly Dictionary<string, SkillReactionSample> reactions = new Dictionary<string, SkillReactionSample>();
+        readonly Dictionary<string, SkillReactionSample> poseReactions = new Dictionary<string, SkillReactionSample>();
         public IReadOnlyDictionary<string, SkillReactionSample> Reactions => reactions;
         readonly Dictionary<string, int> finishedUses = new Dictionary<string, int>();
         IList<CastPerformer> actors;
@@ -43,7 +44,7 @@ namespace CinematicDirector
 
         public SkillWorkbench(Transform stageRoot)
         {
-            scenery = new SkillScenery(stageRoot);
+            scenery = new RehearsalScenery(stageRoot);
             energy = new SkillEnergy(stageRoot);
             Rebuild(SkillData.CreateDefault());
         }
@@ -78,15 +79,23 @@ namespace CinematicDirector
         public void Evaluate(float seconds, IList<CastPerformer> cast, Action<string, float, Vector3> react)
             => SampleSkills(seconds, cast, react, false);
 
-        void SampleSkills(float seconds, IList<CastPerformer> cast, Action<string, float, Vector3> react, bool sampleActors)
+        // 接触拍点要重建当时的施法与受击姿态。粒子和公开的命中记录只在作品游标上提交。
+        internal void EvaluateActorPoses(float seconds, IList<CastPerformer> cast)
+            => SampleSkills(seconds, cast, null, true, true);
+
+        void SampleSkills(float seconds, IList<CastPerformer> cast, Action<string, float, Vector3> react, bool sampleActors, bool poseOnly=false)
         {
-            actors = cast;
+            if (!poseOnly)
+            {
+                actors = cast;
+                contacts.Clear();
+                finishedUses.Clear();
+                energy.Begin();
+            }
             scenery.Begin(cast);
-            contacts.Clear();
-            energy.Begin();
             motions.Clear();
-            reactions.Clear();
-            finishedUses.Clear();
+            var sampledReactions = poseOnly ? poseReactions : reactions;
+            sampledReactions.Clear();
             float reactionTail = ImpactSeconds;
             foreach (var actor in cast) reactionTail = Mathf.Max(reactionTail, actor.MaxHitDuration);
             foreach (var definition in Data.skills)
@@ -117,10 +126,13 @@ namespace CinematicDirector
 
                 var caster = FindActor(cast, use.casterId);
                 if (caster == null) continue;
-                var stagePose = ActorPose(caster, seconds);
-                var hand = caster.Hand != null ? caster.Hand.position : stagePose.position + Vector3.up;
-                surfaceHits.Clear();
-                energy.Cast(skill, stagePose, hand, t, skill.blockedByScenery ? scenery : null, surfaceHits, use);
+                if (!poseOnly)
+                {
+                    var stagePose = ActorPose(caster, seconds);
+                    var hand = caster.Hand != null ? caster.Hand.position : stagePose.position + Vector3.up;
+                    surfaceHits.Clear();
+                    energy.Cast(skill, stagePose, hand, t, skill.blockedByScenery ? scenery : null, surfaceHits, use);
+                }
                 if (t < skill.windup) continue;
                 float release = use.time + skill.windup;
                 int exposedCount = 0;
@@ -129,7 +141,7 @@ namespace CinematicDirector
                     if (target.Id == caster.Id || (caster.Team >= 0 && target.Team == caster.Team))
                         continue;
                     bool exposed = FirstHit(use.id, skill, caster, target, release, seconds, out var hit, out var blocked);
-                    if (blocked.obstacle != null)
+                    if (!poseOnly && blocked.obstacle != null)
                     {
                         contacts.Add(blocked);
                         if (!surfaceHits.TryGetValue(blocked.obstacle, out var previous) || blocked.time < previous.time)
@@ -137,14 +149,18 @@ namespace CinematicDirector
                     }
                     if (!exposed) continue;
                     exposedCount++;
-                    contacts.Add(hit);
                     float age = seconds - hit.time;
-                    if (age <= ImpactSeconds) energy.Impact(skill, hit.point, hit.direction, age / ImpactSeconds);
+                    if (!poseOnly)
+                    {
+                        contacts.Add(hit);
+                        if (age <= ImpactSeconds) energy.Impact(skill, hit.point, hit.direction, age / ImpactSeconds);
+                    }
                     var response = MakeReaction(target, hit, age, specified ? skill.reaction : null);
                     if (!sampleActors && !specified) response.duration = target.MaxHitDuration;
-                    if (!reactions.TryGetValue(target.Id, out var other) || hit.time >= other.contact.time)
-                        reactions[target.Id] = response;
+                    if (!sampledReactions.TryGetValue(target.Id, out var other) || hit.time >= other.contact.time)
+                        sampledReactions[target.Id] = response;
                 }
+                if (poseOnly) continue;
                 if (seconds >= release + skill.active) finishedUses[use.id] = exposedCount;
                 foreach (var blocked in surfaceHits.Values)
                 {
@@ -157,19 +173,19 @@ namespace CinematicDirector
             }
             foreach (var target in cast)
             {
-                if (!reactions.TryGetValue(target.Id, out var sample)) continue;
+                if (!sampledReactions.TryGetValue(target.Id, out var sample)) continue;
                 // 先取最近一次真实命中，再判断它是否收完，避免短反应结束后旧的长反应重新出现。
                 float age = seconds - sample.contact.time;
                 if (age >= sample.duration)
                 {
-                    reactions.Remove(target.Id);
+                    sampledReactions.Remove(target.Id);
                     continue;
                 }
                 if (sampleActors && sample.clipAvailable)
                     target.ApplyReaction(sample.motion, sample.phase, sample.weight);
                 react?.Invoke(target.Id, age, sample.contact.direction);
             }
-            energy.Submit();
+            if (!poseOnly) energy.Submit();
         }
 
         static SkillReactionSample MakeReaction(CastPerformer actor, SkillContact contact, float age, SkillReaction settings)

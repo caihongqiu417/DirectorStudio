@@ -25,6 +25,7 @@ namespace CinematicDirector
         public CastWorkbench(Transform stageRoot)
         {
             stage = stageRoot;
+            contactScenery = new RehearsalScenery(stageRoot);
             LoadPack("Knight", "骑士");
             LoadPack("Mage", "法师");
             LoadPack("Rogue_Hooded", "游侠");
@@ -46,7 +47,8 @@ namespace CinematicDirector
             string path = "DirectorCast/" + id;
             var model = Resources.Load<GameObject>(path);
             if (!model) return;
-            var rig = new CastRig { id=id, label=label, prefab=model, hand="handslot.r", scale=.8f };
+            var rig = new CastRig { id=id, label=label, prefab=model, hand="handslot.r", scale=.8f,
+                skeleton=Resources.Load<CastSkeleton>("DirectorSkeletons/KayKit") };
             var clips = Resources.LoadAll<AnimationClip>(path);
             foreach (var entry in packClips)
             {
@@ -67,7 +69,8 @@ namespace CinematicDirector
             if (!profile || !profile.prefab || string.IsNullOrWhiteSpace(profile.appearanceId))
                 throw new ArgumentException("角色配置需要 ID 和模型。", nameof(profile));
             var rig = new CastRig { id=profile.appearanceId, label=profile.displayName, prefab=profile.prefab,
-                hand=profile.handPath, scale=profile.scale, yaw=profile.forwardOffset };
+                hand=profile.handPath, scale=profile.scale, yaw=profile.forwardOffset, skeleton=profile.skeleton,
+                groundOffsetMeters=profile.groundOffsetMeters };
             foreach (var item in profile.motions)
                 if (item.clip) rig.clips[item.motion] = item.clip;
             Store(rig);
@@ -144,6 +147,7 @@ namespace CinematicDirector
                 {
                     var actor = new CastActorData();
                     actor.id = i < previous.Count ? previous[i].id : Guid.NewGuid().ToString("N");
+                    if (i < previous.Count) actor.contacts = previous[i].contacts;
                     actor.appearance = i < previous.Count ? previous[i].appearance : styles[(team+i) % styles.Count];
                     actor.label = i < previous.Count ? previous[i].label : (team == 0 ? "甲组 " : "乙组 ") + (i+1);
                     actor.team = team;
@@ -291,6 +295,11 @@ namespace CinematicDirector
 
         public void Evaluate(float seconds, Func<Vector3,float> heightAt)
         {
+            EvaluatePerformance(seconds,heightAt);
+        }
+
+        internal void EvaluateAnimation(float seconds, Func<Vector3,float> heightAt)
+        {
             ground = heightAt;
             lastTime = seconds;
             foreach (var performer in performers)
@@ -314,7 +323,11 @@ namespace CinematicDirector
                 float elapsed = seconds - impact;
                 if (elapsed < 0f || elapsed >= target.MaxHitDuration) continue;
 
-                // 回到实际触点的时刻查双方位置。移动落点或拖动播放头，受击结果都会重新求值。
+                // 新接触段接管这对演员的拍点。只扶住不受击、没够到或被挡住时都不再叠加旧的范围反应。
+                if (actor.contacts != null && actor.contacts.Exists(c => c.targetKind==CastContactTarget.Actor &&
+                    c.targetId==target.Id && c.end>c.start && c.start<=impact && impact<=c.end)) continue;
+
+                // 老作品的动作段保存的是站位范围；魔法或舞台提示仍按原有相位和朝向播放。
                 var from = Position(actor, impact, out _, out _);
                 var to = Position(target.Actor, impact, out _, out _);
                 Vector3 gap = to.position - from.position;
@@ -334,6 +347,8 @@ namespace CinematicDirector
             foreach (var actor in performers) actor.Dispose();
             performers.Clear();
             byId.Clear();
+            contactSamples.Clear();
+            activeContacts.Clear();
         }
 
         public void Dispose()

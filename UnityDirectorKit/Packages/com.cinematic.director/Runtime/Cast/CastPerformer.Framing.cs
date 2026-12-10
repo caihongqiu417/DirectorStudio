@@ -7,6 +7,9 @@ namespace CinematicDirector
     {
         Bounds framingShape;
 
+        // 导入 FBX 的单位可为厘米。与渲染器物体的 Transform 配合，给构图与拾取同一份局部蒙皮。
+        static void BakeVisibleSkin(SkinnedMeshRenderer skin,Mesh buffer) => skin.BakeMesh(buffer,true);
+
         // 导入演员时取一次可见模型的包围盒。相机随根节点走，手臂摆动不会让镜头逐帧伸缩。
         void CaptureFramingBounds()
         {
@@ -26,7 +29,7 @@ namespace CinematicDirector
                 {
                     // 导入的剔除盒可能跟随根骨骼。BakeMesh 的顶点相对于渲染器自身，按这套坐标量身体。
                     if(!snapshot)snapshot=new Mesh();
-                    skin.BakeMesh(snapshot,true);
+                    BakeVisibleSkin(skin,snapshot);
                     snapshot.GetVertices(vertices);
                     foreach(var vertex in vertices)Include(toActor.MultiplyPoint3x4(vertex));
                     continue;

@@ -1,6 +1,6 @@
 {
   "name": "com.cinematic.director",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Cinematic Director",
   "description": "Player-side cinematic authoring, map editing and ensemble rehearsal.",
   "unity": "6000.0",

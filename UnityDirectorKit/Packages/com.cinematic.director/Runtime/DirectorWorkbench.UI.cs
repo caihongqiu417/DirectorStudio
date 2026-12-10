@@ -114,7 +114,7 @@ namespace CinematicDirector
                 switch(page)
                 {
                     case 0: map.DrawEditor(); break;
-                    case 1: cast.DrawEditor(); break;
+                    case 1: cast.DrawEditor(project.duration); break;
                     case 2: skills.DrawEditor(cast.Performers,cursor); break;
                     case 3: DrawCamera(); break;
                     case 4:
@@ -165,10 +165,15 @@ namespace CinematicDirector
                 float x=ruler.x+Mathf.Clamp01(key.time/project.duration)*ruler.width;
                 Fill(new Rect(x,top+43,3,5),active);
             }
+            if(page==1) cast.DrawContactTimeline(new Rect(ruler.x,top+49,ruler.width,8),project.duration,Seek);
             if(GUI.Button(new Rect(width-294,top+9,78,32),largeView?"工作台":"大画面")) largeView=!largeView;
             if(GUI.Button(new Rect(width-211,top+9,90,32),"工作台图")) StartCoroutine(CaptureWorkspace());
-            if(GUI.Button(new Rect(width-116,top+9,104,32),"录制排演")) StartRecording();
-            GUI.Label(new Rect(16,top+54,width-30,33),recording?"录制中  "+recordedFrames+" / "+Mathf.CeilToInt(project.duration*Fps):status,quiet);
+            var recordButton=new Rect(width-116,top+9,104,32);
+            if (movieExport!=null) {
+                if (GUI.Button(recordButton,"取消合成")) movieExport.Cancel();
+            }
+            else if (GUI.Button(recordButton,"录制排演")) StartRecording();
+            GUI.Label(new Rect(16,top+54,width-30,33),movieExport!=null ? $"合成 MP4  {movieProgress:P0}" : recording?"录制中  "+recordedFrames+" / "+Mathf.CeilToInt(project.duration*Fps):status,quiet);
         }
 
         void ProjectPicker(float width,float height)
@@ -264,6 +269,10 @@ namespace CinematicDirector
             if(GUI.changed) SetShot(pose);
             GUI.changed|=prior;
             project.duration=Knob("作品时长",project.duration,2,30," s");
+            GUILayout.Label("录制画幅  ·  24 fps");
+            project.outputSize=(DirectorFrameSize)GUILayout.Toolbar((int)project.outputSize,new[]{"540p","1080p","2160p"});
+            project.losslessFrames=GUILayout.Toggle(project.losslessFrames,"使用无损 PNG 帧序列");
+            DrawMovieOutput();
             GUILayout.Label("右键转动视角，滚轮拉近或拉远。",quiet);
         }
 

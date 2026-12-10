@@ -26,6 +26,7 @@ namespace CinematicDirector
         public string targetId;
         public List<CastWaypoint> route = new List<CastWaypoint>();
         public List<CastCue> cues = new List<CastCue>();
+        public List<CastContactClip> contacts = new List<CastContactClip>();
     }
 
     [Serializable]

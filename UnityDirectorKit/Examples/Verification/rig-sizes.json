@@ -1,0 +1,62 @@
+{
+  "unity": "6000.2.6f2",
+  "unit": "meter",
+  "figures": [
+    {
+      "appearance": "Einar",
+      "visibleWithEquipment": 1.8017234802246094,
+      "bones": {
+        "rightArm": {
+          "name": [
+            "DEF-UpperArm.R",
+            "DEF-Forearm.R",
+            "DEF-Wrist.R"
+          ],
+          "pairLengths": [
+            0.259583873982924,
+            0.27202423783255447
+          ]
+        },
+        "leftLeg": {
+          "name": [
+            "DEF-Thigh.L",
+            "DEF-Knee.L",
+            "DEF-Foot.L"
+          ],
+          "pairLengths": [
+            0.4611576896580212,
+            0.4236325408729602
+          ]
+        }
+      }
+    },
+    {
+      "appearance": "Knight",
+      "visibleWithEquipment": 1.832972764968872,
+      "bones": {
+        "rightArm": {
+          "name": [
+            "upperarm.r",
+            "lowerarm.r",
+            "wrist.r"
+          ],
+          "pairLengths": [
+            0.19351757689942686,
+            0.20803481263935514
+          ]
+        },
+        "leftLeg": {
+          "name": [
+            "upperleg.l",
+            "lowerleg.l",
+            "foot.l"
+          ],
+          "pairLengths": [
+            0.18166196791363987,
+            0.11954971378277753
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,247 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class LimbProbe : MonoBehaviour
+{
+    [Serializable] class Sample
+    {
+        public string name, actor, status, obstacle;
+        public float seconds, gap, weight, largestScaleDelta, largestBoneLengthDelta;
+        public Vector3 source, target, actual;
+        public float triangleError, projectedPixels;
+    }
+    [Serializable] class SeekAudit {public string camera, bone;public float angle,translation,handDelta;}
+    [Serializable] class Report { public string pass, unity, gpu; public List<Sample> samples = new List<Sample>(); public List<Sample> frames = new List<Sample>(); public List<SeekAudit> jumps = new List<SeekAudit>(); }
+    DirectorWorkbench work;
+    CastPerformer lead, partner;
+    CastContactClip hand;
+    string mode, dir, project;
+    Report report;
+    Texture2D frame;
+    bool failed;
+    const float ClipStart=.3f, ClipEnd=2.55f;
+
+    static string Arg(string key) { var a=Environment.GetCommandLineArgs(); return a[Array.IndexOf(a,key)+1]; }
+    static void Require(bool ok,string msg) { if(!ok) throw new InvalidOperationException(msg); }
+    static Transform Bone(CastPerformer actor,HumanBodyBones bone)
+    {
+        Require(actor.TryBone(bone,out Transform t),actor.Label+" missing "+bone); return t;
+    }
+    static Vector3 Point(CastPerformer actor,CastLimb limb)
+    {
+        Require(actor.TryContactPoint(limb,out Vector3 p),actor.Label+" missing "+limb); return p;
+    }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Install()
+    {
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-limb-pass")>=0) new GameObject("接触检验").AddComponent<LimbProbe>();
+    }
+    void Start()
+    {
+        work=FindFirstObjectByType<DirectorWorkbench>(); mode=Arg("-limb-pass"); dir=Arg("-evidence");
+        project=Path.Combine(dir,"两种骨架的接触.director.json");
+        report=new Report { pass=mode, unity=Application.unityVersion, gpu=SystemInfo.graphicsDeviceName };
+        StartCoroutine(Guard(Run()));
+    }
+    IEnumerator Guard(IEnumerator steps)
+    {
+        while(!failed)
+        {
+            object wait;
+            try { if(!steps.MoveNext()) break; wait=steps.Current; }
+            catch(Exception ex){ failed=true; File.WriteAllText(Path.Combine(dir,mode+"-failed.txt"),ex.ToString()); Debug.LogException(ex); Application.Quit(1); yield break; }
+            if(wait is IEnumerator nested) yield return Guard(nested); else yield return wait;
+        }
+    }
+    IEnumerator Run()
+    {
+        if(mode=="author") Author();
+        work.OpenProject(project);
+        lead=work.Cast.Performers[0];partner=work.Cast.Performers[1]; hand=lead.Actor.contacts.Single();
+        Require(hand.targetId==partner.Id && hand.targetKind==CastContactTarget.Actor && hand.HasSurface,"Persistent skinned target");
+        var original=File.ReadAllText(project);
+        yield return Row("before",.15f,lead,hand,CastContactStatus.Inactive);
+        yield return Row("blend",.35f,lead,hand,CastContactStatus.Approaching);
+        yield return Row("touch",.72f,lead,hand,CastContactStatus.Reached);
+        var touch=report.samples.Last();
+        yield return Row("skill-overlap",1.05f,lead,hand,CastContactStatus.Reached);
+        yield return Row("moved-away",2.18f,lead,hand,CastContactStatus.OutOfReach);
+        Require(report.samples.Last().gap>.15f,"Outside reach must leave visible gap");
+        yield return Row("past-end",2.8f,lead,hand,CastContactStatus.Inactive);
+        yield return Row("rewind",.72f,lead,hand,CastContactStatus.Reached);
+        Require(Vector3.Distance(touch.actual,report.samples.Last().actual)<.001f,"Rewinding restored hand");
+        for(int i=0;i<6;i++)yield return null;
+        Require(Vector3.Distance(touch.actual,Point(lead,hand.limb))<.001f,"Holding cursor cannot accumulate");
+        yield return IndependentCases();
+        Require(File.ReadAllText(project)==original,"Probe touched saved work");
+        if(mode!="check") yield return Film();
+        File.WriteAllText(Path.Combine(dir,mode+".json"),JsonUtility.ToJson(report,true));
+        Application.Quit(0);
+    }
+    void Author()
+    {
+        var seed=new DirectorProject { title="两种骨架的接触",duration=3.0f, lighting=LightingData.ThreePoint(), skills=SkillData.CreateDefault() };
+        File.WriteAllText(project,JsonUtility.ToJson(seed,true)); work.OpenProject(project);
+        lead=work.Cast.AddActor(-1,"Einar",Vector3.zero); partner=work.Cast.AddActor(-1,"Knight",Vector3.forward*.8f);
+        lead.Actor.label="伸手演员"; partner.Actor.label="离开的演员";
+        lead.Actor.id="lead-einar";partner.Actor.id="partner-knight";
+        work.Cast.Data.heroId=lead.Id; work.Cast.Rebuild(work.Cast.Data);
+        lead=work.Cast.Performers[0];partner=work.Cast.Performers[1];
+        work.Cast.Evaluate(.72f,work.Map.HeightAt);
+        var shoulder=Bone(lead,HumanBodyBones.RightUpperArm).position;
+        var head=Bone(partner,HumanBodyBones.Head).position;
+        Vector3 outward=Vector3.ProjectOnPlane(Point(lead,CastLimb.RightHand)-lead.Root.position,Vector3.up).normalized;
+        Vector3 desired=shoulder+outward*.73f;
+        partner.Actor.start+=Vector3.ProjectOnPlane(desired-head,Vector3.up);
+        work.Cast.Evaluate(.72f,work.Map.HeightAt);
+        var start=partner.Actor.start;
+        partner.Actor.route.Add(new CastWaypoint {seconds=1.28f,position=start});
+        partner.Actor.route.Add(new CastWaypoint {seconds=2.07f,position=start+outward*.86f});
+        hand=work.Cast.AddContact(lead.Id,CastLimb.RightHand,ClipStart,ClipEnd);
+        hand.targetKind=CastContactTarget.Actor; hand.targetId=partner.Id;hand.targetBone=HumanBodyBones.Head;hand.surface=null;
+        head=Bone(partner,HumanBodyBones.Head).position;
+        Vector3 target=new Vector3(head.x,shoulder.y-.13f,head.z);
+        Require(work.Cast.TryPlaceContact(lead.Id,hand,new Ray(target-outward*1.8f,outward)) && hand.HasSurface,"Pick visible target helmet");
+        hand.fadeIn=.23f;hand.fadeOut=.20f;
+        var skill=work.Skills.Data.skills[0]; skill.motion="Cast";skill.windup=.27f;skill.active=.25f;skill.recovery=.25f;
+        work.Skills.Place(skill.id,lead.Id,.74f);
+        work.Map.PlaceObject("crate",new Vector2(-2,-2));
+        work.SetShot(new ShotPose { yaw=90f,pitch=8f, focalLength=39f,distance=4.9f,target=new Vector3(.0f,.95f,.52f) });
+        work.SaveProject();
+    }
+
+    static Transform[] SkinBones(CastPerformer a)=>a.Root.GetComponentsInChildren<SkinnedMeshRenderer>()
+        .SelectMany(r=>r.bones).Where(t=>t!=null).Distinct().ToArray();
+    IEnumerator Row(string label,float t,CastPerformer a,CastContactClip c,CastContactStatus wanted)
+    {
+        // 取相同技能和姿势的未约束基线，避免把角色原动画中合法的位移当作 IK 造成的拉长。
+        var saved=a.Actor.contacts.ToArray();a.Actor.contacts.Clear();
+        work.Cast.Evaluate(t,work.Map.HeightAt);work.Skills.Evaluate(t,work.Cast.Performers);
+        var bones=SkinBones(a);var scales=bones.Select(b=>b.localScale).ToArray();
+        var lengths=bones.Select(b=>Vector3.Distance(b.position,b.parent.position)).ToArray();
+        a.Actor.contacts.AddRange(saved);
+        work.Seek(t);yield return null;
+        bool has=work.Cast.TryContactSample(a.Id,c.id,out var sample);
+        if(wanted==CastContactStatus.Inactive && !has)sample.status=CastContactStatus.Inactive;
+        else Require(has,label+" has no runtime sample");
+        var row=new Sample {name=label,actor=a.Id,status=sample.status.ToString(),seconds=t,gap=sample.gapMeters,
+            weight=sample.weight,source=sample.source,target=sample.target,actual=Point(a,c.limb),obstacle=sample.obstacle?sample.obstacle.name:""};
+        for(int j=0;j<bones.Length;j++)
+        {
+            row.largestScaleDelta=Mathf.Max(row.largestScaleDelta,Vector3.Distance(scales[j],bones[j].localScale));
+            row.largestBoneLengthDelta=Mathf.Max(row.largestBoneLengthDelta,Mathf.Abs(lengths[j]-Vector3.Distance(bones[j].position,bones[j].parent.position)));
+        }
+        if(c.HasSurface && sample.hasPoints) VerifyTriangle(c,row);
+        report.samples.Add(row);File.WriteAllText(Path.Combine(dir,mode+"-progress.json"),JsonUtility.ToJson(report,true));
+        Require(row.largestScaleDelta<.0002f && row.largestBoneLengthDelta<.002f,label+" changed scale/length "+row.largestScaleDelta+"/"+row.largestBoneLengthDelta);
+        Require(sample.status==wanted,label+" got "+row.status+" expected "+wanted+", gap "+row.gap);
+        if(sample.hasPoints)
+        {
+            Require(Vector3.Distance(row.actual,sample.source)<.0015f,label+" recorded tip differs from displayed pose");
+            Require(Mathf.Abs(sample.gapMeters-Vector3.Distance(row.actual,sample.target))<.0015f,label+" gap differs from displayed pose");
+        }
+    }
+
+    void VerifyTriangle(CastContactClip c,Sample row)
+    {
+        var mark=c.surface;
+        var part=partner.Root.Find(mark.rendererPath).GetComponent<SkinnedMeshRenderer>();
+        Require(part && part.sharedMesh.name==mark.meshName,"Selected mesh is skinned");
+        var mesh=new Mesh();part.BakeMesh(mesh,true);var positions=mesh.vertices;
+        var bary=mark.barycentric;
+        Vector3 independentlyBaked=part.transform.TransformPoint(positions[mark.a]*bary.x+positions[mark.b]*bary.y+positions[mark.c]*bary.z);
+        Destroy(mesh);
+        row.triangleError=Vector3.Distance(independentlyBaked,row.target);
+        var camera=work.ShotCamera;
+        row.projectedPixels=Vector2.Distance(camera.WorldToScreenPoint(independentlyBaked),camera.WorldToScreenPoint(row.source));
+        Require(row.triangleError<.0015f,row.name+" mounted triangle differs from visible renderer surface: "+row.triangleError);
+    }
+
+    IEnumerator IndependentCases()
+    {
+        const float t=.71f;
+        foreach(var actor in new[]{lead,partner}) foreach(CastLimb limb in Enum.GetValues(typeof(CastLimb)))
+        {
+            work.Cast.Evaluate(t,work.Map.HeightAt);
+            var point=Point(actor,limb);
+            bool handLimb=limb==CastLimb.LeftHand || limb==CastLimb.RightHand;
+            if(handLimb) point+=Vector3.up*.045f+Vector3.forward*.025f;
+            else point.y=Mathf.Max(point.y+.04f,work.Map.HeightAt(point)+.04f);
+            var c=work.Cast.AddContact(actor.Id,limb,.5f,1.20f);
+            c.targetKind=CastContactTarget.Stage;c.localPoint=point;c.fadeIn=0;c.fadeOut=0;
+            yield return Row(actor.Actor.appearance+"-"+limb,t,actor,c,CastContactStatus.Reached);
+            Require(work.Cast.RemoveContact(actor.Id,c.id),"remove held limb");
+        }
+        var box=work.Map.Data.placements.Single(); Require(work.Map.LocatePlacement(box.id,out var pose),"locate box");
+        work.Cast.Evaluate(t,work.Map.HeightAt);var root=Point(lead,CastLimb.LeftHand);
+        var prop=work.Cast.AddContact(lead.Id,CastLimb.LeftHand,.50f,1.1f);
+        prop.targetKind=CastContactTarget.Placement;prop.targetId=box.id;
+        prop.localPoint=Quaternion.Inverse(pose.rotation)*(root+Vector3.up*.04f-pose.position);
+        yield return Row("prop",t,lead,prop,CastContactStatus.Reached);
+        var prev=box.position;work.Map.MovePlacement(box.id,prev+new Vector2(1.5f,1.5f));
+        yield return Row("prop-moved",t,lead,prop,CastContactStatus.OutOfReach);
+        work.Map.MovePlacement(box.id,prev);yield return Row("prop-restored",t,lead,prop,CastContactStatus.Reached);
+        prop.targetId="removed-prop";yield return Row("missing-prop",t,lead,prop,CastContactStatus.MissingTarget);
+        work.Cast.RemoveContact(lead.Id,prop.id);
+
+        // 窄而高的箱子是一个普通注册摆件。将它放在已伸出的前臂中点，两头仍在箱子外面。
+        yield return Row("before-box",t,lead,hand,CastContactStatus.Reached);
+        var intended=(Bone(lead,HumanBodyBones.RightLowerArm).position+Point(lead,CastLimb.RightHand))*.5f;
+        var template=new GameObject("测试箱");var model=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        model.transform.SetParent(template.transform,false);model.transform.localPosition=Vector3.up*.9f;
+        model.transform.localScale=new Vector3(.075f,1.8f,.075f);template.SetActive(false);
+        work.Map.RegisterPlacementPrefab("narrow-test-box","薄箱",template);
+        var obstacle=work.Map.PlaceObject("narrow-test-box",new Vector2(intended.x,intended.z));
+        yield return Row("scenery-blocked",t,lead,hand,CastContactStatus.Obstructed);
+        Require(!string.IsNullOrEmpty(report.samples.Last().obstacle) && report.samples.Last().gap>.01f,"Missing obstacle identity or residual gap");
+        hand.stopAtScenery=false;yield return Row("scenery-allowed",t,lead,hand,CastContactStatus.Reached);
+        hand.stopAtScenery=true;work.Map.MovePlacement(obstacle.id,new Vector2(4,4));
+        yield return Row("box-moved-away",t,lead,hand,CastContactStatus.Reached);
+        work.Map.RemovePlacement(obstacle.id);Destroy(template);
+    }
+
+    IEnumerator Film()
+    {
+        for(int cam=0;cam<2;cam++)
+        {
+            work.SetShot(new ShotPose {yaw=cam==0?90f:-85f,pitch=cam==0?8f:12f,distance=4.9f,focalLength=39f,target=new Vector3(.0f,.95f,.52f)});
+            string folder=Path.Combine(dir,cam==0?"front":"reverse");Directory.CreateDirectory(folder);
+            var skin=SkinBones(lead);var sequentialRot=new Quaternion[skin.Length];var sequentialPos=new Vector3[skin.Length];
+            Vector3 sequentialHand=default;
+            int num=73;
+            for(int i=0;i<num;i++)
+            {
+                int index=i;work.Seek(index/24f);yield return null;
+                Require(work.Cast.TryContactSample(lead.Id,hand.id,out var sample),"Full frame missing");
+                var snap=new Sample { name=cam==0?"front":"reverse",actor=lead.Id,status=sample.status.ToString(),seconds=index/24f,
+                    actual=Point(lead,hand.limb),source=sample.source,target=sample.target,gap=sample.gapMeters,weight=sample.weight };
+                if(sample.hasPoints) VerifyTriangle(hand,snap);
+                report.frames.Add(snap);
+                if(index==24)
+                {
+                    sequentialRot=skin.Select(b=>b.localRotation).ToArray();sequentialPos=skin.Select(b=>b.localPosition).ToArray();
+                    sequentialHand=snap.actual;
+                }
+                if(mode!="author" && index!=24)continue;
+                var rt=work.ShotCamera.targetTexture;
+                if(!frame)frame=new Texture2D(rt.width,rt.height,TextureFormat.RGB24,false);
+                var old=RenderTexture.active;RenderTexture.active=rt;
+                frame.ReadPixels(new Rect(0,0,rt.width,rt.height),0,0);frame.Apply(false);RenderTexture.active=old;
+                File.WriteAllBytes(mode=="author"?Path.Combine(folder,i.ToString("D04")+".jpg"):Path.Combine(dir,"reopen-"+cam+".jpg"),frame.EncodeToJPG(92));
+            }
+            work.Seek(1f);yield return null;
+            var jump=new SeekAudit{camera=cam==0?"front":"reverse",handDelta=Vector3.Distance(sequentialHand,Point(lead,hand.limb))};
+            for(int j=0;j<skin.Length;j++)
+            {
+                float angle=Quaternion.Angle(skin[j].localRotation,sequentialRot[j]);
+                if(angle>jump.angle){jump.angle=angle;jump.bone=skin[j].name;}
+                jump.translation=Mathf.Max(jump.translation,Vector3.Distance(skin[j].localPosition,sequentialPos[j]));
+            }
+            report.jumps.Add(jump);
+        }
+    }
+}

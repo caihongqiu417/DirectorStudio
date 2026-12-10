@@ -1,0 +1,270 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class TouchProbe
+{
+    const float Beat=1.125f, Cursor=Beat+.19f;
+    [Serializable] class Fixture
+    {
+        public CastData data=new CastData();
+        public float secondBeat, reachOn, reachOff;
+    }
+    [Serializable] class Receipt
+    {
+        public string error;
+        public bool pastTouch, farAtCursor, pastMiss, movingWallBlocked, decorativePassBlocked, wallRemovedAtCursor,
+            sameBeatBoth, sameBeatOrder, priorHitChangesNext, skillPoseChangesTouch, emptyOffsetMiss, reusedShot, customBeatMiss, offLeavesLegacySilent, oldCallback;
+        public int callbacks, backwardsSteps;
+        public float age, secondBeat, priorHitOnGap, priorHitOffGap, seekBoneError;
+        public Vector3 targetHead;
+    }
+    CastWorkbench cast;
+    Transform stage;
+    Fixture f;
+    Receipt result=new Receipt();
+    CastPerformer A=>cast.Performers[0];
+    CastPerformer B=>cast.Performers[1];
+    CastPerformer C=>cast.Performers[2];
+    CastContactClip First=>A.Actor.contacts[0];
+    CastContactClip Second=>B.Actor.contacts[0];
+
+    static void Check(bool ok,string msg) {if(!ok)throw new InvalidOperationException(msg);}
+    static Vector3 Anchor(CastPerformer a,CastLimb limb)
+    { Check(a.TryContactPoint(limb,out var p),"No contact anchor "+a.Label);return p; }
+    static Vector3 Bone(CastPerformer a,HumanBodyBones b)
+    { Check(a.TryBone(b,out var t),"No "+b);return t.position; }
+    bool Hit(CastPerformer a)=>cast.TryTouchReaction(a.Id,out _);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        var a=Environment.GetCommandLineArgs();int i=Array.IndexOf(a,"-touch-beat-pass");
+        if(i<0)return;
+        var probe=new TouchProbe();
+        try{probe.Run(a[i+1],a[i+2]);}
+        catch(Exception e){probe.result.error=e.ToString();}
+        File.WriteAllText(Path.Combine(a[i+2],a[i+1]+".json"),JsonUtility.ToJson(probe.result,true));
+        Application.Quit(string.IsNullOrEmpty(probe.result.error)?0:1);
+    }
+
+    void Run(string pass,string folder)
+    {
+        stage=new GameObject("Contact test stage").transform;
+        cast=new CastWorkbench(stage);
+        string project=Path.Combine(folder,"authored.json");
+        if(pass=="author")
+        {
+            f=BuildFixture();
+            File.WriteAllText(project,JsonUtility.ToJson(f,true));
+        }
+        f=JsonUtility.FromJson<Fixture>(File.ReadAllText(project));
+        Reset();StudyCausality();
+        Reset();StudyJump();
+        Reset();StudyWall();
+        Reset();StudyEmptyOffset();
+        Reset();StudySimultaneous();
+        Reset();StudySkillPose();
+        Reset();StudyCompatibility();
+        cast.Dispose();
+    }
+
+    static CastContactClip Clip(string id,string target,CastLimb limb,HumanBodyBones bone,float beat) =>
+        new CastContactClip{id=id,targetId=target,targetKind=CastContactTarget.Actor,limb=limb,targetBone=bone,
+            start=beat-.125f,end=beat+.045f,fadeIn=.09f,fadeOut=.02f,customReactionBeat=true,reactionBeatOffset=.125f,reactOnTouch=true};
+
+    Fixture BuildFixture()
+    {
+        var setup=new Fixture();
+        foreach(string id in new[]{"A","B","C"})setup.data.actors.Add(new CastActorData{id=id,label=id,
+            appearance=id=="C"?"Knight":"Einar",team=1,absoluteHeight=true,start=new Vector3(setup.data.actors.Count*1.7f,0,0)});
+        cast.Rebuild(setup.data);
+        cast.Evaluate(Beat,null);
+        B.Actor.start+=Anchor(A,CastLimb.RightHand)+Vector3.up*.025f-Anchor(B,CastLimb.LeftHand);
+        var first=Clip("A-B","B",CastLimb.RightHand,HumanBodyBones.LeftHand,Beat);
+        A.Actor.contacts.Add(first);
+
+        // 用两种真实披挂姿态的手臂可达范围，选出能区分“有前一拍”和“无前一拍”的舞台位置。
+        for(int k=2;k<=12;k++)
+        {
+            float second=Beat+k/24f;
+            first.reactOnTouch=true;cast.Evaluate(second,null);
+            var on=Bone(B,HumanBodyBones.RightUpperArm);
+            var elbow=Bone(B,HumanBodyBones.RightLowerArm);
+            float rOn=Vector3.Distance(on,elbow)+Vector3.Distance(elbow,Anchor(B,CastLimb.RightHand));
+            first.reactOnTouch=false;cast.Evaluate(second,null);
+            var off=Bone(B,HumanBodyBones.RightUpperArm);
+            elbow=Bone(B,HumanBodyBones.RightLowerArm);
+            float rOff=Vector3.Distance(off,elbow)+Vector3.Distance(elbow,Anchor(B,CastLimb.RightHand));
+            var axis=(on-off).normalized;
+            Vector3 pOn=on+axis*(rOn-.006f),pOff=off-axis*(rOff-.006f);
+            float gapOn=Vector3.Distance(pOn,off)-rOff,gapOff=Vector3.Distance(pOff,on)-rOn;
+            if(Mathf.Max(gapOn,gapOff)<.03f)continue;
+            Vector3 point=gapOn>gapOff?pOn:pOff;
+            C.Actor.start+=point-Anchor(C,CastLimb.LeftHand);
+            setup.secondBeat=second;
+            setup.reachOn=Mathf.Max(0,Vector3.Distance(point,on)-rOn);
+            setup.reachOff=Mathf.Max(0,Vector3.Distance(point,off)-rOff);
+            first.reactOnTouch=true;
+            B.Actor.contacts.Add(Clip("B-C","C",CastLimb.RightHand,HumanBodyBones.LeftHand,second));
+            return setup;
+        }
+        throw new InvalidOperationException("No distinguishable reaction posture");
+    }
+
+    void Reset()=>cast.Rebuild(JsonUtility.FromJson<CastData>(JsonUtility.ToJson(f.data)));
+
+    void StudyCausality()
+    {
+        // 新进程的第一次定位直接到第二拍之后；随后倒回与正放均应得到同一个结果。
+        float t=f.secondBeat+.025f;
+        cast.Evaluate(t,null);
+        bool on=Hit(C);
+        result.targetHead=Bone(C,HumanBodyBones.Head);
+        First.reactOnTouch=false;cast.Evaluate(t,null);bool off=Hit(C);
+        Check(on!=off && on==(f.reachOn<f.reachOff),"Earlier reaction did not change later contact");
+        result.priorHitChangesNext=true;result.secondBeat=f.secondBeat;
+        result.priorHitOnGap=f.reachOn;result.priorHitOffGap=f.reachOff;
+        First.reactOnTouch=true;
+        for(int i=42;i>=0;i--){cast.Evaluate(i/24f,null);result.backwardsSteps++;}
+        for(int i=0;i<=40;i++)cast.Evaluate(i/24f,null);
+        cast.Evaluate(t,null);
+        result.seekBoneError=Vector3.Distance(result.targetHead,Bone(C,HumanBodyBones.Head));
+        Check(on==Hit(C)&&result.seekBoneError<.0001f,"Seek diverged");
+    }
+
+    void StudyJump()
+    {
+        B.Actor.contacts.Clear();
+        var near=B.Actor.start;var far=near+Vector3.right*3;
+        void PositionAt(float t,Vector3 p)=>B.Actor.route.Add(new CastWaypoint{seconds=t,position=p});
+        PositionAt(Beat+.015f,near);PositionAt(Beat+.14f,far);
+        cast.Evaluate(Cursor,null);
+        Check(cast.TryTouchReaction(B.Id,out var hit)&&hit.contactId=="A-B","Touch at past pose missed");
+        result.pastTouch=true;result.age=hit.age;
+        result.farAtCursor=Vector3.Distance(Anchor(A,CastLimb.RightHand),Anchor(B,CastLimb.LeftHand))>1;
+        Check(result.farAtCursor,"Fixture did not leave after touching");
+        First.start=Beat-.125f;First.end=Beat+.18f;First.reactionBeatOffset=.28f;
+        cast.Evaluate(Cursor,null);result.customBeatMiss=!Hit(B);Check(result.customBeatMiss,"Custom beat used default");
+        First.reactionBeatOffset=.125f;
+        B.Actor.start=far;B.Actor.route[0].position=far;B.Actor.route[1].position=near;
+        cast.Evaluate(Cursor,null);result.pastMiss=!Hit(B);Check(result.pastMiss,"Used current pose for previous contact");
+    }
+
+    void StudyWall()
+    {
+        B.Actor.contacts.Clear();cast.Evaluate(Beat,null);
+        var elbow=Bone(A,HumanBodyBones.RightLowerArm);var hand=Anchor(A,CastLimb.RightHand);
+        var position=Vector3.Lerp(elbow,hand,.55f);
+        var wall=GameObject.CreatePrimitive(PrimitiveType.Cube);
+        wall.transform.SetParent(stage,false);wall.transform.localScale=Vector3.one*.10f;
+        void Move(float seconds){ wall.transform.position=seconds>Beat+.04f?position+Vector3.up*5:position; }
+        cast.EvaluatePerformance(Cursor,null,null,Move);result.movingWallBlocked=!Hit(B);
+        result.wallRemovedAtCursor=wall.transform.position.y>position.y+4;
+        First.stopAtScenery=false;
+        cast.EvaluatePerformance(Cursor,null,null,Move);result.decorativePassBlocked=!Hit(B);
+        Check(result.movingWallBlocked&&result.decorativePassBlocked&&result.wallRemovedAtCursor,"Occlusion when impact was sampled");
+        wall.SetActive(false);cast.Evaluate(Cursor,null);Check(Hit(B),"Removing blockage did not restore hit");
+        UnityEngine.Object.Destroy(wall);
+    }
+
+    void StudySimultaneous()
+    {
+        B.Actor.contacts.Clear();B.Actor.contacts.Add(Clip("B-A","A",CastLimb.LeftHand,HumanBodyBones.RightHand,Beat));
+        cast.Evaluate(Beat+.02f,null);result.sameBeatBoth=Hit(A)&&Hit(B);
+        var data=cast.Data;data.actors.Reverse();cast.Rebuild(data);cast.Evaluate(Beat+.02f,null);
+        result.sameBeatOrder=cast.TryTouchReaction("A",out _)&&cast.TryTouchReaction("B",out _);
+        Check(result.sameBeatBoth&&result.sameBeatOrder,"Simultaneous beats depended on actor order");
+    }
+
+    void StudyEmptyOffset()
+    {
+        B.Actor.contacts.Clear();
+        var clip=First;
+        A.Actor.contacts.Clear();
+        B.Actor.start+=Vector3.right*3;
+        cast.Evaluate(Beat,null);
+        Check(B.TryBone(HumanBodyBones.Chest,out var chest),"Missing chest");
+        clip.targetBone=HumanBodyBones.Chest;
+        clip.localPoint=Quaternion.Inverse(chest.rotation)*(Anchor(A,CastLimb.RightHand)-chest.position);
+        A.Actor.contacts.Add(clip);
+        cast.Evaluate(Beat,null);
+        Check(cast.TryContactSample(A.Id,clip.id,out var sample)&&sample.gapMeters<.002f,"Could not pose the hand in empty space");
+        result.emptyOffsetMiss=!Hit(B);
+        Check(result.emptyOffsetMiss,"An anchor away from the body caused a reaction");
+    }
+
+    void StudyCompatibility()
+    {
+        B.Actor.contacts.Clear();
+        A.Actor.targetId=B.Id;
+        var cue=new CastCue{seconds=.625f,duration=1,contactPhase=.5f,motion=CastMotion.Block,reach=8,reactOnContact=true};
+        A.Actor.cues.Add(cue);
+        First.reactOnTouch=false;
+        cast.Evaluate(Cursor,null);var covered=Bone(B,HumanBodyBones.Head);
+        cue.reactOnContact=false;cast.Evaluate(Cursor,null);var noReaction=Bone(B,HumanBodyBones.Head);
+        Check(Vector3.Distance(covered,noReaction)<.0001f,"Legacy range duplicated authored contact");
+        result.offLeavesLegacySilent=true;
+        A.Actor.contacts.Clear();cue.reactOnContact=true;cast.Evaluate(Cursor,null);
+        result.reusedShot=Vector3.Distance(noReaction,Bone(B,HumanBodyBones.Head))>.001f;
+        Check(result.reusedShot,"Legacy range scene lost its reaction");
+        A.Actor.team=0;B.Actor.team=1;C.Actor.team=0;
+        var skills=new SkillWorkbench(stage);skills.SamplePose=cast.SamplePose;
+        var table=SkillData.CreateDefault();table.uses.Clear();skills.Rebuild(table);
+        skills.Place(table.skills[0].id,A.Id,Beat-table.skills[0].windup);
+        A.Actor.contacts.Add(Clip("A-B","B",CastLimb.RightHand,HumanBodyBones.LeftHand,Beat));
+        cast.EvaluatePerformance(Cursor,null,skills);
+        int hitCount=skills.Contacts.Count;
+        cast.Evaluate(Cursor,null);
+        skills.Evaluate(Cursor,cast.Performers,(id,elapsed,direction)=>{if(id==B.Id)result.callbacks++;});
+        Check(result.callbacks==1&&skills.Contacts.Count==hitCount&&hitCount>0,"Callbacks or skill contacts duplicated");
+        result.oldCallback=true;
+        skills.Dispose();
+    }
+
+    void StudySkillPose()
+    {
+        A.Actor.contacts.Clear();B.Actor.contacts.Clear();
+        using(var skill=new SkillWorkbench(stage))
+        {
+            var data=SkillData.CreateDefault();data.uses.Clear();skill.Rebuild(data);
+            skill.SamplePose=cast.SamplePose;
+            var use=skill.Place("amber-arc",A.Id,Beat-.4f);
+            var parts=new[]{HumanBodyBones.LeftUpperArm,HumanBodyBones.RightUpperArm,HumanBodyBones.LeftUpperLeg,HumanBodyBones.RightUpperLeg};
+            var mid=new[]{HumanBodyBones.LeftLowerArm,HumanBodyBones.RightLowerArm,HumanBodyBones.LeftLowerLeg,HumanBodyBones.RightLowerLeg};
+            for(int p=3;p<=18;p++)
+            {
+                use.time=Beat-p/24f;
+                for(int i=0;i<4;i++)
+                {
+                    var limb=(CastLimb)i;
+                    float Reach(Vector3 from)
+                    {
+                        var m=Bone(A,mid[i]);
+                        return Vector3.Distance(m,from)+Vector3.Distance(m,Anchor(A,limb));
+                    }
+                    cast.EvaluatePerformance(Beat,null,skill);
+                    var on=Bone(A,parts[i]);float rOn=Reach(on);
+                    cast.Evaluate(Beat,null);
+                    var off=Bone(A,parts[i]);float rOff=Reach(off);
+                    var axis=(on-off).normalized;
+                    if(axis.sqrMagnitude<.5f)axis=Vector3.right;
+                    Vector3 pointOn=on+axis*(rOn-.006f),pointOff=off-axis*(rOff-.006f);
+                    float excessOn=Vector3.Distance(pointOn,off)-rOff,excessOff=Vector3.Distance(pointOff,on)-rOn;
+                    if(Mathf.Max(excessOn,excessOff)<.03f)continue;
+                    var point=excessOn>excessOff ? pointOn : pointOff;
+                    B.Actor.start+=point-Anchor(B,CastLimb.LeftHand);
+                    A.Actor.contacts.Add(Clip("skill-pose","B",limb,HumanBodyBones.LeftHand,Beat));
+                    cast.EvaluatePerformance(Cursor,null,skill);bool withSkill=Hit(B);
+                    cast.Evaluate(Cursor,null);bool withoutSkill=Hit(B);
+                    result.skillPoseChangesTouch=withSkill!=withoutSkill && withSkill==(excessOn>excessOff);
+                    Check(result.skillPoseChangesTouch,"Used the cursor's skill pose instead of the contact beat's");
+                    return;
+                }
+            }
+        }
+        throw new InvalidOperationException("No distinct skill posture");
+    }
+}

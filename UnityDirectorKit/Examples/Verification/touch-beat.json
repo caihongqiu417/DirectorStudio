@@ -1,0 +1,30 @@
+{
+    "error": "",
+    "pastTouch": true,
+    "farAtCursor": true,
+    "pastMiss": true,
+    "movingWallBlocked": true,
+    "decorativePassBlocked": true,
+    "wallRemovedAtCursor": true,
+    "sameBeatBoth": true,
+    "sameBeatOrder": true,
+    "priorHitChangesNext": true,
+    "skillPoseChangesTouch": true,
+    "emptyOffsetMiss": true,
+    "reusedShot": true,
+    "customBeatMiss": true,
+    "offLeavesLegacySilent": true,
+    "oldCallback": true,
+    "callbacks": 1,
+    "backwardsSteps": 43,
+    "age": 0.19000005722045899,
+    "secondBeat": 1.2083333730697632,
+    "priorHitOnGap": 0.0,
+    "priorHitOffGap": 0.09599381685256958,
+    "seekBoneError": 0.0,
+    "targetHead": {
+        "x": -0.38503631949424746,
+        "y": 2.0758728981018068,
+        "z": 1.0723001956939698
+    }
+}

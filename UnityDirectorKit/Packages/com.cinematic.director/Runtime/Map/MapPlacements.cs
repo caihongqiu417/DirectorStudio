@@ -128,12 +128,15 @@ namespace CinematicDirector
             go.SetActive(false);live.Remove(id);liveAssets.Remove(id);Object.Destroy(go);
         }
         public string Pick(Ray ray,float maxDistance)
+            => Pick(ray,maxDistance,out _);
+
+        public string Pick(Ray ray,float maxDistance,out RaycastHit nearest)
         {
-            string result=null;
+            string result=null;nearest=default;
             foreach(var item in live)
                 foreach(var c in item.Value.GetComponentsInChildren<Collider>())
                     if(c.enabled && c.Raycast(ray,out var hit,maxDistance))
-                    {maxDistance=hit.distance;result=item.Key;}
+                    {maxDistance=hit.distance;result=item.Key;nearest=hit;}
             return result;
         }
         Material Mat(string name,Color color)
@@ -235,6 +238,11 @@ namespace CinematicDirector
             Data.placements.Add(p);CommitPlacement(p);return p;
         }
         MapPlacement FindPlacement(string id)=>Data.placements.Find(p=>p.id==id);
+        internal bool PickContactPlacement(string id,Ray ray,out RaycastHit hit)
+        {
+            float limit=TryPick(ray,out var groundHit) ? groundHit.distance : float.PositiveInfinity;
+            return objects.Pick(ray,limit,out hit)==id && hit.collider;
+        }
         public bool LocatePlacement(string id,out Pose world)
         {
             var p=FindPlacement(id);

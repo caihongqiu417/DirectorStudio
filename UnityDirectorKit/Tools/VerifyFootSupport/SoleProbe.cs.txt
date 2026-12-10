@@ -1,0 +1,156 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class SoleProbe : MonoBehaviour
+{
+    [Serializable] class Sample
+    {
+        public string take,actor,foot; public int frame;
+        public float rootY, groundY, lowestY, gap, fifthPercentile, gpuLowestY;
+        public bool supported,hasGpu;
+    }
+    [Serializable] class Report { public string error;public List<Sample> frames=new List<Sample>(); }
+    const int Width=640,Height=360;
+    readonly Report report=new Report();
+    readonly List<Vector3> vertices=new List<Vector3>();
+    DirectorWorkbench director;
+    Mesh mesh;
+    Camera side;
+    RenderTexture target;
+    Texture2D pixels;
+    Shader silhouette;
+    string folder;
+    float[] heights=Array.Empty<float>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
+    {
+        if(Array.IndexOf(Environment.GetCommandLineArgs(),"-inspect-soles")>=0)
+            new GameObject("Boot sole measurement").AddComponent<SoleProbe>();
+    }
+
+    IEnumerator Start()
+    {
+        yield return null;
+        try
+        {
+            var args=Environment.GetCommandLineArgs();
+            int i=Array.IndexOf(args,"-inspect-soles");folder=args[i+2];
+            director=FindFirstObjectByType<DirectorWorkbench>();
+            if (Array.IndexOf(args,"-uncalibrated-soles")>=0)
+            {
+                var profile=Instantiate(Resources.Load<CastAppearance>("DirectorCastProfiles/Einar"));
+                profile.groundOffsetMeters=0;director.Cast.RegisterAppearance(profile);
+            }
+            director.OpenProject(args[i+1]);
+            mesh=new Mesh();
+            side=new GameObject("水平测量相机").AddComponent<Camera>();
+            side.enabled=false;side.orthographic=true;side.orthographicSize=.21f;
+            side.aspect=(float)Width/Height;side.allowHDR=false;side.allowMSAA=false;
+            side.clearFlags=CameraClearFlags.SolidColor;side.backgroundColor=Color.black;
+            side.nearClipPlane=.03f;side.farClipPlane=55;
+            target=new RenderTexture(Width,Height,24,RenderTextureFormat.ARGB32);
+            side.targetTexture=target;pixels=new Texture2D(Width,Height,TextureFormat.RGB24,false);
+            silhouette=Resources.Load<Shader>("SoleSilhouette");
+            if(!silhouette)throw new Exception("Missing mask shader");
+            Take("project",73);
+
+            var idle=JsonUtility.FromJson<CastData>(JsonUtility.ToJson(director.Cast.Data));
+            foreach(var actor in idle.actors)
+            {
+                actor.route.Clear();actor.cues.Clear();actor.contacts.Clear();actor.targetId="";
+                actor.start=new Vector3(actor==idle.actors[0]?-1.2f:1.2f,0,0);
+            }
+            director.Cast.Rebuild(idle);Take("idle",49);
+            foreach(var actor in idle.actors)
+                actor.route.Add(new CastWaypoint{seconds=3,position=actor.start+Vector3.forward*3.6f});
+            director.Cast.Rebuild(idle);Take("walk",73);
+            foreach(var actor in idle.actors)
+            {
+                actor.route.Clear();actor.start+=Vector3.up*.45f;actor.absoluteHeight=true;
+            }
+            director.Cast.Rebuild(idle);Take("authoredAir",4);
+        }
+        catch(Exception e){report.error=e.ToString();}
+        File.WriteAllText(Path.Combine(folder,"measure.json"),JsonUtility.ToJson(report,true));
+        Application.Quit(string.IsNullOrEmpty(report.error)?0:1);
+    }
+
+    void Take(string take,int frames)
+    {
+        var cast=director.Cast;var map=director.Map;
+        var shoes=cast.Performers.SelectMany(actor=>actor.Root.GetComponentsInChildren<SkinnedMeshRenderer>()
+            .Where(r=>r.name.StartsWith("Knight_Leg")||r.name.StartsWith("einar_boot_sole."))
+            .Select(s=>(actor,s))).ToArray();
+        if(shoes.Length!=4)throw new Exception("Missing shoe meshes");
+        for(int f=0;f<frames;f++)
+        {
+            float time=f/24f;
+            cast.EvaluatePerformance(time,map.HeightAt,director.Skills,map.SetTime);
+            foreach(var (actor,shoe) in shoes)
+            {
+                shoe.BakeMesh(mesh,true);mesh.GetVertices(vertices);
+                var matrix=shoe.transform.localToWorldMatrix;Vector3 lowest=new Vector3(0,float.PositiveInfinity,0);
+                if(heights.Length<vertices.Count)Array.Resize(ref heights,vertices.Count);
+                for(int j=0;j<vertices.Count;j++)
+                {
+                    var point=matrix.MultiplyPoint3x4(vertices[j]);heights[j]=point.y;
+                    if(point.y<lowest.y)lowest=point;
+                }
+                Array.Sort(heights,0,vertices.Count);
+                var row=new Sample {take=take,actor=actor.Actor.appearance,foot=shoe.name,frame=f,rootY=actor.Root.position.y,
+                    supported=map.TryAt(lowest,out var hit),groundY=hit.point.y,lowestY=lowest.y,
+                    gap=lowest.y-hit.point.y,fifthPercentile=heights[(int)(vertices.Count*.05f)]-hit.point.y};
+                if(f==0||f==18||f==42||f==72)
+                {
+                    row.hasGpu=true;
+                    row.gpuLowestY=RenderFoot(shoe,actor,lowest,row.groundY,take,f);
+                }
+                report.frames.Add(row);
+            }
+        }
+    }
+
+    float RenderFoot(SkinnedMeshRenderer shoe,CastPerformer actor,Vector3 lowest,float groundY,string take,int frame)
+    {
+        // 机位与地面平行，整行像素对应同一个世界高度。投影独立于镜头前后距离。
+        var center=new Vector3(lowest.x,Mathf.Max(groundY+.12f,lowest.y+.085f),lowest.z);
+        side.transform.SetPositionAndRotation(center+Vector3.right*3,Quaternion.LookRotation(Vector3.left,Vector3.up));
+        if(take=="project"&&frame==18&&(shoe.name.EndsWith(".L")||shoe.name.EndsWith("Left")))
+        {
+            side.cullingMask=~0;side.Render();ReadPixels();
+            File.WriteAllBytes(Path.Combine(folder,take+"-"+actor.Actor.appearance+"-side.png"),pixels.EncodeToPNG());
+        }
+        int original=shoe.gameObject.layer;
+        shoe.gameObject.layer=31;
+        side.cullingMask=1<<31;
+        side.RenderWithShader(silhouette,"");ReadPixels();
+        shoe.gameObject.layer=original;
+        var rgba=pixels.GetRawTextureData<byte>();
+        int y=0;
+        while(y<Height)
+        {
+            bool any=false;
+            for(int x=0;x<Width;x++)if(rgba[(y*Width+x)*3]>160){any=true;break;}
+            if(any)break;
+            y++;
+        }
+        if(y==Height)throw new Exception("Invisible footwear "+shoe.name);
+        if(take=="project"&&frame==18)
+            File.WriteAllBytes(Path.Combine(folder,take+"-"+shoe.name+"-mask.png"),pixels.EncodeToPNG());
+        return side.ViewportToWorldPoint(new Vector3(.5f,(y+.5f)/Height,3f)).y;
+    }
+
+    void ReadPixels()
+    {
+        var previous=RenderTexture.active;
+        RenderTexture.active=target;
+        pixels.ReadPixels(new Rect(0,0,Width,Height),0,0,false);pixels.Apply(false);
+        RenderTexture.active=previous;
+    }
+}

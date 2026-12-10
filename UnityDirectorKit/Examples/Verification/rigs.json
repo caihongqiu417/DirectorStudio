@@ -1,0 +1,44 @@
+{
+    "unity": "6000.2.6f2",
+    "error": "",
+    "humanoidAvatarValid": true,
+    "missingRigRejected": true,
+    "actors": [
+        {
+            "actor": "Einar",
+            "poseSamples": 49,
+            "limbs": 196,
+            "largestReachableGap": 0.000001140912331720756,
+            "minimumMiss": 0.44999954104423525,
+            "maximumMiss": 0.4500007629394531,
+            "maximumLengthChange": 4.470348358154297e-7,
+            "maximumRootDrift": 0.0,
+            "maximumWeightZeroChange": 2.682209014892578e-7,
+            "repeatSeekGap": 0.0
+        },
+        {
+            "actor": "Knight",
+            "poseSamples": 49,
+            "limbs": 196,
+            "largestReachableGap": 4.6980031243037958e-7,
+            "minimumMiss": 0.44999971985816958,
+            "maximumMiss": 0.45000046491622927,
+            "maximumLengthChange": 2.8312206268310549e-7,
+            "maximumRootDrift": 0.0,
+            "maximumWeightZeroChange": 2.980232238769531e-7,
+            "repeatSeekGap": 0.0
+        },
+        {
+            "actor": "StudioHumanoid",
+            "poseSamples": 49,
+            "limbs": 196,
+            "largestReachableGap": 3.013573461885244e-7,
+            "minimumMiss": 0.44999998807907107,
+            "maximumMiss": 0.45000016689300539,
+            "maximumLengthChange": 7.450580596923828e-8,
+            "maximumRootDrift": 0.0,
+            "maximumWeightZeroChange": 0.0,
+            "repeatSeekGap": 0.0
+        }
+    ]
+}

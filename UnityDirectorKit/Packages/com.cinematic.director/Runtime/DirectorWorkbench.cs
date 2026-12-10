@@ -68,7 +68,7 @@ namespace CinematicDirector
             lightGuide = new DirectorLightingGuide(lighting);
             map = new MapWorkbench(stage.transform);
             map.SetReferenceCamera(output);
-            cast = new CastWorkbench(stage.transform){ GroundSurface=map };
+            cast = new CastWorkbench(stage.transform){ GroundSurface=map, ContactMap=map };
             map.ReferenceCast=cast;
             skills = new SkillWorkbench(stage.transform);
             skills.SamplePose = cast.SamplePose;
@@ -125,10 +125,8 @@ namespace CinematicDirector
         void LateUpdate()
         {
             if (recording) cursor = (float)recordedFrames / Fps;
-            map.SetTime(cursor);
-            cast.Evaluate(cursor,map.HeightAt);
-            skills.Evaluate(cursor,cast.Performers);
-            if (!view) SetView(MovieWidth, MovieHeight);
+            cast.EvaluatePerformance(cursor,map.HeightAt,skills,map.SetTime);
+            SetView(recording ? capture.width : MovieWidth, recording ? capture.height : MovieHeight);
             lens.Apply(cursor,project.cameraKeys);
             ApplyLayer(stage.transform);
             output.Render();
@@ -197,7 +195,10 @@ namespace CinematicDirector
             recordedFrames = 0;
             recordingFolder = Path.Combine(folder,"预演",DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"));
             Directory.CreateDirectory(recordingFolder);
-            capture = new Texture2D(MovieWidth,MovieHeight,TextureFormat.RGB24,false);
+            // 编辑视口保持原来的像素数，录制由同一相机按作品指定的尺寸重新绘制。
+            int height = project.outputSize == DirectorFrameSize.UHD2160 ? 2160 :
+                project.outputSize == DirectorFrameSize.FullHD1080 ? 1080 : MovieHeight;
+            capture = new Texture2D(height*16/9,height,TextureFormat.RGB24,false);
             recording = true;
             status = "正在录制原速排演";
         }
@@ -206,22 +207,29 @@ namespace CinematicDirector
         {
             var previous = RenderTexture.active;
             RenderTexture.active = view;
-            capture.ReadPixels(new Rect(0,0,MovieWidth,MovieHeight),0,0);
+            capture.ReadPixels(new Rect(0,0,capture.width,capture.height),0,0);
             capture.Apply(false);
             RenderTexture.active = previous;
             try {
-                File.WriteAllBytes(Path.Combine(recordingFolder, recordedFrames.ToString("D05")+".jpg"),capture.EncodeToJPG(90));
-            } catch (IOException e) { recording = false; status = e.Message; }
+                string name = recordedFrames.ToString("D05") + (project.losslessFrames ? ".png" : ".jpg");
+                var bytes = project.losslessFrames ? capture.EncodeToPNG() : capture.EncodeToJPG(90);
+                File.WriteAllBytes(Path.Combine(recordingFolder,name),bytes);
+            } catch (Exception e) when (e is IOException || e is UnauthorizedAccessException) {
+                recording=false; Destroy(capture); capture=null;
+                status="录制停在第 "+recordedFrames+" 帧  "+e.Message;
+                return;
+            }
             ++recordedFrames;
-            if (recordedFrames >= Mathf.CeilToInt(project.duration * Fps) || !recording) {
+            if (recordedFrames >= Mathf.CeilToInt(project.duration * Fps)) {
                 recording = false; Destroy(capture); capture = null;
-                status = "预演帧序列  " + recordingFolder;
+                FinishTake();
             }
         }
 
         void OnDisable()
         {
             recording = false;
+            StopMovieExport();
             if(capture) Destroy(capture);
             if (skills != null) skills.Dispose();
             if (cast != null) cast.Dispose();

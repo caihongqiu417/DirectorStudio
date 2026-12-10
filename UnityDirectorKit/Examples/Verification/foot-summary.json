@@ -1,0 +1,194 @@
+{
+  "before": [
+    {
+      "take": "project",
+      "actor": "Einar",
+      "frames": 73,
+      "minimumMeters": -0.02738715335726738,
+      "medianMeters": -0.025701824575662613,
+      "maximumMeters": -0.02493119053542614
+    },
+    {
+      "take": "project",
+      "actor": "Knight",
+      "frames": 73,
+      "minimumMeters": -0.05592307448387146,
+      "medianMeters": -0.0016449722461402416,
+      "maximumMeters": 0.00018910501967184246
+    },
+    {
+      "take": "idle",
+      "actor": "Einar",
+      "frames": 49,
+      "minimumMeters": -0.02738715335726738,
+      "medianMeters": -0.025707436725497246,
+      "maximumMeters": -0.02493119053542614
+    },
+    {
+      "take": "idle",
+      "actor": "Knight",
+      "frames": 49,
+      "minimumMeters": -0.003806120017543435,
+      "medianMeters": -0.0010744272731244564,
+      "maximumMeters": 0.00018910501967184246
+    },
+    {
+      "take": "walk",
+      "actor": "Einar",
+      "frames": 73,
+      "minimumMeters": -0.0784326046705246,
+      "medianMeters": -0.03436405211687088,
+      "maximumMeters": -0.02445029281079769
+    },
+    {
+      "take": "walk",
+      "actor": "Knight",
+      "frames": 73,
+      "minimumMeters": -0.07499832659959793,
+      "medianMeters": -0.012077095918357372,
+      "maximumMeters": 0.002383331535384059
+    },
+    {
+      "take": "authoredAir",
+      "actor": "Einar",
+      "frames": 4,
+      "minimumMeters": 0.4243726134300232,
+      "medianMeters": 0.4244622737169266,
+      "maximumMeters": 0.4247550964355469
+    },
+    {
+      "take": "authoredAir",
+      "actor": "Knight",
+      "frames": 4,
+      "minimumMeters": 0.44909489154815674,
+      "medianMeters": 0.44926105439662933,
+      "maximumMeters": 0.44930872321128845
+    }
+  ],
+  "after": [
+    {
+      "take": "project",
+      "actor": "Einar",
+      "frames": 73,
+      "minimumMeters": -0.0013871537521481514,
+      "medianMeters": 0.00029817543691024184,
+      "maximumMeters": 0.0010688105830922723
+    },
+    {
+      "take": "project",
+      "actor": "Knight",
+      "frames": 73,
+      "minimumMeters": -0.05592307448387146,
+      "medianMeters": -0.0016449722461402416,
+      "maximumMeters": 0.00018910501967184246
+    },
+    {
+      "take": "idle",
+      "actor": "Einar",
+      "frames": 49,
+      "minimumMeters": -0.0013871537521481514,
+      "medianMeters": 0.000292563927359879,
+      "maximumMeters": 0.0010688105830922723
+    },
+    {
+      "take": "idle",
+      "actor": "Knight",
+      "frames": 49,
+      "minimumMeters": -0.003806120017543435,
+      "medianMeters": -0.0010744272731244564,
+      "maximumMeters": 0.00018910501967184246
+    },
+    {
+      "take": "walk",
+      "actor": "Einar",
+      "frames": 73,
+      "minimumMeters": -0.05243260785937309,
+      "medianMeters": -0.008364049717783928,
+      "maximumMeters": 0.0015497080748900771
+    },
+    {
+      "take": "walk",
+      "actor": "Knight",
+      "frames": 73,
+      "minimumMeters": -0.07499832659959793,
+      "medianMeters": -0.012077095918357372,
+      "maximumMeters": 0.002383331535384059
+    },
+    {
+      "take": "authoredAir",
+      "actor": "Einar",
+      "frames": 4,
+      "minimumMeters": 0.4503726065158844,
+      "medianMeters": 0.4504622370004654,
+      "maximumMeters": 0.4507550895214081
+    },
+    {
+      "take": "authoredAir",
+      "actor": "Knight",
+      "frames": 4,
+      "minimumMeters": 0.44909489154815674,
+      "medianMeters": 0.44926105439662933,
+      "maximumMeters": 0.44930872321128845
+    }
+  ],
+  "rowCountPerPass": 796,
+  "frame18": {
+    "before": [
+      {
+        "foot": "einar_boot_sole.L",
+        "gap": -0.026949089020490646,
+        "gpuLowestY": -0.021750010550022125,
+        "groundY": 0.0
+      },
+      {
+        "foot": "einar_boot_sole.R",
+        "gap": -0.025038694962859154,
+        "gpuLowestY": -0.025250010192394257,
+        "groundY": 0.0
+      },
+      {
+        "foot": "Knight_LegLeft",
+        "gap": -0.0020938869565725327,
+        "gpuLowestY": 0.00041666626930236816,
+        "groundY": 0.0
+      },
+      {
+        "foot": "Knight_LegRight",
+        "gap": -0.002194753149524331,
+        "gpuLowestY": 0.00041666626930236816,
+        "groundY": 0.0
+      }
+    ],
+    "after": [
+      {
+        "foot": "einar_boot_sole.L",
+        "gap": -0.0009490881930105388,
+        "gpuLowestY": 0.003916658461093903,
+        "groundY": 0.0
+      },
+      {
+        "foot": "einar_boot_sole.R",
+        "gap": 0.0009613059228286147,
+        "gpuLowestY": 0.00041666626930236816,
+        "groundY": 0.0
+      },
+      {
+        "foot": "Knight_LegLeft",
+        "gap": -0.0020938869565725327,
+        "gpuLowestY": 0.00041666626930236816,
+        "groundY": 0.0
+      },
+      {
+        "foot": "Knight_LegRight",
+        "gap": -0.002194753149524331,
+        "gpuLowestY": 0.00041666626930236816,
+        "groundY": 0.0
+      }
+    ]
+  },
+  "sameRootsAllFrames": true,
+  "gpuVerticalMetersPerPixel": 0.0011666666666666665,
+  "castFrameRate": 24,
+  "realSupportAtEveryFootSample": true,
+  "authoredLiftMeters": 0.45
+}

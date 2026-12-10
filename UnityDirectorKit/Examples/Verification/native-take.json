@@ -1,0 +1,21 @@
+{
+  "project": "岸边扶臂",
+  "launch": "extracted public ZIP via 启动.cmd",
+  "frames": 135,
+  "size": [
+    1920,
+    1080
+  ],
+  "fps": 24,
+  "codec": "H.264",
+  "streams": 1,
+  "maxPtsErrorSeconds": 3.33333333379926e-07,
+  "meanRgb8Error": [
+    2.3905253736568364,
+    2.2601620799039774,
+    2.851653395776178
+  ],
+  "psnrAllPixelsDb": 36.98067109324997,
+  "nativeOutputBytes": 7990876,
+  "nativeOutputSha256": "47aadfbccbb8c43db18752eb4f70bd79f31bdd5adc45fac418ae1667e215ee6d"
+}

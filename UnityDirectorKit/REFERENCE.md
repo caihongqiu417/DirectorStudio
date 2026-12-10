@@ -21,6 +21,14 @@ David Revoy，© Blender Foundation，CC BY 4.0。导演在《Spring》山居练
 
 玩家圈一块空地说“把这里腾给两个人对戏”时，适合复用两个已有方法。FocalClick 接收已有分割和正负点击，先在较大区域找对象，再围绕修改位置精修。图 2 展示了上一轮已经选好的边界会怎样被误改。Infinigen Indoors 将物体尺寸、相互距离、可达性和摆放关系交给布局求解器。前者适合修改图中选区，后者启发白模摆放。接入本项目的候选方案是先预览会移动哪些物件，再由玩家确认；给原有镜头、其他演员和未选区物件保留稳定引用。两套求解器均未集成进本次客户端。可在山居通道和室内展厅分别移动一个物件，从玩家窗口检查可走宽度、镜头遮挡、撤销与重开。[FocalClick 论文，图 2](https://openaccess.thecvf.com/content/CVPR2022/papers/Chen_FocalClick_Towards_Practical_Interactive_Image_Segmentation_CVPR_2022_paper.pdf#page=2) · [作者代码](https://github.com/XavierCHEN34/ClickSEG) · [Infinigen Indoors 论文 §3.2](https://openaccess.thecvf.com/content/CVPR2024/papers/Raistrick_Infinigen_Indoors_Photorealistic_Indoor_Scenes_using_Procedural_Generation_CVPR_2024_paper.pdf) · [作者实现](https://github.com/princeton-vl/infinigen)
 
+## 原画怎样控制场景尺寸
+
+SideFX 的 Project Titan 让作者在关卡里摆体块，建筑工具沿体块放置模块并生成屋顶。这个操作值得借到工作台里。导演先给门洞定净宽、给平台定高度，再把白模换成模块化的石门或木门。验收时可以换一套美术件，再让两个演员穿过门洞。Infinigen Indoors 的做法补上了摆放关系。它用约束描述家具靠墙、物体搁在支撑面等关系，作者的示例还演示了如何换用外部模型。两者都是后续布局设计的参考。[SideFX 制作演示](https://www.sidefx.com/tutorials/project-titan-building-tool/) · [Infinigen 论文第 5 页](https://openaccess.thecvf.com/content/CVPR2024/papers/Raistrick_Infinigen_Indoors_Photorealistic_Indoor_Scenes_using_Procedural_Generation_CVPR_2024_paper.pdf#page=5) · [外部模型与摆放约束](https://infinigen.cs.princeton.edu/docs/latest/StaticAssets.html)
+
+0.2.0 的俯视底图有一个会改变走位的比例问题。按当前代码复算，将一张 1024 × 512 像素的俯视稿铺到 24 米方台，图中直径 192 像素的圆在舞台两轴上分别占 4.5 米和 9 米。若按原比例铺成 24 × 12 米，两轴都应占 4.5 米。原图预览是正确的，偏差出在底格到世界坐标的换算。当前在地编导入页更换图片会先显示预览，确认生成地形后替换整张底图，另画的区域与路线仍由作品保存。[源图采样](Packages/com.cinematic.director/Runtime/Map/MapReference.cs) · [场景米数换算](Packages/com.cinematic.director/Runtime/Map/MapData.cs) · [材质边界取样](Packages/com.cinematic.director/Runtime/Map/MapSurfaceBoundary.cs)
+
+拟议的交互是让导演给俯视图标定长边米数，先在场景中看见原图的覆盖框，再应用。框内的地表、点选和碰撞使用同一套像素到米的变换；框外保留原有底格。已有工程按原来保存的比例重开，导演可以主动重新标定。GDAL 对像素中心、两个采样轴和世界坐标的定义可直接用来写换算测试。透视原画有另一套几何条件，需要参考相机、已知尺寸或多视角对应点。日照和材质稿则可以单独用作美术参考。这里提出的覆盖框和区域更新尚待在工作台实现。[GDAL 的像素坐标变换](https://gdal.org/en/stable/tutorials/geotransforms_tut.html) · [fSpy 的相机匹配与导出参数](https://fspy.io/)
+
 ## 早期双人试拍
 
 下面记录初版《潮岸交锋》发现的问题。后来在客户端重拍的海岸段落和跨地图复测见[《海风与群戏》制作记录](FILM_REVIEW.md)。

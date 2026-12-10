@@ -1,0 +1,367 @@
+{
+    "version": 1,
+    "title": "两种骨架的接触",
+    "duration": 3.0,
+    "outputSize": 0,
+    "losslessFrames": false,
+    "map": {
+        "widthMeters": 24.0,
+        "referenceName": "",
+        "resolution": 0,
+        "referenceCells": [],
+        "referenceColors": [],
+        "referenceLabels": [],
+        "referenceTags": [],
+        "referenceMarks": [],
+        "referenceSeeds": [],
+        "referenceSeedRgb": "",
+        "referencePreviewJpeg": "",
+        "activeReferenceId": "",
+        "referenceViews": [],
+        "referenceBlocks": [],
+        "topology": {
+            "blueBase": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "redBase": {
+                "x": 0.0,
+                "y": 0.0
+            },
+            "lanes": [],
+            "towers": [],
+            "crossings": [],
+            "usesSuggestedBases": false,
+            "source": ""
+        },
+        "forestDensity": 0.0,
+        "hasForestDensity": false,
+        "treeHeights": [],
+        "roadShoulderMeters": 0.0,
+        "hasRoadShoulder": false,
+        "placements": [
+            {
+                "id": "bf2345d3ff184540a2ce6c69b5b90efb",
+                "assetId": "crate",
+                "laneId": "",
+                "position": {
+                    "x": -2.0,
+                    "y": -2.0
+                },
+                "along": 0.0,
+                "sideOffset": 0.0,
+                "yaw": 0.0,
+                "worldYaw": 0.0
+            }
+        ],
+        "regions": []
+    },
+    "lighting": {
+        "version": 1,
+        "lights": [
+            {
+                "id": "legacy-sun",
+                "name": "天光",
+                "kind": 0,
+                "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "rotation": {
+                    "x": 49.0,
+                    "y": -35.0,
+                    "z": 0.0
+                },
+                "color": {
+                    "r": 1.0,
+                    "g": 0.9300000071525574,
+                    "b": 0.7799999713897705,
+                    "a": 1.0
+                },
+                "intensity": 1.1399999856948853,
+                "range": 10.0,
+                "spotAngle": 45.0,
+                "enabled": true,
+                "shadows": true
+            },
+            {
+                "id": "legacy-fill",
+                "name": "补光",
+                "kind": 0,
+                "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "rotation": {
+                    "x": 18.0,
+                    "y": 135.0,
+                    "z": 0.0
+                },
+                "color": {
+                    "r": 0.6399999856948853,
+                    "g": 0.7799999713897705,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "intensity": 0.5699999928474426,
+                "range": 10.0,
+                "spotAngle": 45.0,
+                "enabled": true,
+                "shadows": false
+            },
+            {
+                "id": "legacy-rim",
+                "name": "轮廓光",
+                "kind": 0,
+                "position": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "rotation": {
+                    "x": 15.0,
+                    "y": -168.0,
+                    "z": 0.0
+                },
+                "color": {
+                    "r": 1.0,
+                    "g": 0.8600000143051148,
+                    "b": 0.6700000166893005,
+                    "a": 1.0
+                },
+                "intensity": 0.36000001430511477,
+                "range": 10.0,
+                "spotAngle": 45.0,
+                "enabled": true,
+                "shadows": false
+            }
+        ],
+        "sky": {
+            "name": "",
+            "imageBase64": "",
+            "visible": false,
+            "rotationDegrees": 0.0,
+            "exposureEV": 0.0
+        }
+    },
+    "cast": {
+        "actors": [
+            {
+                "id": "lead-einar",
+                "label": "伸手演员",
+                "appearance": "Einar",
+                "team": -1,
+                "start": {
+                    "x": 0.0,
+                    "y": 0.0,
+                    "z": 0.0
+                },
+                "absoluteHeight": false,
+                "targetId": "",
+                "route": [],
+                "cues": [],
+                "contacts": [
+                    {
+                        "id": "b0b41a51f12b466fb4fb7643936fbc57",
+                        "targetId": "partner-knight",
+                        "limb": 1,
+                        "targetKind": 0,
+                        "targetBone": 10,
+                        "surface": {
+                            "appearance": "Knight",
+                            "rendererPath": "Knight(Clone)/Knight_Head",
+                            "meshName": "Knight_Head",
+                            "vertexCount": 886,
+                            "a": 482,
+                            "b": 484,
+                            "c": 480,
+                            "barycentric": {
+                                "x": 0.0814579650759697,
+                                "y": 0.08945340663194657,
+                                "z": 0.8290886282920837
+                            }
+                        },
+                        "stopAtScenery": true,
+                        "reactOnTouch": false,
+                        "customReactionBeat": false,
+                        "reactionBeatOffset": 0.0,
+                        "localPoint": {
+                            "x": 0.0,
+                            "y": 0.0,
+                            "z": 0.0
+                        },
+                        "start": 0.30000001192092898,
+                        "end": 2.549999952316284,
+                        "fadeIn": 0.23000000417232514,
+                        "fadeOut": 0.20000000298023225
+                    }
+                ]
+            },
+            {
+                "id": "partner-knight",
+                "label": "离开的演员",
+                "appearance": "Knight",
+                "team": -1,
+                "start": {
+                    "x": 0.11954842507839203,
+                    "y": 0.0,
+                    "z": 0.9013873338699341
+                },
+                "absoluteHeight": false,
+                "targetId": "",
+                "route": [
+                    {
+                        "seconds": 1.2799999713897706,
+                        "position": {
+                            "x": 0.11954842507839203,
+                            "y": 0.0,
+                            "z": 0.9013873338699341
+                        }
+                    },
+                    {
+                        "seconds": 2.069999933242798,
+                        "position": {
+                            "x": 0.17343196272850038,
+                            "y": 0.0,
+                            "z": 1.759697675704956
+                        }
+                    }
+                ],
+                "cues": [],
+                "contacts": []
+            }
+        ],
+        "heroId": "lead-einar"
+    },
+    "skills": {
+        "skills": [
+            {
+                "id": "tide-pulse",
+                "name": "潮汐震荡",
+                "motion": "Cast",
+                "area": 0,
+                "effect": 0,
+                "color": {
+                    "r": 0.18000000715255738,
+                    "g": 0.8600000143051148,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "range": 3.5,
+                "angle": 110.0,
+                "width": 1.399999976158142,
+                "height": 1.5,
+                "blockedByScenery": false,
+                "expandWithWave": false,
+                "blockingHeight": 0.6499999761581421,
+                "windup": 0.27000001072883608,
+                "active": 0.25,
+                "recovery": 0.25,
+                "brightness": 1.0,
+                "reaction": {
+                    "style": 0,
+                    "pose": 0,
+                    "weight": 0.0,
+                    "duration": 0.0,
+                    "attack": 0.0,
+                    "release": 0.0
+                }
+            },
+            {
+                "id": "amber-arc",
+                "name": "流金回斩",
+                "motion": "Sweep",
+                "area": 1,
+                "effect": 1,
+                "color": {
+                    "r": 1.0,
+                    "g": 0.49000000953674319,
+                    "b": 0.11999999731779099,
+                    "a": 1.0
+                },
+                "range": 3.200000047683716,
+                "angle": 135.0,
+                "width": 1.399999976158142,
+                "height": 1.5,
+                "blockedByScenery": false,
+                "expandWithWave": false,
+                "blockingHeight": 0.6499999761581421,
+                "windup": 0.2800000011920929,
+                "active": 0.28999999165534975,
+                "recovery": 0.46000000834465029,
+                "brightness": 1.0,
+                "reaction": {
+                    "style": 0,
+                    "pose": 0,
+                    "weight": 0.0,
+                    "duration": 0.0,
+                    "attack": 0.0,
+                    "release": 0.0
+                }
+            },
+            {
+                "id": "violet-bolt",
+                "name": "星芒贯穿",
+                "motion": "Strike",
+                "area": 2,
+                "effect": 2,
+                "color": {
+                    "r": 0.6499999761581421,
+                    "g": 0.46000000834465029,
+                    "b": 1.0,
+                    "a": 1.0
+                },
+                "range": 5.199999809265137,
+                "angle": 110.0,
+                "width": 1.2999999523162842,
+                "height": 1.5,
+                "blockedByScenery": false,
+                "expandWithWave": false,
+                "blockingHeight": 0.6499999761581421,
+                "windup": 0.4000000059604645,
+                "active": 0.18000000715255738,
+                "recovery": 0.46000000834465029,
+                "brightness": 1.0,
+                "reaction": {
+                    "style": 0,
+                    "pose": 0,
+                    "weight": 0.0,
+                    "duration": 0.0,
+                    "attack": 0.0,
+                    "release": 0.0
+                }
+            }
+        ],
+        "uses": [
+            {
+                "id": "0cf0cb747fcb4d6097ebf4a480c6dfb4",
+                "skillId": "tide-pulse",
+                "casterId": "lead-einar",
+                "time": 0.7400000095367432
+            }
+        ]
+    },
+    "cameraKeys": [],
+    "viewPose": {
+        "time": 0.0,
+        "yaw": 90.0,
+        "pitch": 8.0,
+        "distance": 4.900000095367432,
+        "focalLength": 39.0,
+        "target": {
+            "x": 0.0,
+            "y": 0.949999988079071,
+            "z": 0.5199999809265137
+        },
+        "subjects": [],
+        "subjectOffset": {
+            "x": 0.0,
+            "y": 0.0,
+            "z": 0.0
+        },
+        "subjectFill": 0.0
+    },
+    "followCameraTrack": false
+}
