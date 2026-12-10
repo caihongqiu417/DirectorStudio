@@ -1,0 +1,9 @@
+{
+  "archive": "com.cinematic.director-0.2.2.tgz",
+  "sha256": "0fb230b8a4fb04c88d992019d2d24b8fe418d6b4479eca35ab2bb963459b99e7",
+  "works": {
+    "MeasuredWalk.director.json": "4e5b7917c8973f2935953a07220fd630e6f4ef6de424a63c9ae01d8e54c27720",
+    "TideCoast.director.json": "1abfd668937e8f031c3c6cea07125280650c5559955dfe07437679b93b92788a",
+    "TwoRigContact.director.json": "ddb10107e0f72c293c6dd7306c5890bec1ce0b31b6ce57e364dbd6961d1a7122"
+  }
+}

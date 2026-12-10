@@ -34,8 +34,10 @@ namespace CinematicDirector
             if (Event.current.type!=EventType.Repaint || referenceSplit<=0f) return;
             var area=FitReference(frame,(float)view.width/view.height);
             var cut=new Rect(area.x,area.y,area.width*referenceSplit,area.height);
-            // 屏幕上的半幅仍取原图同一半。移动分界线时，建筑和人物轮廓留在原处。
-            GUI.DrawTextureWithTexCoords(cut,GetReferenceTexture(view.id),new Rect(0,0,referenceSplit,1));
+            // 整张画一直用同一个像素尺寸绘制，只让裁剪边界移动。
+            GUI.BeginGroup(cut);
+            GUI.DrawTexture(new Rect(0,0,area.width,area.height),GetReferenceTexture(view.id));
+            GUI.EndGroup();
             if (referenceSplit<1f) Fill(new Rect(cut.xMax-1,cut.y,2,cut.height),Color.white);
         }
 

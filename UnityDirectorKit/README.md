@@ -4,10 +4,11 @@
 
 ## 直接试用
 
-下载并解压 [Windows 客户端 0.2.1](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-map-scale-2026-12-11/DirectorWorkbench-Windows.zip)，双击「启动.cmd」。在右上角点「新建」从空场开始，或点「打开」选择随包的六份可编辑作品。已有 Unity 项目可以从 Package Manager 的 **Install package from tarball** 安装[同版 UPM 包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-map-scale-2026-12-11/com.cinematic.director-0.2.1.tgz)。[接触排演方法与验收](CONTACTS.md) · [海岸和群戏制作记录](FILM_REVIEW.md) · [地编与灯光研究](REFERENCE.md)
+下载并解压 [Windows 客户端 0.2.2](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-terrain-gaits-0.2.2/DirectorWorkbench-Windows.zip)，双击「启动.cmd」。在右上角点「新建」从空场开始，或点「打开」选择随包的八份可编辑作品。已有 Unity 项目可以从 Package Manager 的 **Install package from tarball** 安装[同版 UPM 包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-terrain-gaits-0.2.2/com.cinematic.director-0.2.2.tgz)。[接触排演方法与验收](CONTACTS.md) · [海岸和群戏制作记录](FILM_REVIEW.md) · [地编与灯光研究](REFERENCE.md)
 
 在「地图 → 场景」选自己的俯视图，展开「图幅与标尺」。可直接填写图像长边米数，也可在图中点两个位置，用实际距离定尺。点舞台平面图放置图心，确认视口黄框，再按「用这张图生成地形」。换一张图时，框外仍露出原先的地表，作者另画的道路和高地可以继续调整。打开旧工程会保留它排演时的比例。[两种图幅与旧工程的实测](Tools/VerifyMapFootprint/README.md)
 
+- 《上坡转身》从空场排了两名不同骨架的演员。选 Einar，进「演员 → 步态与步幅」看他上坡时怎样换动作，再指定最后一段怎么走。选骑士可以测左右鞋的步幅，在同一个镜头看改前和改后的完整步频。[操作与三段原速回放](Examples/Verification/GaitAuthoring/README.md) · [资产登记与 SDK](GAITS.md)
 - 《岸边扶臂》在 2.40 秒处让手掌跟住另一演员的护臂。从「演员 → 手脚接触」可以换手、换表面、缩短扶住对方的时间，或指定碰到对方才播放反应。[工程](Examples/ForearmContact.director.json) · [客户端生成的 1080p MP4](Examples/ForearmContact.mp4)
 - 《两种骨架的接触》让 Einar 触到骑士头盔，再让骑士走开。前后机位可以分别观察掌垫、手指、头盔边缘及松手。[工程](Examples/TwoRigContact.director.json) · [正面](Examples/ContactFront.mp4) · [反面](Examples/ContactReverse.mp4)
 
@@ -16,7 +17,7 @@
 - 《潮岸交锋-海风》保留了五个跟拍关键帧。打开「灯光 → 天空与远景」换天空，或在「地图 → 改地形」用米调整路肩。[工程](Examples/TideCoast.director.json) · [13.04 秒原速回放](Examples/TideCoast.mp4)
 - 《受击排演》包含三次施放。打开「技能 → 对手受击」，把第一招从侧身轻击改为后撤，再改变权重和收回时间。发布包自带初始版，附加工程保存了同一轮修改，两个文件只差六项受击参数。[随包初始工程](Examples/ReactionRehearsal.director.json) · [编辑后的对照工程](Examples/EditableReactions.director.json)
 
-另有一份用画师原稿做的日间山居练习。在 GitHub 工程文件页点下载原始文件，放入客户端旁的 `Projects`，从「打开」选择它。「地图 → 场景 → 多视图参考板」内保留了 David Revoy 为《Spring》画的整幅山居、可编辑标记和空白舞台。[山居工程](Examples/Spring/SpringEnvironment.director.json) · [原画、署名与许可](Examples/Spring/ARTWORK.md) · [从环境原画搭景的研究](REFERENCE.md#从画师的工作顺序设计地编)
+随包的《Spring》山居练习保留了 David Revoy 绘制的整幅日间概念原画、可编辑标记和空白舞台。在「地图 → 场景 → 多视图参考板」选「左右对照」，拖动分界观察山脊与屋顶。打开「灯光 → 参考图与 AI 布光」，也能一边看画一边更改灯光。可以给自己的室内或室外作品导入多张参考图。[山居工程](Examples/Spring/SpringEnvironment.director.json) · [原画、署名与许可](Examples/Spring/ARTWORK.md) · [从环境原画搭景的研究](REFERENCE.md#从画师的工作顺序设计地编)
 
 在「镜头」底部选 540p、1080p 或 2160p，然后点「录制排演」。工作台用导演相机逐帧重绘，保留 JPG 或无损 PNG，并可在后台通过 Windows Media Foundation 合成无声 H.264 MP4。可以在合成时继续编辑，点「打开输出目录」查看影片与原帧。[视频导出实现与测量](Tools/WindowsMovie/README.md)
 
@@ -37,7 +38,9 @@ python Tools/build_client.py --unity "$unity" --host "$hostProject" --out Builds
 
 ## 动态验证
 
-仓库另有一个使用真实 Einar 蒙皮的 HDRP 17.2 独立实验。镜头完整拍下抬腿到收腿，按 24 fps 回放。可以比较第 0、13、26 帧的光追轮廓和同一姿态冻结后的几何，并查看倒带重拍结果。0.2.1 下载包沿用 Built-in 渲染器。[27 帧原速动作](Examples/Verification/SkinnedFilm/Einar-Sweep.mp4) · [蒙皮、材质与实测条件](Tools/VerifySkinnedFilm/README.md)
+0.2.2 在空白 Unity 工程和已有相机、碰撞物体的独立工程中，均从发布的 TGZ 安装、构建 Windows Player，再重开双人接触排演。另以同一批旧工程在 0.2.1 和 0.2.2 上逐帧比较演员根、踝骨和蒙皮的位置。原画与灯光对照也通过普通窗口复查。[双宿主回执](Examples/Verification/GaitAuthoring/installation.json) · [三份旧作正播与倒带](Tools/VerifyGaitCompatibility/README.md) · [原画与灯光的实机窗口](Examples/Verification/ReferenceWipe/README.md)
+
+仓库另有一个使用真实 Einar 蒙皮的 HDRP 17.2 独立实验。镜头完整拍下抬腿到收腿，按 24 fps 回放。可以比较第 0、13、26 帧的光追轮廓和同一姿态冻结后的几何，并查看倒带重拍结果。0.2.2 下载包沿用 Built-in 渲染器。[27 帧原速动作](Examples/Verification/SkinnedFilm/Einar-Sweep.mp4) · [蒙皮、材质与实测条件](Tools/VerifySkinnedFilm/README.md)
 
 0.2.1 发布包在两个独立 Unity 6000.2.6f2 宿主中从压缩包安装。一份是空场，一份已有相机和碰撞体。两边都构建 Windows Player，打开《岸边扶臂》并检验接触。关闭工作台后原相机恢复了剔除掩码，射线仍能命中宿主里的箱子。[本次安装与运行回执](Examples/Verification/MapFootprint/installation.json) · [0.2.0 记录](Examples/Verification/upm-install.json) · [复测步骤](Tools/VerifyUPM/README.md)
 

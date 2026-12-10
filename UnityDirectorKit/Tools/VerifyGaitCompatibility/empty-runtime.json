@@ -1,0 +1,17 @@
+{
+    "scene": "empty",
+    "graphics": "Direct3D11",
+    "contactMesh": "arm_guard_sign",
+    "contactStatus": "Reached",
+    "sourceActor": "19a8d2edb7824b808b5db0958ff6fa38",
+    "partner": "d0aa1fbc83f64631a801d5b3724dfb2c",
+    "initialCameras": 0,
+    "actorCount": 2,
+    "initialMask": 0,
+    "activeMask": 0,
+    "restoredMask": 0,
+    "gapMeters": 2.6656007889869218e-7,
+    "hostPropSurvived": false,
+    "isolatedPhysics": true,
+    "stageUnloaded": true
+}

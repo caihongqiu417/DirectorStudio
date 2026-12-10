@@ -1,0 +1,38 @@
+{
+  "comparison": "backwards-vs-forwards",
+  "frameCounts": {
+    "MeasuredWalk": 139,
+    "TideCoast": 79,
+    "TwoRigContact": 37
+  },
+  "measurements": {
+    "MeasuredWalk/root": 139,
+    "MeasuredWalk/facing": 139,
+    "MeasuredWalk/mappedBone": 417,
+    "MeasuredWalk/visibleSkin": 233937,
+    "TideCoast/root": 158,
+    "TideCoast/facing": 158,
+    "TideCoast/mappedBone": 474,
+    "TideCoast/visibleSkin": 265914,
+    "TwoRigContact/root": 74,
+    "TwoRigContact/facing": 74,
+    "TwoRigContact/mappedBone": 222,
+    "TwoRigContact/visibleSkin": 64269
+  },
+  "maxDistance": {
+    "MeasuredWalk/root": 0.0,
+    "MeasuredWalk/facing": 0.0,
+    "MeasuredWalk/mappedBone": 0.0,
+    "MeasuredWalk/visibleSkin": 0.0,
+    "TideCoast/root": 0.0,
+    "TideCoast/facing": 0.0,
+    "TideCoast/mappedBone": 0.0,
+    "TideCoast/visibleSkin": 0.0,
+    "TwoRigContact/root": 0.0,
+    "TwoRigContact/facing": 0.0,
+    "TwoRigContact/mappedBone": 0.0,
+    "TwoRigContact/visibleSkin": 0.0
+  },
+  "violationsAboveTenMicrometers": 0,
+  "firstMismatch": {}
+}

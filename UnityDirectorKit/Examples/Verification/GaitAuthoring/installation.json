@@ -1,0 +1,94 @@
+[
+  {
+    "host": "empty",
+    "tarballSha256": "0fb230b8a4fb04c88d992019d2d24b8fe418d6b4479eca35ab2bb963459b99e7",
+    "inputProjectSha256": "381a7c0fdaa2a48cb2a5688a44b7fd148fde392f8c2b59c9deebeb2dad3a76b6",
+    "cache": {
+      "version": "0.2.2",
+      "packageId": "com.cinematic.director@file:C:\\DirectorRelease\\Gait022\\Final\\UPM\\empty\\Project\\Input\\com.cinematic.director-0.2.2.tgz",
+      "resolved": "C:\\DirectorRelease\\Gait022\\Final\\UPM\\empty\\Project\\Library\\PackageCache\\com.cinematic.director@ec27120660ad",
+      "source": "LocalTarball",
+      "unity": "6000.2.6f2"
+    },
+    "lock": {
+      "version": "file:../Input/com.cinematic.director-0.2.2.tgz",
+      "depth": 0,
+      "source": "local-tarball",
+      "dependencies": {
+        "com.unity.modules.animation": "1.0.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.particlesystem": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.imageconversion": "1.0.0"
+      }
+    },
+    "viewportPixels": [
+      960,
+      540
+    ],
+    "runtime": {
+      "scene": "empty",
+      "graphics": "Direct3D11",
+      "contactMesh": "arm_guard_sign",
+      "contactStatus": "Reached",
+      "sourceActor": "19a8d2edb7824b808b5db0958ff6fa38",
+      "partner": "d0aa1fbc83f64631a801d5b3724dfb2c",
+      "initialCameras": 0,
+      "actorCount": 2,
+      "initialMask": 0,
+      "activeMask": 0,
+      "restoredMask": 0,
+      "gapMeters": 2.6656007889869215e-07,
+      "hostPropSurvived": false,
+      "isolatedPhysics": true,
+      "stageUnloaded": true
+    }
+  },
+  {
+    "host": "existing",
+    "tarballSha256": "0fb230b8a4fb04c88d992019d2d24b8fe418d6b4479eca35ab2bb963459b99e7",
+    "inputProjectSha256": "381a7c0fdaa2a48cb2a5688a44b7fd148fde392f8c2b59c9deebeb2dad3a76b6",
+    "cache": {
+      "version": "0.2.2",
+      "packageId": "com.cinematic.director@file:C:\\DirectorRelease\\Gait022\\Final\\UPM\\existing\\Project\\Input\\com.cinematic.director-0.2.2.tgz",
+      "resolved": "C:\\DirectorRelease\\Gait022\\Final\\UPM\\existing\\Project\\Library\\PackageCache\\com.cinematic.director@ec27120660ad",
+      "source": "LocalTarball",
+      "unity": "6000.2.6f2"
+    },
+    "lock": {
+      "version": "file:../Input/com.cinematic.director-0.2.2.tgz",
+      "depth": 0,
+      "source": "local-tarball",
+      "dependencies": {
+        "com.unity.modules.animation": "1.0.0",
+        "com.unity.modules.physics": "1.0.0",
+        "com.unity.modules.particlesystem": "1.0.0",
+        "com.unity.modules.imgui": "1.0.0",
+        "com.unity.modules.jsonserialize": "1.0.0",
+        "com.unity.modules.imageconversion": "1.0.0"
+      }
+    },
+    "viewportPixels": [
+      960,
+      540
+    ],
+    "runtime": {
+      "scene": "existing",
+      "graphics": "Direct3D11",
+      "contactMesh": "arm_guard_sign",
+      "contactStatus": "Reached",
+      "sourceActor": "19a8d2edb7824b808b5db0958ff6fa38",
+      "partner": "d0aa1fbc83f64631a801d5b3724dfb2c",
+      "initialCameras": 1,
+      "actorCount": 2,
+      "initialMask": 1073741829,
+      "activeMask": 5,
+      "restoredMask": 1073741829,
+      "gapMeters": 2.6656007889869215e-07,
+      "hostPropSurvived": true,
+      "isolatedPhysics": true,
+      "stageUnloaded": true
+    }
+  }
+]

@@ -1,0 +1,57 @@
+{
+  "comparison": "same-times-across-versions",
+  "frameCounts": {
+    "MeasuredWalk": 139,
+    "TideCoast": 79,
+    "TwoRigContact": 37
+  },
+  "measurements": {
+    "MeasuredWalk/root": 278,
+    "MeasuredWalk/facing": 278,
+    "MeasuredWalk/mappedBone": 834,
+    "MeasuredWalk/visibleSkin": 467874,
+    "TideCoast/root": 316,
+    "TideCoast/facing": 316,
+    "TideCoast/mappedBone": 948,
+    "TideCoast/visibleSkin": 531828,
+    "TwoRigContact/root": 148,
+    "TwoRigContact/facing": 148,
+    "TwoRigContact/mappedBone": 444,
+    "TwoRigContact/visibleSkin": 128538
+  },
+  "maxDistance": {
+    "MeasuredWalk/root": 0.0,
+    "MeasuredWalk/facing": 0.0,
+    "MeasuredWalk/mappedBone": 0.0,
+    "MeasuredWalk/visibleSkin": 0.0014366873628247523,
+    "TideCoast/root": 0.0,
+    "TideCoast/facing": 0.0,
+    "TideCoast/mappedBone": 0.0,
+    "TideCoast/visibleSkin": 0.0008249094343016226,
+    "TwoRigContact/root": 0.0,
+    "TwoRigContact/facing": 0.0,
+    "TwoRigContact/mappedBone": 0.0,
+    "TwoRigContact/visibleSkin": 9.012657650861011e-05
+  },
+  "violationsAboveTenMicrometers": 324,
+  "firstMismatch": {
+    "MeasuredWalk/visibleSkin": {
+      "frame": 64,
+      "actor": "652aa425fa5f4083aa5e119583a6e810",
+      "point": "electrical_wires.mesh_electrical_wires.mesh_lowest",
+      "gap": 0.0014366873628247523
+    },
+    "TideCoast/visibleSkin": {
+      "frame": 56,
+      "actor": "1484cf22a86140dfbec4a03d07ebd7f9",
+      "point": "bolt_hexnut.012_bolt_hexnut.012_lowest",
+      "gap": 0.0006626600160715112
+    },
+    "TwoRigContact/visibleSkin": {
+      "frame": 36,
+      "actor": "lead-einar",
+      "point": "einar_fingers_einar_fingers_lowest",
+      "gap": 2.643805130865161e-05
+    }
+  }
+}

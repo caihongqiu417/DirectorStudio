@@ -14,6 +14,10 @@
 
 ## 给宿主登记自己的素材
 
+随包 Einar 有原平地步行，以及从 CMU 数据中截取的上坡、上台阶和下台阶循环。三条采集的平均行进坡度分别约为 +14.4°、+21.7° 和 −23.2°。坡度表示该次采集的行进方向，单看坡度不能分辨同样倾角的木阶和缓坡。想给某段路指定台阶动作时，可以从该段手选。骑士可以调步幅，宿主需要为其另行登记与骨架相配的坡地片段。[转换、源帧与授权](Tools/PrepareGaits/README.md)
+
+《高地步态排演》有一段上行和一段回程。打开工程，在「演员」选择 Einar，播放并观察去回程两边的鞋。固定时刻后修改地形，可观察当前坡度和动作权重一起变化。按 24 fps 记录的 97 个时刻中，较低的鞋底标定点在第 1 帧入地 7.92 厘米，第 76 帧离地 6.11 厘米。逐帧读数来自绑定标记，实际鞋底轮廓需要另测蒙皮顶点。[可编辑工程](Examples/Verification/TerrainGait/高地步态排演.director.json) · [完整动作](Examples/Verification/TerrainGait/TerrainGait.mp4) · [逐帧数据与复测条件](Tools/VerifyTerrainGaits/README.md)
+
 宿主用 `CastAppearance.terrainGaits` 登记与角色骨架相配的循环动画。每项填入走或跑、沿前进方向的坡度（度）、沿地面的行进速度（米/秒）、素材的左脚接触相位和动画引用。需要让导演按段选取时，为动作填写稳定的 `id`。多个地形与速度可共用一个素材，也可以单独提供不同的动作。修改场地高差、换成室内台阶或把路径反向，都继续读取当前舞台的承重面。[资产字段](Packages/com.cinematic.director/Runtime/Cast/CastGaitSample.cs) · [地形权重与按段播放](Packages/com.cinematic.director/Runtime/Cast/CastPerformer.Gait.cs)
 
 SDK 和工作台操作共用演员与路点的数据。下面的代码可在已取得演员和两个路点的宿主中调用；`registeredId` 是宿主在该外观登记的素材编号。

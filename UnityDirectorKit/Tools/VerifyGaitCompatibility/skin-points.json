@@ -1,0 +1,155 @@
+{
+  "MeasuredWalk/rootFacingOrBone": {
+    "samples": 1390,
+    "max3dMeters": 0.0,
+    "maxYMeters": 0.0,
+    "over10um3d": 0,
+    "example": {}
+  },
+  "MeasuredWalk/lowest": {
+    "samples": 51986,
+    "max3dMeters": 0.0014366873628247523,
+    "maxYMeters": 5.300000001096095e-07,
+    "over10um3d": 2,
+    "example": {
+      "frame": "64",
+      "point": "electrical_wires.mesh_electrical_wires.mesh_lowest",
+      "actor": "652aa425fa5f4083aa5e119583a6e810",
+      "Ydifference": 1.300000000981072e-07,
+      "old": [
+        1.88429046,
+        1.37242913,
+        -2.395721
+      ],
+      "new": [
+        1.88550842,
+        1.372429,
+        -2.394959
+      ]
+    }
+  },
+  "MeasuredWalk/byVertexID": {
+    "samples": 415888,
+    "max3dMeters": 8.432081589819008e-07,
+    "maxYMeters": 5.999999999062311e-07,
+    "over10um3d": 0,
+    "example": {
+      "frame": "8",
+      "point": "pinkie.3_pinkie.3_v5106",
+      "actor": "652aa425fa5f4083aa5e119583a6e810",
+      "Ydifference": 1.0999999999761201e-07,
+      "old": [
+        -3.4843905,
+        1.02561677,
+        -4.380657
+      ],
+      "new": [
+        -3.484391,
+        1.02561688,
+        -4.38065767
+      ]
+    }
+  },
+  "TideCoast/rootFacingOrBone": {
+    "samples": 1580,
+    "max3dMeters": 0.0,
+    "maxYMeters": 0.0,
+    "over10um3d": 0,
+    "example": {}
+  },
+  "TideCoast/lowest": {
+    "samples": 59092,
+    "max3dMeters": 0.0008249094343016226,
+    "maxYMeters": 5.999999999062311e-07,
+    "over10um3d": 6,
+    "example": {
+      "frame": "124",
+      "point": "einar_tire_shoulder_bolt2_einar_tire_shoulder_bolt2_lowest",
+      "actor": "28153ba937ef46b882e57964fd652ab8",
+      "Ydifference": 1.199999999368373e-07,
+      "old": [
+        0.8338478,
+        1.48690689,
+        -1.50517058
+      ],
+      "new": [
+        0.8339036,
+        1.48690677,
+        -1.50434756
+      ]
+    }
+  },
+  "TideCoast/byVertexID": {
+    "samples": 472736,
+    "max3dMeters": 7.403377609346075e-07,
+    "maxYMeters": 5.299999998875649e-07,
+    "over10um3d": 0,
+    "example": {
+      "frame": "8",
+      "point": "hyd_hose_connector.003_hyd_hose_connector.003_v127",
+      "actor": "28153ba937ef46b882e57964fd652ab8",
+      "Ydifference": 2.399999998736746e-07,
+      "old": [
+        4.10412169,
+        1.1103915,
+        -1.31834626
+      ],
+      "new": [
+        4.104121,
+        1.11039126,
+        -1.31834614
+      ]
+    }
+  },
+  "TwoRigContact/rootFacingOrBone": {
+    "samples": 740,
+    "max3dMeters": 0.0,
+    "maxYMeters": 0.0,
+    "over10um3d": 0,
+    "example": {}
+  },
+  "TwoRigContact/lowest": {
+    "samples": 14282,
+    "max3dMeters": 9.012657650861011e-05,
+    "maxYMeters": 2.5150000000140338e-05,
+    "over10um3d": 26,
+    "example": {
+      "frame": "52",
+      "point": "einar_jacket_tape_einar_jacket_tape_lowest",
+      "actor": "lead-einar",
+      "Ydifference": 4.799999999693938e-07,
+      "old": [
+        0.0945415646,
+        1.32056737,
+        0.527287066
+      ],
+      "new": [
+        0.09445158,
+        1.32056689,
+        0.5272921
+      ]
+    }
+  },
+  "TwoRigContact/byVertexID": {
+    "samples": 114256,
+    "max3dMeters": 8.529583398828945e-05,
+    "maxYMeters": 3.6860000000027426e-05,
+    "over10um3d": 290,
+    "example": {
+      "frame": "36",
+      "point": "einar_jacket_tape_einar_jacket_tape_v984",
+      "actor": "lead-einar",
+      "Ydifference": 3.6860000000027426e-05,
+      "old": [
+        -0.04720502,
+        1.321893,
+        0.521163
+      ],
+      "new": [
+        -0.0471467674,
+        1.32185614,
+        0.521213233
+      ]
+    }
+  }
+}

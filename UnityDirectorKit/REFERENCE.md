@@ -37,6 +37,12 @@ SideFX 的 Project Titan 让作者在关卡里摆体块，建筑工具沿体块�
 
 Guerrilla 的 Gilbert Sanders 在 GDC 的植被报告里把局部稳定和确定性列为美术可控的摆放要求。对导演工具，可以用一个很直接的操作检验它。锁定远景的一棵树，圈出两人表演的空地，把原先挡住手臂的灌木移开，再撤销。固定一个机位看，被圈中的灌木应移走又回来，远景树的位置和已经排好的镜头应能逐项对上。这个试验也适用于室内布景和岩石，是后续 PCG 局部重算的验收用例。[GDC 制作课件](https://media.gdcvault.com/gdc2018/presentations/gilbert_sanders_between_tech_and.pdf#page=8) · [2017 GDC 摆放系统](https://www.gdcvault.com/play/1024120/GPU-Based-Run-Time-Procedural)
 
+## 从概念原画生成可修改的三维场地
+
+给同一场戏上传正面的环境关键图、侧面的局部稿和另一张阴天色稿时，导演先选哪张定构图、哪张只借光。混元 HunyuanWorld 1.0 的公开实现可以由一张图补全全景、估计深度，再逐层输出 PLY 网格，适合用来提议远景和较大的布景体块。原画没有画出的背面是模型推断。假设两张桥头原画画出了不同的跨度，让两位演员从桥下穿过之前，编辑器仍要为导演保留可调整的米制桥面、净高和支撑面。制作候选网格、为游戏制作可行走的碰撞、保存导演确认的多视角地标是三项可分别测试的工作。当前版本已能绑定参考机位、从图上点放物件；混元模型尚未接入。本地或服务部署还要分别核对模型及上游 FLUX 组件的授权。[论文](https://arxiv.org/abs/2507.21809) · [作者的分层导出入口](https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0/blob/57fa9f3a79eae1079c279968cdb9d82c75fa7c86/demo_scenegen.py#L62-L86) · [腾讯社区许可](https://github.com/Tencent-Hunyuan/HunyuanWorld-1.0/blob/57fa9f3a79eae1079c279968cdb9d82c75fa7c86/LICENSE)
+
+Lochner 等人的交互地形工具允许创作者勾勒山脊、河谷、断崖和平台，再选地貌。推理代码输出 16 位高程图，保存对应参数。作为后续编辑器功能，导演可以在俯视图圈一块河岸，画两个小平台，在三维里审阅坡的变化。一块区域重新生成后只把圈选的高度写回，圈外已有建筑、演员路线和机位继续引用原对象。用同一份高程生成可见地表与碰撞，再测演员能否走上坡、穿过桥洞。悬挑和桥洞需要独立几何。论文记录了小幅改线也会引起其他地方变化，这是用保存前后高程逐格验证圈外区域的依据。此模型尚未随工作台安装，代码和权重的再分发条件应分别核对。[论文与操作图](https://diglib.eg.org/server/api/core/bitstreams/7c487a7c-ab6a-4b25-a3c7-4cb07addc89c/content) · [高程推理与导出](https://github.com/Arches-Team/Interactive-Authoring-of-Terrain-using-Diffusion-Models/blob/50a212b33fd21630b95966315f0cfe10728ff71a/terrain_diffusion/models/diffusion/inference.py#L150-L192) · [代码许可](https://github.com/Arches-Team/Interactive-Authoring-of-Terrain-using-Diffusion-Models/blob/50a212b33fd21630b95966315f0cfe10728ff71a/LICENSE)
+
 ## 换地形后怎样挑下一步动作
 
 同一段群戏从空场挪到有水的场地，导演仍然想保留出招时刻和镜头。要让演员自然走到原定位置，有两个能分别验证的问题。先沿导演画的路线查询每一步有无支撑、可走的宽度和高度变化；再比较脚落地后的滑移、重心和转身。前一项可以用当前运行时逐帧复测。后一项需要测量骨骼与实际表面，并在原速影像中核对。[换场工程与两次实际输出](MAP_SCALE.md#同一段六人群戏换一处场地)

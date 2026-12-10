@@ -1,0 +1,137 @@
+using System;
+using System.IO;
+using System.Linq;
+using System.Collections;
+using System.Collections.Generic;
+using System.Reflection;
+using CinematicDirector;
+using UnityEngine;
+using UnityEngine.Animations;
+using UnityEngine.Playables;
+
+public sealed class FootDiagnostic : MonoBehaviour
+{
+    [Serializable] public struct Clip { public string name; public float weight,phase; }
+    [Serializable] public class Row
+    {
+        public int frame,side,index,count;
+        public float rootY,rootGround,pelvis,ankle,anchorY,anchorGap,shoeY,shoeGround,shoeGap,p05,
+                     idleSole,idleAnkle,idlePelvis,anchorIK,shapeIK,anchorSolveResidual,shapeSolveResidual,physxError;
+        public Vector3 rootPos,rootForward,anchor,minVertex,ankleWorld;
+        public Clip[] sources;
+    }
+    [Serializable] public class Report { public string error; public List<Row> rows=new List<Row>(); }
+    readonly Report receipt=new Report();
+    Mesh sample;
+    DirectorWorkbench d;
+    CastPerformer actor,idle;
+    CastWorkbench idleCast;
+    SkinnedMeshRenderer[] soles,restSoles;
+    string outDir;
+    List<AnimationClipPlayable> players;
+    AnimationMixerPlayable mixer;
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        if(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("SOLE_EXPERIMENT_022")))
+            new GameObject("鞋底离线诊断").AddComponent<FootDiagnostic>();
+    }
+    IEnumerator Start()
+    {
+        yield return null;
+        try{Run();} catch(Exception e){receipt.error=e.ToString();Debug.LogException(e);}
+        File.WriteAllText(Path.Combine(outDir,"samples.json"),JsonUtility.ToJson(receipt,true));
+        Application.Quit(string.IsNullOrEmpty(receipt.error)?0:1);
+    }
+    void Run()
+    {
+        outDir=Environment.GetEnvironmentVariable("SOLE_EXPERIMENT_022");
+        sample=new Mesh();
+        d=FindFirstObjectByType<DirectorWorkbench>();
+        d.OpenProject(Path.Combine(outDir,"work.director.json"));actor=d.Cast.Performers[0];
+        var otherRoot=new GameObject("同演员闲置对照").transform;otherRoot.position=new Vector3(50,0,0);
+        idleCast=new CastWorkbench(otherRoot);
+        var dat=JsonUtility.FromJson<CastData>(JsonUtility.ToJson(d.Cast.Data));
+        dat.actors[0].route.Clear();dat.actors[0].start=Vector3.zero;dat.actors[0].absoluteHeight=true;
+        idleCast.Rebuild(dat);idle=idleCast.Performers[0];
+        soles=Soles(actor);restSoles=Soles(idle);
+        foreach(var m in restSoles) Debug.Log("SKIN "+m.name+" "+m.sharedMesh.vertexCount);
+        const BindingFlags flags=BindingFlags.Instance|BindingFlags.NonPublic;
+        players=(List<AnimationClipPlayable>)typeof(CastPerformer).GetField("players",flags).GetValue(actor);
+        mixer=(AnimationMixerPlayable)typeof(CastPerformer).GetField("mixer",flags).GetValue(actor);
+        for(int f=0;f<=96;f++)
+        {
+            float t=f/24f;
+            idleCast.Evaluate(t,null);
+            for(int s=0;s<2;s++)
+            {
+                var limb=s==0?CastLimb.LeftFoot:CastLimb.RightFoot;
+                var foot=s==0?HumanBodyBones.LeftFoot:HumanBodyBones.RightFoot;
+                Base(t);
+                var clips=new List<Clip>();
+                for(int i=0;i<players.Count;i++)
+                {
+                    float weight=mixer.GetInputWeight(i);
+                    if(weight>.000001f)
+                        clips.Add(new Clip{name=players[i].GetAnimationClip().name,weight=weight,
+                            phase=(float)(players[i].GetTime()/players[i].GetAnimationClip().length)});
+                }
+                var row=new Row{frame=f,side=s,sources=clips.ToArray(),rootPos=actor.Root.position,rootForward=actor.Root.forward};
+                actor.TryContactPoint(limb,out row.anchor); row.anchorY=row.anchor.y;
+                row.rootY=row.rootPos.y;row.rootGround=Ground(row.rootPos);row.anchorGap=row.anchorY-Ground(row.anchor);
+                var motion=Vertices(soles[s]);var rest=Vertices(restSoles[s]);
+                Measure(motion,row);
+                actor.TryBone(foot,out var ankle);actor.TryBone(HumanBodyBones.Hips,out var pelvis);
+                idle.TryBone(foot,out var restAnkle);idle.TryBone(HumanBodyBones.Hips,out var restPelvis);
+                row.ankleWorld=ankle.position;row.ankle=ankle.position.y-row.rootY;row.pelvis=pelvis.position.y-row.rootY;
+                row.idleSole=rest[row.index].y-idle.Root.position.y;
+                row.idleAnkle=restAnkle.position.y-idle.Root.position.y;row.idlePelvis=restPelvis.position.y-idle.Root.position.y;
+                var target=row.anchor-Vector3.up*row.anchorGap;
+                actor.SolveContact(limb,target,1,out row.anchorSolveResidual);
+                row.anchorIK=Minimum(Vertices(soles[s]));
+                Base(t);
+                target=row.anchor-Vector3.up*row.shoeGap;
+                actor.SolveContact(limb,target,1,out row.shapeSolveResidual);
+                row.shapeIK=Minimum(Vertices(soles[s]));
+                receipt.rows.Add(row);
+            }
+        }
+        idleCast.Dispose();
+    }
+    void Base(float t){d.Cast.EvaluatePerformance(t,d.Map.HeightAt,d.Skills,d.Map.SetTime);}
+    float Ground(Vector3 p)
+    {
+        if(!d.Map.TryAt(p,out var hit))throw new Exception("Missing physical support");
+        return hit.point.y;
+    }
+    static SkinnedMeshRenderer[] Soles(CastPerformer who)
+    {
+        var sides=who.Root.GetComponentsInChildren<SkinnedMeshRenderer>().Where(s=>s.name.StartsWith("einar_boot_sole.")).OrderBy(s=>s.name,StringComparer.OrdinalIgnoreCase).ToArray();
+        if(sides.Length!=2 || !sides[0].name.EndsWith(".L",StringComparison.OrdinalIgnoreCase))throw new Exception("Unexpected sole geometry: "+string.Join(",",sides.Select(x=>x.name)));
+        return sides;
+    }
+    Vector3[] Vertices(SkinnedMeshRenderer skin)
+    {
+        skin.BakeMesh(sample,true);var points=sample.vertices;
+        var matrix=skin.transform.localToWorldMatrix;
+        for(int i=0;i<points.Length;i++)points[i]=matrix.MultiplyPoint3x4(points[i]);
+        return points;
+    }
+    float Minimum(Vector3[] points)
+    {
+        float lowest=float.MaxValue;
+        foreach(var point in points)lowest=Mathf.Min(lowest,point.y-d.Map.HeightAt(point));
+        return lowest;
+    }
+    void Measure(Vector3[] points,Row row)
+    {
+        var gaps=new float[points.Length];float lowest=float.MaxValue;int index=-1;
+        for(int i=0;i<points.Length;i++)
+        {
+            gaps[i]=points[i].y-d.Map.HeightAt(points[i]);
+            if(gaps[i]<lowest){lowest=gaps[i];index=i;}
+        }
+        Array.Sort(gaps);row.index=index;row.count=points.Length;row.shoeY=points[index].y;row.minVertex=points[index];row.shoeGround=Ground(points[index]);
+        row.shoeGap=row.shoeY-row.shoeGround;row.p05=gaps[(int)(gaps.Length*.05f)];row.physxError=Mathf.Abs(row.shoeGap-lowest);
+    }
+}

@@ -1,0 +1,309 @@
+{
+  "singleAtoBEdit": [
+    {
+      "actor": "巡山骑士",
+      "appearance": "Knight",
+      "before": [],
+      "after": [
+        {
+          "appearance": "Knight",
+          "motion": 1,
+          "meters": 0.654138445854187
+        }
+      ]
+    }
+  ],
+  "allRemainingProjectFieldsEqual": true,
+  "capture": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 24,
+    "frames": 164,
+    "framesWithMoreThan100PixelsChangedByOver18": 121,
+    "peakFrame": 115,
+    "peakChangedPixels": 64346,
+    "perFrameChangedPixels": [
+      0,
+      21,
+      274,
+      1847,
+      5375,
+      9385,
+      13319,
+      16234,
+      14762,
+      21057,
+      29156,
+      38215,
+      48462,
+      52909,
+      53503,
+      51274,
+      44117,
+      36575,
+      17364,
+      36642,
+      49777,
+      54654,
+      56783,
+      46475,
+      35055,
+      25748,
+      28839,
+      30197,
+      16482,
+      13774,
+      21525,
+      20000,
+      32336,
+      52396,
+      58601,
+      58529,
+      48001,
+      25768,
+      35501,
+      52336,
+      58921,
+      58125,
+      48215,
+      36038,
+      22724,
+      27748,
+      24653,
+      11251,
+      14087,
+      25493,
+      28716,
+      21967,
+      29378,
+      28388,
+      15865,
+      3708,
+      193,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      70,
+      338,
+      2144,
+      10453,
+      19398,
+      17832,
+      26415,
+      33611,
+      35969,
+      38887,
+      38005,
+      36318,
+      35367,
+      38730,
+      36958,
+      16695,
+      24963,
+      35562,
+      42683,
+      48627,
+      50579,
+      40598,
+      32792,
+      25535,
+      14443,
+      5942,
+      5661,
+      17686,
+      37505,
+      42366,
+      41403,
+      48111,
+      54858,
+      51025,
+      33731,
+      42698,
+      50386,
+      55215,
+      58264,
+      54352,
+      49548,
+      56687,
+      53155,
+      28788,
+      36172,
+      49297,
+      58893,
+      64346,
+      59328,
+      47787,
+      38451,
+      30544,
+      20127,
+      10298,
+      2853,
+      3575,
+      9967,
+      19137,
+      23951,
+      24334,
+      28639,
+      30831,
+      28686,
+      23186,
+      14869,
+      6477,
+      327,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "rewind": {
+    "uiTimeSeconds": 1.83,
+    "cropXYWH": [
+      430,
+      126,
+      922,
+      519
+    ],
+    "maxChannelDelta": 1,
+    "differentPixels": 10
+  },
+  "restoredBothCyclesEqualsOriginalCast": true,
+  "routeEditKeptActorId": true,
+  "firstRoutePointBefore": {
+    "seconds": 2.009791612625122,
+    "position": {
+      "x": -1.4606235027313232,
+      "y": 0.0,
+      "z": -2.4858181476593018
+    }
+  },
+  "firstRoutePointAfter": {
+    "seconds": 2.009791612625122,
+    "position": {
+      "x": -2.3283843994140625,
+      "y": 0.0,
+      "z": -3.4083733558654785
+    }
+  },
+  "variants": {
+    "originalProject": "5844cdc57a0cb7caa24963d7194c35f9e14286c24aed6970a80eb87450639d40",
+    "editedProject": "3474c37de3d7a2206e7ab486d84ce3bccae557a5f4ad3b85e00f86d956b59d43"
+  },
+  "playback": {
+    "A": {
+      "decoder": "ffplay",
+      "clock": "video",
+      "requestedSpeed": 1,
+      "frameDropping": false,
+      "movie": "A-默认周期.mp4",
+      "mediaSeconds": 6.833292,
+      "processWallSecondsIncludingStartup": 12.8888,
+      "privateDesktop": true,
+      "exit": 0
+    },
+    "B": {
+      "decoder": "ffplay",
+      "clock": "video",
+      "requestedSpeed": 1,
+      "frameDropping": false,
+      "movie": "B-骑士右鞋周期.mp4",
+      "mediaSeconds": 6.833292,
+      "processWallSecondsIncludingStartup": 12.6004,
+      "privateDesktop": true,
+      "exit": 0
+    }
+  },
+  "windowsTerrain": {
+    "title": "上坡转身",
+    "sha256": "b6ecba359afc1a510d675228db737b07fd84f45fbbe1b0147f1d761f442e13b5",
+    "actors": [
+      "Einar",
+      "Knight"
+    ],
+    "automaticSamples": [
+      {
+        "seconds": 3.24,
+        "degrees": 26.3,
+        "weightsPercentShown": {
+          "上台阶": 88
+        }
+      },
+      {
+        "seconds": 3.62,
+        "degrees": 4.9,
+        "weightsPercentShown": {
+          "Walk": 65,
+          "上坡步行": 34
+        }
+      },
+      {
+        "seconds": 3.94,
+        "degrees": -0.1,
+        "weightsPercentShown": {
+          "Walk": 99
+        }
+      }
+    ],
+    "manualThirdSegment": {
+      "fromSeconds": 4.288142204284668,
+      "toSeconds": 5.710264205932617,
+      "clip": "cmu-74-19-172-257-v1",
+      "reopenedSeconds": 5.09,
+      "上坡步行Percent": 100
+    },
+    "playback": {
+      "decoder": "ffplay",
+      "clock": "video",
+      "requestedSpeed": 1,
+      "frameDropping": false,
+      "movie": "排演.mp4",
+      "mediaSeconds": 6.833292,
+      "processWallSecondsIncludingStartup": 15.6979,
+      "privateDesktop": true,
+      "exit": 0
+    },
+    "screens": [
+      "AutoSlope.jpg",
+      "ManualSegment.jpg"
+    ]
+  },
+  "reviewMovies": {
+    "width": 1280,
+    "height": 720,
+    "fps": 24,
+    "framesEach": 164
+  }
+}
