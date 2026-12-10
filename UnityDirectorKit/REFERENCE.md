@@ -45,6 +45,8 @@ Holden 等人的《Learned Motion Matching》第 3 节给出了传统动作匹�
 
 针对高低地形，要另读原版的 `TerrainMocapMatcher.Select`。它从工程登记的 BVH 取出有双腿映射的动作，通过 `ActorMotionRetarget.Binding` 在角色身上测量，将其按 24 Hz 索引成根部和左右脚的样本。`Choose` 同时读取导演路线与布景；`BlendWalking` 再把所选动作应用到当前骨架。迁到可移植客户端时，地面查询可以使用正在排演的宿主舞台，并需在换地形后重新验证已缓存的源帧选择与倒带。这个依赖与前述仅按轨迹和姿态选帧的实现有别。[地形动捕选择器](../Assets/Runtime/TerrainMocapMatcher.cs) · [角色骨架重定向](../Assets/Runtime/ActorMotionRetarget.cs)
 
+在 0.2.1 的独立 Player 中，Einar 和骑士都有可查询的鞋底锚点，均使用 Generic 骨架。播放器给两人的走路片统一按每个周期前移 1.35 米。用左脚低位后摆区间推算周期距离，再用未参与拟合的右脚检查，两个模型得出不同结果；放宽支撑区间后，骑士的一组结果反而加重了滑移。这支持给导演提供按角色、按剪辑测量步幅并试播的操作。自动校准和最终锁足效果还需从真实动作判断。[两种角色的逐脚实测、反例与复测入口](Examples/Verification/GaitCycle/README.md)
+
 ## 电影导出与普通工作台的渲染管线
 
 在 Windows 独立 HDRP 17.2 宿主里，先固定机位、材质和曝光，分别记录光栅、路径追踪 1 次与 32 次采样，再让物体运动一周。按 24 fps 导出时，每个作品时刻实际累积 8 次后才推进。与第一帧相同的姿态重拍后像素一致。实验尺寸为 384 × 216，使用不透明金属、普通漫反射和一件透明折射材质。用于电影出片时，还需要独立检查人物蒙皮、头发、布料、透明技能粒子、拖尾和快门取样。原版 Studio 还保留了自己的计算着色器追踪器，移植前需核查收集的是当前排演场的几何和材质，以及形变如何更新。可安装工作台本次发布保持现有的 Built-in 预览和出片。[实测图、影片及复测源码](Tools/VerifyFilmLighting/README.md) · [原版场景收集](../Assets/Runtime/TraceScene.cs) · [Unity 17.2 路径追踪限制](https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.2/manual/path-tracing-limitations.html)

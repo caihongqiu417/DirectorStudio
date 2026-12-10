@@ -1,0 +1,667 @@
+{
+  "unity": "6000.2.6f2",
+  "graphics": "Direct3D11",
+  "archiveSha256": "072c4c5832d10c4ad26c41909734682a42c5addb92ed97e86090fa1ab30f3efe",
+  "parserSha256": "66daf7cc5b5382532c25fd238986ea2273073d8ca56a1c38c3e380c8e3b68036",
+  "sourceHashes": {
+    "82_08.bvh": "9e3cb933f7e318024a3150807bd392593f3ece5d4f1a8057ace456b0e33b1784",
+    "36_28.bvh": "1b0935102a8a667175f2bab89f9d1f9b577f78bc1fd24646adb53831442216df"
+  },
+  "sources": [
+    {
+      "file": "82_08.bvh",
+      "frames": 1699,
+      "joints": 31,
+      "secondsPerFrame": 0.008333000354468822,
+      "duration": 14.149435043334961,
+      "restLeftLegUnits": 14.12190055847168,
+      "restRightLegUnits": 14.336261749267578,
+      "rootDisplacementUnits": {
+        "x": 68.90699005126953,
+        "y": 0.3140707015991211,
+        "z": 0.7254990339279175
+      },
+      "leftAnkleDisplacementUnits": {
+        "x": 69.669189453125,
+        "y": 0.840822696685791,
+        "z": 2.2542505264282227
+      },
+      "rightAnkleDisplacementUnits": {
+        "x": 69.82449340820312,
+        "y": 0.33014392852783203,
+        "z": 2.6728806495666504
+      }
+    },
+    {
+      "file": "36_28.bvh",
+      "frames": 2391,
+      "joints": 31,
+      "secondsPerFrame": 0.008333000354468822,
+      "duration": 19.915870666503906,
+      "restLeftLegUnits": 14.836570739746094,
+      "restRightLegUnits": 14.949121475219727,
+      "rootDisplacementUnits": {
+        "x": -32.72442626953125,
+        "y": 3.2717666625976562,
+        "z": -6.244789123535156
+      },
+      "leftAnkleDisplacementUnits": {
+        "x": -32.19337844848633,
+        "y": 8.274007797241211,
+        "z": -1.7390589714050293
+      },
+      "rightAnkleDisplacementUnits": {
+        "x": -35.159915924072266,
+        "y": 2.8996243476867676,
+        "z": -7.776512622833252
+      }
+    }
+  ],
+  "rigs": {
+    "Knight": {
+      "leftSoleHeightRangeM": [
+        -0.0204049107,
+        0.160158619
+      ],
+      "leftMinHeightFrame": 6,
+      "rightSoleHeightRangeM": [
+        -0.0118803261,
+        0.109586887
+      ],
+      "rightMinHeightFrame": 15,
+      "minYIsPointVsFlatPlane": true,
+      "noNewCapturedFramesFromResampling": true,
+      "rig": {
+        "actor": "Knight",
+        "animatorIsHuman": false,
+        "hasLeftSole": true,
+        "hasRightSole": true,
+        "targetBoneNames": [
+          "Hips=hips",
+          "LeftUpperLeg=upperleg.l",
+          "LeftLowerLeg=lowerleg.l",
+          "LeftFoot=foot.l",
+          "LeftToes=toes.l",
+          "RightUpperLeg=upperleg.r",
+          "RightLowerLeg=lowerleg.r",
+          "RightFoot=foot.r",
+          "RightToes=toes.r"
+        ],
+        "availableClips": [
+          {
+            "name": "1H_Melee_Attack_Chop",
+            "seconds": 1.0416667461395264,
+            "fps": 24.0
+          },
+          {
+            "name": "1H_Melee_Attack_Slice_Horizontal",
+            "seconds": 1.0416667461395264,
+            "fps": 24.0
+          },
+          {
+            "name": "Block",
+            "seconds": 1.0416667461395264,
+            "fps": 24.0
+          },
+          {
+            "name": "Block_Hit",
+            "seconds": 1.0416667461395264,
+            "fps": 24.0
+          },
+          {
+            "name": "Dodge_Backward",
+            "seconds": 0.375,
+            "fps": 24.0
+          },
+          {
+            "name": "Hit_A",
+            "seconds": 0.6666666865348816,
+            "fps": 24.0
+          },
+          {
+            "name": "Hit_B",
+            "seconds": 0.8333333730697632,
+            "fps": 24.0
+          },
+          {
+            "name": "Idle",
+            "seconds": 1.0416667461395264,
+            "fps": 24.0
+          },
+          {
+            "name": "Running_A",
+            "seconds": 0.7916666865348816,
+            "fps": 24.0
+          },
+          {
+            "name": "Spellcast_Shoot",
+            "seconds": 0.9166666865348816,
+            "fps": 24.0
+          },
+          {
+            "name": "Walking_A",
+            "seconds": 1.0416667461395264,
+            "fps": 24.0
+          }
+        ],
+        "measuredLeftLegMeters": 0.3012115955352783,
+        "measuredRightLegMeters": 0.30121171474456787,
+        "constructedModelScale": {
+          "x": 0.800000011920929,
+          "y": 0.800000011920929,
+          "z": 0.800000011920929
+        },
+        "ankleLossyScale": {
+          "x": 80.00003814697266,
+          "y": 80.00006103515625,
+          "z": 80.00001525878906
+        }
+      },
+      "ab": [
+        {
+          "fitFoot": "left",
+          "heldOutFoot": "right",
+          "lowFraction": 0.25,
+          "fitIntervals": 60,
+          "testIntervals": 60,
+          "testPhaseCoverage": 0.25,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.17860139730127697,
+            "meanHorizontalSpeedMpsAt1_4": 0.7408650554719636,
+            "rmsHorizontalSpeedMpsAt1_4": 0.7598165685331114,
+            "lateralPathM": 3.410000000148017e-07
+          },
+          "estimated": {
+            "cycleMeters": 0.5620257145826295,
+            "pathDuringLowPhaseM": 0.03174086180946772,
+            "meanHorizontalSpeedMpsAt1_4": 0.316264579219509,
+            "rmsHorizontalSpeedMpsAt1_4": 0.4446075548472258,
+            "lateralPathM": 3.410000000148017e-07
+          }
+        },
+        {
+          "fitFoot": "right",
+          "heldOutFoot": "left",
+          "lowFraction": 0.25,
+          "fitIntervals": 60,
+          "testIntervals": 60,
+          "testPhaseCoverage": 0.25,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.19219113260159099,
+            "meanHorizontalSpeedMpsAt1_4": 0.7972372907917848,
+            "rmsHorizontalSpeedMpsAt1_4": 0.8038501931401221,
+            "lateralPathM": 4.159999999475694e-07
+          },
+          "estimated": {
+            "cycleMeters": 0.5782389408502655,
+            "pathDuringLowPhaseM": 0.014402261504051916,
+            "meanHorizontalSpeedMpsAt1_4": 0.1394798217914827,
+            "rmsHorizontalSpeedMpsAt1_4": 0.24034106323496743,
+            "lateralPathM": 4.159999999475694e-07
+          }
+        },
+        {
+          "fitFoot": "left",
+          "heldOutFoot": "right",
+          "lowFraction": 0.35,
+          "fitIntervals": 84,
+          "testIntervals": 84,
+          "testPhaseCoverage": 0.349999964,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.22228903380633272,
+            "meanHorizontalSpeedMpsAt1_4": 0.6586342419862222,
+            "rmsHorizontalSpeedMpsAt1_4": 0.7017113079558588,
+            "lateralPathM": 4.1600000000308057e-07
+          },
+          "estimated": {
+            "cycleMeters": 0.5711072230291225,
+            "pathDuringLowPhaseM": 0.07328329773550092,
+            "meanHorizontalSpeedMpsAt1_4": 0.5132717802763658,
+            "rmsHorizontalSpeedMpsAt1_4": 0.7356818060109621,
+            "lateralPathM": 4.1600000000308057e-07
+          }
+        },
+        {
+          "fitFoot": "right",
+          "heldOutFoot": "left",
+          "lowFraction": 0.35,
+          "fitIntervals": 84,
+          "testIntervals": 84,
+          "testPhaseCoverage": 0.350000001,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.2495976237528942,
+            "meanHorizontalSpeedMpsAt1_4": 0.7395485127103946,
+            "rmsHorizontalSpeedMpsAt1_4": 0.766243546339142,
+            "lateralPathM": 5.50999999904267e-07
+          },
+          "estimated": {
+            "cycleMeters": 0.6541346589382013,
+            "pathDuringLowPhaseM": 0.050006844608925356,
+            "meanHorizontalSpeedMpsAt1_4": 0.30578929755668555,
+            "rmsHorizontalSpeedMpsAt1_4": 0.421730508914171,
+            "lateralPathM": 5.50999999904267e-07
+          }
+        },
+        {
+          "fitFoot": "left",
+          "heldOutFoot": "right",
+          "lowFraction": 0.45,
+          "fitIntervals": 108,
+          "testIntervals": 108,
+          "testPhaseCoverage": 0.45000001240000004,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.29740198224668146,
+            "meanHorizontalSpeedMpsAt1_4": 0.68537080439876,
+            "rmsHorizontalSpeedMpsAt1_4": 0.7397114047273957,
+            "lateralPathM": 5.200000000038507e-07
+          },
+          "estimated": {
+            "cycleMeters": 0.5769526449078084,
+            "pathDuringLowPhaseM": 0.13509040811819006,
+            "meanHorizontalSpeedMpsAt1_4": 0.7284501801479897,
+            "rmsHorizontalSpeedMpsAt1_4": 1.0702446077511634,
+            "lateralPathM": 5.200000000038507e-07
+          }
+        },
+        {
+          "fitFoot": "right",
+          "heldOutFoot": "left",
+          "lowFraction": 0.45,
+          "fitIntervals": 108,
+          "testIntervals": 108,
+          "testPhaseCoverage": 0.4499999958,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.30150004997352414,
+            "meanHorizontalSpeedMpsAt1_4": 0.6948149364650772,
+            "rmsHorizontalSpeedMpsAt1_4": 0.7405405198448837,
+            "lateralPathM": 6.860000000274979e-07
+          },
+          "estimated": {
+            "cycleMeters": 0.6314037276352771,
+            "pathDuringLowPhaseM": 0.12548406328836503,
+            "meanHorizontalSpeedMpsAt1_4": 0.61829674124603,
+            "rmsHorizontalSpeedMpsAt1_4": 0.9861172970160594,
+            "lateralPathM": 6.860000000274979e-07
+          }
+        }
+      ]
+    },
+    "Einar": {
+      "leftSoleHeightRangeM": [
+        -0.0664540604,
+        0.192361087
+      ],
+      "leftMinHeightFrame": 21,
+      "rightSoleHeightRangeM": [
+        -0.0816194564,
+        0.186893135
+      ],
+      "rightMinHeightFrame": 21,
+      "minYIsPointVsFlatPlane": true,
+      "noNewCapturedFramesFromResampling": true,
+      "rig": {
+        "actor": "Einar",
+        "animatorIsHuman": false,
+        "hasLeftSole": true,
+        "hasRightSole": true,
+        "targetBoneNames": [
+          "Hips=DEF-Thighs_Center",
+          "LeftUpperLeg=DEF-Thigh.L",
+          "LeftLowerLeg=DEF-Knee.L",
+          "LeftFoot=DEF-Foot.L",
+          "LeftToes=DEF-Toes.L",
+          "RightUpperLeg=DEF-Thigh.R",
+          "RightLowerLeg=DEF-Knee.R",
+          "RightFoot=DEF-Foot.R",
+          "RightToes=DEF-Toes.R"
+        ],
+        "availableClips": [
+          {
+            "name": "Idle",
+            "seconds": 2.5,
+            "fps": 24.0
+          },
+          {
+            "name": "Walk",
+            "seconds": 1.3333333730697632,
+            "fps": 24.0
+          },
+          {
+            "name": "Run",
+            "seconds": 0.9166666865348816,
+            "fps": 24.0
+          },
+          {
+            "name": "Strike",
+            "seconds": 1.0,
+            "fps": 24.0
+          },
+          {
+            "name": "Sweep",
+            "seconds": 1.0833333730697632,
+            "fps": 24.0
+          },
+          {
+            "name": "Cast",
+            "seconds": 0.625,
+            "fps": 24.0
+          },
+          {
+            "name": "Hit",
+            "seconds": 0.3333333432674408,
+            "fps": 24.0
+          },
+          {
+            "name": "HitSide",
+            "seconds": 0.5,
+            "fps": 24.0
+          },
+          {
+            "name": "Dodge",
+            "seconds": 1.2916667461395264,
+            "fps": 24.0
+          },
+          {
+            "name": "Block",
+            "seconds": 0.6666666865348816,
+            "fps": 24.0
+          }
+        ],
+        "measuredLeftLegMeters": 0.8847901821136475,
+        "measuredRightLegMeters": 0.8847905397415161,
+        "constructedModelScale": {
+          "x": 1.0,
+          "y": 1.0,
+          "z": 1.0
+        },
+        "ankleLossyScale": {
+          "x": 100.0001449584961,
+          "y": 100.0001220703125,
+          "z": 100.00008392333984
+        }
+      },
+      "ab": [
+        {
+          "fitFoot": "left",
+          "heldOutFoot": "right",
+          "lowFraction": 0.25,
+          "fitIntervals": 60,
+          "testIntervals": 60,
+          "testPhaseCoverage": 0.24999989750000018,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.05074088238017085,
+            "meanHorizontalSpeedMpsAt1_4": 0.21048078357782976,
+            "rmsHorizontalSpeedMpsAt1_4": 0.34711193975989985,
+            "lateralPathM": 0.008696565000000003
+          },
+          "estimated": {
+            "cycleMeters": 1.5041029154322825,
+            "pathDuringLowPhaseM": 0.04754906744829384,
+            "meanHorizontalSpeedMpsAt1_4": 0.1770323587243502,
+            "rmsHorizontalSpeedMpsAt1_4": 0.3278169657240958,
+            "lateralPathM": 0.008696565000000003
+          }
+        },
+        {
+          "fitFoot": "right",
+          "heldOutFoot": "left",
+          "lowFraction": 0.25,
+          "fitIntervals": 60,
+          "testIntervals": 60,
+          "testPhaseCoverage": 0.250000008,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.040128971836573726,
+            "meanHorizontalSpeedMpsAt1_4": 0.16646091488422318,
+            "rmsHorizontalSpeedMpsAt1_4": 0.17849140282618858,
+            "lateralPathM": 0.012284091999999996
+          },
+          "estimated": {
+            "cycleMeters": 1.4259101858780117,
+            "pathDuringLowPhaseM": 0.029711754814855953,
+            "meanHorizontalSpeedMpsAt1_4": 0.1166874486813446,
+            "rmsHorizontalSpeedMpsAt1_4": 0.12622328310843356,
+            "lateralPathM": 0.012284091999999996
+          }
+        },
+        {
+          "fitFoot": "left",
+          "heldOutFoot": "right",
+          "lowFraction": 0.35,
+          "fitIntervals": 84,
+          "testIntervals": 84,
+          "testPhaseCoverage": 0.34999999709999996,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.07533275012775506,
+            "meanHorizontalSpeedMpsAt1_4": 0.22320815037612066,
+            "rmsHorizontalSpeedMpsAt1_4": 0.3756561218371975,
+            "lateralPathM": 0.01047466700000002
+          },
+          "estimated": {
+            "cycleMeters": 1.4599460936705513,
+            "pathDuringLowPhaseM": 0.07388661200106453,
+            "meanHorizontalSpeedMpsAt1_4": 0.20243655004413064,
+            "rmsHorizontalSpeedMpsAt1_4": 0.3651399650140591,
+            "lateralPathM": 0.01047466700000002
+          }
+        },
+        {
+          "fitFoot": "right",
+          "heldOutFoot": "left",
+          "lowFraction": 0.35,
+          "fitIntervals": 84,
+          "testIntervals": 84,
+          "testPhaseCoverage": 0.3500000379999999,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.07354839333940348,
+            "meanHorizontalSpeedMpsAt1_4": 0.21792114179007477,
+            "rmsHorizontalSpeedMpsAt1_4": 0.317139058907633,
+            "lateralPathM": 0.01554970399999997
+          },
+          "estimated": {
+            "cycleMeters": 1.4003378722973243,
+            "pathDuringLowPhaseM": 0.07006284177068345,
+            "meanHorizontalSpeedMpsAt1_4": 0.2001312270414279,
+            "rmsHorizontalSpeedMpsAt1_4": 0.30793073888104694,
+            "lateralPathM": 0.01554970399999997
+          }
+        },
+        {
+          "fitFoot": "left",
+          "heldOutFoot": "right",
+          "lowFraction": 0.45,
+          "fitIntervals": 108,
+          "testIntervals": 108,
+          "testPhaseCoverage": 0.4499999846,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.10440741113948303,
+            "meanHorizontalSpeedMpsAt1_4": 0.24060967999596952,
+            "rmsHorizontalSpeedMpsAt1_4": 0.38227504736491363,
+            "lateralPathM": 0.01244178500000001
+          },
+          "estimated": {
+            "cycleMeters": 1.4199065044868717,
+            "pathDuringLowPhaseM": 0.10067453062930275,
+            "meanHorizontalSpeedMpsAt1_4": 0.22058470791965173,
+            "rmsHorizontalSpeedMpsAt1_4": 0.37346714725072255,
+            "lateralPathM": 0.01244178500000001
+          }
+        },
+        {
+          "fitFoot": "right",
+          "heldOutFoot": "left",
+          "lowFraction": 0.45,
+          "fitIntervals": 108,
+          "testIntervals": 108,
+          "testPhaseCoverage": 0.45000001100000003,
+          "current": {
+            "cycleMeters": 1.35,
+            "pathDuringLowPhaseM": 0.10626676533159686,
+            "meanHorizontalSpeedMpsAt1_4": 0.2448945972469972,
+            "rmsHorizontalSpeedMpsAt1_4": 0.3614613830541025,
+            "lateralPathM": 0.01999884899999997
+          },
+          "estimated": {
+            "cycleMeters": 1.4003378722973243,
+            "pathDuringLowPhaseM": 0.10400244407206932,
+            "meanHorizontalSpeedMpsAt1_4": 0.23106077313697423,
+            "rmsHorizontalSpeedMpsAt1_4": 0.3559076819429057,
+            "lateralPathM": 0.01999884899999997
+          }
+        }
+      ]
+    }
+  },
+  "sourceQueries": [
+    {
+      "rig": "Knight",
+      "clip": "82_08.bvh",
+      "sourceUnitsToRoleMeters": 0.02116873548493382,
+      "profileDisplacementFromFirstToLastM": {
+        "rootDisplacement": [
+          1.458673845458291,
+          0.006648479605719375,
+          0.015357897143795112
+        ],
+        "leftAnkleDisplacement": [
+          1.4748086429829441,
+          0.01779915325587025,
+          0.04771963311073186
+        ],
+        "rightAnkleDisplacement": [
+          1.478096231327757,
+          0.006988729494962573,
+          0.05658150345347451
+        ]
+      },
+      "example": {
+        "speedQueryMps": 1.0,
+        "riseQueryMeters": 0,
+        "sourceFrame": 1475,
+        "sourceSeconds": 12.2911758,
+        "candidateCount": 335,
+        "selectedSpeedMps": 0.39815192716652775,
+        "selectedRiseM": 0.00464092653859028,
+        "cost": 0.858823762174829,
+        "leftAnkleLowSpeed": true,
+        "rightAnkleLowSpeed": true
+      }
+    },
+    {
+      "rig": "Knight",
+      "clip": "36_28.bvh",
+      "sourceUnitsToRoleMeters": 0.020225258017577935,
+      "profileDisplacementFromFirstToLastM": {
+        "rootDisplacement": [
+          -0.6618599647784749,
+          0.06617232492434745,
+          -0.1263024712888629
+        ],
+        "leftAnkleDisplacement": [
+          -0.6511193855781688,
+          0.16734394253865514,
+          -0.0351729164044504
+        ],
+        "rightAnkleDisplacement": [
+          -0.7111183714407087,
+          0.058645650586015986,
+          -0.15728197427375423
+        ]
+      },
+      "example": {
+        "speedQueryMps": 1.0,
+        "riseQueryMeters": 0.05,
+        "sourceFrame": 1095,
+        "sourceSeconds": 9.1246357,
+        "candidateCount": 473,
+        "selectedSpeedMps": 0.4009235838915534,
+        "selectedRiseM": 0.00037162799218108666,
+        "cost": 1.0204897799719896,
+        "leftAnkleLowSpeed": false,
+        "rightAnkleLowSpeed": true
+      }
+    },
+    {
+      "rig": "Einar",
+      "clip": "82_08.bvh",
+      "sourceUnitsToRoleMeters": 0.06218183390478177,
+      "profileDisplacementFromFirstToLastM": {
+        "rootDisplacement": [
+          4.2847630102464915,
+          0.019529492201194827,
+          0.0451128604257854
+        ],
+        "leftAnkleDisplacement": [
+          4.332157966854993,
+          0.052283897268686555,
+          0.14017343181412661
+        ],
+        "rightAnkleDisplacement": [
+          4.341815051594416,
+          0.020528954928389794,
+          0.16620462059865865
+        ]
+      },
+      "example": {
+        "speedQueryMps": 1.0,
+        "riseQueryMeters": 0,
+        "sourceFrame": 1225,
+        "sourceSeconds": 10.2079258,
+        "candidateCount": 335,
+        "selectedSpeedMps": 1.0051850611908038,
+        "selectedRiseM": 0.002202447227444407,
+        "cost": 0.0004004920946241005,
+        "leftAnkleLowSpeed": false,
+        "rightAnkleLowSpeed": false
+      }
+    },
+    {
+      "rig": "Einar",
+      "clip": "36_28.bvh",
+      "sourceUnitsToRoleMeters": 0.05941042796937376,
+      "profileDisplacementFromFirstToLastM": {
+        "rootDisplacement": [
+          -1.9441721697250687,
+          0.19437705764085642,
+          -0.3710055944077141
+        ],
+        "leftAnkleDisplacement": [
+          -1.9126223914045866,
+          0.4915623442560358,
+          -0.10331823775515171
+        ],
+        "rightAnkleDisplacement": [
+          -2.0888656524163327,
+          0.17226792344648706,
+          -0.4620059430317607
+        ]
+      },
+      "example": {
+        "speedQueryMps": 1.0,
+        "riseQueryMeters": 0.05,
+        "sourceFrame": 2280,
+        "sourceSeconds": 18.9992409,
+        "candidateCount": 473,
+        "selectedSpeedMps": 0.9710837887287118,
+        "selectedRiseM": 0.05301915631436466,
+        "cost": 0.0026120540843326935,
+        "leftAnkleLowSpeed": true,
+        "rightAnkleLowSpeed": false
+      }
+    }
+  ],
+  "groundSelection": "Per-side height percentile on isolated shoe curve, low/backward on fit foot, all low intervals on held-out foot.",
+  "clock": "Interpolated at 240 intervals per cycle; both original walk clips have 24fps key sampling.",
+  "routeVelocityForComparisonMps": 1.4,
+  "sourceQueryScope": "24Hz first-frame search over two test clips, speed/rise term only, no prior frame or route."
+}

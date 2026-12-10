@@ -1,0 +1,21 @@
+{
+  "release": "https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-map-scale-2026-12-11",
+  "tagCommit": "197595d784d549b87989db5bd9e4f4ff5dae81c7",
+  "prerelease": true,
+  "windows": {
+    "url": "https://github.com/caihongqiu417/DirectorStudio/releases/download/untagged-05ba1e47f94918ed18a0/DirectorWorkbench-Windows.zip",
+    "size": 98241917,
+    "sha256": "2600820268b1936fecb79febb3f4e342a2d0aa65390e96f0ace5cb3d7affc9d0",
+    "anonymous": true,
+    "verifiedInclusiveByteRanges": 24,
+    "downloadMethod": "anonymous GitHub release API redirect with 24 checked Content-Range segments"
+  },
+  "upm": {
+    "id": 862092138,
+    "name": "com.cinematic.director-0.2.1.tgz",
+    "size": 60772909,
+    "sha256": "072c4c5832d10c4ad26c41909734682a42c5addb92ed97e86090fa1ab30f3efe",
+    "url": "https://github.com/caihongqiu417/DirectorStudio/releases/download/untagged-05ba1e47f94918ed18a0/com.cinematic.director-0.2.1.tgz",
+    "downloadMethod": "anonymous browser-download URL, one full HTTP stream checked with SHA-256"
+  }
+}
