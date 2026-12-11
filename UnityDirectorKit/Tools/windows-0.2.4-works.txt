@@ -1,0 +1,3 @@
+../Examples/Verification/SingleViewArt/山居搭景.director.json
+../Examples/Verification/SingleViewArt/市场透视.director.json
+../Examples/Verification/FootPlants/支撑脚与折返排演.director.json

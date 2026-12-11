@@ -1,0 +1,21 @@
+{
+  "title": "六人群戏",
+  "gesture": "镜头 → 整段电影出片 → 取消出片",
+  "resolution": [
+    960,
+    540
+  ],
+  "frameRate": 24,
+  "samples": 8,
+  "requestedFrames": 181,
+  "completedPNGs": 0,
+  "finishedMovies": 0,
+  "requestFileCreated": true,
+  "workerState": "cancelled",
+  "finalProgress": {
+    "state": "cancelled",
+    "message": "已取消。已写完的 PNG 保留。",
+    "done": 0,
+    "total": 181
+  }
+}

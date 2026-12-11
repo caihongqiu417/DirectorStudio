@@ -1,0 +1,105 @@
+{
+  "slope": {
+    "code": 0,
+    "state": "completed",
+    "frames": 96,
+    "samples": 4,
+    "seconds": 63.541240499999994,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "a0ebca03abed2bf36e314bde324620bc51b7366937e9b99ea5270aca260bc145",
+    "pixelStdRange": [
+      39.186397552490234,
+      40.61478805541992
+    ],
+    "meanAdjacentPixelDifference": 1.42267347574234,
+    "skinnedParts": 187,
+    "terrainTextures": 1,
+    "sky": false,
+    "cast": 1,
+    "maxSkillTriangles": 0
+  },
+  "coast": {
+    "code": 0,
+    "state": "completed",
+    "frames": 313,
+    "samples": 4,
+    "seconds": 348.1207146,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "1abfd668937e8f031c3c6cea07125280650c5559955dfe07437679b93b92788a",
+    "pixelStdRange": [
+      35.256099700927734,
+      53.53739547729492
+    ],
+    "meanAdjacentPixelDifference": 5.505249816924334,
+    "skinnedParts": 374,
+    "terrainTextures": 1,
+    "sky": true,
+    "cast": 2,
+    "maxSkillTriangles": 444
+  },
+  "lampDisabled": {
+    "code": 0,
+    "state": "completed",
+    "frames": 1,
+    "samples": 4,
+    "seconds": 20.5385183,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "4251eb1206da571c1eec7e551de2caaae86b026d842bdc175e08222875862899",
+    "pixelStdRange": [
+      33.33861541748047,
+      33.33861541748047
+    ],
+    "meanAdjacentPixelDifference": 0,
+    "skinnedParts": 187,
+    "terrainTextures": 1,
+    "sky": false,
+    "cast": 1,
+    "maxSkillTriangles": 0,
+    "sameCameraMeanPixelDifference": 42.521888732910156
+  },
+  "cancel": {
+    "code": 3,
+    "state": "cancelled",
+    "frames": 1,
+    "samples": 16,
+    "seconds": 32.2222631,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "1abfd668937e8f031c3c6cea07125280650c5559955dfe07437679b93b92788a"
+  },
+  "invalidProject": {
+    "code": 2,
+    "state": "failed",
+    "frames": 0,
+    "samples": 4,
+    "seconds": 4.937676,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "8eedf8924c22cfe64f5530ce2daa51f4bd552c93327b3edb9636b32ddf82c1e7"
+  },
+  "missingActor": {
+    "code": 2,
+    "state": "failed",
+    "frames": 0,
+    "samples": 4,
+    "seconds": 6.3512609,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "08d92ebab761b32ced1a9ffc08fcb826fbd58c00ca852dc92fa1604c424269d9"
+  },
+  "missingProp": {
+    "code": 2,
+    "state": "failed",
+    "frames": 0,
+    "samples": 4,
+    "seconds": 8.7812627,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "4102d4dc0c086a45044bd4f859ff7c5525e224bb476fde8c62e1f5799baec72e"
+  },
+  "missingBlock": {
+    "code": 2,
+    "state": "failed",
+    "frames": 0,
+    "samples": 4,
+    "seconds": 7.2015113,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "e1489f7d0de4191e70f0e54c7952f7e99262cae06bf18fc95a84558e78b2a3e1"
+  }
+}

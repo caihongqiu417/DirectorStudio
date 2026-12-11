@@ -1,0 +1,14 @@
+{
+  "Hillside": {
+    "wallSeconds": 14.782,
+    "exitCode": 0,
+    "clock": "ffplay video sync / source 24 fps",
+    "noAudio": true
+  },
+  "Coast": {
+    "wallSeconds": 24.798,
+    "exitCode": 0,
+    "clock": "ffplay video sync / source 24 fps",
+    "noAudio": true
+  }
+}

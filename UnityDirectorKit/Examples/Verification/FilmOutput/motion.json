@@ -1,0 +1,52 @@
+{
+  "slope": {
+    "frames": 96,
+    "fullySampled": true,
+    "skinnedParts": 187,
+    "terrainTextures": 1,
+    "sky": false,
+    "projectCast": 1,
+    "elapsedSeconds": 63.541240499999994,
+    "sampleCount": 4,
+    "actorRootTravelMeters": [
+      3.158506773193793
+    ],
+    "actorHandTravelMeters": [
+      5.098206750306948
+    ],
+    "cameraTravelMeters": 0.0,
+    "verticalFovDegrees": [
+      33.39849090576172,
+      33.39849090576172
+    ],
+    "skillFrames": 0,
+    "maxSkillTriangles": 0,
+    "scope": "Root and attached hand paths from the workbench timeline. PNGs are the independent final pixels."
+  },
+  "coast": {
+    "frames": 313,
+    "fullySampled": true,
+    "skinnedParts": 374,
+    "terrainTextures": 1,
+    "sky": true,
+    "projectCast": 2,
+    "elapsedSeconds": 348.1207146,
+    "sampleCount": 4,
+    "actorRootTravelMeters": [
+      6.2978892765629455,
+      5.894131699444634
+    ],
+    "actorHandTravelMeters": [
+      11.905791286369444,
+      9.831052722743248
+    ],
+    "cameraTravelMeters": 18.020493278692907,
+    "verticalFovDegrees": [
+      38.880069732666016,
+      38.880069732666016
+    ],
+    "skillFrames": 61,
+    "maxSkillTriangles": 444,
+    "scope": "Root and attached hand paths from the workbench timeline. PNGs are the independent final pixels."
+  }
+}

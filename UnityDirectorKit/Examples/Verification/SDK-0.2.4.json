@@ -3,10 +3,10 @@
     "name": "com.cinematic.director",
     "version": "0.2.4",
     "filename": "com.cinematic.director-0.2.4.tgz",
-    "bytes": 61405737,
-    "sha256": "ce6d44067fd4609d778500f88b8f1ae399941a5de55dcc8f869b79a27b685890",
+    "bytes": 61405982,
+    "sha256": "36a9f7bc36359b7f91f0766a29658d61ec3129d1125451ebb90b7be756876003",
     "entries": 428,
-    "integrity": "sha512-RBzojCuJs4t+fbsl5xY1v0zrHunCkKA0Ir59n2Vnlc7UjpIK5RrOAVyi8rfiOas+Gz10sg8KZcoDfmBZH31ufQ=="
+    "integrity": "sha512-0Kz9wWjHgovmj/a9PDDzjHblKwAsgFUZ43yz8k0lyLLzoAc0Y0cfkpjaPq6250lH01doQ56t50vcPtVBvsmdHQ=="
   },
   "project": "岸边扶臂",
   "hosts": [
@@ -15,7 +15,7 @@
       "unity": "6000.2.6f2",
       "graphics": "Direct3D11",
       "upmSource": "LocalTarball",
-      "archiveSha256": "ce6d44067fd4609d778500f88b8f1ae399941a5de55dcc8f869b79a27b685890",
+      "archiveSha256": "36a9f7bc36359b7f91f0766a29658d61ec3129d1125451ebb90b7be756876003",
       "projectSha256": "381a7c0fdaa2a48cb2a5688a44b7fd148fde392f8c2b59c9deebeb2dad3a76b6",
       "viewportPixels": [
         960,
@@ -38,7 +38,7 @@
       "unity": "6000.2.6f2",
       "graphics": "Direct3D11",
       "upmSource": "LocalTarball",
-      "archiveSha256": "ce6d44067fd4609d778500f88b8f1ae399941a5de55dcc8f869b79a27b685890",
+      "archiveSha256": "36a9f7bc36359b7f91f0766a29658d61ec3129d1125451ebb90b7be756876003",
       "projectSha256": "381a7c0fdaa2a48cb2a5688a44b7fd148fde392f8c2b59c9deebeb2dad3a76b6",
       "viewportPixels": [
         960,

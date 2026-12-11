@@ -1,0 +1,17 @@
+{
+  "title": "六人群戏",
+  "sourceSnapshotSha256": "8ac1798947c6f60292faf11b1dc5aeb5e190d38402e8034344c9d3bd15cee4a3",
+  "resolution": [
+    3840,
+    2160
+  ],
+  "fps": 24,
+  "firstFrame": 70,
+  "count": 1,
+  "samplesEveryFrame": 32,
+  "unity": "6000.2.6f2",
+  "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "api": "Direct3D12",
+  "elapsedSeconds": 48.9528215,
+  "actors": 6
+}

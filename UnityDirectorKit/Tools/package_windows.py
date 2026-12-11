@@ -15,11 +15,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--player", type=Path, required=True)
     parser.add_argument("--project", type=Path, action="append", default=[])
+    parser.add_argument("--project-list", type=Path, action="append", default=[],
+                        help="UTF-8 list of work paths, one per line, relative to the list file")
     parser.add_argument("--notice", type=Path, action="append", default=[])
     parser.add_argument("--project-note", type=Path, action="append", default=[], help="Place credits or a referenced companion in Projects")
     parser.add_argument("--reference", type=Path, action="append", default=[], help="Include a source image in References")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    for listing in args.project_list:
+        for line in listing.read_text(encoding="utf-8-sig").splitlines():
+            if line.strip():
+                args.project.append(listing.parent / line.strip())
 
     player = args.player.resolve()
     data_folder = player.parent / (player.stem + "_Data")
@@ -63,11 +69,13 @@ def main():
              "在「地图 → 场景」选俯视图，可展开「图幅与标尺」输入长边米数，或点图上两点定尺，再点击生成地形。\n"
              "在「演员 → 步态与步幅」展开「指定一段走位的动作」，用左右箭头选走位段，再点该演员可用的动作。\n"
              "在「演员 → 步态与步幅」切换「双脚随地面高低调整」，播放时间线观察鞋跟和前掌。圈改地面后，可在地图图层里改升降米数再试走。\n"
+             "已标定鞋型的演员还可勾选「落脚时固定脚掌位置」。用同一段折返开关对照鞋底滑动和膝盖动作。\n"
              "已绑定相机的两幅参考图可在「地图 → 场景 → 两图定位」标出同一处地标，量距离或落下摆件。\n"
              "载入带有透视原画的作品，可在地图参考板与灯光页将原画与舞台左右对照。\n"
              "「演员 → 手脚接触」可选演员、摆件或舞台落点，并把区间写入时间线。\n"
              "在「镜头」选择录制画幅和 PNG 或 JPG，点「录制排演」输出 24 fps 帧序列。\n"
-             "可编辑工程在 Projects 文件夹，素材署名和许可见 ThirdParty。\n")
+             "可编辑工程在 Projects 文件夹，素材署名和许可见 ThirdParty。\n"
+             "可选的电影渲染包解压到 Director.exe 所在的文件夹，保留 Film/DirectorFilm.exe 的目录结构。\n")
     if titles:
         guide += f"\n随包作品（共 {len(titles)} 份）\n" + "\n".join(titles) + "\n"
     if args.reference:

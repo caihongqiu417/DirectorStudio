@@ -1,0 +1,11 @@
+{
+  "decoder": "ffplay",
+  "clock": "video",
+  "requestedSpeed": 1,
+  "frameDropping": false,
+  "movie": "Coast-24fps.mp4",
+  "mediaSeconds": 13.041667,
+  "processWallSecondsIncludingStartup": 27.8246,
+  "privateDesktop": true,
+  "exit": 0
+}

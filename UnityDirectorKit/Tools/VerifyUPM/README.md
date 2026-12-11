@@ -1,5 +1,7 @@
 # 在两个干净宿主安装导演工作台
 
+0.2.4 的两个实际 Win64 宿主都打开了《岸边扶臂》。回执记录双人的接触误差，以及关闭导演工作台后，宿主自有相机和碰撞方块的状态。[本次安装与运行记录](../../Examples/Verification/SDK-0.2.4.json)
+
 玩家直接启动 Windows 客户端。开发者可在 Unity Package Manager 的加号菜单选 **Install package from tarball…**，选中交付的 `.tgz`。打开自己的运行场景时，从 C# 调用 `DirectorWorkbench.Open()` 即可进入同一个工作台。工作台使用独立的排演场和 3D 物理场景。[Unity 的本地压缩包安装说明](https://docs.unity3d.com/6000.2/Documentation/Manual/upm-ui-tarball.html)
 
 验证脚本从指定源码运行 `npm pack --ignore-scripts`，逐一核对压缩包中每个文件与源文件的 SHA-256。两个新建项目各自持有压缩包的一个副本，在 `Packages/manifest.json` 以 `file:../Input/<包名>.tgz` 引用。独立的 Unity 编辑器进程把各自的场景构建为 Windows Player，读取真正的 `packages-lock.json`、`PackageInfo` 和 `Library/PackageCache`。脚本会将缓存内每个 Runtime 文件与 TGZ 对照。[Unity 本地路径约定](https://docs.unity3d.com/6000.2/Documentation/Manual/upm-localpath.html) · [npm pack](https://docs.npmjs.com/cli/v11/commands/npm-pack/)

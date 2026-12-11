@@ -1,0 +1,11 @@
+{
+  "decoder": "ffplay",
+  "clock": "video",
+  "requestedSpeed": 1,
+  "frameDropping": false,
+  "movie": "Hillside-24fps.mp4",
+  "mediaSeconds": 4.0,
+  "processWallSecondsIncludingStartup": 18.7402,
+  "privateDesktop": true,
+  "exit": 0
+}

@@ -1,0 +1,127 @@
+{
+  "normalWindowsBuild": "0.2.4 light Win64",
+  "timelineSeconds": 7.50314474105835,
+  "zeroBasedFrames": true,
+  "serializedProjectDifferences": [
+    [
+      "/title",
+      "六人群戏",
+      "六人群戏小霜环"
+    ],
+    [
+      "/skills/skills/0/range",
+      5.151219844818115,
+      2.353393793106079
+    ]
+  ],
+  "media": {
+    "Control": {
+      "stream": {
+        "codec_name": "h264",
+        "width": 960,
+        "height": 540,
+        "avg_frame_rate": "24/1",
+        "duration": "7.541625",
+        "nb_read_frames": "181"
+      },
+      "sha256": "d4cd86646a353b9886e43b7ef5e2a6e5e5bd3c4b367edebe6c97aab4b86b2c82"
+    },
+    "FrostRadius": {
+      "stream": {
+        "codec_name": "h264",
+        "width": 960,
+        "height": 540,
+        "avg_frame_rate": "24/1",
+        "duration": "7.541625",
+        "nb_read_frames": "181"
+      },
+      "sha256": "b73f39e2c9b40aa51cbdb6956a1530276e61974d30c9d40d6fbe0c266a1ebc50"
+    },
+    "Comparison": {
+      "stream": {
+        "codec_name": "h264",
+        "width": 1280,
+        "height": 360,
+        "avg_frame_rate": "24/1",
+        "duration": "7.541667",
+        "nb_read_frames": "181"
+      },
+      "sha256": "9cccfc7129c1c2fe27fb93275270a2d04ca58a70e3099ad36ec6cd80caa876c2"
+    }
+  },
+  "decodedWorkbenchJpegDifference": {
+    "comparison": "same frame number, each channel RGB 8-bit, 960x540, before H.264; output is not a contact detector",
+    "differingRangesInclusive": [
+      [
+        0,
+        47
+      ],
+      [
+        49,
+        58
+      ],
+      [
+        60,
+        61
+      ],
+      [
+        63,
+        63
+      ],
+      [
+        65,
+        98
+      ],
+      [
+        100,
+        113
+      ],
+      [
+        115,
+        119
+      ],
+      [
+        121,
+        180
+      ]
+    ],
+    "changedFrameCount": 174,
+    "maxMeanAbsChannelDifference": 7.712056327160494,
+    "maxFrame": 71
+  },
+  "playback": [
+    {
+      "decoder": "ffplay",
+      "clock": "video",
+      "requestedSpeed": 1,
+      "frameDropping": false,
+      "movie": "Control.mp4",
+      "mediaSeconds": 7.541625,
+      "processWallSecondsIncludingStartup": 18.8694,
+      "privateDesktop": true,
+      "exit": 0
+    },
+    {
+      "decoder": "ffplay",
+      "clock": "video",
+      "requestedSpeed": 1,
+      "frameDropping": false,
+      "movie": "FrostRadius.mp4",
+      "mediaSeconds": 7.541625,
+      "processWallSecondsIncludingStartup": 15.1175,
+      "privateDesktop": true,
+      "exit": 0
+    },
+    {
+      "decoder": "ffplay",
+      "clock": "video",
+      "requestedSpeed": 1,
+      "frameDropping": false,
+      "movie": "Comparison.mp4",
+      "mediaSeconds": 7.541667,
+      "processWallSecondsIncludingStartup": 17.139,
+      "privateDesktop": true,
+      "exit": 0
+    }
+  ]
+}

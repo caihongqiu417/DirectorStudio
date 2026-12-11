@@ -1,0 +1,407 @@
+{
+  "unity": "6000.2.6f2 Direct3D11",
+  "fps": 24,
+  "beforePackage": "dfd7b02b42ce5cd2d0464acb09f77809f53267f2044d2462bd414c83a80427fe",
+  "afterPackage": "36a9f7bc36359b7f91f0766a29658d61ec3129d1125451ebb90b7be756876003",
+  "works": {
+    "MeasuredWalk.director.json": {
+      "title": "双池步道",
+      "sha256": "4e5b7917c8973f2935953a07220fd630e6f4ef6de424a63c9ae01d8e54c27720",
+      "actors": 1,
+      "cameraKeys": 1,
+      "horizontalFeetEnabled": 0,
+      "maximumAbsRollDegrees": 0
+    },
+    "TideCoast.director.json": {
+      "title": "潮岸交锋·海风",
+      "sha256": "1abfd668937e8f031c3c6cea07125280650c5559955dfe07437679b93b92788a",
+      "actors": 2,
+      "cameraKeys": 5,
+      "horizontalFeetEnabled": 0,
+      "maximumAbsRollDegrees": 0
+    },
+    "TwoRigContact.director.json": {
+      "title": "两种骨架的接触",
+      "sha256": "ddb10107e0f72c293c6dd7306c5890bec1ce0b31b6ce57e364dbd6961d1a7122",
+      "actors": 2,
+      "cameraKeys": 0,
+      "horizontalFeetEnabled": 0,
+      "maximumAbsRollDegrees": 0
+    }
+  },
+  "comparisons": {
+    "0.2.3/to/0.2.4": {
+      "cameras.csv": {
+        "passed": true,
+        "measurements": {
+          "MeasuredWalk": {
+            "framesCompared": 278,
+            "maximum": {
+              "positionMeters": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "upDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "forwardDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "verticalFovDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              }
+            }
+          },
+          "TideCoast": {
+            "framesCompared": 158,
+            "maximum": {
+              "positionMeters": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "upDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "forwardDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "verticalFovDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              }
+            }
+          },
+          "TwoRigContact": {
+            "framesCompared": 74,
+            "maximum": {
+              "positionMeters": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "upDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "forwardDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "verticalFovDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              }
+            }
+          }
+        }
+      },
+      "samples.csv": {
+        "passed": true,
+        "measurements": {
+          "comparison": "same-times-across-versions",
+          "frameCounts": {
+            "MeasuredWalk": 139,
+            "TideCoast": 79,
+            "TwoRigContact": 37
+          },
+          "measurements": {
+            "MeasuredWalk/root": 278,
+            "MeasuredWalk/facing": 278,
+            "MeasuredWalk/mappedBone": 834,
+            "MeasuredWalk/visibleSkin": 467874,
+            "TideCoast/root": 316,
+            "TideCoast/facing": 316,
+            "TideCoast/mappedBone": 948,
+            "TideCoast/visibleSkin": 531828,
+            "TwoRigContact/root": 148,
+            "TwoRigContact/facing": 148,
+            "TwoRigContact/mappedBone": 444,
+            "TwoRigContact/visibleSkin": 128538
+          },
+          "maxDistance": {
+            "MeasuredWalk/root": 0.0,
+            "MeasuredWalk/facing": 0.0,
+            "MeasuredWalk/mappedBone": 0.0,
+            "MeasuredWalk/visibleSkin": 0.0,
+            "TideCoast/root": 0.0,
+            "TideCoast/facing": 0.0,
+            "TideCoast/mappedBone": 0.0,
+            "TideCoast/visibleSkin": 0.0,
+            "TwoRigContact/root": 0.0,
+            "TwoRigContact/facing": 0.0,
+            "TwoRigContact/mappedBone": 0.0,
+            "TwoRigContact/visibleSkin": 0.0
+          },
+          "violationsAboveTenMicrometers": 0,
+          "firstMismatch": {}
+        }
+      }
+    },
+    "0.2.3/forward/back": {
+      "cameras.csv": {
+        "passed": true,
+        "measurements": {
+          "MeasuredWalk": {
+            "framesCompared": 139,
+            "maximum": {
+              "positionMeters": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "upDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "forwardDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "verticalFovDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              }
+            }
+          },
+          "TideCoast": {
+            "framesCompared": 79,
+            "maximum": {
+              "positionMeters": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "upDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "forwardDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "verticalFovDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              }
+            }
+          },
+          "TwoRigContact": {
+            "framesCompared": 37,
+            "maximum": {
+              "positionMeters": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "upDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "forwardDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "verticalFovDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              }
+            }
+          }
+        }
+      },
+      "samples.csv": {
+        "passed": true,
+        "measurements": {
+          "comparison": "backwards-vs-forwards",
+          "frameCounts": {
+            "MeasuredWalk": 139,
+            "TideCoast": 79,
+            "TwoRigContact": 37
+          },
+          "measurements": {
+            "MeasuredWalk/root": 139,
+            "MeasuredWalk/facing": 139,
+            "MeasuredWalk/mappedBone": 417,
+            "MeasuredWalk/visibleSkin": 233937,
+            "TideCoast/root": 158,
+            "TideCoast/facing": 158,
+            "TideCoast/mappedBone": 474,
+            "TideCoast/visibleSkin": 265914,
+            "TwoRigContact/root": 74,
+            "TwoRigContact/facing": 74,
+            "TwoRigContact/mappedBone": 222,
+            "TwoRigContact/visibleSkin": 64269
+          },
+          "maxDistance": {
+            "MeasuredWalk/root": 0.0,
+            "MeasuredWalk/facing": 0.0,
+            "MeasuredWalk/mappedBone": 0.0,
+            "MeasuredWalk/visibleSkin": 0.0,
+            "TideCoast/root": 0.0,
+            "TideCoast/facing": 0.0,
+            "TideCoast/mappedBone": 0.0,
+            "TideCoast/visibleSkin": 0.0,
+            "TwoRigContact/root": 0.0,
+            "TwoRigContact/facing": 0.0,
+            "TwoRigContact/mappedBone": 0.0,
+            "TwoRigContact/visibleSkin": 0.0
+          },
+          "violationsAboveTenMicrometers": 0,
+          "firstMismatch": {}
+        }
+      }
+    },
+    "0.2.4/forward/back": {
+      "cameras.csv": {
+        "passed": true,
+        "measurements": {
+          "MeasuredWalk": {
+            "framesCompared": 139,
+            "maximum": {
+              "positionMeters": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "upDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "forwardDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "verticalFovDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              }
+            }
+          },
+          "TideCoast": {
+            "framesCompared": 79,
+            "maximum": {
+              "positionMeters": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "upDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "forwardDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "verticalFovDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              }
+            }
+          },
+          "TwoRigContact": {
+            "framesCompared": 37,
+            "maximum": {
+              "positionMeters": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "upDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "forwardDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              },
+              "verticalFovDegrees": {
+                "error": 0.0,
+                "frame": 0,
+                "pass": "forward"
+              }
+            }
+          }
+        }
+      },
+      "samples.csv": {
+        "passed": true,
+        "measurements": {
+          "comparison": "backwards-vs-forwards",
+          "frameCounts": {
+            "MeasuredWalk": 139,
+            "TideCoast": 79,
+            "TwoRigContact": 37
+          },
+          "measurements": {
+            "MeasuredWalk/root": 139,
+            "MeasuredWalk/facing": 139,
+            "MeasuredWalk/mappedBone": 417,
+            "MeasuredWalk/visibleSkin": 233937,
+            "TideCoast/root": 158,
+            "TideCoast/facing": 158,
+            "TideCoast/mappedBone": 474,
+            "TideCoast/visibleSkin": 265914,
+            "TwoRigContact/root": 74,
+            "TwoRigContact/facing": 74,
+            "TwoRigContact/mappedBone": 222,
+            "TwoRigContact/visibleSkin": 64269
+          },
+          "maxDistance": {
+            "MeasuredWalk/root": 0.0,
+            "MeasuredWalk/facing": 0.0,
+            "MeasuredWalk/mappedBone": 0.0,
+            "MeasuredWalk/visibleSkin": 0.0,
+            "TideCoast/root": 0.0,
+            "TideCoast/facing": 0.0,
+            "TideCoast/mappedBone": 0.0,
+            "TideCoast/visibleSkin": 0.0,
+            "TwoRigContact/root": 0.0,
+            "TwoRigContact/facing": 0.0,
+            "TwoRigContact/mappedBone": 0.0,
+            "TwoRigContact/visibleSkin": 0.0
+          },
+          "violationsAboveTenMicrometers": 0,
+          "firstMismatch": {}
+        }
+      }
+    }
+  },
+  "sourceReadbackSha256": {
+    "samples.csv": "c789d7f2ab062470c1bfb8d4455bef63bb4cc4d9985f9e397f25f94f116c05dc",
+    "cameras.csv": "e16860ade0103916412fadb88f804856ae32e31ea67b96c823015dd04d1dae0e"
+  }
+}

@@ -49,6 +49,14 @@ Criminisi、Reid 和 Zisserman 在《Single View Metrology》中说明了怎样�
 
 Lochner 等人的交互地形工具允许创作者勾勒山脊、河谷、断崖和平台，再选地貌。推理代码输出 16 位高程图，保存对应参数。作为后续编辑器功能，导演可以在俯视图圈一块河岸，画两个小平台，在三维里审阅坡的变化。一块区域重新生成后只把圈选的高度写回，圈外已有建筑、演员路线和机位继续引用原对象。用同一份高程生成可见地表与碰撞，再测演员能否走上坡、穿过桥洞。悬挑和桥洞需要独立几何。论文记录了小幅改线也会引起其他地方变化，这是用保存前后高程逐格验证圈外区域的依据。此模型尚未随工作台安装，代码和权重的再分发条件应分别核对。[论文与操作图](https://diglib.eg.org/server/api/core/bitstreams/7c487a7c-ab6a-4b25-a3c7-4cb07addc89c/content) · [高程推理与导出](https://github.com/Arches-Team/Interactive-Authoring-of-Terrain-using-Diffusion-Models/blob/50a212b33fd21630b95966315f0cfe10728ff71a/terrain_diffusion/models/diffusion/inference.py#L150-L192) · [代码许可](https://github.com/Arches-Team/Interactive-Authoring-of-Terrain-using-Diffusion-Models/blob/50a212b33fd21630b95966315f0cfe10728ff71a/LICENSE)
 
+### 多张参考图怎样参与一次修改
+
+David Revoy 为《Spring》先读故事，在同一轮前期制作中分别画角色、环境和复杂动作的彩色分镜。导演可以用雪山全景定屋脊在画面里的高度，用室内稿设计屋内陈设，用阴天下午的色稿指定一场戏的光。只有确实画了同一处建筑、而且能认出同一处墙角的两张图，才适合用来交会这个点。工作台已有对应入口。在两幅绑定机位的图上给同一墙角取名后，`TryLocateReferenceMark` 返回三维位置、两条视线最近相距几米，以及投回每张图偏了多少像素。导演可以据此重选标记，或把那张稿留作气氛参考。[画师的前期记录](https://www.davidrevoy.com/article337/spring-preproduction) · [双视角测点的实现](Packages/com.cinematic.director/Runtime/Map/MapWorkbench.Landmarks.cs)
+
+若参考图是同一布景的多张照片，Wang 等人的 VGGT 值得试作自动标记候选。`VGGT.forward` 接受图像和可选的像素点，返回相机、深度、点轨迹及相应置信度。接入试验可把建议画在原图上，等导演确认后，用作品标尺统一尺度，再把选定点写回已有标记。用一组真实多角度照片测留出机位的偏差，另用两幅有意画错同一屋檐的手绘稿检查冲突提示。论文结果尚不能给手绘稿的米制误差背书。当前客户端使用导演标点，未加载 VGGT。若接入，需单独选择作者标明可商用的权重并核对适用条款。[CVPR 论文与实验](https://vgg-t.github.io/) · [模型源码和输出字段](https://github.com/facebookresearch/vggt/blob/main/vggt/models/vggt.py#L25-L45) · [权重发布说明](https://github.com/facebookresearch/vggt#updates)
+
+Guerrilla 在《地平线：零之曙光》的 GDC 演讲里演示了美术画出林线和重定道路后，摆放规则怎样生成周围的环境。对导演最直接的操作是圈出空地、拖远一段路、钉住镜头前的那棵树。可以把这些意图保存在作品里，允许玩家或 AI 修改其中一项，再按新路径和可用区域布景。验收时用完全不同的两份工程，一份在坡地改路，一份在院落中腾出演员通道。逐项查通行、可见布景、手工摆件和旧镜头，并检查撤销。林线规则、手工锁定及自动重排的整套流程仍需实现并实测。[Guerrilla 原讲与完整幻灯片](https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn)
+
 ## 换地形后怎样挑下一步动作
 
 同一段群戏从空场挪到有水的场地，导演仍然想保留出招时刻和镜头。要让演员自然走到原定位置，有两个能分别验证的问题。先沿导演画的路线查询每一步有无支撑、可走的宽度和高度变化；再比较脚落地后的滑移、重心和转身。前一项可以用当前运行时逐帧复测。后一项需要测量骨骼与实际表面，并在原速影像中核对。[换场工程与两次实际输出](MAP_SCALE.md#同一段六人群戏换一处场地)
@@ -66,6 +74,8 @@ Holden 等人的《Learned Motion Matching》第 3 节给出了传统动作匹�
 ## 电影导出与普通工作台的渲染管线
 
 在 Windows 独立 HDRP 17.2 宿主里，先固定机位、材质和曝光，分别记录光栅、路径追踪 1 次与 32 次采样，再让物体运动一周。按 24 fps 导出时，每个作品时刻实际累积 8 次后才推进。与第一帧相同的姿态重拍后像素一致。实验尺寸为 384 × 216，使用不透明金属、普通漫反射和一件透明折射材质。用于电影出片时，还需要独立检查人物蒙皮、头发、布料、透明技能粒子、拖尾和快门取样。原版 Studio 还保留了自己的计算着色器追踪器，移植前需核查收集的是当前排演场的几何和材质，以及形变如何更新。可安装工作台本次发布保持现有的 Built-in 预览和出片。[实测图、影片及复测源码](Tools/VerifyFilmLighting/README.md) · [原版场景收集](../Assets/Runtime/TraceScene.cs) · [Unity 17.2 路径追踪限制](https://docs.unity3d.com/Packages/com.unity.render-pipelines.high-definition@17.2/manual/path-tracing-limitations.html)
+
+0.2.4 已把 HDRP 17.2 独立电影进程接到工作台的「镜头」页。上文的静物实验是早期原型。现在可以从普通工作台送出实际导演工程，选择每帧采样数，并在渲染期间继续工作。路径追踪推进到指定样本后才输出本帧；相机、场景光源和人物取自作品快照。双人排演已用于检验高采样时的残影，六人帧另外核对 3840 × 2160 的输出。长镜头动态验收与单帧清晰度分别记录。[电影组件机制与材质约定](Tools/FilmWorker/README.md) · [原始六人帧及采样记录](Examples/Verification/FilmClient/Ensemble-UHD.json)
 
 ## 早期双人试拍
 

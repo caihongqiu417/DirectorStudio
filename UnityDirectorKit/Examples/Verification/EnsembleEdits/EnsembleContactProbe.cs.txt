@@ -1,0 +1,47 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class EnsembleContactProbe : MonoBehaviour
+{
+    [Serializable] public class Hit { public string skill, actor; public int firstFrame; public float contactSeconds; }
+    [Serializable] public class Take { public string project; public List<Hit> hits = new List<Hit>(); }
+    [Serializable] public class Test { public string unity; public int frames = 181, frameRate = 24; public List<Take> takes = new List<Take>(); }
+
+    void Start()
+    {
+        try
+        {
+            string[] args = Environment.GetCommandLineArgs();
+            string input = args[Array.IndexOf(args, "-samples") + 1];
+            string output = args[Array.IndexOf(args, "-report") + 1];
+            var director = DirectorWorkbench.Open();
+            Test test = new Test { unity = Application.unityVersion };
+            foreach (string source in new[]{ "原始对照.director.json", "六人群戏.director.json" })
+            {
+                director.OpenProject(Path.Combine(input,source));
+                var take = new Take { project = source };
+                HashSet<string> seen = new HashSet<string>();
+                for (int frame = 0; frame < test.frames; frame++)
+                {
+                    director.EvaluateExportFrame(frame / (float)test.frameRate);
+                    foreach (var hit in director.Skills.Contacts)
+                    {
+                        if (hit.obstacle != null || !seen.Add(hit.useId + "/" + hit.targetId)) continue;
+                        var use = director.Skills.Data.uses.Single(u => u.id == hit.useId);
+                        var skill = director.Skills.Data.skills.Single(s => s.id == use.skillId);
+                        var actor = director.Cast.Performers.Single(a => a.Id == hit.targetId);
+                        take.hits.Add(new Hit { skill=skill.name, actor=actor.Actor.label, firstFrame=frame, contactSeconds=hit.time });
+                    }
+                }
+                test.takes.Add(take);
+            }
+            File.WriteAllText(output, JsonUtility.ToJson(test, true));
+            Application.Quit(0);
+        }
+        catch(Exception error) { Debug.LogException(error); Application.Quit(2); }
+    }
+}

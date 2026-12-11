@@ -1,0 +1,48 @@
+{
+  "frame": 101,
+  "fps": 24,
+  "width": 960,
+  "height": 540,
+  "actorRegionXYWH": [
+    290,
+    100,
+    360,
+    350
+  ],
+  "helmetScanlineY": 125,
+  "helmetScanlineX": [
+    320,
+    404
+  ],
+  "relativeTo": "fixed-64",
+  "results": {
+    "1": {
+      "meanRGBError": 33.41907501220703,
+      "meanActorRegionError": 32.20846176147461,
+      "meanActorRegionErrorAfterGaussian2px": 11.376907348632812,
+      "peakHelmetEdgeX": 387,
+      "peakHelmetEdgeGradient": 10.392304420471191
+    },
+    "8": {
+      "meanRGBError": 8.991189956665039,
+      "meanActorRegionError": 7.4444499015808105,
+      "meanActorRegionErrorAfterGaussian2px": 1.335518479347229,
+      "peakHelmetEdgeX": 386,
+      "peakHelmetEdgeGradient": 8.124038696289062
+    },
+    "64": {
+      "meanRGBError": 0.0,
+      "meanActorRegionError": 0.0,
+      "meanActorRegionErrorAfterGaussian2px": 0.0,
+      "peakHelmetEdgeX": 387,
+      "peakHelmetEdgeGradient": 8.66025447845459
+    },
+    "before64": {
+      "meanRGBError": 4.798153877258301,
+      "meanActorRegionError": 11.42120361328125,
+      "meanActorRegionErrorAfterGaussian2px": 9.289759635925293,
+      "peakHelmetEdgeX": 336,
+      "peakHelmetEdgeGradient": 1.7320507764816284
+    }
+  }
+}

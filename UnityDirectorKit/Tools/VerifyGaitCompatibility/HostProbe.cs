@@ -15,6 +15,7 @@ public sealed class HostProbe : MonoBehaviour
     readonly int[] last={138,312,72};
     readonly int[] stride={1,4,2};
     StreamWriter csv;
+    StreamWriter cameras;
     void Write(string work, bool reverse,int frame,CastPerformer actor,string anchor,Vector3 p)
     {
         csv.WriteLine(string.Format(CultureInfo.InvariantCulture,"{0},{1},{2},{3},{4},{5:R},{6:R},{7:R}",work,reverse?"back":"forward",frame,actor.Id,anchor,p.x,p.y,p.z));
@@ -26,6 +27,8 @@ public sealed class HostProbe : MonoBehaviour
         string output=Environment.GetEnvironmentVariable("DIRECTOR_UPM_TRIAL");
         csv=new StreamWriter(Path.Combine(output,"samples.csv"));
         csv.WriteLine("work,pass,frame,actor,point,x,y,z");
+        cameras=new StreamWriter(Path.Combine(output,"cameras.csv"));
+        cameras.WriteLine("work,pass,frame,x,y,z,upX,upY,upZ,forwardX,forwardY,forwardZ,verticalFov");
         for(int w=0;w<works.Length;w++)
         {
             string work=works[w];director.OpenProject(Path.Combine(output,"works",work+".director.json"));
@@ -33,6 +36,11 @@ public sealed class HostProbe : MonoBehaviour
             {
                 int frame=pass==0?step:last[w]-step;director.Seek(frame/24f);
                 yield return new WaitForEndOfFrame();
+                var camera=director.ShotCamera;
+                var p=camera.transform.position;var up=camera.transform.up;var facing=camera.transform.forward;
+                cameras.WriteLine(string.Format(CultureInfo.InvariantCulture,
+                    "{0},{1},{2},{3:R},{4:R},{5:R},{6:R},{7:R},{8:R},{9:R},{10:R},{11:R},{12:R}",
+                    work,pass==0?"forward":"back",frame,p.x,p.y,p.z,up.x,up.y,up.z,facing.x,facing.y,facing.z,camera.fieldOfView));
                 foreach(var actor in director.Cast.Performers)
                 {
                     Write(work,pass==1,frame,actor,"root",actor.Root.position);
@@ -53,8 +61,8 @@ public sealed class HostProbe : MonoBehaviour
                     }
                 }
             }
-            csv.Flush();
+            csv.Flush();cameras.Flush();
         }
-        csv.Dispose();Destroy(baked);File.WriteAllText(Path.Combine(output,"complete.txt"),Application.unityVersion+" "+SystemInfo.graphicsDeviceType);Application.Quit(0);
+        csv.Dispose();cameras.Dispose();Destroy(baked);File.WriteAllText(Path.Combine(output,"complete.txt"),Application.unityVersion+" "+SystemInfo.graphicsDeviceType);Application.Quit(0);
     }
 }

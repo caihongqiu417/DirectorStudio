@@ -1,0 +1,11 @@
+{
+  "decoder": "ffplay",
+  "clock": "video",
+  "requestedSpeed": 1,
+  "frameDropping": false,
+  "movie": "Comparison.mp4",
+  "mediaSeconds": 7.541667,
+  "processWallSecondsIncludingStartup": 20.8717,
+  "privateDesktop": true,
+  "exit": 0
+}

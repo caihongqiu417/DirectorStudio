@@ -1,0 +1,32 @@
+{
+  "cancel": {
+    "state": "cancelled",
+    "message": "已取消。已写完的 PNG 保留。",
+    "done": 1,
+    "total": 32
+  },
+  "invalidProject": {
+    "state": "failed",
+    "message": "工程缺少可读取的场景、演员、技能或镜头。",
+    "done": 0,
+    "total": 1
+  },
+  "missingActor": {
+    "state": "failed",
+    "message": "电影组件缺少演员外观：verification:absent-performer（排演演员）。",
+    "done": 0,
+    "total": 1
+  },
+  "missingProp": {
+    "state": "failed",
+    "message": "电影组件缺少摆件：verification:absent-prop。",
+    "done": 0,
+    "total": 1
+  },
+  "missingBlock": {
+    "state": "failed",
+    "message": "电影组件缺少体块所用的场景模型：verification:absent-block-model。",
+    "done": 0,
+    "total": 1
+  }
+}

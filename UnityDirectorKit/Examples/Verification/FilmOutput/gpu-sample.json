@@ -1,0 +1,37 @@
+{
+  "source": "TideCoast.director.json",
+  "sourceSHA256": "1abfd668937e8f031c3c6cea07125280650c5559955dfe07437679b93b92788a",
+  "unity": "6000.2.6f2",
+  "hdrp": "17.2.0",
+  "renderer": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "driver": "32.0.16.1656",
+  "width": 384,
+  "height": 216,
+  "fps": 24,
+  "sourceFrame": 101,
+  "sampleInFrame": 2,
+  "targetSamples": 4,
+  "case": "Instrumented viewer built from the same camera submission and material path as the candidate; forced D3D12 device obtained through ID3D12Resource::GetDevice. Readback fence completed before capture closed.",
+  "tool": "RenderDoc MCP",
+  "api": "D3D12",
+  "eventCount": 2709,
+  "drawCount": 1896,
+  "highSeverityMessages": 0,
+  "flags": {
+    "PassBoundary": 6,
+    "Copy": 395,
+    "BuildAccStruct": 385,
+    "Dispatch": 19,
+    "Clear": 6,
+    "Drawcall|Indexed|Instanced": 1893,
+    "Drawcall|Instanced": 3,
+    "DispatchRay": 1,
+    "Present": 1
+  },
+  "rayDispatchEventIds": [
+    12256
+  ],
+  "firstAccelerationStructureEventId": 3079,
+  "frameFile": "TraceDxr/film_capture.rdc (retained with the local test artifacts)",
+  "note": "One sample captured. Cumulative frame samples are reported separately in path-tracing worker receipts. No GPU timing was inferred."
+}
