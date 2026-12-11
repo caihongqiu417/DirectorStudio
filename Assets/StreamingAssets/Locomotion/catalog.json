@@ -1,110 +1,173 @@
 {
-  "motions": [
-    {
-      "file": "82_08.bvh",
-      "name": "由站立起步",
-      "locomotion": "walk",
-      "asset": "bvh:9e3cb933f7e318024a3150807bd392593f3ece5d4f1a8057ace456b0e33b1784",
-      "credit": "CMU Graphics Lab Motion Capture Database, subject/trial 82_08. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
-    },
-    {
-      "file": "36_28.bvh",
-      "name": "走过不平地面",
-      "locomotion": "rough",
-      "asset": "bvh:1b0935102a8a667175f2bab89f9d1f9b577f78bc1fd24646adb53831442216df",
-      "credit": "CMU Graphics Lab Motion Capture Database, subject/trial 36_28. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
-    },
-    {
-      "file": "114_09.bvh",
-      "name": "上下楼梯",
-      "locomotion": "steps",
-      "asset": "bvh:2c34fdc358c7de251e160c04fb49003f6705061d9e32125b534ee6ce0af21258",
-      "credit": "CMU Graphics Lab Motion Capture Database, subject/trial 114_09. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
-    },
-    {
-      "file": "104_10.bvh",
-      "name": "慢跑收步",
-      "locomotion": "stop",
-      "asset": "bvh:931a1feb4d371b82d529872795c79071d5ef463914f723f8672d30fa2bd5451c",
-      "credit": "CMU Graphics Lab Motion Capture Database, subject/trial 104_10. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
-    }
-  ],
-  "joints": [
-    {
-      "semantic": "Pelvis",
-      "source": "root"
-    },
-    {
-      "semantic": "Spine",
-      "source": "root/lowerback"
-    },
-    {
-      "semantic": "Chest",
-      "source": "root/lowerback/upperback/thorax"
-    },
-    {
-      "semantic": "Neck",
-      "source": "root/lowerback/upperback/thorax/lowerneck"
-    },
-    {
-      "semantic": "Head",
-      "source": "root/lowerback/upperback/thorax/lowerneck/upperneck/head"
-    },
-    {
-      "semantic": "LeftShoulder",
-      "source": "root/lowerback/upperback/thorax/lclavicle"
-    },
-    {
-      "semantic": "LeftUpperArm",
-      "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus"
-    },
-    {
-      "semantic": "LeftForearm",
-      "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius"
-    },
-    {
-      "semantic": "LeftHand",
-      "source": "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius/lwrist/lhand"
-    },
-    {
-      "semantic": "LeftThigh",
-      "source": "root/lhipjoint/lfemur"
-    },
-    {
-      "semantic": "LeftShin",
-      "source": "root/lhipjoint/lfemur/ltibia"
-    },
-    {
-      "semantic": "LeftFoot",
-      "source": "root/lhipjoint/lfemur/ltibia/lfoot"
-    },
-    {
-      "semantic": "RightShoulder",
-      "source": "root/lowerback/upperback/thorax/rclavicle"
-    },
-    {
-      "semantic": "RightUpperArm",
-      "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus"
-    },
-    {
-      "semantic": "RightForearm",
-      "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius"
-    },
-    {
-      "semantic": "RightHand",
-      "source": "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius/rwrist/rhand"
-    },
-    {
-      "semantic": "RightThigh",
-      "source": "root/rhipjoint/rfemur"
-    },
-    {
-      "semantic": "RightShin",
-      "source": "root/rhipjoint/rfemur/rtibia"
-    },
-    {
-      "semantic": "RightFoot",
-      "source": "root/rhipjoint/rfemur/rtibia/rfoot"
-    }
-  ]
+    "motions":  [
+                    {
+                        "file":  "82_08.bvh",
+                        "name":  "由站立起步",
+                        "asset":  "bvh:9e3cb933f7e318024a3150807bd392593f3ece5d4f1a8057ace456b0e33b1784",
+                        "locomotion":  "walk",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 82_08. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "36_28.bvh",
+                        "name":  "走过不平地面",
+                        "asset":  "bvh:1b0935102a8a667175f2bab89f9d1f9b577f78bc1fd24646adb53831442216df",
+                        "locomotion":  "rough",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 36_28. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "114_09.bvh",
+                        "name":  "上下楼梯",
+                        "asset":  "bvh:2c34fdc358c7de251e160c04fb49003f6705061d9e32125b534ee6ce0af21258",
+                        "locomotion":  "steps",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 114_09. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "104_10.bvh",
+                        "name":  "慢跑收步",
+                        "asset":  "bvh:931a1feb4d371b82d529872795c79071d5ef463914f723f8672d30fa2bd5451c",
+                        "locomotion":  "stop",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 104_10. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "09_12.bvh",
+                        "name":  "前后侧移走位",
+                        "asset":  "bvh:7707a1e5ba3bc974c3974940b96fd59f85f0fbdcb2afa1feaed7ba92efd8704c",
+                        "locomotion":  "walk",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 09_12. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "104_36.bvh",
+                        "name":  "慢走",
+                        "asset":  "bvh:3ea9bb6d6759d075a4239ab1f58e160cdf8af0616e9bb69c5087ff97e24045fd",
+                        "locomotion":  "walk",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 104_36. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "104_03.bvh",
+                        "name":  "精确落脚走",
+                        "asset":  "bvh:83b3d28d6890962d849498d379f4041ad19cd651c9f1143b16af6e2406ad782c",
+                        "locomotion":  "walk",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 104_03. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "13_36.bvh",
+                        "name":  "上三级台阶",
+                        "asset":  "bvh:f06473f0fbd2368c2a7dfbe661ea57da895198164606f256375bd387a9e4333d",
+                        "locomotion":  "steps",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 13_36. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "76_08.bvh",
+                        "name":  "小心跨越",
+                        "asset":  "bvh:5f44b7142157dbe47ecdd1468fb230718388f2ef37d9eef9908c18e6d3661e4c",
+                        "locomotion":  "rough",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 76_08. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "38_03.bvh",
+                        "name":  "绕圈转向跑",
+                        "asset":  "bvh:95b473a416ffcb82dca18bf2c8220aa8bd60a1faab36756999872f5d8b75e7c5",
+                        "locomotion":  "turn",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 38_03. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "77_12.bvh",
+                        "name":  "谨慎绕圈跑",
+                        "asset":  "bvh:6ea528b8042a0dc7981e74b927cd0e7045788cfb861bf42f9e1ec2692dde8e8b",
+                        "locomotion":  "turn",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 77_12. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "111_24.bvh",
+                        "name":  "跑步",
+                        "asset":  "bvh:8a3a814656a762acb16e29101f787a4f1b9502c89218d5d7ee929e14d853f2f5",
+                        "locomotion":  "run",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 111_24. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    },
+                    {
+                        "file":  "139_29.bvh",
+                        "name":  "潜行走",
+                        "asset":  "bvh:59ab92ed53dfb39a8bf1041665e02256ea3e1a5ae7b1fd787d37efde6de80119",
+                        "locomotion":  "sneak",
+                        "credit":  "CMU Graphics Lab Motion Capture Database, subject/trial 139_29. NSF EIA-0196217. https://mocap.cs.cmu.edu/ . BVH conversion and motion cleanup: EntVista Studio. https://huggingface.co/datasets/EntVista/metrixel-cmu-mocap-clean/tree/6fb1a0e673f023f44684fd53aeb695e492aa36d5 . CMU permits inclusion in products; do not resell capture data directly, including converted data."
+                    }
+                ],
+    "joints":  [
+                   {
+                       "semantic":  "Pelvis",
+                       "source":  "root"
+                   },
+                   {
+                       "semantic":  "Spine",
+                       "source":  "root/lowerback"
+                   },
+                   {
+                       "semantic":  "Chest",
+                       "source":  "root/lowerback/upperback/thorax"
+                   },
+                   {
+                       "semantic":  "Neck",
+                       "source":  "root/lowerback/upperback/thorax/lowerneck"
+                   },
+                   {
+                       "semantic":  "Head",
+                       "source":  "root/lowerback/upperback/thorax/lowerneck/upperneck/head"
+                   },
+                   {
+                       "semantic":  "LeftShoulder",
+                       "source":  "root/lowerback/upperback/thorax/lclavicle"
+                   },
+                   {
+                       "semantic":  "LeftUpperArm",
+                       "source":  "root/lowerback/upperback/thorax/lclavicle/lhumerus"
+                   },
+                   {
+                       "semantic":  "LeftForearm",
+                       "source":  "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius"
+                   },
+                   {
+                       "semantic":  "LeftHand",
+                       "source":  "root/lowerback/upperback/thorax/lclavicle/lhumerus/lradius/lwrist/lhand"
+                   },
+                   {
+                       "semantic":  "LeftThigh",
+                       "source":  "root/lhipjoint/lfemur"
+                   },
+                   {
+                       "semantic":  "LeftShin",
+                       "source":  "root/lhipjoint/lfemur/ltibia"
+                   },
+                   {
+                       "semantic":  "LeftFoot",
+                       "source":  "root/lhipjoint/lfemur/ltibia/lfoot"
+                   },
+                   {
+                       "semantic":  "RightShoulder",
+                       "source":  "root/lowerback/upperback/thorax/rclavicle"
+                   },
+                   {
+                       "semantic":  "RightUpperArm",
+                       "source":  "root/lowerback/upperback/thorax/rclavicle/rhumerus"
+                   },
+                   {
+                       "semantic":  "RightForearm",
+                       "source":  "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius"
+                   },
+                   {
+                       "semantic":  "RightHand",
+                       "source":  "root/lowerback/upperback/thorax/rclavicle/rhumerus/rradius/rwrist/rhand"
+                   },
+                   {
+                       "semantic":  "RightThigh",
+                       "source":  "root/rhipjoint/rfemur"
+                   },
+                   {
+                       "semantic":  "RightShin",
+                       "source":  "root/rhipjoint/rfemur/rtibia"
+                   },
+                   {
+                       "semantic":  "RightFoot",
+                       "source":  "root/rhipjoint/rfemur/rtibia/rfoot"
+                   }
+               ]
 }

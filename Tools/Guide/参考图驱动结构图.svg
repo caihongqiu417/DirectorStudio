@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1145" viewBox="0 0 1200 1145" role="img" aria-labelledby="title desc">
+  <title id="title">导演片场 · 参考图驱动与双人连续调度</title>
+  <desc id="desc">参考图转为可编辑的角色与道具关键帧，由动作库或条件补间生成过渡。下半部分是同一镜头的一根时间轴：赤衣、青衣各自连续移动，特效仍在衰减时赤衣已开始扶灯，镜头不切。分镜只取样，不是动作轮次。</desc>
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#111d2e"/><stop offset="1" stop-color="#0c1725"/></linearGradient>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1l6 3.5-6 3.5" fill="none" stroke="#8bacc4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <marker id="return" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1l6 3.5-6 3.5" fill="none" stroke="#e2b86e" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>
+    <style>
+      text{font-family:'Microsoft YaHei UI','Microsoft YaHei','PingFang SC','Noto Sans CJK SC',sans-serif;fill:#edf4fb} .over{font-size:13px;font-weight:700;letter-spacing:2px;fill:#a6bacd}.title{font-size:34px;font-weight:750}.sub{font-size:16px;fill:#c1d0de}.phase{font-size:12px;font-weight:700;letter-spacing:1px;fill:#8dbcf2}.name{font-size:24px;font-weight:700}.row{font-size:14px;fill:#e0eaf3}.small{font-size:13px;fill:#b8c9d9}.have{fill:#7ce0c3}.new{fill:#b9a6ff}.warn{fill:#f1cd88}.card{fill:#182839;stroke:#44617a;stroke-width:1.15}.rule{stroke:#35536a;stroke-width:1}.flow{fill:none;stroke:#8bacc4;stroke-width:1.7;marker-end:url(#arrow)}.retry{fill:none;stroke:#e2b86e;stroke-width:1.6;stroke-dasharray:5 5;marker-end:url(#return)}
+    </style>
+  </defs>
+  <rect width="1200" height="1145" rx="20" fill="url(#bg)"/>
+  <path d="M0 0H1200" stroke="#3d8e96" stroke-width="5"/>
+  <text x="42" y="44" class="over">DIRECTOR STUDIO / 产品结构示意</text>
+  <text x="42" y="92" class="title">参考图进来，可编辑的镜头出去</text>
+  <text x="43" y="127" class="sub">先让导演确认画面中的关键时刻，再为演员、道具和镜头计算中间过程。</text>
+  <circle cx="865" cy="42" r="4" fill="#7ce0c3"/><text x="877" y="47" class="small have">现有模块可复用</text>
+  <circle cx="1026" cy="42" r="4" fill="#b9a6ff"/><text x="1038" y="47" class="small new">需要新增</text>
+
+  <rect class="card" x="42" y="171" width="249" height="226" rx="12"/>
+  <text x="61" y="200" class="phase">01 · 输入与标定</text>
+  <text x="61" y="231" class="name">导演给定参考</text>
+  <path class="rule" d="M61 247h210"/>
+  <text x="61" y="275" class="row">• 首帧、事件帧、尾帧参考</text>
+  <text x="61" y="303" class="row">• 选定片场中的演员和道具</text>
+  <text x="61" y="331" class="row">• 校准摄影机、地面和尺度</text>
+  <text x="61" y="374" class="small have">可复用：导图、机位标定、脚点</text>
+
+  <rect class="card" x="331" y="171" width="249" height="226" rx="12"/>
+  <text x="350" y="200" class="phase">02 · 建立关键帧</text>
+  <text x="350" y="231" class="name">在 3D 片场摆准</text>
+  <path class="rule" d="M350 247h210"/>
+  <text x="350" y="275" class="row">• 演员：站位、朝向、骨骼姿势</text>
+  <text x="350" y="303" class="row">• 道具：位置、旋转、依附对象</text>
+  <text x="350" y="331" class="row">• 叠图看正面，换侧面补深度</text>
+  <text x="350" y="374" class="small new">需新增：图到姿态和道具候选</text>
+
+  <rect class="card" x="620" y="171" width="249" height="226" rx="12"/>
+  <text x="639" y="200" class="phase">03 · 约束补间</text>
+  <text x="639" y="231" class="name">只补锁定键之间</text>
+  <path class="rule" d="M639 247h210"/>
+  <text x="639" y="275" class="row">• 走位：动作库、步态匹配</text>
+  <text x="639" y="303" class="row">• 表演：对齐片段或 AI 补间</text>
+  <text x="639" y="331" class="row">• 检查：落脚、接触、穿插</text>
+  <text x="639" y="374" class="small new">需新增：首尾约束和候选补间</text>
+
+  <rect class="card" x="909" y="171" width="249" height="226" rx="12"/>
+  <text x="928" y="200" class="phase">04 · 预览与采用</text>
+  <text x="928" y="231" class="name">保留普通编辑轨</text>
+  <path class="rule" d="M928 247h210"/>
+  <text x="928" y="275" class="row">• 先按作品帧率完整回放</text>
+  <text x="928" y="303" class="row">• 通过后写入角色与道具轨</text>
+  <text x="928" y="331" class="row">• 可撤销、另存和继续修改</text>
+  <text x="928" y="374" class="small have">可复用：工作台、审片、作品包</text>
+
+  <path class="flow" d="M291 276h37"/><path class="flow" d="M580 276h37"/><path class="flow" d="M869 276h37"/>
+  <path class="retry" d="M1034 398v53H456v-50"/>
+  <rect x="579" y="436" width="338" height="31" rx="9" fill="#202832" stroke="#8e754d"/>
+  <text x="748" y="456" text-anchor="middle" class="small warn">效果不对？改一个锁点，只重算这一小段</text>
+
+  <rect x="42" y="492" width="1116" height="184" rx="12" fill="#122234" stroke="#35546d"/>
+  <text x="62" y="525" class="phase">同一片场、同一时间线</text>
+  <path class="rule" d="M62 543h1075M398 559v96M755 559v96"/>
+  <text x="62" y="581" class="name">演员轨</text>
+  <text x="62" y="609" class="row">甲、乙分开存：走位和姿势</text>
+  <text x="62" y="634" class="small">保留导演锁定的帧与各自节奏</text>
+  <text x="421" y="581" class="name">道具轨</text>
+  <text x="421" y="609" class="row">同一资产 ID：变换、握点、依附区间</text>
+  <text x="421" y="634" class="small">固定道具不需要每帧都重新生成</text>
+  <text x="778" y="581" class="name">摄影与效果轨</text>
+  <text x="778" y="609" class="row">机位、灯光、雨量和特效事件独立</text>
+  <text x="778" y="634" class="small">换机位复核同一表演，不重生成演员</text>
+  <text x="42" y="717" class="small">同一机位锁定演员、地面与道具 ID；低置信度的遮挡、深度和关节保留人工确认。</text>
+  <text x="1158" y="717" text-anchor="end" class="small warn">架构设想 · 非已交付功能</text>
+
+  <rect x="42" y="745" width="1116" height="350" rx="12" fill="#122234" stroke="#35546d"/>
+  <text x="62" y="785" class="name">范例：雨夜护灯 · 同一镜头，四条轨同时推进</text>
+  <text x="62" y="811" class="small">24 fps；约 4 秒；六格只采样共同时间轴。色条是动作或状态的有效区间，不是轮次。</text>
+  <path class="rule" d="M227 853H1120M227 853v164M396 853v164M556 853v164M707 853v164M867 853v164M1120 853v164"/>
+  <g class="small" text-anchor="middle"><text x="227" y="845">01 · F0</text><text x="396" y="845">02 · F18</text><text x="556" y="845">03 · F35</text><text x="707" y="845">04 · F51</text><text x="867" y="845">05 · F68</text><text x="1120" y="845">06 · F95</text></g>
+  <g class="row"><text x="65" y="883">甲 · 赤衣</text><text x="65" y="926">乙 · 青衣</text><text x="65" y="969">幻想光迹</text><text x="65" y="1012">铜灯 / 石座</text></g>
+  <g>
+    <rect x="227" y="863" width="414" height="29" rx="6" fill="#603d48"/><rect x="641" y="863" width="226" height="29" rx="6" fill="#793e52"/><rect x="867" y="863" width="253" height="29" rx="6" fill="#603d48"/>
+    <rect x="227" y="906" width="348" height="29" rx="6" fill="#225967"/><rect x="575" y="906" width="245" height="29" rx="6" fill="#256477"/><rect x="820" y="906" width="300" height="29" rx="6" fill="#225967"/>
+    <rect x="377" y="949" width="179" height="29" rx="6" fill="#535178"/><rect x="556" y="949" width="151" height="29" rx="6" fill="#66548c"/><rect x="707" y="949" width="235" height="29" rx="6" fill="#535178"/>
+    <rect x="227" y="992" width="452" height="29" rx="6" fill="#394b62"/><rect x="679" y="992" width="132" height="29" rx="6" fill="#74583a"/><rect x="811" y="992" width="225" height="29" rx="6" fill="#795c3c"/><rect x="1036" y="992" width="84" height="29" rx="6" fill="#394b62"/>
+  </g>
+  <g class="small"><text x="244" y="882">一边绕灯一边转身</text><text x="656" y="882">光迹未散，已下沉伸手</text><text x="882" y="882">扶回灯、松手并找回平衡</text>
+  <text x="244" y="925">从另一深度斜向进入</text><text x="590" y="925">绕开石座，方向仍在变</text><text x="835" y="925">步子继续走，头回看铜灯</text>
+  <text x="393" y="968">青光开始延展</text><text x="571" y="968">同帧交汇</text><text x="722" y="968">余迹擦过石碑，水纹继续</text>
+  <text x="244" y="1011">原位，铜灯不跟任何演员</text><text x="694" y="1011">灯倾斜</text><text x="826" y="1011">随手部握点移动</text><text x="1051" y="1011">回座</text></g>
+  <text x="62" y="1061" class="small warn">导演锁点：F51 甲已俯身、乙还在转向；F62 才切到握持；F86 回座。各轨可以叠加，不能等前一条播完。</text>
+  <text x="42" y="1125" class="small">验收：关光效原速看移动和重心是否连上；再看有光效的成片与侧面握持。参考图与时间只作设计示意。</text>
+</svg>

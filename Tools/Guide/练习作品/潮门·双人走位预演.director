@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "title": "潮门 · 双人走位预演",
+  "fps": 24,
+  "duration": 90,
+  "canvasWidth": 1280,
+  "canvasHeight": 720,
+  "textureDetail": 512,
+  "shutterAngle": 0,
+  "actors": [
+    {
+      "id": "blue", "name": "青衣", "asset": "Shino",
+      "position": { "x": -3.05, "y": 0, "z": -0.26 }, "yaw": 90,
+      "terrainFollow": true, "motionMatching": true,
+      "path": [
+        { "frame": 0, "position": { "x": -3.05, "y": 0, "z": -0.26 }, "yaw": 90, "ease": false },
+        { "frame": 8, "position": { "x": -2.73, "y": 0, "z": -0.26 }, "yaw": 90, "ease": false },
+        { "frame": 23, "position": { "x": -1.38, "y": 0, "z": -0.26 }, "yaw": 90, "ease": false },
+        { "frame": 32, "position": { "x": -0.73, "y": 0, "z": -0.50 }, "yaw": 126, "ease": false },
+        { "frame": 44, "position": { "x": -0.72, "y": 0, "z": -1.31 }, "yaw": 154, "ease": false },
+        { "frame": 55, "position": { "x": 0.12, "y": 0, "z": -1.90 }, "yaw": 106, "ease": false },
+        { "frame": 67, "position": { "x": 1.16, "y": 0, "z": -1.90 }, "yaw": 72, "ease": false },
+        { "frame": 82, "position": { "x": 2.08, "y": 0, "z": -1.31 }, "yaw": 55, "ease": true }
+      ],
+      "actions": [], "face": [], "poses": [],
+      "gaze": [
+        { "id": "blue-notices-red", "target": "red", "frame": 18, "shiftFrames": 3, "headDelayFrames": 1, "headFrames": 5 },
+        { "id": "blue-returns-to-path", "target": "", "frame": 43, "shiftFrames": 3, "headDelayFrames": 1, "headFrames": 6 },
+        { "id": "blue-looks-back", "target": "red", "frame": 77, "shiftFrames": 3, "headDelayFrames": 1, "headFrames": 7 }
+      ]
+    },
+    {
+      "id": "red", "name": "赤衣", "asset": "Sakurada",
+      "position": { "x": 1.20, "y": 0, "z": 2.62 }, "yaw": -154,
+      "terrainFollow": true, "motionMatching": true,
+      "path": [
+        { "frame": 0, "position": { "x": 1.20, "y": 0, "z": 2.62 }, "yaw": -154, "ease": false },
+        { "frame": 12, "position": { "x": 0.84, "y": 0, "z": 1.74 }, "yaw": -155, "ease": false },
+        { "frame": 24, "position": { "x": 0.43, "y": 0, "z": 0.70 }, "yaw": -154, "ease": false },
+        { "frame": 33, "position": { "x": 0.10, "y": 0, "z": 0.04 }, "yaw": -174, "ease": false },
+        { "frame": 45, "position": { "x": 0.20, "y": 0, "z": -0.42 }, "yaw": 145, "ease": false },
+        { "frame": 58, "position": { "x": 0.68, "y": 0, "z": -0.63 }, "yaw": 100, "ease": false },
+        { "frame": 71, "position": { "x": 1.25, "y": 0, "z": -0.55 }, "yaw": 66, "ease": false },
+        { "frame": 82, "position": { "x": 1.86, "y": 0, "z": -0.39 }, "yaw": 76, "ease": true }
+      ],
+      "actions": [], "face": [], "poses": [],
+      "gaze": [
+        { "id": "red-reads-blue", "target": "blue", "frame": 15, "shiftFrames": 4, "headDelayFrames": 1, "headFrames": 7 },
+        { "id": "red-returns-to-path", "target": "", "frame": 69, "shiftFrames": 4, "headDelayFrames": 2, "headFrames": 6 }
+      ]
+    }
+  ],
+  "shots": [
+    {
+      "id": "locked-full-body", "name": "固定斜侧全身 · 两人全程同框", "start": 0, "target": "",
+      "keys": [
+        { "frame": 0, "position": { "x": 2.5, "y": 4.65, "z": -8.6 }, "aim": { "x": -0.18, "y": 0.62, "z": 0.30 }, "focal": 33, "focus": 9.5, "aperture": 16, "roll": 0, "ease": false }
+      ]
+    }
+  ],
+  "stage": { "set": "Studio", "weather": "Clear", "hour": 14, "intensity": 1.05, "rain": 0, "wind": 0, "seed": 17, "weatherKeys": [] },
+  "props": [
+    { "id": "back-marker", "name": "上侧边界 · 距离参照", "asset": "Crate", "position": { "x": -0.65, "y": 0, "z": 1.42 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 0.90, "y": 0.43, "z": 1.15 } },
+    { "id": "front-marker", "name": "下侧边界 · 绕行参照", "asset": "Crate", "position": { "x": 0.76, "y": 0, "z": -1.20 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 0.85, "y": 0.38, "z": 0.66 } },
+    { "id": "exit-marker", "name": "出口位置 · 两人共同目标", "asset": "Lantern", "position": { "x": 3.4, "y": 0, "z": -0.44 }, "rotation": { "x": 0, "y": 0, "z": 0 }, "scale": { "x": 0.8, "y": 0.8, "z": 0.8 } }
+  ],
+  "dialogue": [], "stageCues": [], "lamps": [], "boards": [],
+  "fight": [], "combatCues": [], "contacts": [], "handoffs": []
+}

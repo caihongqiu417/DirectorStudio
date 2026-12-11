@@ -21,7 +21,10 @@ def launch(temp):
         ("DirectorWorkbench","=> m_Skin.Hit(r,text,selected,primary,tip);","{ExampleWindowProbe.Seen(r,text);return m_Skin.Hit(r,text,selected,primary,tip);}"),
         ("DirectorWorkbench.Inspector","string before=S(k,value);","ExampleWindowProbe.Seen(new Rect(r.x,r.y+17,r.width,r.height-17),\"field:\"+k);string before=S(k,value);")
     ]:
-        rel=f"Assets/Runtime/{name}.cs";content=(root/rel).read_text("utf-8-sig");assert content.count(needle)==1
+        source = next((root / "Assets/Runtime").rglob(f"{name}.cs"))
+        rel = source.relative_to(root).as_posix()
+        content = source.read_text("utf-8-sig")
+        assert content.count(needle) == 1
         modified=temp/(name+".cs");content=content.replace(needle,repl)
         if name=="DirectorWorkbench":
             content=content.replace('GUI.Label(r,s??"",style??m_Skin.Label);','ExampleWindowProbe.Seen(r,"label:"+s);GUI.Label(r,s??"",style??m_Skin.Label);')

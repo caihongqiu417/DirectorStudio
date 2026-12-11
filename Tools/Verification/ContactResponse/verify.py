@@ -22,9 +22,10 @@ def build(repo,stock,revision,overlay,unity,temp,probe):
     with ZipFile(archive) as zipped:zipped.extractall(runtime)
     if overlay:
         for name in FILES:
-            rel=Path("Assets/Runtime")/(name+".cs")
-            shutil.copyfile(overlay/rel,runtime/rel)
-    entry=runtime/"Assets/Runtime/DirectorApp.cs"
+            target = next((runtime / "Assets/Runtime").rglob(name + ".cs"))
+            candidate = next((overlay / "Assets/Runtime").rglob(name + ".cs"))
+            shutil.copyfile(candidate, target)
+    entry = next((runtime / "Assets/Runtime").rglob("DirectorApp.cs"))
     text=entry.read_text("utf-8-sig")
     needle="Application.runInBackground = true;"
     assert text.count(needle)==1

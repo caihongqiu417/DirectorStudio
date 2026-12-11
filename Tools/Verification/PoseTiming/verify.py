@@ -81,7 +81,8 @@ def private_player(stock,work,unity,probe_source=None,*,revision=None):
         subprocess.run(["git","archive","--format=zip","-o",archive,revision,*[n for n in names if n.endswith(".cs")]],cwd=ROOT,check=True)
         source=work/"revision"
         with zipfile.ZipFile(archive) as captured:captured.extractall(source)
-    original=source/"Assets/Runtime/DirectorApp.cs";modified=work/"DirectorApp.cs"
+    original = next((source / "Assets/Runtime").rglob("DirectorApp.cs"))
+    modified = work / "DirectorApp.cs"
     needle="Application.runInBackground = true;"
     text=original.read_text("utf-8-sig");assert text.count(needle)==1
     probe_source=probe_source or TOOL/"PoseTimingProbe.cs"

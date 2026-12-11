@@ -1,0 +1,10 @@
+{
+  "name": "Shibu · 千駄谷",
+  "asset": "castglb:b7bcad5e5890abc4d7c65f9afc31da2445db03197d44f1ec10447f9db5abeaff",
+  "sourceName": "Sendagaya_Shibu.vrm",
+  "credit": "pixiv VRoid Project, Sendagaya Shibu beta sample. Embedded license: CC0, commercial and redistribution allowed. Download mirror: https://raw.githubusercontent.com/madjin/vrm-samples/master/vroid/beta/Sendagaya_Shibu.vrm . Official sample licensing: https://vroid.pixiv.help/hc/en-us/articles/4402614652569 . Original VRM bytes retained in GLB container.",
+  "yaw": 0,
+  "scale": 1,
+  "joints": [],
+  "faces": []
+}

@@ -21,7 +21,10 @@ static const char* Check(Model& model,bool actor){
  cgltf_options options={};
  if(cgltf_load_buffers(&options,d,nullptr)!=cgltf_result_success || cgltf_validate(d)!=cgltf_result_success)return "GLB 的网格缓冲或索引无效。";
  for(size_t i=0;i<d->images_count;i++){
-  auto& t=d->images[i];if(t.uri||!t.buffer_view||!t.mime_type || (strcmp(t.mime_type,"image/png")&&strcmp(t.mime_type,"image/jpeg")))return "贴图须为存放在 GLB 内的 PNG 或 JPEG。";
+  auto& t=d->images[i];
+  // cgltf preserves JSON escapes; decode the MIME string before enforcing the format allowlist.
+  if(t.mime_type)cgltf_decode_string(t.mime_type);
+  if(t.uri||!t.buffer_view||!t.mime_type || (strcmp(t.mime_type,"image/png")&&strcmp(t.mime_type,"image/jpeg")))return "贴图须为存放在 GLB 内的 PNG 或 JPEG。";
  }
  for(size_t i=0;i<d->materials_count;i++){
   auto& m=d->materials[i];
