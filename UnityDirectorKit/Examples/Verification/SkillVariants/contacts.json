@@ -1,0 +1,110 @@
+{
+    "engine": "6000.2.6f2",
+    "apiIsolation": true,
+    "takes": [
+        {
+            "file": "Shared.director.json",
+            "frames": 181,
+            "verifiedReverseFrames": 181,
+            "hits": [
+                {
+                    "actor": "乙组 2",
+                    "use": "a0050bc8c1874792b8b110f5d42b2df5",
+                    "motion": "Hit",
+                    "first": 69,
+                    "lastReaction": 89,
+                    "contactTime": 2.851081371307373,
+                    "duration": 0.8799999952316284
+                },
+                {
+                    "actor": "乙组 1",
+                    "use": "a0050bc8c1874792b8b110f5d42b2df5",
+                    "motion": "Hit",
+                    "first": 70,
+                    "lastReaction": 90,
+                    "contactTime": 2.8844146728515627,
+                    "duration": 0.8799999952316284
+                },
+                {
+                    "actor": "乙组 3",
+                    "use": "a0050bc8c1874792b8b110f5d42b2df5",
+                    "motion": "Hit",
+                    "first": 70,
+                    "lastReaction": 90,
+                    "contactTime": 2.8844146728515627,
+                    "duration": 0.8799999952316284
+                },
+                {
+                    "actor": "甲组 2",
+                    "use": "43d498a42fd1466394ee71207285b684",
+                    "motion": "Hit",
+                    "first": 138,
+                    "lastReaction": 158,
+                    "contactTime": 5.718364715576172,
+                    "duration": 0.8799999952316284
+                },
+                {
+                    "actor": "甲组 1",
+                    "use": "43d498a42fd1466394ee71207285b684",
+                    "motion": "Hit",
+                    "first": 139,
+                    "lastReaction": 159,
+                    "contactTime": 5.751698017120361,
+                    "duration": 0.8799999952316284
+                },
+                {
+                    "actor": "甲组 3",
+                    "use": "43d498a42fd1466394ee71207285b684",
+                    "motion": "Hit",
+                    "first": 139,
+                    "lastReaction": 159,
+                    "contactTime": 5.751698017120361,
+                    "duration": 0.8799999952316284
+                }
+            ]
+        },
+        {
+            "file": "SingleUse.director.json",
+            "frames": 181,
+            "verifiedReverseFrames": 181,
+            "hits": [
+                {
+                    "actor": "乙组 2",
+                    "use": "a0050bc8c1874792b8b110f5d42b2df5",
+                    "motion": "Hit",
+                    "first": 69,
+                    "lastReaction": 89,
+                    "contactTime": 2.851081371307373,
+                    "duration": 0.8799999952316284
+                },
+                {
+                    "actor": "乙组 1",
+                    "use": "a0050bc8c1874792b8b110f5d42b2df5",
+                    "motion": "Hit",
+                    "first": 70,
+                    "lastReaction": 90,
+                    "contactTime": 2.8844146728515627,
+                    "duration": 0.8799999952316284
+                },
+                {
+                    "actor": "乙组 3",
+                    "use": "a0050bc8c1874792b8b110f5d42b2df5",
+                    "motion": "Hit",
+                    "first": 70,
+                    "lastReaction": 90,
+                    "contactTime": 2.8844146728515627,
+                    "duration": 0.8799999952316284
+                },
+                {
+                    "actor": "甲组 2",
+                    "use": "43d498a42fd1466394ee71207285b684",
+                    "motion": "Block",
+                    "first": 139,
+                    "lastReaction": 174,
+                    "contactTime": 5.785031318664551,
+                    "duration": 1.500869631767273
+                }
+            ]
+        }
+    ]
+}

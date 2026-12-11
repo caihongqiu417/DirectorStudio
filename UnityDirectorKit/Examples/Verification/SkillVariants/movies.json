@@ -1,0 +1,44 @@
+{
+  "Shared": {
+    "stream": {
+      "codec_name": "h264",
+      "width": 960,
+      "height": 540,
+      "avg_frame_rate": "24/1",
+      "nb_read_frames": "181"
+    },
+    "playback": {
+      "decoder": "ffplay",
+      "clock": "video",
+      "requestedSpeed": 1,
+      "frameDropping": false,
+      "movie": "Shared.mp4",
+      "mediaSeconds": 7.541625,
+      "processWallSecondsIncludingStartup": 21.2727,
+      "privateDesktop": true,
+      "exit": 0
+    },
+    "sha256": "7f5f862cf560d051f00b26c2342250a3314ca87eeaf7b67a93ab7dec465bf767"
+  },
+  "SingleUse": {
+    "stream": {
+      "codec_name": "h264",
+      "width": 960,
+      "height": 540,
+      "avg_frame_rate": "24/1",
+      "nb_read_frames": "181"
+    },
+    "playback": {
+      "decoder": "ffplay",
+      "clock": "video",
+      "requestedSpeed": 1,
+      "frameDropping": false,
+      "movie": "SingleUse.mp4",
+      "mediaSeconds": 7.541625,
+      "processWallSecondsIncludingStartup": 17.9093,
+      "privateDesktop": true,
+      "exit": 0
+    },
+    "sha256": "6ceb339239b7d067f09a43c84e47a084ecce8150bf82f0d65c641154a76aca70"
+  }
+}

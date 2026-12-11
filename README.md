@@ -1,5 +1,7 @@
 # 导演片场
 
+0.2.5-pre.1 源码增加「仅调整这次」。同一技能在时间线上用两次，导演可单独决定第二次波及多远、对手怎样响应、要花多久收回动作。《双霜环共享》和《双霜环变奏》提供同一演出的两个可编辑版本。[源码后续计划](UnityDirectorKit/ROADMAP.md) · [完整动作与工程](UnityDirectorKit/Examples/Verification/SkillVariants/README.md)
+
 玩家可以在 Windows 导演工作台从空场搭景、排演员、设镜头。0.2.4 支持沿透视原画定尺搭白模、替换登记的场景模型、逐人固定支撑脚，以及从同一时间线调用独立 HDRP 电影渲染器。Windows 完整包带 16 份可继续编辑的作品，Unity 宿主可安装同版 UPM。[Windows 和 Unity 下载](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-workbench-0.2.4) · [工作台说明](UnityDirectorKit/README.md) · [两部影片的概念图搭景实操](UnityDirectorKit/Examples/Verification/SingleViewArt/README.md) · [两种骨架的完整动作实测](UnityDirectorKit/Examples/Verification/FootPlants/README.md)
 
 导演片场是一个独立 Windows x64 剧情编辑器。玩家在同一个客户端摆演员和道具、排时间线、录入表情和对白、试机位与画风，输出视频、静帧或能继续修改的作品包。

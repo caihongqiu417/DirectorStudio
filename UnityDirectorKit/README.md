@@ -4,6 +4,8 @@
 
 ## 直接试用
 
+0.2.5-pre.1 源码可以在群戏中单独改一次施放。打开《双霜环共享》，到「技能 → 演出里的施放」选第二次，点「仅调整这次」，再改半径、受击动作和持续时间。打开《双霜环变奏》可以继续修改已经独立出来的这一招。[完整动作与修改记录](Examples/Verification/SkillVariants/README.md) · [后续计划与验收标准](ROADMAP.md)
+
 下载 Windows 完整包，解压后双击「启动.cmd」。点「新建」从空场开戏，或点「打开」继续编辑随包的 16 份作品。完整包包含普通工作台和 HDRP 电影组件。日常用集显或普通独显剪排时也可选轻量包；从「镜头」调用路径追踪需要支持 DirectX 12 硬件光追的 Windows 显卡。已有 Unity 项目可在 Package Manager 用 **Install package from tarball** 安装同版 SDK。[0.2.4 Windows 完整包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-workbench-0.2.4/DirectorWorkbench-Windows.zip) · [轻量工作台](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-workbench-0.2.4/DirectorWorkbench-Light.zip) · [单独补装电影组件](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-workbench-0.2.4/DirectorFilm-Windows.zip) · [Unity SDK](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-workbench-0.2.4/com.cinematic.director-0.2.4.tgz)
 
 - **从环境原画搭景。** 在「地图 → 场景」添加一张透视原画，点「从这张图搭白模」，在原图拖地平线和已知长度，再勾出建筑的边。点「查看舞台」可从导演机位绕看，也可将体块换成登记的模型。《山居搭景》量到屋脊，《市场透视》给被挡住的木架指定了厚度。[两幅原画的窗口实录、工程和署名](Examples/Verification/SingleViewArt/README.md) · [几何真值与输入扰动实验](Examples/Verification/SingleViewBlocks/Geometry/README.md)
