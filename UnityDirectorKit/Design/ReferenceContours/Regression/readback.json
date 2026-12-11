@@ -1,0 +1,203 @@
+{
+  "client": "0.2.4 Windows, Unity 6000.2.6f2",
+  "windowPixels": [
+    1360,
+    820
+  ],
+  "coordinateOrigin": "top-left of client",
+  "cases": {
+    "pool": {
+      "inputSha256": "4e5b7917c8973f2935953a07220fd630e6f4ef6de424a63c9ae01d8e54c27720",
+      "savedSha256": "91a331032b47bb72223567aef9b6f81183de86d45f7d78c48e3753fc7b370449",
+      "referenceSize": {
+        "x": 1024,
+        "y": 512
+      },
+      "footprint": {
+        "pixels": {
+          "x": 1024,
+          "y": 512
+        },
+        "preserveAspect": true,
+        "longEdge": 0.7453559041023254,
+        "center": {
+          "x": 0.13437503576278687,
+          "y": 0.046875
+        },
+        "rulerStart": {
+          "x": 0.2508620619773865,
+          "y": 0.25
+        },
+        "rulerEnd": {
+          "x": 0.7508621215820312,
+          "y": 0.75
+        },
+        "rulerMeters": 10.0
+      },
+      "stageWidthMeters": 24.0,
+      "worldGrid": 64,
+      "marksBefore": 18,
+      "marksAfter": 48,
+      "changedSourceCells": [
+        1688,
+        1752,
+        1816,
+        1880,
+        1944,
+        2008,
+        2072,
+        2136,
+        2200,
+        2264,
+        2328,
+        2392,
+        2456,
+        2520,
+        2584,
+        2648,
+        2712,
+        2776,
+        2840,
+        2904,
+        2968,
+        3032,
+        3096,
+        3160,
+        3224,
+        3288,
+        3352,
+        3416,
+        3480,
+        3544
+      ],
+      "changedWorldCells": [],
+      "changedWorldTransitions": [],
+      "worldBeforeSha256": "641c9b4ac20c68977f80c54050281d55747b99a11a6323fc01507a937268c21f",
+      "worldAfterSha256": "641c9b4ac20c68977f80c54050281d55747b99a11a6323fc01507a937268c21f",
+      "sourceLabelsUnchanged": true,
+      "seedMarksUnchanged": true,
+      "reopenedSha256": "91a331032b47bb72223567aef9b6f81183de86d45f7d78c48e3753fc7b370449",
+      "marksSurvivedReopen": true,
+      "worldSurvivedReopen": true,
+      "screenRectsXYXY": [
+        [
+          153,
+          242,
+          155,
+          330
+        ],
+        [
+          156,
+          242,
+          158,
+          330
+        ]
+      ],
+      "displayedCellCounts": [
+        0,
+        30
+      ]
+    },
+    "workshop": {
+      "inputSha256": "12c3b9e62e710c9ac579e615ad8f2b27878153a979b5e2cb9fe90730ac1520a0",
+      "savedSha256": "95aed3dc89b86daff40bb04dc5feb84315dbadde91ef85bde0b95fbc5f890428",
+      "referenceSize": {
+        "x": 512,
+        "y": 320
+      },
+      "footprint": {
+        "pixels": {
+          "x": 512,
+          "y": 320
+        },
+        "preserveAspect": false,
+        "longEdge": 1.0,
+        "center": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "rulerStart": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "rulerEnd": {
+          "x": 0.0,
+          "y": 0.0
+        },
+        "rulerMeters": 0.0
+      },
+      "stageWidthMeters": 24.0,
+      "worldGrid": 64,
+      "marksBefore": 0,
+      "marksAfter": 18,
+      "changedSourceCells": [
+        2119,
+        2120,
+        2121,
+        2122,
+        2123,
+        2124,
+        2125,
+        2126,
+        2127,
+        2128,
+        2129,
+        2130,
+        2131,
+        2132,
+        2133,
+        2134,
+        2135,
+        2136
+      ],
+      "changedWorldCells": [
+        2119,
+        2120,
+        2121,
+        2122,
+        2123,
+        2124,
+        2125,
+        2126,
+        2127,
+        2128,
+        2129,
+        2130,
+        2131,
+        2132,
+        2133,
+        2134,
+        2135,
+        2136
+      ],
+      "changedWorldTransitions": [
+        "0->1"
+      ],
+      "worldBeforeSha256": "5597a3bd6ae6c382539f8fdfe12835f8f41e49987a5a41a69357e1e7ef25c159",
+      "worldAfterSha256": "cde56c811b5a3665752bde47e178d82116cc9cd749af9cd787a6679791e71e9a",
+      "sourceLabelsUnchanged": true,
+      "seedMarksUnchanged": true,
+      "reopenedSha256": "95aed3dc89b86daff40bb04dc5feb84315dbadde91ef85bde0b95fbc5f890428",
+      "marksSurvivedReopen": true,
+      "worldSurvivedReopen": true,
+      "screenRectsXYXY": [
+        [
+          52,
+          305,
+          160,
+          307
+        ],
+        [
+          52,
+          307,
+          160,
+          309
+        ]
+      ],
+      "displayedCellCounts": [
+        0,
+        18
+      ]
+    }
+  }
+}

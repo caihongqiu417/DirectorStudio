@@ -1,0 +1,72 @@
+\documentclass[UTF8,fontset=fandol,10.5pt,a4paper]{ctexart}
+\usepackage[top=16mm,bottom=14mm,left=18mm,right=18mm]{geometry}
+\usepackage{tikz,xcolor,graphicx,hyperref}
+\graphicspath{{Regression/}{Design/ReferenceContours/Regression/}}
+\usetikzlibrary{arrows.meta}
+\definecolor{ink}{HTML}{192932}
+\definecolor{muted}{HTML}{475C63}
+\definecolor{teal}{HTML}{086862}
+\definecolor{water}{HTML}{7CC9C3}
+\definecolor{wash}{HTML}{E9F5F1}
+\definecolor{rust}{HTML}{9E472C}
+\hypersetup{colorlinks=true,urlcolor=teal}
+\pagestyle{empty}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\newcommand{\topic}[1]{\par\vspace{2mm}\noindent{\bfseries\large\color{teal}#1}\par}
+\begin{document}
+\color{ink}
+\noindent{\small\color{muted}导演工作台 \quad 地图编辑设计评审 \hfill 2026 年 12 月}\par
+\vspace{2mm}
+\noindent{\huge\bfseries 在原画上改一条窄水渠}\par
+\vspace{1mm}
+从俯视稿上圈出水渠，把其中一岸向外拖，再让演员走过岸边。导演需要能重新选中自己画的边，知道水面究竟有多宽。同一套操作也应适用于院落中的石板带、码头上的通道。
+
+\topic{同一条线，挪动半格会发生什么}
+\noindent\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \offset/\bottom/\caption in {0/.20/{A\quad 穿过格心},8.6/.45/{B\quad 移入格心之间}} {
+    \begin{scope}[xshift=\offset cm]
+      \node[anchor=west,text=ink,font=\bfseries] at (0,1.96) {\caption};
+      \fill[wash] (0,0) rectangle (6.8,1.5);
+      \fill[water] (.18,\bottom) rectangle (6.62,{\bottom+.13});
+      \draw[step=.5,gray!48,thin] (0,0) grid (6.5,1.5);
+      \foreach \i in {0,...,12} {
+        \foreach \j in {0,...,2} {\fill[muted] ({.25+.5*\i},{.25+.5*\j}) circle (.022);}
+      }
+      \draw[teal,line width=.7pt] (.18,\bottom) rectangle (6.62,{\bottom+.13});
+    \end{scope}
+  }
+\end{tikzpicture}\par
+\noindent{\small\color{muted}原理示意。点是分类格的中心，绿色轮廓是作者画的带。A 和 B 的宽度相同。}\par
+0.2.4 的「局部标注原画」把套索或矩形内的格心存成地表标注，松手后丢弃轮廓。24 米宽的舞台分 64 格，每格宽 0.375 米。小于一格的细部可能整段没有命中格心，放大视口也找不回原先画的线。
+
+\begin{center}
+\includegraphics[trim=8bp 164bp 963bp 440bp,clip,width=.39\linewidth]{Pool-0.png}\hspace{6mm}
+\includegraphics[trim=8bp 164bp 963bp 440bp,clip,width=.39\linewidth]{Pool-30.png}
+\end{center}
+\noindent{\small\color{muted}0.2.4 实机窗口。导演在《双池步道》的同一张图上横移 3 个屏幕像素，同宽矩形由 0 格变为 30 格。保存后多了 30 个原图标记，投到舞台的 4096 个底格全部沿用旧值。图中分别截取两个窗口的属性面板。}\par
+
+另一份《北岸工坊》沿用旧工程铺满 24 米舞台的布局。在厂区图上把水平窄框下移 2 个屏幕像素，原图选择由 0 格变为 18 格。这次 18 格都写进舞台，约 0.20 米宽的标记生成了 0.375 米宽的道路。
+
+\topic{建议保存导演画过的轮廓}
+\noindent\begin{tikzpicture}[x=1cm,y=1cm,arr/.style={-{Stealth[length=2mm]},draw=teal,thick},
+box/.style={draw=teal,fill=wash,rounded corners=2pt,align=center,minimum height=1.2cm,font=\small}]
+  \node[box,minimum width=3.5cm] (s) at (1.8,.7) {俯视原稿\\导演圈画或 AI 提议};
+  \node[box,minimum width=4.6cm] (m) at (7.1,.7) {作品保存原图和形状编号\\轮廓顶点、用途、覆盖顺序};
+  \node[box,minimum width=4.3cm] (r) at (13.1,.7) {按原图标尺投到舞台\\预览、地表查询、场景重建};
+  \draw[arr] (s.east) -- (m.west);
+  \draw[arr] (m.east) -- (r.west);
+\end{tikzpicture}\par
+\noindent{\small\color{muted}拟议的数据流。箭头依次表示保存轮廓和读取轮廓。作品持有顶点，预览随当前机位和像素尺寸重新生成。}\par
+重开后点水渠，可以拖一岸的顶点或修改用途。已有格标记保留为旧工程的底层；圈外的摆件、路线和摄影机使用各自的编号。改一处形状时，让玩家和 AI 提交同一项修改，撤销只恢复这一形状。透视环境稿须先标定相机或地标，纯气氛稿只参与构图与布光。
+
+光栅化策略由用途决定。选框预览可以显示与轮廓相交的格。判断某个落脚点在水面还是岸上，按米制位置查已投影的边界；桥上能否承重还要查桥面几何。若一概把碰到的格都涂满，细水渠会变宽。Krita 的矢量形状可以重选并改节点，GDAL 给出了按格心与按触格写入的对照图。可参考两者的做法，运行时沿用工作台自己的数据。
+
+\topic{用两份陌生作品验收}
+一份用横向俯视图圈斜水渠，一份用竖向俯视图圈弯折通道。分别改形、平移半格、改图幅标尺、存档重开、撤销。记录原图轮廓、舞台宽度、两侧采样位置和实际支撑。演员从两边依次走近，正常速度播放全段；手工摆件和镜头应能继续编辑。此页为方案，电影画质与实机通行另行验收。
+
+\vfill
+\noindent{\footnotesize\color{muted}\href{https://docs.krita.org/en/user_manual/vector_graphics.html}{Krita · 矢量图形与节点}
+\quad \href{https://gdal.org/en/stable/programs/gdal_vector_rasterize.html}{GDAL · 多边形的采样选项}
+\quad \href{https://github.com/caihongqiu417/DirectorStudio/blob/director-workbench-0.2.4/UnityDirectorKit/Packages/com.cinematic.director/Runtime/Map/MapReferenceCorrections.cs}{0.2.4 源码 · SelectPolygon / Records}}
+\end{document}

@@ -57,6 +57,12 @@ David Revoy 为《Spring》先读故事，在同一轮前期制作中分别画�
 
 Guerrilla 在《地平线：零之曙光》的 GDC 演讲里演示了美术画出林线和重定道路后，摆放规则怎样生成周围的环境。对导演最直接的操作是圈出空地、拖远一段路、钉住镜头前的那棵树。可以把这些意图保存在作品里，允许玩家或 AI 修改其中一项，再按新路径和可用区域布景。验收时用完全不同的两份工程，一份在坡地改路，一份在院落中腾出演员通道。逐项查通行、可见布景、手工摆件和旧镜头，并检查撤销。林线规则、手工锁定及自动重排的整套流程仍需实现并实测。[Guerrilla 原讲与完整幻灯片](https://www.guerrilla-games.com/read/gpu-based-procedural-placement-in-horizon-zero-dawn)
 
+### 圈选细通道时保留原画轮廓
+
+在 0.2.4 的 24 米舞台上，俯视底图每格宽 0.375 米。地编有两次取样。`MapReferenceCorrections.SelectPolygon` 先按原图格心取样，并且只留下格号和用途。`MapImageFootprint.Project` 随后在舞台格心回查原图。窄标记可能两次落空，甚至会出现原画标注已经保存、舞台没有一个格发生变化的情况。用两张不同尺度的地图和实际编辑窗口记录修前行为，后续原图轮廓编辑器可以沿用同一组操作复测。[窗口与修前基线](Design/ReferenceContours/Regression/) · [当前圈选源码](Packages/com.cinematic.director/Runtime/Map/MapReferenceCorrections.cs) · [图幅投影](Packages/com.cinematic.director/Runtime/Map/MapImageFootprint.cs)
+
+Krita 的矢量层允许用户重选形状并拖节点。GDAL 分别实现多边形填充与边线经过的格，手册给出格心采样和所有相交格的对照。这两种参照有不同用途。下一版建议让作品持有原图上的轮廓，用它驱动米制边界查询，并把按格生成的色块当成预览或其他粗略用途。只把采样策略改成「碰到就涂整格」，会把窄渠增宽。文中方案保留旧工程格标记，并描述如何在改图幅标尺后复测地形、走位和镜头。[设计与两幅实机截屏](Design/ReferenceContours/ReferenceContours.pdf) · [可编辑图稿](Design/ReferenceContours/ReferenceContours.tex) · [Krita 节点编辑](https://docs.krita.org/en/user_manual/vector_graphics.html) · [GDAL 光栅化示意](https://gdal.org/en/stable/programs/gdal_vector_rasterize.html) · [GDAL 填充源码](https://github.com/OSGeo/gdal/blob/master/alg/llrasterize.cpp)
+
 ## 换地形后怎样挑下一步动作
 
 同一段群戏从空场挪到有水的场地，导演仍然想保留出招时刻和镜头。要让演员自然走到原定位置，有两个能分别验证的问题。先沿导演画的路线查询每一步有无支撑、可走的宽度和高度变化；再比较脚落地后的滑移、重心和转身。前一项可以用当前运行时逐帧复测。后一项需要测量骨骼与实际表面，并在原速影像中核对。[换场工程与两次实际输出](MAP_SCALE.md#同一段六人群戏换一处场地)
