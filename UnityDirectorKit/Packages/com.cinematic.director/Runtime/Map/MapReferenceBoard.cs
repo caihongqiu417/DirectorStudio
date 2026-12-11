@@ -210,6 +210,6 @@ namespace CinematicDirector
         void RememberReferences()=>history.Push(new MapHistoryEntry(SnapshotReferences()));
 
         // 生成体块同时改变源图正在编辑的对象，一次撤销恢复两者；原画字节仍在快照间复用。
-        void RememberBlockAndView()=>history.Push(new MapHistoryEntry(SnapshotReferences(),JsonUtility.ToJson(Data.TerrainHistory())));
+        void RememberBlockAndView()=>history.Push(new MapHistoryEntry(SnapshotReferences(),JsonUtility.ToJson(Data.TerrainHistory()),Data.contourOriginals));
     }
 }

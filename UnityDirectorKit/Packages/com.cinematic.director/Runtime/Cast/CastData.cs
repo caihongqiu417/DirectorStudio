@@ -21,6 +21,7 @@ namespace CinematicDirector
         // 手工添加的演员可以和任何其他演员对戏。非负编号用于成组排演。
         public const int Ungrouped=-1;
         public Vector3 start;
+        public MapReferenceAnchor startImageAnchor;
         // 默认将起点及走位点的 Y 当作离地高度。启用后直接按布景局部坐标排演。
         public bool absoluteHeight;
         public string targetId;
@@ -34,6 +35,7 @@ namespace CinematicDirector
     {
         public float seconds;
         public Vector3 position;
+        public MapReferenceAnchor imageAnchor;
         // 此走位点是该段的终点。引用外观内的动作编号，调整到达时刻或路点位置仍沿用原选择。
         public string gaitAppearance;
         public string gaitSample;

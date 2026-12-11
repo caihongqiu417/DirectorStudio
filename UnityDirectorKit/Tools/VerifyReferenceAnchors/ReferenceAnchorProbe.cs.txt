@@ -1,0 +1,168 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class ReferenceAnchorProbe : MonoBehaviour
+{
+    [Serializable] class Receipt
+    {
+        public string unity, mode, error, imageA, imageB, actor, fixedProp, movingProp, copy;
+        public List<string> checks = new List<string>();
+    }
+    [Serializable] class PositionLog
+    {
+        public string label;
+        public Vector2 expected, measured;
+    }
+    [Serializable] class Measurements { public List<PositionLog> positions = new List<PositionLog>(); }
+    Receipt result = new Receipt();
+    Measurements metrics = new Measurements();
+    string output, mode;
+    DirectorWorkbench desk;
+    MapWorkbench Map => desk.Map;
+    CastWorkbench Cast => desk.Cast;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        var args = Environment.GetCommandLineArgs();
+        int arg = Array.IndexOf(args, "-reference-anchors");
+        if (arg < 0) return;
+        var probe = new GameObject("原图绑定实测").AddComponent<ReferenceAnchorProbe>();
+        probe.mode = args[arg+1];
+        probe.output = args[arg+2];
+    }
+
+    void Check(bool pass, string label)
+    {
+        if (!pass) throw new InvalidOperationException(label);
+        result.checks.Add(label);
+    }
+    void Position(string label, Vector2 expected, Vector3 world)
+    {
+        var local = desk.StageRoot.InverseTransformPoint(world);
+        var measured = new Vector2(local.x,local.z);
+        metrics.positions.Add(new PositionLog{label=label,expected=expected,measured=measured});
+        Check((expected-measured).magnitude < .001f, label+" (m): "+measured.ToString("F4"));
+    }
+    void Prop(string id, Vector2 expected, string label)
+    {
+        if(!Map.LocatePlacement(id,out var pose)) throw new InvalidOperationException(label);
+        Position(label,expected,pose.position);
+    }
+    void Actor(float time, Vector2 expected, string label)
+        => Position(label,expected,Cast.SamplePose(result.actor,time).position);
+
+    static byte[] Image(Color32 color)
+    {
+        var tex = new Texture2D(128,64,TextureFormat.RGB24,false);
+        Color32[] pixels = Enumerable.Repeat(color,128*64).ToArray();
+        pixels[0] = new Color32(200,22,31,255);
+        tex.SetPixels32(pixels);tex.Apply();
+        var bytes=tex.EncodeToPNG();Destroy(tex);
+        return bytes;
+    }
+
+    void Author(string project)
+    {
+        // A 与 B 同名不同字节，先在 A 上摆桥、放演员，分别选一件跟图。
+        File.WriteAllText(project,JsonUtility.ToJson(new DirectorProject()));
+        Check(desk.TryOpenProject(project,out _),"打开空白作品");
+        Map.ImportReferencePng(Image(new Color32(98,142,77,255)),"场地草图");
+        result.imageA=Map.Data.referenceImageHash;
+        Check(Map.SetReferenceFootprint(true,20,Vector2.zero),"原稿长边 20 米");
+        var a=new Vector2(2.5f,1.25f);
+        var fixedPos=new Vector2(-4,-1);
+        result.movingProp=Map.PlaceObject("author-bridge",a,32).id;
+        result.fixedProp=Map.PlaceObject("author-bridge",fixedPos,17).id;
+        var actor=Cast.AddActor(CastActorData.Ungrouped,Cast.AppearanceIds[0],new Vector3(-2,0,1)).Actor;
+        result.actor=actor.id;actor.absoluteHeight=true;
+        actor.route.Add(new CastWaypoint{seconds=1,position=new Vector3(a.x,.45f,a.y)});
+        actor.route.Add(new CastWaypoint{seconds=2,position=new Vector3(-2,.4f,-3)});
+        Check(Map.BindPlacementToReference(result.movingProp,result.imageA),"手摆桥显式跟图");
+        Check(Cast.BindRoutePointToReference(actor.id,0,result.imageA),"只绑定走位 1");
+        Check(!Map.BindPlacementToReference(result.fixedProp,"unknown") &&
+              !Cast.BindRoutePointToReference(actor.id,1,"unknown"),"未知图源不会改变固定点");
+        Check(Map.SetReferenceFootprint(true,30,Vector2.zero),"原稿长边 30 米");
+        Prop(result.fixedProp,fixedPos,"手摆桥留在世界原位");
+        Prop(result.movingProp,a*1.5f,"跟图桥移动到对应原画位置");
+        Actor(1,a*1.5f,"绑定走位到达两轴均放大");
+        Actor(2,new Vector2(-2,-3),"未绑走位不动");
+        Actor(0,new Vector2(-2,1),"未绑演员起点不动");
+        Check(Mathf.Abs(Cast.SamplePose(actor.id,1).position.y-.45f)<.001f,"走位高度不随原图标尺缩放");
+        Check(Map.LocatePlacement(result.movingProp,out var pose) &&
+              Quaternion.Angle(pose.rotation,desk.StageRoot.rotation*Quaternion.Euler(0,32,0))<.01f,"跟图保留导演朝向");
+        Check(Physics.RaycastAll(pose.position+Vector3.up*3,Vector3.down,4)
+              .Any(h=>h.collider.name.Contains(result.movingProp.Substring(0,6))),"新位置命中绑定桥的实际碰撞");
+        Check(Map.UndoMapEdit(),"撤销标尺");
+        Prop(result.movingProp,a,"撤销后桥回到 20 米位置");
+        Actor(1,a,"倒带到同一秒，走位随标尺撤销");
+
+        Check(Map.MovePlacement(result.movingProp,new Vector2(4,-2)) &&
+              Cast.MoveRoutePoint(actor.id,0,new Vector3(4,.45f,-2)),"手动挪桥和走位点，更新各自 UV");
+        Check(Cast.BindRoutePointToReference(actor.id,-1,result.imageA),"起点独立绑定");
+        Check(Map.SetReferenceFootprint(true,30,Vector2.zero),"根据手动修改的 UV 再次扩尺");
+        Prop(result.movingProp,new Vector2(6,-3),"挪后的桥随新 UV 放大");
+        Actor(1,new Vector2(6,-3),"挪后的走位随新 UV 放大");
+        Actor(0,new Vector2(-3,1.5f),"显式绑定的起点随图");
+        Check(Cast.UnbindRoutePointReference(actor.id,-1),"解除演员起点，冻住当前舞台位置");
+        result.copy=Map.CopyPlacement(result.movingProp).id;
+        Check(result.copy!=result.movingProp && Map.UnbindPlacementReference(result.copy),"复制桥得到独立编号，再单独解绑");
+
+        Map.ImportReferencePng(Image(new Color32(147,137,121,255)),"场地草图");
+        result.imageB=Map.Data.referenceImageHash;
+        Check(result.imageB!=result.imageA,"同名异图注册为不同来源");
+        Check(Map.SetReferenceFootprint(true,14,new Vector2(-1,2)),"改第二张图的尺与图心");
+        Prop(result.movingProp,new Vector2(6,-3),"归档原图的尺留给跟图桥");
+        Actor(1,new Vector2(6,-3),"换图不会转绑同名原图");
+        desk.SaveProject();
+    }
+
+    void Reopen(string project)
+    {
+        result=JsonUtility.FromJson<Receipt>(File.ReadAllText(Path.Combine(output,"author.json")));
+        result.checks.Clear();
+        Check(desk.TryOpenProject(project,out _),"在第二个 Windows 进程重开已有作品");
+        var actor=Cast.Data.actors.Single(a=>a.id==result.actor);
+        Check(!actor.startImageAnchor.IsBound && actor.route[0].imageAnchor.sourceId==result.imageA &&
+              !actor.route[1].imageAnchor.IsBound,"重开保留逐点绑定和解绑");
+        Prop(result.movingProp,new Vector2(6,-3),"重开归档图上的桥");
+        Actor(1,new Vector2(6,-3),"重开演员到达已改 UV");
+        Check(Map.SelectContourSource(result.imageA),"切回原始草图");
+        Check(Map.SetReferenceFootprint(true,10,new Vector2(1,2)),"更换原尺和图心");
+        Prop(result.movingProp,new Vector2(3,1),"跟图桥同时接受平移、缩放");
+        Actor(1,new Vector2(3,1),"跟图走位同时接受平移、缩放");
+        Actor(0,new Vector2(-3,1.5f),"已解绑演员起点保留米制位置");
+        Prop(result.copy,new Vector2(7,-3),"已解绑复制桥保留米制位置");
+        Check(Map.RemovePlacement(result.movingProp) && !Map.LocatePlacement(result.movingProp,out _),"删除后同名复制桥不串号");
+        actor.route.RemoveAt(0);
+        Actor(2,new Vector2(-2,-3),"删绑定走位后，下一个点仍固定");
+        string empty=Path.Combine(output,"empty.director.json");
+        File.WriteAllText(empty,"{\"title\":\"独立空场\"}");
+        Check(desk.TryOpenProject(empty,out _) && !Map.LocatePlacement(result.copy,out _) &&
+              !Cast.BindRoutePointToReference(result.actor,0,result.imageA),"切换到空工程，旧摆件和演员编号失效");
+    }
+
+    void Start()
+    {
+        int exit=0;
+        try
+        {
+            desk=FindFirstObjectByType<DirectorWorkbench>();
+            var bridge=GameObject.CreatePrimitive(PrimitiveType.Cube);
+            bridge.SetActive(false);bridge.transform.localScale=new Vector3(1.2f,.25f,.8f);
+            Map.RegisterPlacementPrefab("author-bridge","试验桥",bridge);
+            string project=Path.Combine(output,"岸线排演.director.json");
+            if(mode=="author") Author(project);else Reopen(project);
+            Destroy(bridge);
+        }
+        catch(Exception error){result.error=error.ToString();Debug.LogException(error);exit=1;}
+        result.unity=Application.unityVersion;result.mode=mode;
+        File.WriteAllText(Path.Combine(output,mode+".json"),JsonUtility.ToJson(result,true));
+        File.WriteAllText(Path.Combine(output,mode+"-meters.json"),JsonUtility.ToJson(metrics,true));
+        Application.Quit(exit);
+    }
+}

@@ -34,7 +34,14 @@ namespace CinematicDirector
         }
     }
 
-    // 未选中的俯视稿仍可在工作台打开。主稿沿用旧字段，归档稿单独保存已校正的底格和原画预览。
+    // 独立保存作者实际导入的 PNG/JPEG；当前稿与归档稿均以 sourceId 引用它。
+    [Serializable]
+    public sealed class MapContourOriginal
+    {
+        public string sourceId, imageBase64;
+    }
+
+    // 主稿沿用旧字段，归档稿单独保存其标尺、分区和旧版预览。
     [Serializable]
     public sealed class MapContourSheet
     {
@@ -51,7 +58,8 @@ namespace CinematicDirector
             tags=data.referenceTags, marks=data.referenceMarks, seeds=data.referenceSeeds,
             seedRgb=data.referenceSeedRgb, underlay=data.referenceUnderlay };
 
-        internal MapData ToMapping() => new MapData {
+        internal MapData ToMapping(List<MapContourOriginal> originals) => new MapData {
+            contourOriginals=originals,
             referenceImageHash=sourceId, referenceName=name, referenceFootprint=footprint,
             referencePreviewJpeg=previewJpeg, referenceColors=colors, referenceLabels=labels,
             referenceTags=tags, referenceMarks=marks, referenceSeeds=seeds,
@@ -62,6 +70,19 @@ namespace CinematicDirector
     {
         public List<MapReferenceContour> referenceContours = new List<MapReferenceContour>();
         public List<MapContourSheet> contourSheets = new List<MapContourSheet>();
+        public List<MapContourOriginal> contourOriginals = new List<MapContourOriginal>();
+
+        internal string OriginalContourImage(string id)
+            => contourOriginals?.Find(original=>original.sourceId==id)?.imageBase64;
+
+        internal void KeepContourOriginal(string id,string bytes)
+        {
+            if (string.IsNullOrEmpty(bytes) || OriginalContourImage(id)!=null) return;
+            // 历史只保留旧清单引用，原稿字符串不可变。读一张新图时才扩充清单。
+            var next=contourOriginals==null?new List<MapContourOriginal>():new List<MapContourOriginal>(contourOriginals);
+            next.Add(new MapContourOriginal{sourceId=id,imageBase64=bytes});
+            contourOriginals=next;
+        }
 
         internal MapContourSheet ArchivedContourSheet(string sourceId)
             => contourSheets?.Find(sheet => sheet.sourceId == sourceId);

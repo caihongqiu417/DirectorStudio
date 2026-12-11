@@ -1,0 +1,126 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+// 在构建的独立客户端内编辑、保存并重开。所有地表测试读公开查询。
+public sealed class ContourSourceProbe : MonoBehaviour
+{
+    [Serializable] class Receipt { public string unity, error, sourceA, sourceB, contour; public List<string> checks=new List<string>(); }
+    readonly Receipt result=new Receipt();
+    DirectorWorkbench desk;
+    MapWorkbench Map => desk.Map;
+    string directory, mode;
+    readonly Vector2 center=new Vector2(1.2f,-2f);
+    const float X=.625f;
+    static Vector2[] River()=>new[]{new Vector2(.623f,.2f),new Vector2(.627f,.2f),new Vector2(.627f,.88f),new Vector2(.623f,.88f)};
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Launch()
+    {
+        string[] args=Environment.GetCommandLineArgs();int i=Array.IndexOf(args,"-contours");
+        if(i<0)return;
+        var probe=new GameObject("原图轮廓实测").AddComponent<ContourSourceProbe>();
+        probe.mode=args[i+1];probe.directory=args[i+2];
+    }
+
+    void Check(bool passed,string name)
+    {
+        if(!passed)throw new InvalidOperationException(name);
+        result.checks.Add(name);
+    }
+
+    static byte[] Image(Color32 color)
+    {
+        var image=new Texture2D(960,480,TextureFormat.RGB24,false);
+        var pixels=Enumerable.Repeat(color,960*480).ToArray();
+        pixels[959+479*960]=new Color32(193,17,209,255);
+        image.SetPixels32(pixels);
+        image.Apply();byte[] png=image.EncodeToPNG();Destroy(image);return png;
+    }
+
+    void CheckRiver(float edge)
+    {
+        Vector2 sample=center+new Vector2((X-.5f)*edge,0f);
+        Check(MapReferenceContours.TrySurface(Map.Data,sample,out var surface) && surface==MapSurface.Water,"原图窄带中心是水 "+edge);
+        var world=desk.StageRoot.TransformPoint(new Vector3(sample.x,0,sample.y));
+        Check(Map.SurfaceAt(world)==MapSurface.Water,"正式地表入口命中 "+edge);
+        Check(!MapReferenceContours.TrySurface(Map.Data,sample+Vector2.right*(edge*.003f),out _),"越过窄带回到底层 "+edge);
+    }
+
+    void Start()
+    {
+        result.unity=Application.unityVersion;
+        try
+        {
+            desk=FindFirstObjectByType<DirectorWorkbench>();
+            string path=Path.Combine(directory,"contours.director.json");
+            if(mode=="author")
+            {
+                File.WriteAllText(path,JsonUtility.ToJson(new DirectorProject()));
+                Check(desk.TryOpenProject(path,out _),"真实空白工程");
+                var a=Image(new Color32(159,150,111,255));
+                var b=Image(new Color32(57,99,75,255));
+                Map.ImportReferencePng(a,"稿");result.sourceA=Map.Data.referenceImageHash;
+                Check(Map.SetReferenceFootprint(true,20f,center),"20 米标尺");
+                var ring=River();
+                Check(Enumerable.Range(0,64).All(i=>(i+.5f)/64f<.623f || (i+.5f)/64f>.627f),"整条河没有旧 64 格心");
+                result.contour=Map.AddReferenceContour(MapSurface.Water,ring);
+                Check(!string.IsNullOrEmpty(result.contour),"创建稳定轮廓编号");CheckRiver(20);
+                var top=Map.AddReferenceContour(MapSurface.Shallows,ring);
+                Check(MapReferenceContours.TrySurface(Map.Data,center+new Vector2(2.5f,0),out var overlapping) && overlapping==MapSurface.Shallows,"同图后画轮廓优先");
+                Check(Map.RemoveReferenceContour(top),"移除重叠轮廓");CheckRiver(20);
+                var changed=(Vector2[])ring.Clone();changed[2].x=.71f;
+                Check(Map.SetReferenceContour(result.contour,MapSurface.Road,changed),"只修改一条轮廓及其顶点");
+                Check(MapReferenceContours.TrySurface(Map.Data,center+new Vector2(2.5f,0),out var road) && road==MapSurface.Road,"改用途后地表变化");
+                Check(Map.UndoMapEdit() && Map.Data.referenceContours.Single().uv.SequenceEqual(ring),"撤销改点后 UV 完整恢复");
+                Check(Map.RemoveReferenceContour(result.contour) && Map.Data.referenceContours.Count==0,"删除轮廓");
+                Check(Map.UndoMapEdit() && Map.Data.referenceContours.Single().id==result.contour,"撤销删除后编号不变");
+                Map.ImportReferencePng(a,"稿改名");
+                Check(Map.Data.referenceImageHash==result.sourceA && Map.Data.contourSheets.Count==0,"同图异名沿用原始来源");CheckRiver(20);
+                Check(Map.SetReferenceFootprint(true,30f,center),"重标尺 30 米");CheckRiver(30);
+                Check(!MapReferenceContours.TrySurface(Map.Data,center+new Vector2(2.5f,0),out _),"旧河岸地面位置已让出");
+                Map.ImportReferencePng(b,"稿改名");result.sourceB=Map.Data.referenceImageHash;
+                Check(result.sourceA!=result.sourceB && !MapReferenceContours.TrySurface(Map.Data,center+new Vector2(3.75f,0),out _),"同名不同图隔离原画轮廓");
+                Check(MapReferenceContours.TryGetFootprint(Map.Data,result.sourceA,out var archived) && Mathf.Abs(archived.longEdge*Map.WidthMeters-30f)<.001f,"归档米尺可查询");
+                Check(Map.SelectContourSource(result.sourceA),"从存稿切回第一幅原图");CheckRiver(30);
+                Check(Map.SelectContourSource(result.sourceB),"从存稿切回第二幅");
+                Check(Map.UndoMapEdit() && Map.Data.referenceImageHash==result.sourceA,"撤销切稿恢复原画");CheckRiver(30);
+                desk.SaveProject();
+            }
+            else
+            {
+                var before=JsonUtility.FromJson<Receipt>(File.ReadAllText(Path.Combine(directory,"author.json")));
+                result.sourceA=before.sourceA;result.sourceB=before.sourceB;result.contour=before.contour;
+                Check(desk.TryOpenProject(path,out _),"第二个玩家进程打开存档");
+                Check(Map.Data.contourOriginals.Count==2 && Map.Data.contourOriginals.Select(o=>o.sourceId).Distinct().Count()==2,
+                    "每幅原画字节只登记一份");
+                Check(Map.ContourSourceImage.width==960 && Map.ContourSourceImage.height==480,"重开使用原稿 960×480");
+                var pixel=(Color32)Map.ContourSourceImage.GetPixel(959,479);
+                Check(pixel.r==193 && pixel.g==17 && pixel.b==209,"重开后原图边角单像素颜色无损");
+                var original=Map.Data.contourOriginals.Single(o=>o.sourceId==before.sourceA);
+                Check(Convert.FromBase64String(original.imageBase64).SequenceEqual(Image(new Color32(159,150,111,255))),
+                    "保存的 PNG 与作者原始字节逐一相同");
+                Check(Map.Data.referenceContours.Single().id==before.contour && Map.Data.referenceContours.Single().uv.SequenceEqual(River()),"稳定编号与全部原画顶点逐一相同");
+                CheckRiver(30);
+                Check(Map.SelectContourSource(before.sourceB) && Map.SelectContourSource(before.sourceA),"归档图能无外部文件切回");CheckRiver(30);
+                string legacy=Path.Combine(directory,"legacy.director.json");
+                if(File.Exists(legacy))
+                {
+                    Check(desk.TryOpenProject(legacy,out _),"打开正式旧作品");
+                    var marks=Map.Data.referenceMarks;
+                    Check(marks!=null && marks.Length>0,"旧作品有真实格标注");
+                    var mark=marks[0];var uv=new Vector2((mark.cell%64+.5f)/64f,(mark.cell/64+.5f)/64f);
+                    Vector2 point=Map.Data.referenceFootprint.ToStageMeters(uv,Map.WidthMeters);
+                    var world=desk.StageRoot.TransformPoint(new Vector3(point.x,0,point.y));
+                    Check(Map.SurfaceAt(world)==mark.surface && (Map.Data.referenceContours?.Count??0)==0,"旧 referenceMarks 可见且保留原有数据类型");
+                }
+            }
+        }
+        catch(Exception ex){result.error=ex.ToString();Debug.LogException(ex);}
+        File.WriteAllText(Path.Combine(directory,mode+".json"),JsonUtility.ToJson(result,true));
+        Application.Quit(string.IsNullOrEmpty(result.error)?0:2);
+    }
+}

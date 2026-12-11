@@ -285,10 +285,9 @@ namespace CinematicDirector
             return world;
         }
 
-        static Vector3 Point(CastActorData actor, int i) => i < 0 ? actor.start : actor.route[i].position;
         static float TimeOf(CastActorData actor, int i) => i < 0 ? 0f : actor.route[i].seconds;
 
-        static Vector3 Tangent(CastActorData actor, int i)
+        Vector3 Tangent(CastActorData actor, int i)
         {
             if (i < 0 || i+1 >= actor.route.Count) return Vector3.zero;
             Vector3 before = (Point(actor,i)-Point(actor,i-1))/Mathf.Max(.01f,TimeOf(actor,i)-TimeOf(actor,i-1));
@@ -296,7 +295,7 @@ namespace CinematicDirector
             return (before.normalized + after.normalized)*(.5f*Mathf.Min(before.magnitude,after.magnitude));
         }
 
-        static Vector3 RestHeading(CastActorData actor, int segment, float seconds)
+        Vector3 RestHeading(CastActorData actor, int segment, float seconds)
         {
             // 已走到的停顿沿来路。作品以一段等待开场时，跳过重合路点，采用随后第一步的方向。
             int last = segment >= 0 ? segment : actor.route.Count - 1;
@@ -314,7 +313,7 @@ namespace CinematicDirector
             return Vector3.zero;
         }
 
-        static Vector3 EndpointHeading(CastActorData actor, int end, bool departing)
+        Vector3 EndpointHeading(CastActorData actor, int end, bool departing)
         {
             Vector3 chord = Point(actor, end) - Point(actor, end - 1);
             chord.y = 0f;
@@ -326,10 +325,10 @@ namespace CinematicDirector
             return direction.sqrMagnitude > 1e-10f ? direction.normalized : chord.normalized;
         }
 
-        static Vector3 RouteAt(CastActorData actor, float seconds, out Vector3 velocity, out float distance)
+        Vector3 RouteAt(CastActorData actor, float seconds, out Vector3 velocity, out float distance)
             => RouteAt(actor, seconds, out velocity, out distance, out _);
 
-        static Vector3 RouteAt(CastActorData actor, float seconds, out Vector3 velocity, out float distance, out int segment)
+        Vector3 RouteAt(CastActorData actor, float seconds, out Vector3 velocity, out float distance, out int segment)
         {
             velocity = Vector3.zero;
             distance = 0f;
@@ -347,7 +346,7 @@ namespace CinematicDirector
                 distance += Vector3.Distance(a,value);
                 return value;
             }
-            return actor.route.Count > 0 ? actor.route[actor.route.Count-1].position : actor.start;
+            return Point(actor, actor.route.Count - 1);
         }
 
         public void Evaluate(float seconds, Func<Vector3,float> heightAt)

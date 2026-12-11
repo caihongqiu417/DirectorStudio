@@ -11,6 +11,7 @@ namespace CinematicDirector
     {
         public string id,assetId,laneId;
         public Vector2 position;
+        public MapReferenceAnchor imageAnchor;
         public float along,sideOffset,yaw,worldYaw;
     }
 
@@ -84,7 +85,11 @@ namespace CinematicDirector
                 p.position=center+Right(tangent)*p.sideOffset;
                 p.worldYaw=Heading(tangent)+p.yaw;
             }
-            else if(string.IsNullOrEmpty(p.laneId)) p.worldYaw=p.yaw;
+            else if(string.IsNullOrEmpty(p.laneId))
+            {
+                if(p.imageAnchor.TryPosition(data,out var xz)) p.position=xz;
+                p.worldYaw=p.yaw;
+            }
             // 道路被删除时保留上次已解析的平面坐标和朝向；重新绑定由玩家决定。
             return new Pose(ground.World(p.position),root.rotation*Quaternion.Euler(0,p.worldYaw,0));
         }
@@ -210,15 +215,18 @@ namespace CinematicDirector
             public readonly string json;
             public readonly bool placements;
             public readonly List<MapReferenceView> views;
-            public MapHistoryEntry(string state,bool partial){json=state;placements=partial;views=null;}
-            public MapHistoryEntry(List<MapReferenceView> state,string terrain=null){views=state;json=terrain;placements=false;}
+            public readonly List<MapContourOriginal> originals;
+            public MapHistoryEntry(string state,bool partial,List<MapContourOriginal> topImages=null)
+            {json=state;placements=partial;views=null;originals=topImages;}
+            public MapHistoryEntry(List<MapReferenceView> state,string terrain=null,List<MapContourOriginal> topImages=null)
+            {views=state;json=terrain;placements=false;originals=topImages;}
         }
         [Serializable] sealed class PlacementSnapshot {public List<MapPlacement> items;}
         string selectedObject,activeAsset="crate",activeLane;
         int placementTool,placementBinding;
         float editAlong=.5f,editSide,editYaw;
         readonly string[] placementTools={"选择","点地放置","挪到此处"};
-        readonly string[] placementBindings={"固定地面","跟随路线"};
+        readonly string[] placementBindings={"固定地面","跟随路线","跟随原图"};
         public void RegisterPlacementPrefab(string key,string label,GameObject prefab)
         {
             objects.Register(key,label,prefab,Data);SyncReferenceBlocks();walks.MapChanged();
@@ -238,12 +246,13 @@ namespace CinematicDirector
             if(PlacementInstances.Lane(Data,laneId)==null) throw new ArgumentException("道路不存在。",nameof(laneId));
             return AddPlacement(assetId,default,laneId,along,sideOffset,yaw);
         }
-        MapPlacement AddPlacement(string assetId,Vector2 pos,string lane,float along,float side,float yaw)
+        MapPlacement AddPlacement(string assetId,Vector2 pos,string lane,float along,float side,float yaw,
+                                  MapReferenceAnchor anchor=default)
         {
             if(!objects.Known(assetId))throw new ArgumentException("未注册摆件素材："+assetId);
             RememberPlacements();
             var p=new MapPlacement{id=Guid.NewGuid().ToString("N"),assetId=assetId,position=pos,laneId=lane,
-                along=Mathf.Clamp01(along),sideOffset=side,yaw=yaw,worldYaw=yaw};
+                along=Mathf.Clamp01(along),sideOffset=side,yaw=yaw,worldYaw=yaw,imageAnchor=anchor};
             Data.placements.Add(p);CommitPlacement(p);return p;
         }
         MapPlacement FindPlacement(string id)=>Data.placements.Find(p=>p.id==id);
@@ -261,7 +270,11 @@ namespace CinematicDirector
         public bool MovePlacement(string id,Vector2 position)
         {
             var p=FindPlacement(id);if(p==null)return false;
-            RememberPlacements();var lane=PlacementInstances.Lane(Data,p.laneId);
+            var anchor=p.imageAnchor;
+            if(anchor.IsBound && !MapReferenceAnchor.TryCreate(Data,anchor.sourceId,position,out anchor)) return false;
+            RememberPlacements();
+            p.imageAnchor=anchor;
+            var lane=PlacementInstances.Lane(Data,p.laneId);
             if(lane==null)
             {
                 p.laneId="";p.yaw=p.worldYaw;p.position=position;
@@ -269,13 +282,49 @@ namespace CinematicDirector
             else PlacementInstances.Project(lane,position,out p.along,out p.sideOffset);
             CommitPlacement(p);return true;
         }
+
+        /// <summary>绑定到指定原图的当前位置。原来跟路线的摆件保留当前朝向，转为跟随图幅。</summary>
+        public bool BindPlacementToReference(string placementId,string sourceId)
+        {
+            var p=FindPlacement(placementId);
+            if(p==null)return false;
+            objects.Resolve(Data,p);
+            if(!MapReferenceAnchor.TryCreate(Data,sourceId,p.position,out var anchor)) return false;
+
+            RememberPlacements();
+            p.imageAnchor=anchor;
+            p.laneId="";
+            p.yaw=p.worldYaw;
+            CommitPlacement(p);
+            return true;
+        }
+
+        /// <summary>在此刻的米制位置解绑。再次调整原图标尺时摆件留在此处。</summary>
+        public bool UnbindPlacementReference(string placementId)
+        {
+            var p=FindPlacement(placementId);
+            if(p==null || !p.imageAnchor.IsBound) return false;
+            objects.Resolve(Data,p);
+            RememberPlacements();
+            p.imageAnchor=default;
+            CommitPlacement(p);
+            return true;
+        }
+
         public MapPlacement CopyPlacement(string id)
         {
             var p=FindPlacement(id);if(p==null)return null;
             if(!objects.Known(p.assetId)){status="需先注册这件素材，才能复制。";return null;}
             if(PlacementInstances.Lane(Data,p.laneId)!=null)
                 return PlaceOnRoute(p.assetId,p.laneId,p.along,p.sideOffset+1f,p.yaw);
-            return PlaceObject(p.assetId,p.position+Vector2.right,p.worldYaw);
+            objects.Resolve(Data,p);
+            Vector2 pos=p.position+Vector2.right;
+            if(p.imageAnchor.IsBound)
+            {
+                if(!MapReferenceAnchor.TryCreate(Data,p.imageAnchor.sourceId,pos,out var anchor)) return null;
+                return AddPlacement(p.assetId,pos,null,0,0,p.worldYaw,anchor);
+            }
+            return PlaceObject(p.assetId,pos,p.worldYaw);
         }
         public bool RemovePlacement(string id)
         {
@@ -291,7 +340,7 @@ namespace CinematicDirector
         void SelectPlacement(MapPlacement p)
         {
             selectedObject=p?.id;if(p==null)return;
-            placementBinding=string.IsNullOrEmpty(p.laneId)?0:1;
+            placementBinding=p.imageAnchor.IsBound?2:(string.IsNullOrEmpty(p.laneId)?0:1);
             activeLane=p.laneId;editAlong=p.along;editSide=p.sideOffset;editYaw=p.yaw;
         }
         void DrawPlacements()
@@ -309,7 +358,7 @@ namespace CinematicDirector
             {
                 placementBinding=binding;
                 if(selectedProp!=null && placementTool!=1)
-                    editYaw=binding==0?selectedProp.worldYaw:0;
+                    editYaw=binding==1?0:selectedProp.worldYaw;
             }
             MapLane lane=null;
             if(placementBinding==1)
@@ -340,6 +389,16 @@ namespace CinematicDirector
             }
             if(selectedProp==null)return;
             GUILayout.Label("选中 "+objects.Title(selectedProp.assetId)+"　XZ "+selectedProp.position.ToString("F1")+" m");
+            if(selectedProp.imageAnchor.IsBound)
+            {
+                GUILayout.Label("此摆件跟随 "+selectedProp.imageAnchor.SourceName(Data));
+                if(GUILayout.Button("解绑，保留舞台位置")) UnbindPlacementReference(selectedProp.id);
+                if(placementBinding==2 && !string.IsNullOrEmpty(Data.referenceImageHash) &&
+                    selectedProp.imageAnchor.sourceId!=Data.referenceImageHash && GUILayout.Button("改绑当前原图"))
+                    BindPlacementToReference(selectedProp.id,Data.referenceImageHash);
+            }
+            else if(placementBinding==2)
+                GUILayout.Label(string.IsNullOrEmpty(Data.referenceImageHash)?"先生成概念图地形，再绑定摆件。":"应用位置后，此摆件随原图标尺移动。");
             if(placementBinding==1 && lane!=null)
             {
                 GUILayout.Label("沿路线 "+(editAlong*100).ToString("0")+"%　右偏 "+editSide.ToString("0.0")+" m");
@@ -349,11 +408,19 @@ namespace CinematicDirector
             GUILayout.Label((placementBinding==1?"相对路向 ":"朝向 ")+editYaw.ToString("0")+"°");
             editYaw=GUILayout.HorizontalSlider(Mathf.DeltaAngle(0,editYaw),-180,180);
             GUILayout.BeginHorizontal();
-            if(GUILayout.Button("应用位置")&&(placementBinding==0||lane!=null))
+            if(GUILayout.Button("应用位置"))
             {
-                RememberPlacements();selectedProp.laneId=placementBinding==0?"":lane.id;
-                selectedProp.along=editAlong;selectedProp.sideOffset=editSide;selectedProp.yaw=editYaw;
-                CommitPlacement(selectedProp);
+                var anchor=selectedProp.imageAnchor;
+                bool ready=placementBinding==1 ? lane!=null : placementBinding!=2 || anchor.IsBound ||
+                    MapReferenceAnchor.TryCreate(Data,Data.referenceImageHash,selectedProp.position,out anchor);
+                if(ready)
+                {
+                    RememberPlacements();
+                    selectedProp.laneId=placementBinding==1?lane.id:"";
+                    selectedProp.imageAnchor=placementBinding==2?anchor:default;
+                    selectedProp.along=editAlong;selectedProp.sideOffset=editSide;selectedProp.yaw=editYaw;
+                    CommitPlacement(selectedProp);
+                }
             }
             if(GUILayout.Button("复制")) CopyPlacement(selectedProp.id);
             if(GUILayout.Button("移除")) RemovePlacement(selectedProp.id);
@@ -409,6 +476,12 @@ namespace CinematicDirector
                 return;
             }
             if(placementBinding==0) PlaceObject(activeAsset,pos);
+            else if(placementBinding==2)
+            {
+                if(!MapReferenceAnchor.TryCreate(Data,Data.referenceImageHash,pos,out var anchor))
+                {status="先生成概念图地形，再绑定摆件。";return;}
+                AddPlacement(activeAsset,pos,null,0,0,0,anchor);
+            }
             else
             {
                 var lane=PlacementInstances.Lane(Data,activeLane);

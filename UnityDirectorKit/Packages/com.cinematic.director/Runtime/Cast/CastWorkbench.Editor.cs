@@ -96,6 +96,14 @@ namespace CinematicDirector
             if (GUILayout.Button("›",GUILayout.Width(32))) routeIndex=Mathf.Min(count-1,routeIndex+1);
             GUILayout.EndHorizontal();
             DrawHeight(actor);
+            var anchor=RouteAnchor(actor,routeIndex);
+            if(anchor.IsBound)
+            {
+                GUILayout.Label("此点跟随 "+anchor.SourceName(RouteMap));
+                if(GUILayout.Button("解绑，保留舞台位置")) UnbindRoutePointReference(actor.id,routeIndex);
+            }
+            if(!string.IsNullOrEmpty(RouteMap?.referenceImageHash) && anchor.sourceId!=RouteMap.referenceImageHash)
+                if(GUILayout.Button("此点跟随当前原图")) BindRoutePointToReference(actor.id,routeIndex,RouteMap.referenceImageHash);
             if (routeIndex>=0)
             {
                 var key=actor.route[routeIndex];
@@ -170,7 +178,7 @@ namespace CinematicDirector
             if(GUILayout.Button("应用"))
             {
                 point.y=value;
-                if(routeIndex<0) actor.start=point; else actor.route[routeIndex].position=point;
+                WritePoint(actor,routeIndex,point);
             }
             GUI.enabled=enabled;
             GUILayout.EndHorizontal();
@@ -233,13 +241,13 @@ namespace CinematicDirector
                 if (GroundPoint(ray,out Vector3 point))
                 {
                     point.y=Point(actor,routeIndex).y;
-                    if (routeIndex<0) actor.start=point; else actor.route[routeIndex].position=point;
-                    placePoint=false; e.Use();
+                    if(MoveRoutePoint(actor.id,routeIndex,point)) placePoint=false;
+                    e.Use();
                 }
             }
             Color old=GUI.color;
             GUI.color=new Color(.39f,.94f,.9f);
-            Vector3 previous=Project(actor,actor.start,cam,view);
+            Vector3 previous=Project(actor,Point(actor,-1),cam,view);
             for (int i=-1;i<actor.route.Count;i++)
             {
                 Vector3 current=Project(actor,Point(actor,i),cam,view);

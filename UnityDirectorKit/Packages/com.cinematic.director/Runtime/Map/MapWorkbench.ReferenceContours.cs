@@ -6,6 +6,9 @@ namespace CinematicDirector
 {
     public sealed partial class MapWorkbench
     {
+        /// <summary>当前正在校对的俯视原图。旧作品只有预览时显示已有预览；切换原稿后需重新取得纹理。</summary>
+        public Texture2D ContourSourceImage => reference.Preview;
+
         /// <summary>将原图上画的闭合折线保存为地表。返回稳定编号；未导入图片或轮廓无效时返回 null。</summary>
         public string AddReferenceContour(MapSurface surface, Vector2[] uv)
         {
@@ -52,7 +55,7 @@ namespace CinematicDirector
             }
             var sheet=Data.ArchivedContourSheet(sourceId);
             if (sheet==null) return false;
-            reference.RestoreMapping(sheet.ToMapping());
+            reference.RestoreMapping(sheet.ToMapping(Data.contourOriginals));
             ResetFootprintEditor();
             ApplyReferenceLayout();
             return true;

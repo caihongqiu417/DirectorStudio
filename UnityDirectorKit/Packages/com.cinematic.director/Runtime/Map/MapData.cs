@@ -47,6 +47,7 @@ namespace CinematicDirector
         {
             var copy=(MapData)MemberwiseClone();
             copy.referenceViews=null;
+            copy.contourOriginals=null;
             return copy;
         }
 

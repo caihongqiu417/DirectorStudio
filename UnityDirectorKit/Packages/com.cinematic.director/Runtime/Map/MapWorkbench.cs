@@ -548,7 +548,7 @@ namespace CinematicDirector
             string name=proposal.name;ClearDraft();Refresh();status="已应用 "+name+"，可撤销。";
         }
 
-        void Remember()=>history.Push(new MapHistoryEntry(JsonUtility.ToJson(Data.TerrainHistory()),false));
+        void Remember()=>history.Push(new MapHistoryEntry(JsonUtility.ToJson(Data.TerrainHistory()),false,Data.contourOriginals));
         void Undo()
         {
             var entry=history.Pop();
@@ -559,6 +559,7 @@ namespace CinematicDirector
             }
             if(entry.placements){UndoPlacements(entry.json);return;}
             var views=Data.referenceViews;Data=JsonUtility.FromJson<MapData>(entry.json);Data.referenceViews=views;
+            Data.contourOriginals=entry.originals;
             Data.referenceBlocks??=new List<MapReferenceBlock>();ResetBlockSelection();widthInput=WidthMeters.ToString("0.#");
             if(Data.placements==null) Data.placements=new List<MapPlacement>();
             ResetPlacementTools();

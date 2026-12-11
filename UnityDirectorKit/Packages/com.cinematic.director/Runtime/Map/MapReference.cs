@@ -13,7 +13,7 @@ namespace CinematicDirector
         public readonly MapSurface[] categories = new MapSurface[12];
         public readonly MapReferenceCorrections Corrections = new MapReferenceCorrections();
         public readonly MapSurfaceSeeds Seeds=new MapSurfaceSeeds();
-        string previewJpeg;
+        string previewJpeg, originalBase64;
         string imageHash;
         int[] underlay;
         public MapImageFootprint Footprint;
@@ -28,14 +28,14 @@ namespace CinematicDirector
             using (var sha = SHA256.Create()) hash = Convert.ToBase64String(sha.ComputeHash(png));
             if (hash == current.referenceImageHash)
             {
-                RestoreMapping(current);
+                RestoreMapping(current,png);
                 Name = name;
                 return;
             }
             var archived=current.ArchivedContourSheet(hash);
             if (archived!=null)
             {
-                RestoreMapping(archived.ToMapping());
+                RestoreMapping(archived.ToMapping(current.contourOriginals),png);
                 Name=name;
                 return;
             }
@@ -57,6 +57,7 @@ namespace CinematicDirector
             Preview = texture;
             Name = name;
             imageHash = hash;
+            originalBase64 = Convert.ToBase64String(png);
             Footprint = new MapImageFootprint { pixels = new Vector2Int(texture.width, texture.height),
                 preserveAspect = true, longEdge = 1f };
             underlay = CaptureUnderlay(current);
@@ -165,6 +166,7 @@ namespace CinematicDirector
         public void SaveMapping(MapData data)
         {
             data.ChangeContourSource(imageHash);
+            data.KeepContourOriginal(imageHash,originalBase64);
             Seeds.Save(data);
             data.referenceName=Name;
             data.referenceFootprint=Footprint;
@@ -181,7 +183,7 @@ namespace CinematicDirector
             Array.Copy(categories,data.referenceTags,Count);
         }
 
-        public void RestoreMapping(MapData data)
+        public void RestoreMapping(MapData data,byte[] supplied=null)
         {
             Dispose();
             if(data.referenceLabels==null || data.referenceLabels.Length!=labels.Length ||
@@ -196,10 +198,13 @@ namespace CinematicDirector
             Array.Copy(data.referenceLabels,labels,labels.Length);
             Corrections.Restore(data.referenceMarks);
             previewJpeg = data.referencePreviewJpeg;
-            if (!string.IsNullOrEmpty(previewJpeg))
+            originalBase64=data.OriginalContourImage(imageHash);
+            if(originalBase64==null && supplied!=null)originalBase64=Convert.ToBase64String(supplied);
+            string savedPixels=originalBase64 ?? previewJpeg;
+            if (!string.IsNullOrEmpty(savedPixels))
             {
                 Preview = new Texture2D(2,2,TextureFormat.RGB24,false);
-                ImageConversion.LoadImage(Preview, Convert.FromBase64String(previewJpeg));
+                ImageConversion.LoadImage(Preview,supplied ?? Convert.FromBase64String(savedPixels));
             }
             else
             {
@@ -224,6 +229,7 @@ namespace CinematicDirector
             if (Preview != null) UnityEngine.Object.Destroy(Preview);
             Preview=null;
             previewJpeg=null;
+            originalBase64=null;
             imageHash=null;
             underlay=null;
             Footprint=default;
