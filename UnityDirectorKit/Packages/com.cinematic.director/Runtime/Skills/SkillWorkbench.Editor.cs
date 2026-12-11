@@ -59,6 +59,15 @@ namespace CinematicDirector
             if (GUILayout.Button("存入本机库", GUILayout.Width(97))) SaveLocal(current);
             GUILayout.EndHorizontal();
             if (!string.IsNullOrEmpty(libraryStatus)) GUILayout.Label(libraryStatus);
+            if (selectedUse >= 0 && selectedUse < Data.uses.Count)
+            {
+                var use = Data.uses[selectedUse];
+                if (use.skillId == current.id)
+                {
+                    bool shared = Data.uses.Exists(other => other != use && other.skillId == current.id);
+                    GUILayout.Label(shared ? "多次施放共用此技能" : "仅此段使用  ·  " + use.time.ToString("0.00") + " s");
+                }
+            }
 
             GUILayout.Label("演员动作");
             int motion = GUILayout.SelectionGrid(Mathf.Max(0, Array.IndexOf(MotionKeys, current.motion)), MotionNames, 3);
@@ -171,6 +180,15 @@ namespace CinematicDirector
             }
             if (selectedUse < 0 || selectedUse >= Data.uses.Count) return;
             string useId = Data.uses[selectedUse].id;
+            if (GUILayout.Button("仅调整这次"))
+            {
+                var variant = MakeUseVariant(useId);
+                if (variant != null)
+                {
+                    selectedSkill = Data.skills.IndexOf(variant);
+                    GUI.ScrollTo(new Rect(0, 0, 1, 1));
+                }
+            }
             if (finishedUses.TryGetValue(useId, out int hits) && hits == 0)
                 GUILayout.Label("本次落空 · 无目标受击");
             foreach (var contact in contacts)

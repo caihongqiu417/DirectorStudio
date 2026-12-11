@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using CinematicDirector;
+using UnityEngine;
+
+public sealed class SkillVariantProbe : MonoBehaviour
+{
+    [Serializable] public class Hit
+    {
+        public string actor, use, motion;
+        public int first, lastReaction = -1;
+        public float contactTime, duration;
+    }
+
+    [Serializable] public class Take
+    {
+        public string file;
+        public int frames, verifiedReverseFrames;
+        public List<Hit> hits = new List<Hit>();
+    }
+
+    [Serializable] public class Result
+    {
+        public string engine;
+        public bool apiIsolation;
+        public List<Take> takes = new List<Take>();
+    }
+
+    static string Arg(string key)
+    {
+        string[] args = Environment.GetCommandLineArgs();
+        return args[Array.IndexOf(args, key) + 1];
+    }
+
+    static void Check(bool ok, string reason)
+    {
+        if (!ok) throw new InvalidOperationException(reason);
+    }
+
+    void Start()
+    {
+        try
+        {
+            var desk = DirectorWorkbench.Open();
+            var report = new Result { engine = Application.unityVersion };
+            foreach (string name in new[] { "Shared.director.json", "SingleUse.director.json" })
+            {
+                string path = Path.Combine(Arg("-inputs"), name);
+                Check(desk.TryOpenProject(path, out var message), message);
+                var project = JsonUtility.FromJson<DirectorProject>(File.ReadAllText(path));
+                var take = ReadTake(desk, name, Mathf.CeilToInt(project.duration * 24));
+                report.takes.Add(take);
+            }
+            TestExternalCall(desk.Skills);
+            report.apiIsolation = true;
+            File.WriteAllText(Arg("-receipt"), JsonUtility.ToJson(report, true));
+            Application.Quit(0);
+        }
+        catch (Exception error) { Debug.LogException(error); Application.Quit(2); }
+    }
+
+    static Take ReadTake(DirectorWorkbench desk, string file, int frames)
+    {
+        Check(desk.Skills.Data.uses.Count == 2, "The GUI take should contain two uses.");
+        var take = new Take { file = file, frames = frames };
+        var signatures = new string[frames];
+        var hits = new Dictionary<string, Hit>();
+
+        for (int i = 0; i < frames; i++)
+        {
+            desk.EvaluateExportFrame(i / 24f);
+            signatures[i] = Signature(desk.Skills);
+            foreach (var contact in desk.Skills.Contacts)
+            {
+                if (contact.obstacle != null) continue;
+                string key = contact.useId + "/" + contact.targetId;
+                if (hits.ContainsKey(key)) continue;
+                var actor = desk.Cast.Performers.Single(a => a.Id == contact.targetId);
+                var hit = new Hit { actor = actor.Label, use = contact.useId, first = i, contactTime = contact.time };
+                hits.Add(key, hit);
+                take.hits.Add(hit);
+            }
+
+            foreach (var entry in desk.Skills.Reactions)
+            {
+                var response = entry.Value;
+                var hit = hits[response.contact.useId + "/" + entry.Key];
+                hit.lastReaction = i;
+                hit.duration = response.duration;
+                hit.motion = response.motion.ToString();
+            }
+        }
+
+        for (int i = frames - 1; i >= 0; i--)
+        {
+            desk.EvaluateExportFrame(i / 24f);
+            Check(signatures[i] == Signature(desk.Skills), file + " differs when rewinding to frame " + i);
+            take.verifiedReverseFrames++;
+        }
+        return take;
+    }
+
+    static string Signature(SkillWorkbench work)
+    {
+        var contacts = work.Contacts.Select(c => c.useId + "/" + c.targetId + "/" + c.time.ToString("R"));
+        var poses = work.Reactions.Select(r => r.Key + "/" + r.Value.contact.useId + "/" + r.Value.motion
+            + "/" + r.Value.phase.ToString("R") + "/" + r.Value.weight.ToString("R"));
+        return string.Join("|", contacts.Concat(poses).OrderBy(s => s, StringComparer.Ordinal));
+    }
+
+    static void TestExternalCall(SkillWorkbench skills)
+    {
+        var source = skills.Data.skills[0];
+        var use = skills.Place(source.id, "external-actor", 3.25f);
+        var sibling = skills.Place(source.id, "another-actor", 2f);
+        string id = use.id;
+        string original = JsonUtility.ToJson(source);
+        var variant = skills.MakeUseVariant(id);
+        Check(variant.id != source.id && use.skillId == variant.id && sibling.skillId == source.id, "references");
+        Check(id == use.id && use.casterId == "external-actor" && use.time == 3.25f, "identity");
+        Check(variant.reaction != null && !ReferenceEquals(variant.reaction, source.reaction), "deep copy");
+        variant.reaction.duration += .75f;
+        variant.range += .6f;
+        Check(JsonUtility.ToJson(source) == original, "base mutated through variant");
+        int afterCopy = skills.Data.skills.Count;
+        Check(ReferenceEquals(variant, skills.MakeUseVariant(id)) && skills.Data.skills.Count == afterCopy, "duplicate click");
+        var futureBase = skills.Place(source.id, "later-actor", 7f);
+        var adoptsVariant = skills.Place(variant.id, "variant-actor", 9f);
+        var isolatedAgain = skills.MakeUseVariant(id);
+        Check(variant.id != isolatedAgain.id && use.skillId == isolatedAgain.id, "refork shared variant");
+        Check(adoptsVariant.skillId == variant.id && futureBase.skillId == source.id, "future uses");
+        Check(!ReferenceEquals(variant.reaction, isolatedAgain.reaction), "reforked reaction");
+        source.color = Color.red;
+        Check(variant.color != Color.red, "variant mutated by base edit");
+
+        source.reaction = null;
+        Check(skills.MakeUseVariant(sibling.id).reaction == null, "an older skill may omit its reaction");
+        int definitions = skills.Data.skills.Count;
+        Check(skills.MakeUseVariant("unknown-use") == null, "missing use");
+        var broken = skills.Place("missing-skill", "external-actor", 1f);
+        Check(skills.MakeUseVariant(broken.id) == null && skills.Data.skills.Count == definitions, "missing definition");
+    }
+}

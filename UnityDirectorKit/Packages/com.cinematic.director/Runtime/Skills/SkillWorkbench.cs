@@ -72,6 +72,30 @@ namespace CinematicDirector
             return use;
         }
 
+        /// <summary>返回只供选定施放编辑的技能。已独占的副本可再次进入；找不到该段或技能时返回 null。</summary>
+        public SkillDefinition MakeUseVariant(string useId)
+        {
+            var use = Data.uses.Find(item => item.id == useId);
+            if (use == null) return null;
+            var source = Definition(use.skillId);
+            if (source == null) return null;
+
+            // 作品用字符串引用技能。把施放编号写进新 ID，重开后仍能认出自己的副本。
+            string owner = "use:" + use.id + ":";
+            if (source.id.StartsWith(owner, StringComparison.Ordinal) &&
+                !Data.uses.Exists(other => other != use && other.skillId == source.id))
+                return source;
+
+            // 受击设置也是可编辑对象，完整复制可使两段各自调整持续时间与姿态。
+            var variant = JsonUtility.FromJson<SkillDefinition>(JsonUtility.ToJson(source));
+            if (source.reaction == null) variant.reaction = null;
+            variant.id = owner + Guid.NewGuid().ToString("N");
+            variant.name = source.name + "·" + use.time.ToString("0.00") + "s";
+            Data.skills.Add(variant);
+            use.skillId = variant.id;
+            return variant;
+        }
+
         public void Evaluate(float seconds, IList<CastPerformer> cast)
             => SampleSkills(seconds, cast, null, true);
 
