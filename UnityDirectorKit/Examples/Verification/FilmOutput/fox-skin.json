@@ -1,0 +1,115 @@
+{
+  "sourceSHA256": "d97044e701822bac5a62696459b27d7b375aada5de8574ed4362edbba94771f7",
+  "appearance": "khronos-fox-v1",
+  "unity": "6000.2.6f2",
+  "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+  "bones": [
+    "_rootJoint",
+    "b_Root_00",
+    "b_Hip_01",
+    "b_Spine01_02",
+    "b_Spine02_03",
+    "b_Neck_04",
+    "b_Head_05",
+    "b_RightUpperArm_06",
+    "b_RightForeArm_07",
+    "b_RightHand_08",
+    "b_LeftUpperArm_09",
+    "b_LeftForeArm_010",
+    "b_LeftHand_011",
+    "b_Tail01_012",
+    "b_Tail02_013",
+    "b_Tail03_014",
+    "b_LeftLeg01_015",
+    "b_LeftLeg02_016",
+    "b_LeftFoot01_017",
+    "b_LeftFoot02_018",
+    "b_RightLeg01_019",
+    "b_RightLeg02_020",
+    "b_RightFoot01_021",
+    "b_RightFoot02_022"
+  ],
+  "frames": [
+    {
+      "frame": 4,
+      "pathSamples": [
+        1,
+        8
+      ],
+      "root": {
+        "x": 5.520573139190674,
+        "y": 0.5287430286407471,
+        "z": -1.7420392036437988
+      },
+      "vertexCount": 1430,
+      "sizeMeters": [
+        0.26666777580976486,
+        0.7413125038146973,
+        1.6391628980636597
+      ]
+    },
+    {
+      "frame": 11,
+      "pathSamples": [
+        1,
+        8
+      ],
+      "root": {
+        "x": 5.725412845611572,
+        "y": 0.5810904502868652,
+        "z": -1.751774787902832
+      },
+      "vertexCount": 1430,
+      "sizeMeters": [
+        0.2518432140350342,
+        0.745642900466919,
+        1.6611459255218506
+      ]
+    },
+    {
+      "frame": 23,
+      "pathSamples": [
+        1,
+        8
+      ],
+      "root": {
+        "x": 6.273939609527588,
+        "y": 0.7165528535842896,
+        "z": -1.7641445398330688
+      },
+      "vertexCount": 1430,
+      "sizeMeters": [
+        0.2518373727798462,
+        0.7579960823059082,
+        1.633605718612671
+      ]
+    }
+  ],
+  "nonRigidDistances": [
+    {
+      "frames": [
+        4,
+        11
+      ],
+      "pairs": 21450,
+      "rmsMeters": 0.10344756553755127,
+      "maxMeters": 0.3792184584793487,
+      "fractionAbove1cm": 0.7454079254079254
+    },
+    {
+      "frames": [
+        11,
+        23
+      ],
+      "pairs": 21450,
+      "rmsMeters": 0.11296392946849806,
+      "maxMeters": 0.4352496096890572,
+      "fractionAbove1cm": 0.7567832167832168
+    }
+  ],
+  "stockCatalog": {
+    "code": 2,
+    "png": 0,
+    "reason": "电影组件缺少演员外观：khronos-fox-v1（排演演员）。"
+  }
+}

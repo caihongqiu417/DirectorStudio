@@ -22,7 +22,7 @@
 
 要给额外宿主出片，可向构建脚本传入 `--content D:/Project/FilmInputs`。保留 Unity 的原始 `.meta` 和传递依赖。在该目录的 `Resources/DirectorCastProfiles` 放带对应 appearanceId 的 CastAppearance，`Resources/DirectorFilmPlacements` 放静态 prefab，prefab 名称与放置或体块模型的稳定 ID 一致。worker 在打开作品前注册这些素材。着色器作者可将 HDRP/Lit 直接设到模型上，其他材质需要在 FilmMaterials 中适配。遇到未登记的演员外观、摆件或体块模型时，worker 返回缺少的具体 ID。
 
-已用另一份 Win64 组件验证这个开发者入口。测试从外部目录导入一件单独制作的白色 OBJ 拱门和另一个 ID 的演员配置，启动该组件分别渲染拱门放在镜头前与移开后的两份快照。两次使用同一个随包 Einar 骨架。换一个全新生产骨架、自定义着色器、专属技能插件或未登记的运行时脚本，仍需对应的适配和实拍。[对照与输入哈希](../../Examples/Verification/FilmOutput/custom-content.json)
+已用单独构建的 Win64 组件验证这个开发者入口。第一项测试从外部目录导入白色 OBJ 拱门和另一个 ID 的 Einar 演员配置，分别渲染镜头前的拱门及移开后的场景。第二项导入 Khronos Fox 的独立四足骨架、模型、贴图和原作动作，三个单独渲染进程在作品的第 4、11、23 帧都画出了狐狸，读取的蒙皮顶点间距也随步态变化。两个测试均保留原版组件缺少自定义资源时的对照。自定义着色器、专属技能插件和四足接触 IK 仍需另行适配与验证。[拱门与输入哈希](../../Examples/Verification/FilmOutput/custom-content.json) · [狐狸骨架与复现步骤](ExternalRig/README.md)
 
 在本 SDK 根目录运行。Unity 需要 Windows Player 构建支持。编译脚本为独立宿主生成所需资源与 HDRP 配置，并直接引用同一目录下的 SDK。
 
