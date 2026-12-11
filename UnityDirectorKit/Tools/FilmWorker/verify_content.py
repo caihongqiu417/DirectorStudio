@@ -33,6 +33,7 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     for name in ["unity","work","out"]:
         p.add_argument("--"+name,required=True,type=Path)
+    p.add_argument("--stock",type=Path,help="Compare the same project against the ordinary distributed worker")
     opt=p.parse_args();out=opt.out.resolve();work=opt.work.resolve();out.mkdir(parents=True,exist_ok=True)
     content=out/"AssetInput";make_assets(content)
     exe=out/"Film/DirectorFilm.exe"
@@ -57,4 +58,9 @@ if __name__=="__main__":
     summary={"inputs":{str(f.relative_to(content)):hashlib.sha256(f.read_bytes()).hexdigest() for f in content.rglob("*") if f.is_file()},
              "mesh":"film-test-arch","appearance":"film-test-costume","rig":"stock Einar, separate profile ID",
              "near":a,"moved":b,"fractionPixelsChangedAbove8":change,"meanRGBDifference":float(delta.mean())}
+    if opt.stock:
+        baseline=run(opt.stock.resolve(),out/"stock-catalog",near,fail=True)
+        receipt=json.loads((out/"stock-catalog/frames/report.json").read_text("utf-8-sig"))
+        assert "film-test-costume" in receipt["message"]
+        summary["stockCatalogSameInput"]=dict(baseline,reason=receipt["message"])
     save(out/"content-verification.json",summary);print(summary)

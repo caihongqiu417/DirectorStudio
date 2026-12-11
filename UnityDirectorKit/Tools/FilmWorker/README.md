@@ -22,11 +22,14 @@
 
 要给额外宿主出片，可向构建脚本传入 `--content D:/Project/FilmInputs`。保留 Unity 的原始 `.meta` 和传递依赖。在该目录的 `Resources/DirectorCastProfiles` 放带对应 appearanceId 的 CastAppearance，`Resources/DirectorFilmPlacements` 放静态 prefab，prefab 名称与放置或体块模型的稳定 ID 一致。worker 在打开作品前注册这些素材。着色器作者可将 HDRP/Lit 直接设到模型上，其他材质需要在 FilmMaterials 中适配。遇到未登记的演员外观、摆件或体块模型时，worker 返回缺少的具体 ID。
 
+已用另一份 Win64 组件验证这个开发者入口。测试从外部目录导入一件单独制作的白色 OBJ 拱门和另一个 ID 的演员配置，启动该组件分别渲染拱门放在镜头前与移开后的两份快照。两次使用同一个随包 Einar 骨架。换一个全新生产骨架、自定义着色器、专属技能插件或未登记的运行时脚本，仍需对应的适配和实拍。[对照与输入哈希](../../Examples/Verification/FilmOutput/custom-content.json)
+
 在本 SDK 根目录运行。Unity 需要 Windows Player 构建支持。编译脚本为独立宿主生成所需资源与 HDRP 配置，并直接引用同一目录下的 SDK。
 
 ~~~powershell
 python Tools/FilmWorker/build.py --unity D:/ProgramFiles/Unity6.2/Editor/Unity.exe --work C:/DirectorRelease/DirectorFilmWorker
 python Tools/FilmWorker/verify.py --exe C:/DirectorRelease/DirectorFilmWorker/Film/DirectorFilm.exe --out C:/DirectorRelease/DirectorFilmWorker/Review
+python Tools/FilmWorker/verify_content.py --unity D:/ProgramFiles/Unity6.2/Editor/Unity.exe --work C:/DirectorRelease/DirectorFilmWorker --out C:/DirectorRelease/DirectorFilmCatalogTest
 ~~~
 
 命令行宿主使用 `DirectorFilm.exe -batchmode -force-d3d12 -film-job <job.json> -logFile <worker.log>`。每次使用新输出目录，协议示例：

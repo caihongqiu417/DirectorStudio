@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "Resources\\DirectorCastProfiles\\Costume.asset": "d93e59bfba782a93b3d0ff1eb5155a9398a4c35bd2b57893e8c2f1358fe877e2",
+    "Resources\\DirectorFilmPlacements\\film-test-arch.obj": "423e5540f2a438c94c60c1235200b01c22e3f8daa7e6c6533f35f182413df655"
+  },
+  "mesh": "film-test-arch",
+  "appearance": "film-test-costume",
+  "rig": "stock Einar, separate profile ID",
+  "near": {
+    "code": 0,
+    "state": "completed",
+    "frames": 1,
+    "samples": 8,
+    "seconds": 16.3541,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "104b36f716a5470701081f816a10cb0cfce626e45cdc4b3db065be9afa30d0cc",
+    "pixelStdRange": [
+      55.397762298583984,
+      55.397762298583984
+    ],
+    "meanAdjacentPixelDifference": 0,
+    "skinnedParts": 187,
+    "terrainTextures": 1,
+    "sky": false,
+    "cast": 1,
+    "maxSkillTriangles": 0
+  },
+  "moved": {
+    "code": 0,
+    "state": "completed",
+    "frames": 1,
+    "samples": 8,
+    "seconds": 16.8556615,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "376d8648e466f184d2eafef1e3b9a1d304ca8c8b3336aa0d8dd5152d4877c4db",
+    "pixelStdRange": [
+      38.442806243896484,
+      38.442806243896484
+    ],
+    "meanAdjacentPixelDifference": 0,
+    "skinnedParts": 187,
+    "terrainTextures": 1,
+    "sky": false,
+    "cast": 1,
+    "maxSkillTriangles": 0
+  },
+  "fractionPixelsChangedAbove8": 0.4153645833333333,
+  "meanRGBDifference": 24.084997177124023,
+  "stockCatalogSameInput": {
+    "code": 2,
+    "state": "failed",
+    "frames": 0,
+    "samples": 4,
+    "seconds": 4.9629427999999995,
+    "device": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "sourceSHA256": "104b36f716a5470701081f816a10cb0cfce626e45cdc4b3db065be9afa30d0cc",
+    "reason": "电影组件缺少演员外观：film-test-costume（排演演员）。"
+  }
+}
