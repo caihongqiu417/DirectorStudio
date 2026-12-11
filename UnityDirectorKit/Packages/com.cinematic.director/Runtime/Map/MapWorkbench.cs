@@ -166,6 +166,7 @@ namespace CinematicDirector
 #endif
             if(GUILayout.Button("试用海岛图")) LoadExample("IslandPlan","海岛");
             GUILayout.EndHorizontal();
+            DrawContourSources();
             if(reference.Preview!=null)
             {
                 if(!reference.Seeds.Draw(reference.Preview,SetReferenceSeeds))
@@ -207,14 +208,7 @@ namespace CinematicDirector
 
         void DrawReferenceColors()
         {
-            if(reference.Corrections.Draw(reference, surface =>
-            {
-                Remember();
-                reference.Corrections.Commit(surface);
-                reference.SaveMapping(Data);
-                Refresh();
-                status=surface.HasValue ? "已写入局部标注，其余同色区域沿用色板。" : "所选位置已恢复色板类别。";
-            })) return;
+            if(reference.Corrections.Draw(reference,this,ApplyConnectedMark)) return;
             if(reference.Seeds.Active)
             {
                 GUILayout.Label("当前地表来自示例点。可用局部标注精修，或在示例点面板恢复色板。",WrapStyle());return;

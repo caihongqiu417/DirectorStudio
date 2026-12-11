@@ -34,6 +34,21 @@ namespace CinematicDirector
             }
         }
 
+        /// <summary>原图左下角为 UV 原点，返回相对舞台中心的 X、Z 米数。</summary>
+        public Vector2 ToStageMeters(Vector2 uv, float stageWidthMeters)
+        {
+            Rect bounds = Bounds;
+            return (bounds.min + Vector2.Scale(uv, bounds.size) - Vector2.one * .5f) * stageWidthMeters;
+        }
+
+        /// <summary>从舞台局部 X、Z 米数回到原图 UV。超出原图的点保留其位置，供调用方判断。</summary>
+        public Vector2 ToImageUv(Vector2 stageXZ, float stageWidthMeters)
+        {
+            Rect bounds = Bounds;
+            Vector2 offset = stageXZ / stageWidthMeters + Vector2.one * .5f - bounds.min;
+            return new Vector2(offset.x / bounds.width, offset.y / bounds.height);
+        }
+
         internal int[] Project(int[] source, int[] underlay)
         {
             const int n = MapReference.Size;

@@ -19,6 +19,7 @@ namespace CinematicDirector
         public MapImageFootprint Footprint;
         public int Count { get; private set; }
         public string Name { get; private set; }
+        public string SourceId => imageHash;
         public Texture2D Preview { get; private set; }
 
         public void Read(byte[] png, string name, MapData current)
@@ -29,6 +30,13 @@ namespace CinematicDirector
             {
                 RestoreMapping(current);
                 Name = name;
+                return;
+            }
+            var archived=current.ArchivedContourSheet(hash);
+            if (archived!=null)
+            {
+                RestoreMapping(archived.ToMapping());
+                Name=name;
                 return;
             }
             var texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
@@ -137,7 +145,7 @@ namespace CinematicDirector
             return cells;
         }
 
-        // 保留可离线重开的原画缩略图。地貌和局部标注仍使用原来的 64×64 网格。
+        // 预览图用于重开原稿，色块及相似连选用 64×64 底格，手画轮廓另存原图 UV。
         static string EncodePreview(Texture2D source)
         {
             float scale = Mathf.Min(1f, 640f / Mathf.Max(source.width, source.height));
@@ -156,6 +164,7 @@ namespace CinematicDirector
 
         public void SaveMapping(MapData data)
         {
+            data.ChangeContourSource(imageHash);
             Seeds.Save(data);
             data.referenceName=Name;
             data.referenceFootprint=Footprint;
@@ -201,6 +210,12 @@ namespace CinematicDirector
             // 旧工程只有预览图可供重新标尺，打开时仍照原来的方台拉伸。
             if (Footprint.pixels.x <= 0 || Footprint.pixels.y <= 0)
                 Footprint = new MapImageFootprint { pixels = new Vector2Int(Preview.width, Preview.height), longEdge = 1f };
+            // 早期稿没有原文件摘要。从作品里确实保存的预览建立首个来源，改图名不会改键。
+            if (string.IsNullOrEmpty(imageHash))
+            {
+                previewJpeg ??= EncodePreview(Preview);
+                using (var sha=SHA256.Create()) imageHash=Convert.ToBase64String(sha.ComputeHash(Convert.FromBase64String(previewJpeg)));
+            }
             Seeds.Restore(data,Preview);
         }
 

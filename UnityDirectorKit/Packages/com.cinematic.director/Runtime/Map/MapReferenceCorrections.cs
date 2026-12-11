@@ -27,13 +27,16 @@ namespace CinematicDirector
         readonly bool[] pending = new bool[N * N];
         readonly Queue<int> queue = new Queue<int>();
         readonly List<Vector2> lasso = new List<Vector2>();
+        Vector2[] pendingUv, draggedUv;
+        string selectedId;
+        int draggedVertex=-1;
         Texture2D overlay;
         bool dirty = true, editing;
         int mode = 0, radius = 6, selectedSurface = (int)MapSurface.Bridge;
         int control;
         float tolerance = .14f;
         public int Count { get; private set; }
-        static readonly string[] Modes = { "套索", "矩形", "相似连选" };
+        static readonly string[] Modes = { "套索", "矩形", "相似连选", "调轮廓" };
 
         public void Reset()
         {
@@ -45,6 +48,7 @@ namespace CinematicDirector
 
         public void Restore(MapCellMark[] entries)
         {
+            selectedId=null;
             Array.Clear(marks, 0, marks.Length);
             if (entries != null)
                 foreach (var entry in entries)
@@ -68,23 +72,25 @@ namespace CinematicDirector
         void ClearSelection()
         {
             Array.Clear(pending, 0, pending.Length);
-            lasso.Clear(); Count = 0; dirty = true;
+            lasso.Clear(); pendingUv=null; draggedUv=null; draggedVertex=-1;
+            if(control!=0 && GUIUtility.hotControl==control) GUIUtility.hotControl=0;
+            control=0; Count = 0; dirty = true;
         }
 
         public void Commit(MapSurface? surface)
         {
-            for (int i = 0; i < pending.Length; i++) if (pending[i]) marks[i] = surface;
+            // 旧格标注的调用者可以给出一个格选区。新面板手画折线调用 AddReferenceContour。
+            for (int i=0;i<pending.Length;i++)
+                if (pending[i] || (pendingUv!=null &&
+                    MapLayout.Contains(pendingUv,new Vector2((i%N+.5f)/N,(i/N+.5f)/N))))
+                    marks[i]=surface;
             ClearSelection();
         }
 
         public void SelectPolygon(Vector2[] uv)
         {
             ClearSelection();
-            if (uv.Length < 3) return;
-            for (int y = 0; y < N; y++)
-                for (int x = 0; x < N; x++)
-                    if (MapLayout.Contains(uv, new Vector2((x + .5f) / N, (y + .5f) / N)))
-                        Select(y * N + x);
+            if (uv.Length >= 3) pendingUv=uv;
         }
 
         void Select(int index)
@@ -140,100 +146,182 @@ namespace CinematicDirector
             dirty = false;
         }
 
-        // 返回 true 时全局色板让出面板，供导演在较大原图上勾桥面轮廓。
-        public bool Draw(MapReference reference, Action<MapSurface?> apply)
+        // 套索和矩形始终沿原图显示。只有旧标注和相似连选显示离散底格。
+        public bool Draw(MapReference reference, MapWorkbench work, Action<MapSurface?> applyMarks)
         {
             editing = GUILayout.Toggle(editing, "局部标注原画", GUI.skin.button);
-            float height = editing ? 264f : 106f;
-            Rect row = GUILayoutUtility.GetRect(50f, height, GUILayout.ExpandWidth(true));
+            Rect row = GUILayoutUtility.GetRect(50f, editing ? 264f : 106f, GUILayout.ExpandWidth(true));
             float ratio = reference.Preview.width / (float)reference.Preview.height;
             float width = Mathf.Min(row.width, row.height * ratio);
-            var image = new Rect(row.center.x - width * .5f, row.center.y - width / ratio * .5f, width, width / ratio);
+            var image = new Rect(row.center.x-width*.5f,row.center.y-width/ratio*.5f,width,width/ratio);
             GUI.DrawTexture(image, reference.Preview, ScaleMode.StretchToFill, false);
             PaintOverlay();
             GUI.DrawTexture(image, overlay, ScaleMode.StretchToFill, true);
+
+            var contours=work.Data.referenceContours;
+            var current=contours?.Find(c=>c.id==selectedId && c.sourceId==reference.SourceId);
+            if (editing) Handle(image,reference,work,current);
+            if (Event.current.type==EventType.Repaint)
+            {
+                if(contours!=null)
+                    foreach(var c in contours)
+                        if(c.sourceId==reference.SourceId)
+                            DrawRing(image,c==current && draggedUv!=null?draggedUv:c.uv,
+                                c==current?new Color(1f,.8f,.25f):new Color(.29f,.87f,.81f),editing && mode==3 && c==current);
+                if(pendingUv!=null)DrawRing(image,pendingUv,new Color(1f,.84f,.28f),false);
+                if(lasso.Count>1)
+                    DrawRing(image,mode==1?Rectangle(lasso[0],lasso[1]):lasso.ToArray(),new Color(1f,.84f,.28f),false);
+            }
             if (!editing) return false;
 
-            Handle(image, reference.Preview);
-            int nextMode = GUILayout.Toolbar(mode, Modes);
-            if (nextMode != mode) { mode = nextMode; ClearSelection(); }
-            if (mode == 2)
+            int next = GUILayout.Toolbar(mode, Modes);
+            if (next!=mode) { ClearSelection(); mode=next; }
+            if (mode==3)
             {
-                GUILayout.Label("连选半径 " + radius + " 格　容差 " + tolerance.ToString("0.00"));
+                GUILayout.Label("点轮廓或选下方项目，再拖图上的黄色顶点。");
+                if(contours!=null)
+                {
+                    int index=0;
+                    foreach(var c in contours)
+                    {
+                        if(c.sourceId!=reference.SourceId)continue;
+                        ++index;
+                        if(GUILayout.Toggle(c==current,MapLayout.SurfaceName(c.surface)+"轮廓 "+index+"　·　"+c.uv.Length+" 点",GUI.skin.button)
+                            && c!=current)SelectContour(c);
+                    }
+                }
+                if(current!=null)
+                {
+                    int value=Array.IndexOf(MapLayout.PaintSurfaces,current.surface);
+                    int picked=GUILayout.SelectionGrid(value,MapLayout.PaintNames,3);
+                    if(picked!=value)work.SetReferenceContour(current.id,MapLayout.PaintSurfaces[picked],current.uv);
+                    if(GUILayout.Button("删除这条轮廓")) {work.RemoveReferenceContour(current.id); selectedId=null;}
+                }
+                return true;
+            }
+
+            if(mode==2)
+            {
+                GUILayout.Label("点击邻近颜色。半径 "+radius+" 格　容差 "+tolerance.ToString("0.00"));
                 GUILayout.BeginHorizontal();
-                radius = Mathf.RoundToInt(GUILayout.HorizontalSlider(radius, 1, 16));
-                tolerance = GUILayout.HorizontalSlider(tolerance, .025f, .4f);
+                radius=Mathf.RoundToInt(GUILayout.HorizontalSlider(radius,1,16));
+                tolerance=GUILayout.HorizontalSlider(tolerance,.025f,.4f);
                 GUILayout.EndHorizontal();
             }
-            GUILayout.Label(mode == 2 ? "点击物体内部，黄色预览只沿邻接近色格扩展。" :
-                            mode == 1 ? "在原图上拖出矩形，松开查看黄色选区。" : "沿物体外沿拖画并松开，查看黄色选区。");
-            selectedSurface = GUILayout.SelectionGrid(selectedSurface, MapLayout.PaintNames, 3);
-            bool enabled = GUI.enabled;
-            GUI.enabled = enabled && Count > 0;
-            if (GUILayout.Button("将 " + Count + " 格标为" + MapLayout.PaintNames[selectedSurface])) apply(MapLayout.PaintSurfaces[selectedSurface]);
-            GUILayout.BeginHorizontal();
-            if (GUILayout.Button("移除选内标注")) apply(null);
-            if (GUILayout.Button("取消选择")) ClearSelection();
-            GUILayout.EndHorizontal();
-            GUI.enabled = enabled;
+            else GUILayout.Label(mode==1?"拖出矩形，松开后选地表。":"沿边缘拖画，松开后选地表。");
+
+            selectedSurface=GUILayout.SelectionGrid(selectedSurface,MapLayout.PaintNames,3);
+            bool enabled=GUI.enabled;
+            GUI.enabled=enabled && (mode==2?Count>0:pendingUv!=null);
+            if(GUILayout.Button(mode==2?"标记 "+Count+" 格为"+MapLayout.PaintNames[selectedSurface]:"保存为"+MapLayout.PaintNames[selectedSurface]+"轮廓"))
+            {
+                if(mode==2)applyMarks(MapLayout.PaintSurfaces[selectedSurface]);
+                else
+                {
+                    string id=work.AddReferenceContour(MapLayout.PaintSurfaces[selectedSurface],pendingUv);
+                    if(id!=null){selectedId=id; ClearSelection();}
+                }
+            }
+            if(mode==2 && GUILayout.Button("移除选内格标注"))applyMarks(null);
+            if(GUILayout.Button("取消选择"))ClearSelection();
+            GUI.enabled=enabled;
             return true;
         }
 
-        static Vector2 Uv(Rect image, Vector2 mouse)
+        void SelectContour(MapReferenceContour contour)
         {
-            return new Vector2(Mathf.Clamp01((mouse.x - image.x) / image.width),
-                               Mathf.Clamp01(1 - (mouse.y - image.y) / image.height));
+            selectedId=contour.id;
+            ClearSelection();
         }
 
-        void Handle(Rect image, Texture2D texture)
+        static Vector2 Uv(Rect image, Vector2 mouse) => new Vector2(
+            Mathf.Clamp01((mouse.x-image.x)/image.width),Mathf.Clamp01(1-(mouse.y-image.y)/image.height));
+
+        static Vector2 Screen(Rect image, Vector2 point) =>
+            new Vector2(image.x+point.x*image.width,image.y+(1-point.y)*image.height);
+
+        static void DrawRing(Rect image,Vector2[] uv,Color color,bool handles)
         {
-            var e = Event.current;
-            int id = GUIUtility.GetControlID(158036, FocusType.Passive);
-            EventType type = e.GetTypeForControl(id);
-            if (type == EventType.MouseDown && e.button == 0 && image.Contains(e.mousePosition))
+            if(uv==null || uv.Length<2)return;
+            Matrix4x4 matrix=GUI.matrix;
+            Color previous=GUI.color; GUI.color=color;
+            for(int i=0;i<uv.Length;i++)
             {
-                if (mode == 2) SelectConnected(texture, Uv(image, e.mousePosition), radius, tolerance);
+                Vector2 a=Screen(image,uv[i]),b=Screen(image,uv[(i+1)%uv.Length]);
+                GUIUtility.RotateAroundPivot(Vector2.SignedAngle(Vector2.right,b-a),a);
+                GUI.DrawTexture(new Rect(a.x,a.y,(b-a).magnitude,2),Texture2D.whiteTexture);
+                GUI.matrix=matrix;
+                if(handles)GUI.DrawTexture(new Rect(a.x-3,a.y-3,6,6),Texture2D.whiteTexture);
+            }
+            GUI.color=previous;
+        }
+
+        void Handle(Rect image,MapReference reference,MapWorkbench work,MapReferenceContour selected)
+        {
+            Event e=Event.current;
+            int id=GUIUtility.GetControlID(158036,FocusType.Passive);
+            EventType type=e.GetTypeForControl(id);
+            Vector2 uv=Uv(image,e.mousePosition);
+            if(type==EventType.MouseDown && e.button==0 && image.Contains(e.mousePosition))
+            {
+                ClearSelection();
+                if(mode==2)SelectConnected(reference.Preview,uv,radius,tolerance);
+                else if(mode==3)
+                {
+                    if(selected!=null)
+                    {
+                        // 命中半径以屏幕像素计，在宽图和竖图上操作手感相同。
+                        float nearest=10f*10f;
+                        for(int i=0;i<selected.uv.Length;i++)
+                        {
+                            float d=(e.mousePosition-Screen(image,selected.uv[i])).sqrMagnitude;
+                            if(d<=nearest){nearest=d;draggedVertex=i;}
+                        }
+                        if(draggedVertex>=0)
+                        {
+                            draggedUv=(Vector2[])selected.uv.Clone();
+                            control=id;GUIUtility.hotControl=id;
+                        }
+                    }
+                    if(draggedVertex<0 && work.Data.referenceContours!=null)
+                    {
+                        var hit=work.Data.referenceContours.FindLast(c=>c.sourceId==reference.SourceId && c.Contains(uv));
+                        if(hit!=null)SelectContour(hit);
+                    }
+                }
                 else
                 {
-                    ClearSelection();
-                    control = id; GUIUtility.hotControl = id;
-                    lasso.Add(Uv(image, e.mousePosition));
+                    control=id;GUIUtility.hotControl=id;
+                    lasso.Add(uv);
                 }
                 e.Use();
             }
-            else if (type == EventType.MouseDrag && control == id)
+            else if(type==EventType.MouseDrag && control==id)
             {
-                Vector2 uv = Uv(image, e.mousePosition);
-                if (mode == 1 && lasso.Count > 1) lasso[1] = uv;
-                else if ((uv - lasso[lasso.Count-1]).sqrMagnitude > .000035f) lasso.Add(uv);
+                if(mode==3)draggedUv[draggedVertex]=uv;
+                else if(mode==1 && lasso.Count>1)lasso[1]=uv;
+                else if((Screen(image,lasso[lasso.Count-1])-e.mousePosition).sqrMagnitude>=1f)lasso.Add(uv);
                 e.Use();
             }
-            else if (type == EventType.MouseUp && control == id)
+            else if(type==EventType.MouseUp && control==id)
             {
-                Vector2 uv = Uv(image, e.mousePosition);
-                var ring = mode == 1 ? Rectangle(lasso[0], uv) : lasso.ToArray();
-                SelectPolygon(ring);
-                GUIUtility.hotControl = 0; control = 0; e.Use();
-            }
-            else if (type == EventType.Repaint && lasso.Count > 1)
-            {
-                var ring = mode == 1 ? Rectangle(lasso[0], lasso[1]) : lasso.ToArray();
-                var old = GUI.matrix;
-                var tint = GUI.color;
-                GUI.color = new Color(1f, .84f, .28f);
-                for (int i = 0; i < ring.Length; i++)
+                if(mode==3)
                 {
-                    Vector2 a = Screen(ring[i]), b = Screen(ring[(i+1) % ring.Length]);
-                    GUIUtility.RotateAroundPivot(Vector2.SignedAngle(Vector2.right, b-a), a);
-                    GUI.DrawTexture(new Rect(a.x, a.y, (b-a).magnitude, 2), Texture2D.whiteTexture);
-                    GUI.matrix = old;
+                    draggedUv[draggedVertex]=uv;
+                    if(selected!=null && selected.uv[draggedVertex]!=uv)
+                        work.SetReferenceContour(selected.id,selected.surface,draggedUv);
+                    ClearSelection();
                 }
-                GUI.color = tint;
+                else
+                {
+                    if(mode==0 && lasso[lasso.Count-1]!=uv && lasso[0]!=uv)lasso.Add(uv);
+                    Vector2[] ring=mode==1?Rectangle(lasso[0],uv):lasso.ToArray();
+                    SelectPolygon(ring);
+                }
+                e.Use();
             }
-            Vector2 Screen(Vector2 p) => new Vector2(image.x + p.x * image.width, image.y + (1 - p.y) * image.height);
         }
 
         static Vector2[] Rectangle(Vector2 a, Vector2 b) => new[] { a, new Vector2(b.x, a.y), b, new Vector2(a.x, b.y) };
     }
 }
-

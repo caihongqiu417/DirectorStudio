@@ -125,6 +125,8 @@ namespace CinematicDirector
         {
             rise=1.3f;
             heightOffset=0f;
+            // 原图轮廓以米制位置取样，场景中后来画的区域和路线仍按已有顺序覆盖它。
+            if (MapReferenceContours.TrySurface(data, p, out MapSurface drawn)) result = drawn;
             bool legacy=topology?.HasLegacyLandmarks==true;
             if(legacy)
             {
