@@ -124,29 +124,3 @@ public sealed partial class DirectorApp
     }
 }
 
-public sealed partial class DirectorWorkbench
-{
-    bool bodyLibraryOpen;
-    int selectedBodyTake;
-    void BodyLibrary(DirectorDeskColumn c,CastActor actor)
-    {
-        if(B(c.Row(28),"可复用的身体表演",bodyLibraryOpen))bodyLibraryOpen=!bodyLibraryOpen;
-        if(!bodyLibraryOpen)return;
-        string label=actor.name+"的表演";
-        Str(c,"takeName","新组合名称",label);
-        if(B(c.Row(27),"收藏此演员的动作与姿势")){
-            m_App.RecordBodyTake(actor,S("takeName",label));
-            selectedBodyTake=Math.Max(0,(P.bodyTakes?.Count??0)-1);
-        }
-        if(B(c.Row(25),"导入表演组合"))m_App.TransferBodyTake(null,true);
-        if(P.bodyTakes==null || P.bodyTakes.Count==0)return;
-        selectedBodyTake=Mathf.Clamp(selectedBodyTake,0,P.bodyTakes.Count-1);
-        foreach(var item in P.bodyTakes){
-            if(B(c.Row(25),item.name,P.bodyTakes[selectedBodyTake]==item))selectedBodyTake=P.bodyTakes.IndexOf(item);
-        }
-        var take=P.bodyTakes[selectedBodyTake];
-        Small(c,take.actions.Count+" 段动作 · "+take.poses.Count+" 组姿势 · "+((float)take.Duration/take.fps).ToString("0.##")+" 秒");
-        if(B(c.Row(28),"从当前帧排给"+actor.name))m_App.ApplyBodyTake(actor,take);
-        if(B(c.Row(25),"导出这段表演"))m_App.TransferBodyTake(take,false);
-    }
-}

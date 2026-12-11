@@ -197,35 +197,3 @@ public sealed partial class DirectorApp
     }
 }
 
-public sealed partial class DirectorWorkbench
-{
-    PropVisibility propVisibility;
-    DirectorProject visibilityProject;
-    int visibilityRevision;
-    void ClearPropVisibility(){if(propVisibility?.image)Destroy(propVisibility.image);propVisibility=null;}
-    void PropVisibilityInspector(DirectorDeskColumn c,StageProp p)
-    {
-        void Measure(int frame){
-            ClearPropVisibility();
-            try{
-                propVisibility=m_App.MeasurePropVisibility(p.id,frame);
-                visibilityProject=P;visibilityRevision=m_App.Revision;
-            }catch(Exception error){Remember(error.Message);}
-        }
-        if(B(c.Row(32),"测量道具在镜头里的可见度"))Measure(Frame);
-        if(propVisibility==null || propVisibility.prop!=p.id || visibilityProject!=P || visibilityRevision!=m_App.Revision)return;
-        var s=propVisibility;
-        Small(c,"第 "+s.frame+" 帧 · "+s.shot);
-        Small(c,s.status+(s.projectedPixels>0?" · 可见 "+s.Percent.ToString("0.0")+"%":""));
-        Small(c,"可见 "+s.visiblePixels+" / 独拍 "+s.projectedPixels+" 像素");
-        var image=c.Row(Mathf.Clamp(215f*s.height/s.width,68,180));
-        GUI.DrawTexture(image,s.image,ScaleMode.ScaleToFit,false);
-        Small(c,"青色可见，橙色被挡 · "+s.width+"×"+s.height);
-        string edges=(s.touchesLeft?"左 ":"")+(s.touchesRight?"右 ":"")+(s.touchesTop?"上 ":"")+(s.touchesBottom?"下":"");
-        if(edges.Length>0)Small(c,"投影触及画框："+edges);
-        Small(c,"统计写入深度的表面。");
-        Small(c,"玻璃透光、粒子和景深未计入。");
-        var input=c.Row(42);Int(Part(input,0,2),"coverageFrame","指定帧",s.frame);
-        if(B(Part(input,1,2),"测指定帧"))Measure(I("coverageFrame",s.frame,0,Last));
-    }
-}

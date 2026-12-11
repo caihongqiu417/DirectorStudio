@@ -76,28 +76,3 @@ public sealed partial class DirectorApp
     }
 }
 
-public sealed partial class DirectorWorkbench
-{
-    bool combatLibraryOpen;
-    string combatMotionRole="cmuBoxing";
-    void CombatMotionControls(DirectorDeskColumn c,CastActor actor)
-    {
-        if(B(c.Row(28),"对戏动作库",combatLibraryOpen))combatLibraryOpen=!combatLibraryOpen;
-        if(!combatLibraryOpen)return;
-        var entries=CombatMotionLibrary.Installed;
-        Choose(c,"表演",combatMotionRole,Array.ConvertAll(entries,m=>m.role),
-            id=>Array.Find(entries,m=>m.role==id).motion.name,id=>combatMotionRole=id);
-        var chosen=Array.Find(entries,m=>m.role==combatMotionRole);
-        int first=chosen.firstSample,last=chosen.lastSample;
-        if(chosen.lastSample>0){
-            var row=c.Row(43);string id="combatLibrary"+chosen.role;
-            Int(Part(row,0,2),id+"First","起始源采样帧",first);
-            Int(Part(row,1,2),id+"Last","结束源采样帧",last);
-            first=I(id+"First",first,0,int.MaxValue);last=I(id+"Last",last,0,int.MaxValue);
-            Small(c,"CMU 真人动捕 · 120 Hz · 可修改源区间");
-        }
-        bool travel=MotionTravelControl(c,actor);
-        if(B(c.Row(26),"在当前帧排入"+chosen.motion.name) && !m_App.ImportingBvh)
-            m_App.PlaceCombatMove(actor,chosen.motion,Frame,first,chosen.lastSample>0?last:-1,travel);
-    }
-}

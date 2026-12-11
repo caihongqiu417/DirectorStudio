@@ -62,37 +62,3 @@ public sealed partial class DirectorApp
     }
 }
 
-public sealed partial class DirectorWorkbench
-{
-    bool silhouetteTools;
-    Texture2D silhouette;
-    int silhouetteFrame,silhouetteRevision,silhouetteSpan=4;
-    string silhouetteActor="";
-    void ClearSilhouette(){if(silhouette)Destroy(silhouette);silhouette=null;}
-    void SilhouetteControls(DirectorDeskColumn c,CastActor actor)
-    {
-        if(B(c.Row(26),"前后帧剪影 · 洋葱皮",silhouetteTools))silhouetteTools=!silhouetteTools;
-        if(!silhouetteTools)return;
-        var row=c.Row(28);
-        if(B(Part(row,0,3),"− 1 帧"))silhouetteSpan=Mathf.Max(1,silhouetteSpan-1);
-        Text(Part(row,1,3),"± "+silhouetteSpan+" 帧",m_Skin.Center);
-        if(B(Part(row,2,3),"＋ 1 帧"))silhouetteSpan=Mathf.Min(P.fps,silhouetteSpan+1);
-        if(B(c.Row(28),"叠看三个姿势",false,true)){
-            try{
-                var image=m_App.PoseContours(actor.id,silhouetteSpan);ClearSilhouette();silhouette=image;
-                silhouetteFrame=Frame;silhouetteActor=actor.id;silhouetteRevision=m_App.Revision;
-            }catch(Exception e){Remember(e.Message);}
-        }
-        Small(c,"青色前帧 · 白色当前 · 橙色后帧");
-        if(silhouette){
-            var buttons=c.Row(25);
-            if(B(Part(buttons,0,2),"保存剪影 PNG"))m_App.SaveContours(silhouette);
-            if(B(Part(buttons,1,2),"关闭剪影"))ClearSilhouette();
-        }
-    }
-    void SilhouetteOverlay()
-    {
-        if(silhouetteTools&&silhouette&&m_View==View.Cast&&Actor?.id==silhouetteActor&&!m_App.Playing&&Frame==silhouetteFrame&&m_App.Revision==silhouetteRevision&&Event.current.type==EventType.Repaint)
-            GUI.DrawTexture(m_Film,silhouette,ScaleMode.StretchToFill,true);
-    }
-}

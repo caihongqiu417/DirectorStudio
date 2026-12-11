@@ -182,27 +182,3 @@ public sealed partial class DirectorApp
     }
 }
 
-public sealed partial class DirectorWorkbench
-{
-    bool combatShelfOpen;
-    string[] savedCombat=Array.Empty<string>();
-    string chosenRecipe="";
-    void CombatRecipeShelf(DirectorDeskColumn c,CombatCue cue,CastActor a,CastActor b,Action<CombatCue> placed)
-    {
-        if(B(c.Row(27),"我的技能演出",combatShelfOpen)){
-            combatShelfOpen=!combatShelfOpen;
-            if(combatShelfOpen)savedCombat=DirectorApp.SavedCombatRecipes();
-        }
-        if(!combatShelfOpen)return;
-        if(cue!=null){
-            Str(c,"skillShelfName","收藏名称","我的交锋");
-            if(B(c.Row(27),"收藏当前片段和同帧机位")){
-                m_App.CollectCombatRecipe(cue,S("skillShelfName","我的交锋"));savedCombat=DirectorApp.SavedCombatRecipes();
-            }
-        }
-        if(savedCombat.Length==0){Small(c,"排好一段交锋后，可在这里收藏，换工程继续使用。");return;}
-        if(!savedCombat.Contains(chosenRecipe))chosenRecipe=savedCombat[0];
-        Choose(c,"已收藏",chosenRecipe,savedCombat,Path.GetFileNameWithoutExtension,path=>chosenRecipe=path);
-        if(B(c.Row(28),"在当前帧排给这两名演员"))m_App.PlaceSavedRecipe(chosenRecipe,a,b,combatFacing,combatWithCamera,placed);
-    }
-}

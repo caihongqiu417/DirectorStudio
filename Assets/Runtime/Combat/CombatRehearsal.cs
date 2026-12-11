@@ -7,34 +7,6 @@ public sealed partial class SetDesigner
     internal GameObject CombatEffectObject=>combatEffects==null?null:combatEffects.gameObject;
 }
 
-public sealed partial class DirectorWorkbench
-{
-    bool rehearsalOrbit;
-    void DrawCombatRehearsal()
-    {
-        if(!m_App.InCombatRehearsal){rehearsalOrbit=false;return;}
-        if(Event.current.type==EventType.Repaint){
-            var picture=m_App.CombatRehearsalImage(Mathf.RoundToInt(m_Film.width),Mathf.RoundToInt(m_Film.height));
-            GUI.DrawTexture(m_Film,picture,ScaleMode.ScaleToFit,false);
-        }
-        int angle=m_App.RehearsalAngle;
-        var row=new Rect(m_Film.x+8,m_Film.y+8,Mathf.Min(320,m_Film.width-16),26);
-        if(B(Part(row,0,4),"左转 45°"))m_App.SetRehearsalAngle(angle-45);
-        if(B(Part(row,1,4),"反面 180°"))m_App.SetRehearsalAngle(angle+180);
-        if(B(Part(row,2,4),"右转 45°"))m_App.SetRehearsalAngle(angle+45);
-        if(B(Part(row,3,4),"全身归位",tip:"右键拖动可环绕、俯看。滚轮可推近检查接触。"))m_App.ResetRehearsalView();
-        var ev=Event.current;
-        if(!GUI.enabled)return;
-        if(ev.type==EventType.MouseDown&&ev.button==1&&m_Film.Contains(ev.mousePosition)){rehearsalOrbit=true;ev.Use();}
-        else if(rehearsalOrbit&&ev.type==EventType.MouseDrag&&ev.button==1){
-            m_App.OrbitRehearsal(ev.delta.x*.45f,-ev.delta.y*.35f,0);ev.Use();
-        }
-        else if(rehearsalOrbit&&ev.type==EventType.MouseUp&&ev.button==1){rehearsalOrbit=false;ev.Use();}
-        else if(ev.type==EventType.ScrollWheel&&m_Film.Contains(ev.mousePosition)){
-            m_App.OrbitRehearsal(0,0,ev.delta.y);ev.Use();
-        }
-    }
-}
 
 /* 全身素排使用独立取景器。临时隐藏技能的时间只覆盖这台相机的 Render 调用，
    作者镜头、骨骼视线目标、工程内的效果开关和导出摄影机均维持原有数据。 */

@@ -90,33 +90,3 @@ public sealed partial class DirectorApp
     }
 }
 
-public sealed partial class DirectorWorkbench
-{
-    bool coverageOpen,coverageOtherSide;
-    string coverageFirst="",coverageSecond="";
-    int coverageSeconds=2;
-
-    void ConversationControls(DirectorDeskColumn c)
-    {
-        if(P.actors.Count<2)return;
-        if(B(c.Row(27),"双人正反打",coverageOpen))coverageOpen=!coverageOpen;
-        if(!coverageOpen)return;
-        var ids=P.actors.Select(a=>a.id).ToArray();
-        if(!ids.Contains(coverageFirst))coverageFirst=ids[0];
-        Choose(c,"第一位演员",coverageFirst,ids,ContactActorName,id=>coverageFirst=id);
-        var others=ids.Where(id=>id!=coverageFirst).ToArray();
-        if(!others.Contains(coverageSecond))coverageSecond=others[0];
-        Choose(c,"第二位演员",coverageSecond,others,ContactActorName,id=>coverageSecond=id);
-        if(Frame==0&&B(c.Row(25),"开场让两位演员相向")){
-            var actor=P.actors.Find(a=>a.id==coverageFirst);var partner=P.actors.Find(a=>a.id==coverageSecond);
-            Remember(m_App.FacePartners(actor,partner)?"已写入两位演员的朝向":m_App.Status);
-        }
-        if(B(c.Row(25),coverageOtherSide?"机位 · 轴线另一侧":"机位 · 当前一侧",coverageOtherSide))coverageOtherSide=!coverageOtherSide;
-        Choose(c,"每镜时长",coverageSeconds.ToString(),new[]{"1","2","3","4","5"},s=>s+" 秒",s=>coverageSeconds=int.Parse(s));
-        if(B(c.Row(28),P.shots.Count==0?"排双人、正打、反打":"片尾追加三个镜头",false,true)){
-            var shot=m_App.BlockConversation(P.actors.Find(a=>a.id==coverageFirst),P.actors.Find(a=>a.id==coverageSecond),coverageOtherSide,coverageSeconds);
-            if(shot==null){Remember(m_App.Status);return;}
-            Select(View.Shot,shot.id);m_CamKey=0;m_App.Seek(shot.start);coverageOpen=false;
-        }
-    }
-}
