@@ -28,17 +28,20 @@ await offline(out,async (page,report)=>{
   await ready()
   await page.locator('#marks button').nth(1).click()
   await ready()
-  assert.match(await frame(),/F 29 /)
+  const measured=await page.locator('nav button').count()===11
+  const target=measured?26:29
+  const at=t=>new RegExp('F '+t+' ')
+  assert.match(await frame(),at(target))
   await page.screenshot({path:join(out,'preview.png'),fullPage:true})
   await button('反面').click()
   await ready()
-  assert.match(await frame(),/F 29 /)
+  assert.match(await frame(),at(target))
   await button('前帧').click()
   await ready()
-  assert.match(await frame(),/F 28 /)
+  assert.match(await frame(),at(target-1))
   await page.keyboard.press('ArrowRight')
   await ready()
-  assert.match(await frame(),/F 29 /)
+  assert.match(await frame(),at(target))
   await button('半速').click()
   assert.equal(await page.locator('video').evaluate(v=>v.playbackRate),.5)
   await button('半速').click()
@@ -73,7 +76,7 @@ await offline(out,async (page,report)=>{
       report.clips.push(clip)
     }
   }
-  assert.equal(report.clips.length,17)
+  assert.equal(report.clips.length,measured?23:17)
   await page.setViewportSize({width:390,height:800})
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   await page.setViewportSize({width:1436,height:945})
@@ -87,6 +90,8 @@ await offline(out,async (page,report)=>{
     await page.waitForFunction(()=>document.querySelector('#status.bad')||document.querySelector('#preview:enabled'))
     assert.equal(await page.locator('#status.bad').count(),0,await page.locator('#status').innerText())
     assert.equal(await page.locator('#revision').innerText(),'V0')
+    if(measured&&file.includes('walk-'))assert.match(await page.locator('#summary').innerText(),/播放器整帧实测，相交 0 帧/)
+    if(measured&&file==='takes/1.directorpack')assert.match(await page.locator('#summary').innerText(),/51 段，0 段需查/)
   }
   report.total=report.clips.reduce((n,c)=>n+c.count,0)
   report.dropped=report.clips.reduce((n,c)=>n+c.dropped,0)

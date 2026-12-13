@@ -8,6 +8,8 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
+const measured=process.argv.includes('--surfaces')
+const version=measured?'10':'08'
 const out=await mkdtemp(join(core,'project/kit-'))
 console.log(out)
 const files={},playlist=[]
@@ -21,25 +23,28 @@ async function include(name,path,digest){
   if(name.endsWith('.directorpack'))await readPack(raw)
   files[name]=raw
 }
-const shots=await record('project/review08/result.json')
-const props=await record('project/contact/review08/result.json')
-const origin=await record('project/native08/result.json')
-const history=await record('project/recovery-rQKbrz/report.json')
+const cuts='project/review'+version
+const walks='project/contact/review'+version
+const native='project/native'+version
+const shots=await record(cuts+'/result.json')
+const props=await record(walks+'/result.json')
+const origin=await record(native+'/result.json')
+const history=await record(measured?'project/intervals-DWUOFM/report.json':'project/recovery-rQKbrz/report.json')
 for(const r of [shots,props,origin])assert.deepEqual(r.errors,[])
-await include('studio.html','studio/director08.html')
+await include('studio.html','studio/director'+version+'.html')
 for(const {i,copy,undo,reopened} of shots.clips){
   assert.equal(copy,history[i].copy)
   assert(undo&&reopened)
-  await include('takes/'+i+'.directorpack','project/review08/'+i+'-avoid.directorpack',copy)
-  await include('takes/'+i+'-original.directorpack','project/review08/'+i+'-undo.directorpack',history[i].original)
+  await include('takes/'+i+'.directorpack',cuts+'/'+i+'-avoid.directorpack',copy)
+  await include('takes/'+i+'-original.directorpack',cuts+'/'+i+'-undo.directorpack',history[i].original)
 }
 for(const row of props.clips){
   assert(row.undo)
-  await include('takes/walk-'+row.stem+'.directorpack','project/contact/review08/'+row.stem+'.directorpack',row.copy)
+  await include('takes/walk-'+row.stem+'.directorpack',walks+'/'+row.stem+'.directorpack',row.copy)
 }
 for(const [slot,item] of origin.clips.entries()){
   assert(item.undo&&item.reopened&&item.sameZip)
-  if(slot===2)await include('takes/2.directorpack','project/native08/2-copy.directorpack',item.copy)
+  if(slot===2)await include('takes/2.directorpack',native+'/2-copy.directorpack',item.copy)
 }
 const groups=[
   ['收手时两只手分开','交接后只调整接方手腕。第 29 帧两手最小间隙为 0.512 毫米。左右两版道具位置和另三只手未变。',
@@ -59,6 +64,39 @@ const groups=[
   ['独自放杯','第 14 帧仍握住杯子，第 15 帧松手，第 25 帧落地。',
     '骨架工作台 · 调整到其他松手时刻时需要重新核对手势。',[[14,'末次握持'],[15,'松手'],[25,'落地']],'project/review05',['2-front','2-reverse']]
 ]
+const digests=new Map()
+if(measured){
+  const feet='project/footfilm/film-iz9aidiw'
+  const hand='project/sweep/film-727sa7rq'
+  const proof=await record('project/skinwalk/audit-y52xxbrr/summary.json')
+  for(const row of props.clips)
+    assert(Object.values(proof.clips).some(c=>c.sha256===row.copy&&c.all.pairs===0))
+  const films=await record(feet+'/film.json')
+  assert.equal(films.clips.length,4)
+  for(const f of films.clips)digests.set(feet+'/'+f.file,f.sha256)
+  assert.equal(history[1].copy,(await record('project/sweep/pass-NYlgwC/1.json')).copy)
+  const diagnostics=[
+    ['鞋底推箱','两边演员动作相同。左边按关节球推箱，右边按鞋服表面采样。整帧相交从 18 帧降至 0 帧。',
+      '上排固定全身，下排近看实测鞋服。第 25 帧开始受力。红色标出相交三角面，帧内距离是估算。',[[25,'首次受力'],[26,'最近处'],[62,'再次推箱']],feet,['0-front','0-reverse']],
+    ['换演员复测','相同参数换一位演员。整帧相交从 11 帧降至 0 帧。第 62 帧末，靴子与木箱相距约 3.20 毫米。',
+      '演员逐帧蒙皮来自播放器。两段都有提前受力风险，物理子步内的接触时刻仍需复核。',[[25,'首次受力'],[26,'抬脚'],[62,'最近处']],feet,['1-front','1-reverse']],
+    ['接杯帧间避让','左边已修正整帧穿插。右边只增加接收手的两段手腕姿势，靠近和收回时各让一次。',
+      '按相邻帧的顶点直线移动估算。右边 51 段未测到相交。松手时手指仍会突然张开。',[[19,'手与杯'],[28,'两只手'],[36,'松手']],hand,['front','back']]
+  ]
+  const [early,grip,compass,cup,first,second,route,drop]=groups
+  compass[4]='project/review09'
+  cup[1]='左边接住，右边接空并避让。第 36 帧松手。第 48 帧手臂有跳动，道具接地高度仍需复核。'
+  cup[2]='工作台可切换双手避让和帧间避让。手指姿态以播放器实测为准。'
+  cup[4]='project/review09'
+  for(const [i,film] of [first,second].entries()){
+    film[0]=i?'换演员摆箱':'摆箱与移开'
+    film[1]='试拍时插入道具，首次受力在第 25 帧。点“移开箱子”看同一段表演，箱子沿 Z 移开 85 厘米。'
+    film[2]='骨架工作台，按鞋服采样。可在工作台第 '+(6+i)+' 个镜头重新摆放。'
+    film[3]=[[25,'首次受力'],[62,'后段']]
+    film[4]=walks
+  }
+  groups.splice(0,groups.length,...diagnostics,first,second,compass,cup,route,drop,early,grip)
+}
 for(const [id,[title,note,limit,marks,dir,movies]] of groups.entries()){
   const clips=[]
   for(const [j,name] of movies.entries()){
@@ -67,13 +105,15 @@ for(const [id,[title,note,limit,marks,dir,movies]] of groups.entries()){
       '-show_entries','stream=r_frame_rate,nb_read_frames','-of','json',join(core,path)],{windowsHide:true})).streams[0]
     assert.equal(stream.r_frame_rate,'24/1')
     assert(marks.every(([n])=>n<+stream.nb_read_frames))
-    await include(file,path)
+    await include(file,path,digests.get(path))
     clips.push({file,length:+stream.nb_read_frames,label:['正面','反面','移开箱子'][j]})
   }
   playlist.push({title,note,limit,marks,clips})
 }
 const html=await readFile(join(import.meta.dirname,'index.html'),'utf8')
-files['index.html']=Buffer.from(html.replace('/*REEL*/',()=>JSON.stringify(playlist)))
+const page=html.replace('/*REEL*/',()=>JSON.stringify(playlist))
+files['index.html']=Buffer.from(measured?page.replace('杯子双手避让','杯子帧间避让')
+  .replace('逐帧表面检查尚未覆盖帧间连续接触。','整帧数据来自播放器。帧间按直线移动估算，物理子步使用箱子实算轨迹。'):page)
 files['SHA256SUMS.txt']=Buffer.from(Object.entries(files).map(([k,v])=>hash(v)+'  '+k+'\n').join(''))
 for(const [name,bytes] of Object.entries(files)){
   await mkdir(join(out,'review',dirname(name)),{recursive:true})
