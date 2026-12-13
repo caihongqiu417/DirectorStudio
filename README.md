@@ -12,7 +12,9 @@
 
 ## Unity 2022.3.62f3c1
 
-[下载四模块 Unity 示例](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-kit-20261213/DirectorStudio-Unity-2022.3.62f3c1.zip) · [示例源码与验证方法](StudioKit/UnityProject/README.md)
+[下载 Unity 示例与离线启动器](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/Station-Unity-2022.3.62f3c1.zip) · [示例源码与验证方法](StudioKit/UnityProject/README.md)
+
+首次导入遇到 Unity 包管理器路径错误时，双击 `Open-Unity.cmd` 或拖入该版本的 Unity.exe。离线启动器会生成独立的可编辑副本。
 
 在 Windows x64 上用 Unity Hub 添加 `StudioKit/UnityProject`，选择 **Tools → Director Studio → Run Station**。示例接入地图简化几何、NPC 节拍与原声、已缓存的物理轨迹和技能原生首槽采样。它可独立打开。完整的导演片场客户端则打开仓库根目录，需事先用 Git LFS 取回素材。
 

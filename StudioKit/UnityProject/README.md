@@ -1,5 +1,15 @@
 # 驿站前的结绳排练
 
+## Windows 离线打开
+
+将 [Open-Unity.cmd](../Open-Unity.cmd) 和 `UnityProject` 目录放在一起，解压到可写位置。双击脚本，或将 2022.3.62f3c1 安装目录下的 `Editor\Unity.exe` 拖到脚本上。也可将 `UNITY_STATION_EDITOR` 设为这个可执行文件的路径。
+
+第一次启动会新建 `Station-Offline` 副本，并从你的 Unity 安装目录引用本机自带的 JSON 组件。脚本以 `-noUpm` 启动，适用于包管理器首次导入报路径错误或没有包缓存的机器。以后的运行使用同一个副本，请继续通过这个脚本打开副本。若要分发源码，使用原始 `UnityProject` 及脚本，保留本地生成的组件在自己的电脑上。
+
+在命令行运行 `Open-Unity.cmd --verify` 可以无窗口复核。在副本的 `StationPlayback.log` 查找 `STATION_PASS`。首次启动时目标目录若已存在且没有完成标记，脚本会停止以免覆盖编辑。
+
+## 用 Unity Hub 打开原工程
+
 Windows x64，Unity **2022.3.62f3c1**，Built-in Render Pipeline。用 Unity Hub 的「添加本地项目」选择包含 Assets、Packages、ProjectSettings 的本目录。首次打开会导入资源，解析 Newtonsoft JSON 3.2.1 和 Unity 内置模块。没有本地包缓存时需要能访问 Unity 包源。播放示例无需 Node.js、外部生成服务和模型。
 
 在菜单选择 **Tools → Director Studio → Run Station**。也可直接打开 [Assets/Station.unity](Assets/Station.unity) 后点 Play。空白场景首次打开时会自动加载示例。场景中的 Director Studio 对象已关联所有数据。进入播放模式后创建地图与角色。
@@ -22,6 +32,8 @@ Windows x64，Unity **2022.3.62f3c1**，Built-in Render Pipeline。用 Unity Hub
 ~~~powershell
 $editor = 'D:/ProgramFiles/UnityHub/UnityEditor2022.3.62f3c1/2022.3.62f3c1/Editor/Unity.exe'
 $log = Join-Path $env:TEMP 'station-play.log'
+# 部分自动化终端未继承此 Windows 环境变量。仅补齐当前进程，供 Unity 包管理器定位公共配置。
+if (-not $env:ALLUSERSPROFILE) { $env:ALLUSERSPROFILE = [Environment]::GetFolderPath('CommonApplicationData') }
 $proc = Start-Process -FilePath $editor -ArgumentList @('-batchmode','-nographics','-projectPath',('"'+$PWD.Path+'"'),'-executeMethod','StationPlayback.VerifyPlayback','-logFile',('"'+$log+'"')) -Wait -PassThru -WindowStyle Hidden
 Select-String -Path $log -Pattern 'STATION_'
 $proc.ExitCode
