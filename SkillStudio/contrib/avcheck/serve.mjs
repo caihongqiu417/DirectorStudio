@@ -1,8 +1,9 @@
+import {homedir as reviewHome} from 'node:os'
 import {createServer} from 'node:http'
 import {blindStudy} from './blind.mjs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-export const out='C:/Users/26349/Documents/SkillStudioDev/contrib/avcheck'
+export const out=reviewHome() + '/Documents/SkillStudioDev/contrib/avcheck'
 const assets=new Set(['original.wav','accepted.wav','masked.wav','late.wav','music-loop.wav','preview.json','accepted.skillproject','accepted.score.json'])
 const vendor={ '/wave.js':'dist/wavesurfer.esm.js', '/regions.js':'dist/plugins/regions.esm.js','/wave-license':'LICENSE' }
 export function previewServer() {

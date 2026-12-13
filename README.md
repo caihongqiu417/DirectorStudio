@@ -1,10 +1,12 @@
 # 导演片场
 
-## 创作套件 · 造境、月桥、场景物理与星织
+## 导演片场 · 在自己的地图里试玩
 
-[下载 Windows x64 便携包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-kit-20261213/DirectorStudio-Kit-win-x64.zip) · [四模块接入指南](StudioKit/README.md) · [验收影片与可编辑工程](StudioKit/showcase) · [2 分 51 秒实录](StudioKit/DirectorStudio.mp4)
+[Windows x64 便携包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/DirectorStudio-Unified-win-x64.zip) · [统一 SDK](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/director-studio-sdk-0.1.0.tgz) · [玩家与编辑实录](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/DirectorStudio-Play.mp4) · [可编辑工程](StudioKit/showcase/Mountain.directorproject) · [55 项能力索引](StudioKit/COVERAGE.md)
 
-解压后双击 `Start.cmd`。使用源码时安装 Node.js 22.16 或更高版本，在根目录运行 `node StudioKit/launch.mjs --setup`。仅需要这套工具的开发者可按[精简检出说明](StudioKit/README.md)跳过 Unity 工程。
+解压后双击 **Play.cmd** 进入山驿。按 E 交谈，空格连招，Tab 换角，Esc 返回创作。双击 **Start.cmd** 编辑自己的作品，按 F5 试玩。地图、NPC、技能和物理共用一份 `.directorproject`。可拖到 Play.cmd 上打开。
+
+从源码运行需要 Node.js 22.16 或更高版本，在根目录执行 `node StudioKit/launch.mjs --setup`。仅需编辑器的开发者可按[精简检出说明](StudioKit/README.md)跳过 Unity 主工程。已有项目可直接接入 [@director-studio/sdk](StudioKit/sdk/README.md)。
 
 [地图编辑器](MapStudio) · [AI NPC 沙盒](NpcSandbox) · [场景物理 SDK](MapStudio/physics) · [技能编辑器](SkillStudio) · [驿站联动示例](StudioKit/example) · [技能与场景联调](StudioBridge)
 

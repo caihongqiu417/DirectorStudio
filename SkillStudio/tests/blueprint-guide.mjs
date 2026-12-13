@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 // Start the editor first. Optional STUDY selects a fresh output directory.
 // node tests/blueprint-guide.mjs
 import {chromium} from 'playwright-core'
@@ -8,7 +9,7 @@ import assert from 'node:assert/strict'
 import {strFromU8,unzipSync} from 'fflate'
 import {beginGuide} from './guide-capture.mjs'
 
-const output=resolve(process.env.STUDY||'C:/Users/26349/Documents/SkillStudioDev/blocks/guide-'+Date.now())
+const output=resolve(process.env.STUDY||reviewHome() + '/Documents/SkillStudioDev/blocks/guide-'+Date.now())
 const origin='http://127.0.0.1:'+(process.env.SKILL_PORT||48937)
 const url=origin+'/?graph&review'
 const projectPath=join(output,'blueprint.skillproject'),packPath=join(output,'blueprint.skillpack')

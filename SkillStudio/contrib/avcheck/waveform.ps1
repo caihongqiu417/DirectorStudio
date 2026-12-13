@@ -1,5 +1,5 @@
 $ErrorActionPreference='Stop'
-$outDir='C:/Users/26349/Documents/SkillStudioDev/contrib/avcheck/wavesurfer-7.9.9'
+$outDir=$env:USERPROFILE + '/Documents/SkillStudioDev/contrib/avcheck/wavesurfer-7.9.9'
 New-Item -ItemType Directory -Force -Path $outDir | Out-Null
 $archive=Join-Path $outDir 'wavesurfer.tgz'
 Invoke-WebRequest -Uri 'https://registry.npmjs.org/wavesurfer.js/-/wavesurfer.js-7.9.9.tgz' -OutFile $archive

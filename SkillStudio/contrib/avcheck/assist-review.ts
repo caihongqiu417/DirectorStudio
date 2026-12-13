@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import {audibleEnd} from './decay.js'
 import {mkdir,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -7,7 +8,7 @@ import {localSound,localMusic} from './assist.js'
 import {referenceDoc} from './reference-catalog.js'
 import {playerSfx} from './players.js'
 import {sibling} from './neighbors.js'
-const dir='C:/Users/26349/Documents/SkillStudioDev/contrib/avcheck/quality'
+const dir=reviewHome() + '/Documents/SkillStudioDev/contrib/avcheck/quality'
 await mkdir(dir,{recursive:true})
 const sfx=await sibling('soundfx'), music=await sibling('music'), mix=await sibling('mixlab')
 const hash=(p:Float32Array)=>createHash('sha256').update(new Uint8Array(p.buffer,p.byteOffset,p.byteLength)).digest('hex')

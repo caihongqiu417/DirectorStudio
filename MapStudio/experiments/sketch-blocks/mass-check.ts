@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict'
 import {writeFileSync} from 'node:fs'
 import {join} from 'node:path'
-import '../../app/assembly/validation.js'
-import {openProject,saveProject} from '../../app/files.js'
+import {strFromU8,strToU8,unzipSync,zipSync} from 'fflate'
 import {Group,Mesh,Raycaster,Vector3} from 'three'
 import {primitive} from '../../renderer/routes.js'
 import {Palette,TextureBank} from '../../renderer/kit.js'
 import {buildAssembly,place,worldPoints,type Recipe} from '../../sdk/assembly-query.js'
-import {blank,bounds,deg,edgeDistance,inside,polygonArea,rect,rotate,type Node,type XZ} from '../../sdk/index.js'
+import {blank,bounds,deg,edgeDistance,inside,polygonArea,readWorld,rect,rotate,type Node,type XZ} from '../../sdk/index.js'
 import {Desk,checkDoors,cover,testDoor} from './blocks.js'
 import {makeMass,type Mass} from './mass.js'
 import {courtDoors} from './court.js'
@@ -72,22 +71,24 @@ function render(nodes:Node[],id:string,recipe:Recipe,masses:Mass[],holes:XZ[][]=
   return {tested,insideTower,openSky}
 }
 
-async function roundtrip(d:Desk,r:Recipe,spec:Roof,name:string){
+function roundtrip(d:Desk,r:Recipe,spec:Roof,name:string){
   const saved=d.book.save()
-  const extensions=new Map([['assemblies.json',new TextEncoder().encode(JSON.stringify(saved.manifest))]])
-  const archive=await saveProject(saved.world,new Map(),extensions)
-  const project=await openProject(new File([archive],name+'.zaojing'))
-  const manifest=JSON.parse(new TextDecoder().decode(project.extensions!.get('assemblies.json')!))
-  const again=new Desk(project.world,manifest)
-  assert.deepEqual(again.book.save(),saved)
-  assert.deepEqual(roofOf(project.world,r.id),spec)
+  const archive=zipSync({'world.json':strToU8(JSON.stringify(saved.world)),
+    'assemblies.json':strToU8(JSON.stringify(saved.manifest))})
+  const files=unzipSync(archive)
+  const reopened=readWorld(JSON.parse(strFromU8(files['world.json'])))
+  const again=new Desk(reopened,JSON.parse(strFromU8(files['assemblies.json'])))
+  // Signed zero is normalised by JSON. Compare the actual wire values.
+  const wire=JSON.parse(JSON.stringify(saved))
+  assert.deepEqual(again.book.save(),wire)
+  assert.deepEqual(roofOf(reopened,r.id),JSON.parse(JSON.stringify(spec)))
   const changed=structuredClone(spec)
   changed.masses![0].height+=1
   again.session.approve(again.stage(cover(again.book.recipes[0],changed)).id)
-  assert.deepEqual(roofOf(again.session.world,r.id),changed)
+  assert.deepEqual(roofOf(again.session.world,r.id),JSON.parse(JSON.stringify(changed)))
   again.session.approve(again.session.undo().id)
-  assert.deepEqual(again.book.save(),saved)
-  if(process.argv[2])writeFileSync(join(process.argv[2],name+'.zaojing'),new Uint8Array(await archive.arrayBuffer()))
+  assert.deepEqual(again.book.save(),wire)
+  if(process.argv[2])writeFileSync(join(process.argv[2],name+'.zaojing'),archive)
   return again
 }
 
@@ -97,7 +98,7 @@ for(const [i,masses] of samples.entries())for(const transform of [false,true]){
   const local=([x,z]:XZ):XZ=>[x*scale*(transform?-1:1),z*scale]
   const desk=new Desk(blank())
   const built=buildAssembly(desk.original.site,{points:base.map(local),origin:transform?[15,0,-11]:[0,0,0],yaw:transform?37:0,closed:true},
-    {kind:'wall',height:3.2,thickness:.24,roof:false,openings:[{edge:'p0',t:.5,width:1.7,height:2.3}]})
+    {kind:'wall',height:3.2,thickness:.24,roof:false,openings:[{edge:'p2',t:.5,width:1.7,height:2.3}]})
   const r=built.recipe,id=r.id
   const layers=masses.map(m=>({...m,points:m.points.map(local)}))
   for(const kind of ['flat','hip','gable'] as const){
@@ -114,9 +115,9 @@ for(const [i,masses] of samples.entries())for(const transform of [false,true]){
     d.session.approve(prop.id)
     const saved=d.book.save(),again=new Desk(saved.world,saved.manifest)
     assert.deepEqual(again.book.save(),saved)
-    assert.deepEqual(roofOf(saved.world,id),spec)
+    assert.deepEqual(roofOf(saved.world,id),JSON.parse(JSON.stringify(spec)))
     if(!transform&&kind===(['hip','gable','flat','hip','flat'] as const)[i])
-      await roundtrip(d,r,spec,'layer-'+i)
+      roundtrip(d,r,spec,'layer-'+i)
     assert.equal(saved.world.nodes.filter(n=>owner(n)).length,nodes.length)
     const doors=checkDoors(again.original,id)
     assert(doors.length===1&&doors[0].test.pass)
@@ -140,7 +141,7 @@ for(const [i,masses] of samples.entries())for(const transform of [false,true]){
       const d=new Desk(blank())
       const spec={...standard,kind,masses:wings,holes}
       d.session.approve(d.stage({id,title:'加层带院',detail:'',value:built,points:worldPoints(r),closed:true,roof:spec}).id)
-      const saved=d.book.save(),again=await roundtrip(d,r,spec,'court-'+kind+(transform?'-flipped':''))
+      const saved=d.book.save(),again=roundtrip(d,r,spec,'court-'+kind+(transform?'-flipped':''))
       const doors=courtDoors(saved.world.nodes,r.id)
       assert(doors.length===1&&testDoor(again.original.site,doors[0]).pass)
       assert(checkDoors(again.original,id).every(d=>d.test.pass))

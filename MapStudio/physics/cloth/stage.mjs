@@ -1,9 +1,11 @@
 // 工作台场次参数与物理后端分离。旧工程只含前两场，打开时保留原系点。
 import { createSystem } from './index.mjs'
+import { add,sub,mul,norm,mix } from './contact.mjs'
 import { blank,populate,sample,settings } from './takes.mjs'
 import { demo as layers } from './self/demo.mjs'
 import { demo as lift } from './couple/demo.mjs'
 import { createContacts } from './self/index.mjs'
+import { material } from './material.mjs'
 import { skinActor,glovePin,measureSkin } from './skin/index.mjs'
 
 export const presets=[
@@ -34,14 +36,51 @@ export function validate(doc) {
   return doc
 }
 
+// 绑点从掌心移到手背时，首帧不能用整帧把锚点从手内拖出。
+ // 在两端之间重排初始垂弧，二分匹配作者给出的绳总长，重新分配每段长度。
+function hang(m,frame) {
+  const points=m.vertices, last=points.length-1
+  function end(k) {
+    const pin=m.pins.find(p=>p.index===k)
+    return pin?.actor ? frame.actors.find(a=>a.id===pin.actor).joints[pin.joint] : points[k]
+  }
+  const length=x=>x.slice(1).reduce((s,p,i)=>s+norm(sub(p,x[i])),0)
+  const a=end(0), b=end(last), total=length(points)
+  if (norm(sub(a,b))>total+1e-9) throw Error('起始系点距离超过原绳长')
+  const arc=depth=>points.map((_,i)=>{
+    const t=i/last
+    return sub(mix(a,b,t),[0,4*t*(1-t)*depth,0])
+  })
+  let lo=0,hi=total
+  for(let i=0;i<48;i++) {
+    const mid=(lo+hi)/2
+    if (length(arc(mid))<total) lo=mid
+    else hi=mid
+  }
+  m.vertices=arc(hi)
+}
+
 function bindGloves(config,frames,clearance) {
   for (const m of config.items) for (const pin of m.pins??[]) {
     if (m.kind!=='rope' || !pin.actor) continue
     const joint=pin.joint
     pin.joint=joint+'GlovePin'
+    // 背侧系点只限制端点，失去载荷后相邻绳段仍可向指节折回。
+    // 用系点法线向内偏置掌垫半厚度，沿前臂延伸到指端形成随动胶囊。
+    const radius=0.023, jointA=pin.joint+'Base',jointB=pin.joint+'Tip'
+    const id=pin.actor+'/'+pin.joint
+    const elbow=joint.replace(/Hand$/,'Forearm'), wrist=pin.joint+'Wrist'
+    if (!config.colliders.some(c=>c.id===id)) config.colliders.push(
+      {id,actor:pin.actor,jointA,jointB,radius},
+      {id:id+'/sleeve',actor:pin.actor,jointA:elbow,jointB:wrist,radius:0.052})
     for (const f of frames) {
       const a=f.actors.find(a=>a.id===pin.actor)
-      a.joints[pin.joint]=glovePin(a,joint,m.radius,clearance)
+      const skin=glovePin(a,joint,0,0), point=glovePin(a,joint,m.radius,clearance)
+      const normal=sub(point,skin), axis=sub(a.joints[joint],a.joints[elbow])
+      a.joints[wrist]=sub(a.joints[joint],mul(axis,0.064/norm(axis)))
+      a.joints[pin.joint]=point
+      a.joints[jointA]=sub(skin,mul(normal,radius/norm(normal)))
+      a.joints[jointB]=add(a.joints[jointA],mul(axis,0.094/norm(axis)))
     }
   }
 }
@@ -61,7 +100,10 @@ export function prepare(shot) {
     config=settings(shot)
     frames=Array.from({length:shot.frames},(_,k)=>sample(shot,k))
   }
-  if (shot.gloveClearance!=null) bindGloves(config,frames,shot.gloveClearance)
+  if (shot.gloveClearance!=null) {
+    bindGloves(config,frames,shot.gloveClearance)
+    for (const m of config.items) if (m.kind==='rope') hang(m,frames[0])
+  }
   return {config,frames,camera}
 }
 
@@ -70,14 +112,15 @@ export function rehearsal(shot) {
   const track={shot,config,camera,fps:30,frames:[]},system=createSystem(config)
   // 关闭投影也保留相同的窄相读数，便于看清穿入基线。
   const audit=shot.type==='layers' && !shot.enabled ? createContacts(config.items) : null
+  const observers=audit && config.items.map(material)
   function append() {
     const frame=source[track.frames.length]
     const {channels:{cloth},bodies=[]}=system.step(frame)
     const {items,...stats}=cloth
-    if (audit) stats.selfCollision=audit.measure(items.map((m,i)=>({
-      id:m.id,x:m.vertices,radius:m.radius,faces:m.kind==='cloth'?m.triangles:
-        m.vertices.slice(1).map((_,j)=>[j,j+1]),kind:m.kind
-    })))
+    if (audit) {
+      observers.forEach((m,i)=>{m.x=items[i].vertices})
+      stats.selfCollision=audit.measure(observers)
+    }
     const record={frame,bodies,...stats,items:items.map(({id,vertices,metrics})=>({id,vertices,metrics}))}
     track.frames.push(record)
     return record

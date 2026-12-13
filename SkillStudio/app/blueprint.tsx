@@ -18,6 +18,7 @@ import type {Sequence} from '../sdk/kit.js'
 import {behaviorNames,makeBehavior,parseBehavior,type Behavior,type Kind} from '../sdk/behavior.js'
 import '@xyflow/react/dist/style.css'
 import './blueprint.css'
+import {SkillParts} from './skillParts.js'
 
 const ports={release:'出手',contact:'命中',miss:'落空',finish:'收势',active:'生效'}
 type Trigger=keyof typeof ports
@@ -40,7 +41,7 @@ const phrases=(s:Skill)=>{
   const what=s.pattern==='sweep'?'近身光弧':s.pattern==='field'?'脚下法阵':s.path==='orbit'&&s.target==='self'?'环绕自身':fields.path.options![s.path]+fields.shape.options![s.shape]
   return [hand,fields.action.options![s.action],what,s.effect==='none'?'':fields.effect.options![s.effect]].filter(Boolean)
 }
-type Data={q:Skill,b?:Behavior,adjust:(key:string,v:number)=>void,index:number,selected:boolean,running:boolean,root:boolean,pick:(id:string)=>void,preview:(id:string)=>void,edit:()=>void}
+type Data={q:Skill,b?:Behavior,adjust:(key:string,v:number)=>void,index:number,selected:boolean,running:boolean,root:boolean,pick:(id:string)=>void,preview:(id:string)=>void,edit:()=>void,open:()=>void}
 const Cue=memo(({data:d}:NodeProps<Node<Data>>)=>{
   const {q}=d,art=blockValue(q,'shape'),words=phrases(q)
   const b=d.b
@@ -49,6 +50,7 @@ const Cue=memo(({data:d}:NodeProps<Node<Data>>)=>{
     onClick={e=>{if(!(e.target as HTMLElement).closest('.react-flow__handle'))d.pick(q.id)}} data-cue={d.index}>
     <Handle type="target" position={Position.Left} id="in" aria-label={'接入第'+d.index+'段'}/>
     <div className="cueHead"><span>{String(d.index).padStart(2,'0')}</span><strong>{q.name==='新技能'||q.name==='新构想'||q.name.startsWith('初绘')||q.name.startsWith('流光 · ')?words.slice(0,2).join(''):q.name}</strong>
+      <button className="nodrag openParts" aria-label={'展开第'+d.index+'段蓝图'} onClick={e=>{e.stopPropagation();d.open()}}>展开</button>
       <button className="nodrag" aria-label={'试放第'+d.index+'段'} onClick={e=>{e.stopPropagation();d.preview(q.id)}}><Play/></button>
       {!b&&<button className="nodrag" aria-label={'精修第'+d.index+'段'} onClick={e=>{e.stopPropagation();d.pick(q.id);d.edit()}}><Settings2/></button>}
     </div>
@@ -121,6 +123,7 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
   const [tray,openTray]=useState(false)
   const [rack,setRack]=useState(false)
   const [performance,setPerformance]=useState(false)
+  const [inside,showParts]=useState('')
   const [text,write]=useState(''),[edge,pickEdge]=useState(''),[large,expand]=useState(false)
   const [moving,position]=useState<Positions>({}),[hint,explain]=useState('')
   const back=useRef<History[]>([]),forward=useRef<History[]>([]),prior=useRef<History>({p,id})
@@ -134,6 +137,9 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
   prior.current={p,id}},[p,id,session])
   const data=useMemo(()=>{try{return {...graphOf(p),issue:''}}catch(e){return {edges:[] as GraphEdge[],positions:{},issue:(e as Error).message}}},[p])
   const {edges,issue}=data
+  const details=s&&inside===id&&!issue?s:undefined
+  useEffect(()=>{showParts('')},[session])
+  useEffect(()=>{if(inside&&inside!==id)showParts('')},[id,inside])
   const places=useMemo(()=>layout(p,edges,data.positions),[p,data])
   const root=id&&!issue?graphRoot(p,id):id
   const selected=edges.find(e=>e.to===edge)
@@ -143,7 +149,7 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
   const hits=fighter?sequence?.casts.filter(c=>c.skill.melee&&c.start+c.skill.release<=t+1e-7):undefined
   const combatInfo=hits?.map(c=>c.skill.name+(c.contacts.some(a=>a.target>0&&!a.immune)?' ✓':' 落空')).join(' → ')
   function fit(){requestAnimationFrame(()=>requestAnimationFrame(()=>void flow.fitView({padding:.13,minZoom:.18,maxZoom:1.05,duration:220})))}
-  useEffect(()=>{if(p.skills.length)fit()},[p.skills.length,large,rack,edges.length])
+  useEffect(()=>{if(p.skills.length&&!inside)fit()},[p.skills.length,large,rack,edges.length,inside])
   function checked(fn:()=>void){try{fn()}catch(e){fail(e)}}
   function edit(next:Project,k=id,run=false){
     session.propose(next);change(k);explain('')
@@ -214,7 +220,15 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
     try{
       const target=asNew?undefined:id
       const direct=!hasInk&&s&&!asNew&&impactEdit(p,prompt,target)
-      if(direct){putCombo(direct.project,direct.selectedId);write('');return}
+      if(direct){
+        if(direct.whole)putCombo(direct.project,direct.selectedId)
+        else{
+          edit(direct.project,direct.selectedId)
+          play(direct.selectedId)
+          pickEdge('')
+        }
+        write('');return
+      }
       const style=hasInk?undefined:splitImpact(prompt)
       const original=prompt
       if(style)prompt=style.text
@@ -253,6 +267,11 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
     }catch(e){fail(e)}
   }
   const pick=(k:string)=>{pickEdge('');if(k!==id)change(k)}
+  function openParts(k:string){
+    if(issue){fail(issue);return}
+    pickEdge('');setRack(false);openTray(false);setPerformance(false)
+    change(k);showParts(k)
+  }
   const expressive=s&&!p.graph?.behaviors?.[s.id]
   const feel=s?.expression??{weight:1,amplitude:1,shade:'light' as const}
   const adjustFeel=(changes:Partial<NonNullable<Skill['expression']>>)=>checked(()=>{
@@ -272,7 +291,7 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
       const old=p.graph!.behaviors![q.id]
       if(p.locks.some(l=>l.id===q.id&&l.part==='casting'))throw Error('释放规则已锁定')
       edit({...p,graph:{...p.graph!,behaviors:{...p.graph!.behaviors,[q.id]:{...old,[key]:value}}}},q.id,true)
-    }),index:i+1,selected:q.id===id,running:playing&&q.id===running,root:!edges.some(e=>e.to===q.id),pick,preview:play,edit:refine}
+    }),index:i+1,selected:q.id===id,running:playing&&q.id===running,root:!edges.some(e=>e.to===q.id),pick,preview:play,edit:refine,open:()=>openParts(q.id)}
   })),[p,id,playing,running,moving,places,edges])
   const lines=edges.map(e=>({id:e.to,source:e.from,target:e.to,sourceHandle:e.when,targetHandle:'in',animated:playing,
     style:{stroke:tint[e.when],strokeWidth:e.to===edge?4:2.2},interactionWidth:22,markerEnd:{type:MarkerType.ArrowClosed,color:tint[e.when]},
@@ -280,20 +299,24 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
   useEffect(()=>{
     const key=(e:KeyboardEvent)=>{
       if((e.target as HTMLElement).matches('input,select,textarea'))return
-      if(e.key==='Delete'&&selected)remove()
+      if(e.key==='Escape'&&details){showParts('');return}
+      if(e.key==='Delete'&&selected&&!details)remove()
       if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();travel(e.shiftKey)}
     }
     window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)
   })
-  return <div className={'blueprint '+(large?'expanded':'')}>
+  return <div className={'blueprint '+(large?'expanded ':'')+(details?'partsOpen':'')}>
     <div className="boardBar">
       <div className="row">
-        <button className="primary" disabled={!s} onClick={()=>play(root)}><Play/>{edges.length?'试放整图':'试放'}</button>
+        {details&&<><button className="partBack" onClick={()=>showParts('')}>返回整套</button>
+          <strong className="partName" title={details.name}>{p.skills.indexOf(details)+1} · {details.name}</strong>
+          <button className="primary" title="从这招开始，按连线继续" onClick={()=>play(id)}><Play/>试放本招</button></>}
+        <button className={details?'quiet':'primary'} disabled={!s} onClick={()=>{showParts('');play(root)}}><Play/>{details||edges.length?'试放整图':'试放'}</button>
         <button className="icon" aria-label={playing?'暂停':'从头播放'} disabled={!s} onClick={playing?pause:()=>play(id)}>{playing?<Pause/>:<ArrowDownRight/>}</button>
         {s&&<><input aria-label="回看进度" type="range" min={0} max={span} step={1/p.fps} value={t} onChange={e=>seek(+e.target.value)}/><small>{t.toFixed(1)} 秒</small></>}
       </div>
       <div className="grow"/>
-      {selected?<div className="row wireEdit">
+      {details?null:selected?<div className="row wireEdit">
         <select aria-label="触发" value={selected.when} onChange={e=>replace({when:e.target.value as Trigger})}>{triggers.map(k=><option key={k} value={k}>{ports[k]}</option>)}</select>
         <label>等待 <input aria-label="等待秒数" type="number" min={0} max={15} step={.1} value={selected.wait} onChange={e=>replace({wait:Number(e.target.value)})}/> 秒</label>
         {!p.skills.find(q=>q.id===selected.to)?.melee&&<label><input aria-label="同时播放" type="checkbox" checked={selected.passive} onChange={e=>replace({passive:e.target.checked})}/> 同时播放</label>}
@@ -322,6 +345,8 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
       <div>{['穿身','回到原地'].map(prompt=><button key={prompt} onClick={()=>{quick(prompt);openTray(false)}}>{prompt}</button>)}<button onClick={()=>add()}>空白节点</button></div>
     </div>}
     <div className={'mapCanvas'+(rack?' rackOpen':'')}>
+      {details?<SkillParts key={id} p={p} skill={details} edges={edges} open={openParts}
+        update={next=>checked(()=>{edit(next(),id);play(id)})}/>:<>
       <ReactFlow nodes={nodes} edges={lines} nodeTypes={types} colorMode="dark" connectOnClick nodeOrigin={[0,0]} minZoom={.12} maxZoom={2}
         deleteKeyCode={null} panOnDrag onConnect={connect} onPaneClick={()=>{pickEdge('');openTray(false)}}
         onEdgeClick={(_,e)=>pickEdge(e.id)} onNodesChange={list=>{for(const c of list)if(c.type==='position'&&c.position&&c.dragging)position(prev=>({...prev,[c.id]:c.position!}))}}
@@ -335,6 +360,7 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
         <button onClick={()=>{setRack(true);write('技能用穿身，普攻用普攻，大招用重击再回到原地')}}>试试自己配招</button></div>
       </div>}
       {s&&<div className="mapTip">{issue||combatInfo||hint||chain||'从右侧彩点连到下一段的左侧圆点 · 点线改节奏'}</div>}
+      </>}
     </div>
     {performance&&expressive&&<div className="performanceBar">
       <strong>{s.name}</strong>

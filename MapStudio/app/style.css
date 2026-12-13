@@ -184,9 +184,8 @@ dialog .refAsset{width:100%;height:160px;object-fit:contain}
 .begin .welcome{top:42%;transform:translate(-50%,-100%);padding-bottom:24px}
 .begin .welcome h1{font-size:clamp(26px,2.45vw,42px);letter-spacing:.01em}
 .begin .welcome p{margin-bottom:0}
-.begin .welcome .hrow{position:absolute;top:calc(100% + 136px);left:50%;transform:translateX(-50%)}
 .begin.manualMode .welcome{top:50%}
-.begin.manualMode .welcome .hrow{top:100%}
+.begin.manualMode .dock{top:50%}
 .begin .composer{background:#15191ef7;border-color:#ffffff36;padding:16px 16px 13px}
 .begin .composer textarea{font-size:16px}
 .begin .composer:focus-within{border-color:var(--gold)}

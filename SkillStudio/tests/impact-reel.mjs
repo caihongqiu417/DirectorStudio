@@ -9,7 +9,9 @@ const args=process.argv.slice(2)
 const [input,extra]=args.filter(a=>!a.startsWith('--'))
 const base=join(homedir(),'Documents/SkillStudioDev')
 const dest=resolve(input??join(base,'impact/drive-final'))
-const old=join(base,'loadout/review')
+// --steps compares against the previously delivered recordings of the same projects.
+const steps=args.includes('--steps')
+const old=join(base,steps?'impact/accept':'loadout/review')
 const version=args.includes('--edit')?'edit':'default'
 const cuts=[['guard','突进接上挑'],['shadow','穿身后回位'],['mix','穿身接上挑']]
 if(args.includes('--guard-only'))cuts.length=1
@@ -47,15 +49,15 @@ function reel(output,scenes,compare){
     const n=check(path),src=clip(path)
     const label=String(i+1).padStart(2,'0')+'    '+title
     if(compare){
-      const ref=join(old,name+'-素排.mp4')
+      const ref=join(old,name+(steps?'-'+version:'')+'-素排.mp4')
       assert.equal(check(ref),n,title+' 旧稿与新稿帧数不同')
       // 两边裁掉同一段空场，标题在画面之外。旧稿的音轨不进入混音。
       const crop='crop=1216:712:196:52,setpts=PTS-STARTPTS'
       filters.push('['+clip(ref)+':v]'+crop+'[left'+i+']','['+src+':v]'+crop+'[right'+i+']')
       filters.push('[left'+i+'][right'+i+']hstack=inputs=2,pad=iw:ih+72:0:72:color=0x0c1723,'+
         'drawbox=x=1214:y=0:w=4:h=ih:color=0x0c1723:t=fill,'+
-        font+":text='原版':fontsize=32:fontcolor=0xc6d1dd:x=36:y=19,"+
-        font+":text='"+(version==='edit'?'新版 · 追改后':'新版')+"':fontsize=32:fontcolor=0x7de8ce:x=1252:y=19,"+
+        font+":text='"+(steps?'上次交付':'原版')+"':fontsize=32:fontcolor=0xc6d1dd:x=36:y=19,"+
+        font+":text='"+(steps?'新版 · 换步':version==='edit'?'新版 · 追改后':'新版')+"':fontsize=32:fontcolor=0x7de8ce:x=1252:y=19,"+
         font+":text='"+label+"':fontsize=29:fontcolor=white:x=w-tw-36:y=21[v"+i+']')
     }else{
       filters.push('['+src+':v]setpts=PTS-STARTPTS,'+font+":text='"+label+"':fontsize=27:fontcolor=white:x=44:y=37:box=1:boxborderw=13:boxcolor=0x0c1723@0.8[v"+i+']')

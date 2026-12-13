@@ -12,7 +12,7 @@ export interface Skill {
   /** chain 是起势后可以接下一段动作的秒数，实际值限制在出手和收势之间。 */
   melee?:{kind:'basic'|'heavy'|'rising'|'empowered'|'sweep';chain:number}
   /** Performance only. Neither multiplier changes reach, targeting or authored seconds. */
-  expression?:{amplitude:number;weight:number;shade:'light'|'ink'}
+  expression?:{amplitude:number;weight:number;shade:'light'|'ink';step?:'auto'|'stay'|'left'|'right';stride?:number}
   zone?:Point
   spin?:number;propScale?:number;showRange?:boolean
   id:string; name:string

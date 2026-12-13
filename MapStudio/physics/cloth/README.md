@@ -1,6 +1,6 @@
 # 演员与柔性道具
 
-独立 CPU 参考后端，Node ESM，零运行依赖。右手系、Y 向上，世界空间，米、秒、千克，物体四元数 xyzw。只读演员骨点与物体变换，单向驱动布片和绳，输出可索引网格和折线。接入与实测状态见 [STATUS.md](STATUS.md)。
+独立 CPU 参考后端，Node ESM，无外部运行依赖。右手系、Y 向上，世界空间，米、秒、千克，物体四元数 xyzw。只读输入，演员骨点驱动布片、绳和绑定。可选自碰撞、层间碰撞和球形道具双向受力。输出网格、绳折线、受约束物体的世界姿态和诊断。接入与实测状态见 [STATUS.md](STATUS.md)。
 
 ```js
 import { createSystem } from './index.mjs'
@@ -20,7 +20,7 @@ s.restore(JSON.parse(JSON.stringify(state)))
 
 ## 接线
 
-- 模块只依赖同目录的 `index.mjs`、`material.mjs`、`contact.mjs`。在 [主线时钟](../core/index.mjs) 中传 `systems: {cloth:createSystem(config)}`。在演员和刚体之后，每作品帧顺序调用一次。碰撞体从当前采样的 `actors[].joints` 和 `bodies[]` 解析，未使用事件。缺关节、物体、坏索引、重复 ID 或非法步长会报错。宿主可保留源动画并记录原因。
+- 后端需要 `index.mjs`、`material.mjs`、`contact.mjs` 和 `self/`、`couple/` 的入口。在 [主线时钟](../core/index.mjs) 中传 `systems: {cloth:createSystem(config)}`。在演员和刚体之后，每作品帧顺序调用一次。碰撞体从当前采样的 `actors[].joints` 和 `bodies[]` 解析，未使用事件。缺关节、物体、坏索引、重复 ID 或非法步长会报错。宿主可保留源动画并记录原因。
 - `config.items[]` 接收 `{id,kind,vertices,pins}`。初始世界位置 `vertices` 是三元组数组。`cloth` 需要单层、共用顶点的索引三角形 `triangles:[[i,j,k],...]`。UV 接缝由调用方焊接。`rope` 按给定点序相连，初始折线长度决定原长。初始化时请把网格对准起始锚点。
 - 每个 `pin` 必填零起点 `index`。仅写索引固定到初始位置，也可加世界 `position`。动态锚用 `{body,offset}` 指定物体 ID 和局部偏移，或 `{actor,joint,offset}` 指定演员 ID、骨名和世界偏移。肩带可加 `jointB,blend` 在两骨点之间插值，权重取 0 到 1。
 - `config.colliders[]` 由稳定 `id`、正 `radius` 和轴端点组成，省略第二端点即球。静态端点为世界 `a,b`。加 `body` 时两者是物体局部坐标。也可用 `actor,jointA,jointB`，此时 `a,b` 为可选世界偏移。每根骨段显式指定半径。选填 `groundY` 为水平地面高度，默认无地面。
@@ -39,27 +39,33 @@ s.restore(JSON.parse(JSON.stringify(state)))
 
 `pinError` 为最大锚点位置误差 m，`maxStretch/maxCompression` 为结构边相对原长的最大正向拉伸和压缩幅度。绳另给 `restLength/endDistance/pathLength/detour`，分别为原长、端点间距、当前折线长和后二者之差，单位 m。`strain` 为全绳相对伸长，`peakEdgeForce` 为末子步最大结构边拉力估计 N。有限迭代影响估计，不能作载荷依据。
 
+## 三个可替换模块
+
+- [自碰撞与层间碰撞](self/README.md) 通过 `config.selfCollision=true` 开启。每轮在所有物件完成结构约束与外部接触后处理整组。帧末 `channels.cloth.selfCollision` 分 `self` 和 `inter`，记录残余、接触对数、无可动权重的冲突以及最差面。过滤共点邻接，离散子步仍可能漏掉高速擦过。
+- [双向受力](couple/README.md) 的 `config.coupling` 配置均质球及可动连接点。同一轮修正柔性粒子、球心和旋转，子步结束后统一恢复速度。看返回的 `bodies` 与 `channels.cloth.coupling`。该扩展独占所配置的物体 ID，不能再让另一个刚体系统推进同一物体。动态连接点要有逆质量，不能又作为固定 pin。关闭 enabled 只断开绳球连接，仍保留重力和水平地面。
+- [蒙皮量测](skin/README.md) 独立导出 `skinActor`、`measureSkin` 与 `glovePin`。演员低模为本次原创，躯干与四肢按骨权重混合，手腕和手指由关节推定。装配见 [stage.mjs](stage.mjs)。绳用手套外侧系点与随动掌垫、袖口胶囊，重新排初始垂弧以保留总长，单段长度与初始手距会改变。测量到可见三角形的距离和交面，单列管壁内部的面，不能等同于抓握动作。
+- `createSystem(config,{createContacts,createCoupling})` 允许替换两个工厂，不传时使用默认实现。工作台只在暂停时量两位演员的蒙皮，离线验证逐帧量。
+
 ## 复现
 
 在仓库根目录运行。运行结果写入指定审片目录，同名测试输出会更新。Node ESM 运行时无外部包。录制需要 FFmpeg，本机浏览器回归另外使用已有 playwright-core 和 Chrome。
 
 ```powershell
-$env:MAP_DIST = "$HOME/Documents/ZaojingReview/CinePhysics-1213/cloth"
+$env:MAP_DIST = "$HOME/Documents/ZaojingReview/CinePhysics-1213/cloth/v2"
 New-Item -ItemType Directory -Force -Path $env:MAP_DIST
 $env:TEMP=$env:MAP_DIST
 $env:TMP=$env:MAP_DIST
 $env:PYTHONDONTWRITEBYTECODE='1'
 $env:UV_THREADPOOL_SIZE='1'
 Set-Location MapStudio/physics/cloth
-node --test --test-concurrency=1 test.mjs
-node record.mjs
-node check-core.mjs
-node playblast.mjs
+node --test --test-concurrency=1 test.mjs self/test.mjs couple/test.mjs skin/test.mjs
+node verify-stage.mjs
+node playblast.mjs --stage
 node standalone.mjs
 node check-ui.mjs
 ```
 
-打开审片目录生成的 `workbench.html`，右侧是样本预览，确认后改手掌最远横坐标或牵绳最远半间距，点击计算预览。两个视口共享帧号、机位和播放速度。确认、撤销、重做都保留可比较的预览。可另存 JSON 后打开副本。工作台针对这两段 30 fps 排练，求解器的输入不受题材限制。重新烘焙手改的副本用 `node record.mjs "$env:MAP_DIST/edited.json"`，再运行 `node playblast.mjs custom`。
+用项目已有 esbuild 打包成可离线打开的 `workbench.html`。右侧是样本预览，确认后选择四场之一，调整手掌最远横坐标、牵绳最远半间距、横绳抬高或球体质量，再计算预览。后两场允许单独开关碰撞和连接。两视口共用帧号、机位和播放速度，撤销与重做都先预览。可另存 JSON 后再打开，原两场工程保留原绑定。重新烘焙副本用 `node verify-stage.mjs --project "$env:MAP_DIST/ui/reopened.json"`，再运行 `node playblast.mjs --stage custom`。旧版的 `record.mjs`、`check-core.mjs` 和不带 --stage 的录制命令仅用于重现第一轮两场代理基线，请使用单独输出目录。
 
 ## 方法与来源
 

@@ -18,7 +18,7 @@
 <div id="tools" class="bar">
 <button id="draw">画轮廓</button><button id="pick">点选</button><button id="cut">划门洞</button><button id="raise">拖高度</button><button id="extend">接着画</button><button id="walk">走一走</button>
 </div>
-<div id="angles" class="bar"><button id="top">俯视</button><button id="tilt">斜看</button><button id="back">背面</button></div>
+<div id="angles" class="bar"><button id="top">俯视</button><button id="tilt">斜看</button><button id="back">背面</button><button id="fit" title="看全选中的建筑，未点选时看全部">看全</button></div>
 <div id="help"></div>
 <div id="badge"></div>
 <div id="legend">细格 1 米　·　右键旋转　中键平移　滚轮缩放</div>
@@ -36,15 +36,18 @@
 <div class="row" id="slope"><label for="pitch" id="pitchLabel">坡度</label><input id="pitch" type="range" min="8" max="45" step="1"><output id="degrees"></output></div>
 <div class="row"><label for="eave">出檐</label><input id="eave" type="range" min="0" max="1.2" step=".02"><output id="over"></output></div>
 <div class="row"><label>屋面</label><button id="slate">青灰</button><button id="terracotta">陶红</button></div>
+<button id="openCeiling">挑空看屋顶</button>
 </div>
 <div id="levels">
 <div class="row"><button id="court">画内院</button><button id="mass">搭上层</button></div>
 <div id="sections"></div>
 <div id="part">
 <div class="row"><label for="rise">加高</label><input id="rise" type="range" min=".6" max="40" step=".1"><output id="riseText"></output></div>
-<div class="row"><label for="cap">层顶</label><select id="cap"><option value="hip">多坡</option><option value="gable">双坡</option><option value="flat">平顶</option></select></div>
+<div class="row"><label for="cap">层顶</label><select id="cap"><option value="hip">多坡</option><option value="gable">双坡</option><option value="flat">平顶</option><option value="dome">穹顶</option><option value="vault">拱顶</option><option value="swept">弧檐</option><option value="spire">尖顶</option></select></div>
+<div class="row"><label for="stairs">楼梯</label><select id="stairs"><option value="auto">自动</option><option value="straight">直梯</option><option value="turn">折返梯</option><option value="off">实心白模</option></select><button id="shiftStairs">换位置</button></div>
 </div>
 </div>
+<div id="trips"></div>
 </div>
 <div id="controls">
 <div class="row"><label for="height">每层高度</label><output id="meters"></output></div>

@@ -80,6 +80,11 @@ input[type=range]{accent-color:var(--g);width:100%;margin:12px 0 0}
 #part label{font-size:13px}
 #part output{font-size:14px}
 #part select{padding:4px 14px;font:inherit;color:inherit;border-radius:6px;border:1px solid #c0d9d0}
+#roof #openCeiling{width:100%;margin-top:6px;color:#116559}
+#roof #openCeiling.on{color:white}
+#trips .row button{flex:1;background:#176c5e;color:white;border-color:#176c5e;margin-top:6px}
+#trips small{font-weight:500;color:#265d54;margin:8px 0 0}
+#part select#stairs{padding:4px 7px}
 #part .row+.row{margin-top:6px}
 #roof button.on:disabled{opacity:1}
 #scroll:has(#roof:not([hidden])) #controls,#scroll:has(#roof:not([hidden])) #doors{margin-top:12px;padding-top:10px}

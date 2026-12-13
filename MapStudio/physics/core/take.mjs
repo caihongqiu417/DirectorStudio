@@ -1,6 +1,7 @@
 // Portable, sampled work file. No absolute asset paths or executable expressions.
 // The host can bind a read-only scene with cached meshes via config.scene.
 import {phases,createTimeline} from './index.mjs'
+import {releaseSystem} from './release.mjs'
 
 export function createTake(source,factories){
   const {format,fps,frames,bodies=[],systems={},interval,dynamicIds}=structuredClone(source)
@@ -8,8 +9,10 @@ export function createTake(source,factories){
   if(!Number.isFinite(fps)||fps<=0)throw Error('Invalid fps')
   if(interval!==undefined&&(!Number.isSafeInteger(interval)||interval<1))throw Error('Invalid interval')
   if(dynamicIds!==undefined&&!Array.isArray(dynamicIds))throw Error('Invalid dynamic IDs')
+  const release=systems.rigid?.releaseBody
+  if(release&&!systems.grasp)throw Error('松手接管需要握持系统')
   const instances=instantiate(systems,factories)
-  return createTimeline({fps,length:frames.length,interval,dynamicIds,systems:instances,
+  return createTimeline({fps,length:frames.length,interval,dynamicIds:release?[...dynamicIds??[],release]:dynamicIds,systems:instances,
     sample:tick=>{
       const frame=frames[tick]
       if(!frame)throw Error('Missing source frame '+tick)
@@ -25,7 +28,8 @@ export function instantiate(systems,factories){
   }
   try{
     for(const key of phases)if(Object.hasOwn(systems,key)){
-      instances[key]=factories[key](systems[key])
+      instances[key]=key==='rigid'&&systems[key]?.releaseBody?
+        releaseSystem(systems[key],factories[key]):factories[key](systems[key])
       if(!['step','snapshot','restore'].every(k=>typeof instances[key]?.[k]==='function'))
         throw Error('Incomplete system '+key)
     }
@@ -40,14 +44,14 @@ export function instantiate(systems,factories){
 // and is never exported as the editable project. Approval consumes an opaque ID.
 export function createSession(source,{validate=()=>{},capacity=30}={}){
   if(!Number.isSafeInteger(capacity)||capacity<1)throw Error('Invalid history capacity')
-  let head=structuredClone(source),revision=0,pending=null,serial=0
+  let head=structuredClone(source),revision=0,pending=null
   validate(structuredClone(head))
   const undo=[],redo=[]
   function stage(value,mode,base){
     if(base!==revision)throw Error('Stale edit')
     const project=structuredClone(value)
     validate(structuredClone(project))
-    const id=++serial
+    const id=crypto.randomUUID()
     pending={id,project,mode}
     return {id,base,mode,project:structuredClone(project)}
   }
@@ -57,6 +61,8 @@ export function createSession(source,{validate=()=>{},capacity=30}={}){
   }
   return {
     get revision(){return revision},
+    get canUndo(){return undo.length>0},
+    get canRedo(){return redo.length>0},
     get project(){return structuredClone(head)},
     get preview(){return structuredClone(pending)},
     propose(project,base=revision){return stage(project,'edit',base)},

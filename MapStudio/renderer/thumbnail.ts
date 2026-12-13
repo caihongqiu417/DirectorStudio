@@ -4,6 +4,26 @@ import { V } from './kit.js'
 import type { Viewport } from './viewport.js'
 export {renderCatalogViews} from './catalog-views.js'
 
+/** A synchronous draw. Restore the workbench's framebuffer before yielding
+ * to the next animation tick, including when a material cannot be drawn. */
+export function photograph(gl:T.WebGLRenderer,target:T.WebGLRenderTarget,frame:T.Scene,camera:T.Camera){
+  const bg=gl.getClearColor(new T.Color()),old=gl.getRenderTarget(),a=gl.getClearAlpha()
+  const w=target.width,h=target.height
+  const data=new Uint8ClampedArray(w*h*4)
+  try{
+    gl.setRenderTarget(target);gl.setClearColor(0,0)
+    gl.render(frame,camera)
+    gl.readRenderTargetPixels(target,0,0,w,h,data)
+  }finally{gl.setRenderTarget(old);gl.setClearColor(bg,a)}
+  const canvas=document.createElement('canvas')
+  canvas.width=w;canvas.height=h
+  const ctx=canvas.getContext('2d')!
+  const pixels=ctx.createImageData(w,h)
+  for(let y=0;y<h;y++)pixels.data.set(data.subarray(4*w*y,4*w*(y+1)),4*w*(h-y-1))
+  ctx.putImageData(pixels,0,0)
+  return canvas
+}
+
 /** A shared render target for small catalogue photographs. Loading tiles
  * never adds a model to the user's scene or spawns a WebGL context per tile. */
 export class Thumbnails {
@@ -34,21 +54,7 @@ export class Thumbnails {
       frame.add(sun)
       const edge=new T.DirectionalLight(0xffdeb1,2.2)
       edge.position.set(0,2,-3);frame.add(edge)
-      const bg=gl.getClearColor(new T.Color()),old=gl.getRenderTarget(),a=gl.getClearAlpha()
-      const target=this.target, w=target.width,h=target.height
-      const data=new Uint8ClampedArray(w*h*4)
-      try{
-        gl.setRenderTarget(target);gl.setClearColor(0,0)
-        gl.render(frame,camera)
-        gl.readRenderTargetPixels(target,0,0,w,h,data)
-      }finally{gl.setRenderTarget(old);gl.setClearColor(bg,a)}
-      const canvas=document.createElement('canvas')
-      canvas.width=w;canvas.height=h
-      const ctx=canvas.getContext('2d')!
-      const pixels=ctx.createImageData(w,h)
-      for(let y=0;y<h;y++)pixels.data.set(data.subarray(4*w*y,4*w*(y+1)),4*w*(h-y-1))
-      ctx.putImageData(pixels,0,0)
-      return canvas.toDataURL('image/webp',.86)
+      return photograph(gl,this.target,frame,camera).toDataURL('image/webp',.86)
     }
     const next=this.pending.then(make)
     this.pending=next.catch(()=>this.urls.delete(key))

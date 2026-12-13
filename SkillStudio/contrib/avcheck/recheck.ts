@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
@@ -5,7 +6,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { runPlayerCases } from './players.js'
 
-const root='C:/Users/26349/Documents/SkillStudioDev/contrib/avcheck/quality/cross'
+const root=reviewHome() + '/Documents/SkillStudioDev/contrib/avcheck/quality/cross'
 const stamp=new Date().toISOString().replace(/[:.]/g,'-')
 const dir=join(root,stamp)
 await mkdir(dir,{recursive:true})

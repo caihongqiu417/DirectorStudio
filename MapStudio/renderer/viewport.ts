@@ -72,6 +72,7 @@ export class Viewport {
   private readonly cast=new T.Raycaster()
   private readonly events=new AbortController()
   private readonly resize:ResizeObserver
+  private readonly fit:()=>void
   private readonly layoutSize=new T.Vector2()
   private readonly bufferSize=new T.Vector2()
   private readonly held=new Set<string>()
@@ -85,6 +86,8 @@ export class Viewport {
   private generation=0
   private control!:OrbitControls
   private camera!:T.PerspectiveCamera|T.OrthographicCamera
+  private player?:T.PerspectiveCamera
+  get playing(){return !!this.player}
   private orbit?:View
   private points:XZ[]=[]
   private trace:XZ[]=[]
@@ -132,7 +135,7 @@ export class Viewport {
     this.gl.outputColorSpace=T.SRGBColorSpace
     this.gl.setPixelRatio(Math.min(devicePixelRatio,1.65))
     this.cast.firstHitOnly=true
-    const fit=()=>{
+    this.fit=()=>{
       const w=canvas.clientWidth,h=canvas.clientHeight
       if(!w||!h||w===this.layoutSize.x&&h===this.layoutSize.y)return
       this.layoutSize.set(w,h)
@@ -142,8 +145,8 @@ export class Viewport {
       this.camera?.updateProjectionMatrix();this.modified=true
       this.updatePlacement()
     }
-    this.resize=new ResizeObserver(fit);this.resize.observe(canvas)
-    fit()
+    this.resize=new ResizeObserver(this.fit);this.resize.observe(canvas)
+    this.fit()
     this.setCamera(perspective(100,this.dimension))
     const opts={signal:this.events.signal}
     const capture={capture:true,...opts}
@@ -155,7 +158,7 @@ export class Viewport {
     canvas.addEventListener('pointercancel',this.cancel,capture)
     canvas.addEventListener('contextmenu',e=>e.preventDefault(),opts)
     window.addEventListener('keydown',e=>{
-      if(ignoreKey(e))return
+      if(this.player||ignoreKey(e))return
       if(e.code==='Escape'&&this.lens==='walk'){this.setLens('orbit');return}
       this.held.add(e.code)
     },opts)
@@ -327,7 +330,7 @@ export class Viewport {
     this.hidePlacement()
   }
   private trackPlacement=(e:PointerEvent)=>{
-    if(!this.handlers.guide||e.pointerType==='touch')return
+    if(this.player||!this.handlers.guide||e.pointerType==='touch')return
     this.pointer={clientX:e.clientX,clientY:e.clientY}
     if(this.tool==='place')this.placementDirty=true
   }
@@ -423,6 +426,7 @@ export class Viewport {
     }
   }
   private start=(e:PointerEvent)=>{
+    if(this.player)return
     this.canvas.focus({preventScroll:true})
     if(this.lens!=='walk'&&e.button!==0)return
     if(!this.ready)return
@@ -499,6 +503,7 @@ export class Viewport {
     this.decorate()
   }
   private cancel=()=>{
+    if(this.player)return
     this.leavePlacement()
     this.down=undefined;this.transform=undefined;this.points=[];this.trace=[]
     this.control.enabled=this.lens!=='walk'
@@ -582,6 +587,39 @@ export class Viewport {
       }
     }
   }
+  beginPlayer(camera:T.PerspectiveCamera){
+    if(this.player||!this.scene||!this.ready)throw Error('地图视口暂时不可用。')
+    this.fit()
+    camera.aspect=this.dimension
+    camera.updateProjectionMatrix()
+    this.cancel()
+    this.control.enabled=false
+    this.held.clear()
+    this.gl.setAnimationLoop(null)
+    this.player=camera
+    this.scene.setPass('beauty')
+    this.last=performance.now()
+    this.cameraCut++
+  }
+  renderPlayer(camera:T.PerspectiveCamera){
+    if(this.player!==camera)return
+    const now=performance.now()
+    this.time+=Math.min(.1,(now-this.last)/1000)
+    this.cache.clock.value=this.time
+    this.last=now
+    this.draw()
+  }
+  endPlayer(camera:T.PerspectiveCamera){
+    if(this.player!==camera)return
+    this.player=undefined
+    this.fit()
+    this.control.enabled=this.lens!=='walk'
+    this.held.clear()
+    this.setPass(this.pass)
+    this.last=performance.now()
+    this.cameraCut++
+    this.gl.setAnimationLoop(this.animate)
+  }
   private animate=(ms:number)=>{
     const dt=Math.min(.09,(ms-this.last)/1000)
     this.last=ms
@@ -608,9 +646,14 @@ export class Viewport {
     if(this.layoutSize.x&&!this.layoutSize.equals(this.gl.getSize(this.bufferSize)))
       this.gl.setSize(this.layoutSize.x,this.layoutSize.y,false)
     this.modified=false
-    const beauty=this.pass==='beauty'
-    if(this.lens==='map'||s.blank)this.gl.render(s.scene,this.camera)
-    else this.film.render(this.gl,s.scene,this.camera,s.lighting,beauty)
+    const camera=this.player??this.camera
+    if(this.player&&this.player.aspect!==this.dimension){
+      this.player.aspect=this.dimension
+      this.player.updateProjectionMatrix()
+    }
+    if((!this.player&&this.lens==='map')||s.blank)this.gl.render(s.scene,camera)
+    else this.film.render(this.gl,s.scene,camera,s.lighting,!!this.player||this.pass==='beauty')
+    if(this.player)return
     this.onPicture?.(this.canvas)
     const guide=this.placement.group,visible=guide.visible
     const showGuide=includePlacement&&!this.paused&&visible

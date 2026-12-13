@@ -5,7 +5,7 @@ import type {Skill} from './model.js'
 type Expression=NonNullable<Skill['expression']>
 type Scale='weight'|'amplitude'
 type Adjust=(before:number)=>number
-type Change=Partial<Record<Scale,Adjust>>&{shade?:Expression['shade']}
+type Change=Partial<Record<Scale,Adjust>>&{shade?:Expression['shade'],step?:Expression['step'],stride?:Adjust}
 const defaults:Expression={weight:1,amplitude:1,shade:'light'}
 const scale=(by:number):Adjust=>before=>Math.min(1.8,Math.max(.4,Math.round((before+by)*100)/100))
 
@@ -19,6 +19,7 @@ const shade='(?:深色(?:系)?|暗色(?:系)?|墨黑色?|墨色|暗黑色?|黑�
 function extract(text:string){
   const change:Change={}
   let rest=text.trim().replace(/\s+/g,'')
+    .replace(/(?:不要|别)(?:再)?(?:迈步|跨步|抬脚|上步)(?:了)?/g,'留在原地')
     .replace(/[。!！]+$/,'')
     .replace(/[,，;；]?(?:其他|其余|其它)(?:部分|技能|动作|参数)?(?:都|保持)?(?:不变|别动|不要动)$/,'')
   if(!rest||/[?？]|不要|取消|不改|别改|不想|不需要|背景|场景|地面颜色|衣服|肤色/.test(rest))return
@@ -46,6 +47,19 @@ function extract(text:string){
   }
   amount('weight',strength)
   amount('amplitude',swing)
+  rest=rest.replace(/(?:步法)?(?:改成|换成|换|改用|用|让|恢复)?(?:(左|右)脚(?:先)?(?:迈出|向前|踏出|迈|上步|在前)(?:一步)?|(?:留在原地|原地出手|原地不动|站在原地|原地打|自动换步))(?:吧)?/g,(word,side)=>{
+    change.step=side?side==='左'?'left':'right':word.includes('自动')?'auto':'stay'
+    return ''
+  }).replace(/步幅(?:改为|改成|调到|调成|设为|到|为)?([0-9]+(?:\.[0-9]+)?)倍?/g,(_,n)=>{
+    change.stride=()=>{
+      if(+n<.4||+n>1.1)throw Error('步幅可以设置为 0.4 至 1.1 倍')
+      return +n
+    }
+    return ''
+  }).replace(/(?:步幅|步子|这一步|迈得)(?:再|更)?(大|小|远|近)(?:一?[些点])?/g,(_,word)=>{
+    change.stride=n=>Math.max(.4,Math.min(1.1,Math.round((n+(/[小近]/.test(word)?-.2:.2))*10)/10))
+    return ''
+  })
   adjust('amplitude','(?:'+swing+'|动作|挥(?:动|舞|击|剑|刀|砍)?(?:得|的)?)',
     '舒展|放开|打开|展开|夸张|加大|拉大|增大|放大|更大|大|开|宽|提高|太小|不够大',
     '收敛|收住|收紧|收小|收|减小|缩小|小|降低|太大')
@@ -67,10 +81,15 @@ function extract(text:string){
   function apply(s:Skill):Skill{
     const old=s.expression??defaults
     const expression:Expression={
+      ...old,
       weight:change.weight?.(old.weight)??old.weight,
       amplitude:change.amplitude?.(old.amplitude)??old.amplitude,
       shade:change.shade??old.shade,
     }
+    if(s.melee&&!s.animation&&!s.spin){
+      if(change.step)expression.step=change.step
+      if(change.stride)expression.stride=change.stride(old.stride??1)
+    }else if(!change.weight&&!change.amplitude&&!change.shade)return s
     return {...s,expression}
   }
   return {text:rest,apply}
@@ -105,7 +124,7 @@ function scope(text:string){
 }
 
 /** 只追改明确的选区。新建、关联、装配以及其他字段的修改交给原有创作入口。 */
-export function impactEdit(p:Project,text:string,selection?:string):{project:Project,selectedId:string}|undefined{
+export function impactEdit(p:Project,text:string,selection?:string):{project:Project,selectedId:string,whole?:boolean}|undefined{
   if(!p.skills.length)return
   const parts=extract(text)
   if(!parts)return
@@ -150,6 +169,11 @@ export function impactEdit(p:Project,text:string,selection?:string):{project:Pro
   }
   // modify 逐段校验锁定。中途拒绝时丢弃整份候选，原工程不变。
   let project=p
-  for(const s of targets)project=modify(project,s.id,{expression:parts.apply(s).expression})
-  return {project,selectedId:focus&&(group||all||targets.some(s=>s.id===focus))?focus:targets[0].id}
+  for(const s of targets){
+    const updated=parts.apply(s)
+    if(updated!==s)project=modify(project,s.id,{expression:updated.expression})
+  }
+  if(project===p)return
+  return {project,selectedId:focus&&(group||all||targets.some(s=>s.id===focus))?focus:targets[0].id,
+    ...(group||all?{whole:true}:{})}
 }

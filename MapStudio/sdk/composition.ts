@@ -6,6 +6,7 @@ import {releaseDoor} from './entrances.js'
 import {arrange,checkRest} from './arrange.js'
 import {supportOrder,toSupport,supportSurfaces} from './rest.js'
 import {nodeSchema} from './model.js'
+import {regroupCopies} from './minisets/group.js'
 
 // For a group drag the selected ancestor already carries its descendants.
 // Keep single-item drags in world axes, including on rotated, resized props.
@@ -76,6 +77,7 @@ export function duplicateGroup(site:Compiled,targets:Node[],stamp:(name:string)=
     const placed=arrange(site,id,group.map(n=>copies.get(n.id)!))
     group.forEach((n,i)=>copies.set(n.id,placed[i]))
   }
+  regroupCopies(site.world.nodes,copies.values())
   return [...copies.values()]
 }
 

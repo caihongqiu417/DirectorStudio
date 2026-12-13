@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { clamp, deg, walker, worldXZ, type Compiled, type XZ, type XYZ } from '../../sdk/index.js'
+import { terrainGrid } from '../../sdk/terrain-grid.js'
 import { Palette, TextureBank, V, disposeGeometry } from '../kit.js'
 import { primitive, polygon, ribbon } from '../routes.js'
 import { building } from '../architecture.js'
@@ -11,7 +12,7 @@ import { Models, instanceGroups, type Media } from '../library.js'
 function board(site:Compiled) {
   const {span,relief}=site.world.terrain
   const segments=relief||site.ground.masks.length||site.ground.pads.length||site.ground.roads.size
-    ?clamp(Math.ceil(span/.42),80,336):1
+    ?terrainGrid(span).divisions:1
   const geometry=new T.PlaneGeometry(span,span,segments,segments).rotateX(-Math.PI/2)
   const p=geometry.attributes.position
   for(let i=0;i<p.count;i++)p.setY(i,site.ground.height([p.getX(i),p.getZ(i)]))

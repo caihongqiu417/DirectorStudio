@@ -29,6 +29,7 @@ import {graphRoot} from '../sdk/board.js'
 import {drawChange,type Stroke} from '../sdk/drawing.js'
 
 import {recent,remember} from './recent.js'
+import {inDirector,useDirectorEditor} from './directorEditor.js'
 const partIcon={action:UserRound,body:Box,trail:Orbit,impact:Sun,status:Layers3,casting:MousePointer2,stage:Volume2}
 const modes:Record<Camera,string>={wide:'全身',top:'俯视',near:'近景',back:'反面',film:'演出'}
 const labels={charge:'起势',flight:'出手',impact:'最晚抵达',end:'结束'}
@@ -121,7 +122,7 @@ function Workbench({runtime,source}:{runtime:Runtime;source:Project}){
     if(part===null||part==='actors')limit(false)
   }
   function cache(project:Project){
-    if(hostId)return
+    if(hostId||inDirector)return
     const serial=++writes.current
     remember(project).then(()=>{if(writes.current===serial)notify('已自动保存在这台电脑')},
       ()=>{if(writes.current===serial){notify('尚未自动保存');tell('无法写入本机缓存，请用「保存」另存工程')}})
@@ -157,19 +158,20 @@ function Workbench({runtime,source}:{runtime:Runtime;source:Project}){
     propose({...p,skills:[...p.skills,skill]});choose(skill);show('body');start()
   }
   function accept(){
-    session.accept();persist();notify(hostId?'已采用 · 可回传给宿主':'已采用 · 正在保存')
+    session.accept();persist();notify(inDirector?'已采用 · 可保存工程':hostId?'已采用 · 可回传给宿主':'已采用 · 正在保存')
   }
   function discard(){
     pause();session.cancel();setT(0);persist();notify('')
     if(!acc.skills.some(k=>k.id===selection)){select(acc.skills[0]?.id??'');show(null)}
   }
-  function load(next:Project){
-    if((p.skills.length||session.pending)&&!confirm('替换当前工程？请先另存需要保留的版本。'))return
+  function load(next:Project,confirmed=false){
+    if(!confirmed&&(p.skills.length||session.pending)&&!confirm('替换当前工程？请先另存需要保留的版本。'))return
     abort.current?.abort();pause();show(null);compare(false);setCandidate(null);setT(0);notify('');tell('')
     swap(new Session(next));select(next.previewEntry??next.skills[0]?.id??'');clearReference();clearInk();write('')
     cache(next)
     return true
   }
+  useDirectorEditor(session,busy||percent>=0,next=>load(next,true))
   function applyProposal(base:Skill,creating:boolean,value:Proposal){
     const merged=modify(creating?{...p,skills:[...p.skills,base]}:p,base.id,value.values)
     session.propose(merged);force();compare(false);select(base.id);setCandidate(null)
@@ -500,6 +502,6 @@ function Workbench({runtime,source}:{runtime:Runtime;source:Project}){
 const mount=createRoot(document.getElementById('app')!)
 Promise.all([createRuntime(),hostId?hostConnection():undefined]).then(async([runtime,host])=>{
   if(host?.ready)throw Error('工程已回传。请在宿主中重新打开。')
-  const source=await prepare(host?projectSchema.parse(host.project):await recent())
+  const source=await prepare(host?projectSchema.parse(host.project):inDirector?emptyProject():await recent())
   mount.render(<Workbench runtime={runtime} source={source}/>)
 }).catch(e=>mount.render(<div role="alert">{String(e)}</div>))

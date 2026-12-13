@@ -1,8 +1,9 @@
 import {
   compile, dist, edgeDistance, epsilon, horizontal, inside, relocate, rotate, Session,
-  traversalSchema, walker, type Compiled, type Node, type Obstacle, type Op, type XZ,
+  traversalSchema, v3, walker, type Compiled, type Node, type Obstacle, type Op, type Road, type XYZ, type XZ,
 } from '../index.js'
 import { crosses, footprint } from '../layout.js'
+import { obstacleSweep } from '../walk-segment.js'
 import { evaluatePlaySpace, type PlayReport, type PlayRules } from './evaluate.js'
 
 // Same allowance for mesh/deck contact as relocate, in metres.
@@ -19,6 +20,51 @@ function projection(o:Obstacle,axis:XZ,radius:number){
   if(o.round)return Math.max(...o.half)+radius
   const [x,z]=rotate(axis,-o.yaw)
   return Math.abs(x)*(o.half[0]+radius)+Math.abs(z)*(o.half[1]+radius)
+}
+
+// Bind the two markers as in paths mode, including explicit path markers.
+// Other decks at a crossing and distant turns of the same road are unrelated.
+function streetSection(site:Compiled,rules:PlayRules,row:PlayReport['routes'][number],ob:Obstacle,normal:XZ,step:number){
+  const {ground}=site
+  function station(id:string,p:XYZ){
+    const marker=rules.data.markers?.find(m=>m.id===id)
+    if(marker&&'path' in marker)return {road:ground.roads.get(marker.path),t:marker.t}
+    const point=horizontal(p)
+    let best:{road:Road,t:number,distance:number}|undefined
+    for(const road of ground.decks){
+      const hit=ground.deckAt(road,point)
+      if(!hit||Math.abs(hit.y-p[1])>step||best&&best.distance<=hit.distance)continue
+      best={road,t:hit.t,distance:hit.distance}
+    }
+    return best
+  }
+  const a=station(row.from,row.start),b=station(row.to,row.end)
+  const road=a?.road
+  if(!a||!b||!road||road!==b.road||road.route.use!=='road')return
+  const lo=Math.min(a.t,b.t),hi=Math.max(a.t,b.t)
+  const middle=ground.deckAt(road,ob.center,false)
+  if(!middle||middle.t<=lo||middle.t>=hi)return
+  const {curve}=road
+  const points=[curve.at(lo).point]
+  for(let i=0;i<curve.lengths.length;i++){
+    const s=curve.lengths[i]
+    if(s>=hi*curve.length)break
+    if(s>lo*curve.length)points.push(curve.points[i])
+  }
+  points.push(curve.at(hi).point)
+  // Restrict the test to a single street running along the player's line.
+  let last=-Infinity
+  for(const [x,z] of points){
+    const dx=x-row.start[0],dz=z-row.start[2]
+    const along=(dx*normal[1]-dz*normal[0])*Math.sign(b.t-a.t)
+    if(along<last-epsilon||Math.abs(dx*normal[0]+dz*normal[1])>road.width/2)return
+    last=along
+  }
+  return {points:points.map(p=>v3(p,ground.streetHeight(road,p))),reach:road.width/2}
+}
+
+function blocks(points:XYZ[],ob:Obstacle,height:number,radius:number){
+  return points.some((p,i)=>i>0&&obstacleSweep(ob,points[i-1],p,height,radius))
 }
 
 function freeLanding(site:Compiled,id:string){
@@ -88,7 +134,8 @@ function safeResult(a:PlayReport,b:PlayReport,index:number,radius:number){
 
 /** Call only for the route and blocker chosen by the player. At most two
  * candidates: the closest translation to either side of the straight
- * corridor, shortest first. No unlocking, extraction or fallback deletion.
+ * corridor and its obstructed street, shortest first. No unlocking,
+ * extraction or fallback deletion.
  * Return one replace to preview on the caller's session, or [] if unsafe. */
 export function suggestRepair(site:Compiled,rules:PlayRules,routeId:string,blockerId:string):Op[]{
   const node=site.world.nodes.find(n=>n.id===blockerId)
@@ -105,11 +152,30 @@ export function suggestRepair(site:Compiled,rules:PlayRules,routeId:string,block
   if(length<=epsilon)return []
   const normal:XZ=[(a[1]-b[1])/length,(b[0]-a[0])/length]
   const offset=(ob.center[0]-a[0])*normal[0]+(ob.center[1]-a[1])*normal[1]
-  const {radius}=traversalSchema.parse(rules.traversal??{})
+  const {radius,height,step}=traversalSchema.parse(rules.traversal??{})
   const required=Math.max(radius,(rules.routes[index].minWidth??0)/2)
   const side=projection(ob,normal,required)+epsilon
+  const section=streetSection(site,rules,before.routes[index],ob,normal,step)
+  const street=section&&blocks(section.points,ob,height,radius-epsilon)?section:undefined
+  const shiftToSide=(sign:number)=>{
+    const minimum=side-sign*offset
+    if(!street)return sign*minimum
+    // A monotone centreline cuts a convex footprint in one interval of
+    // lateral translations. Its half-road strip gives a known clear bound.
+    const [x,z]=ob.center
+    const blocked=(d:number)=>blocks(street.points,{...ob,center:[x+normal[0]*sign*d,z+normal[1]*sign*d]},height,required)
+    if(!blocked(minimum))return sign*minimum
+    let low=minimum,high=minimum+street.reach
+    while(high-low>epsilon){
+      const mid=(low+high)/2
+      if(mid===low||mid===high)break
+      if(blocked(mid))low=mid
+      else high=mid
+    }
+    return sign*(high+epsilon)
+  }
   const scratch=new Session(site.world)
-  for(const shift of [side-offset,-side-offset].sort((x,y)=>Math.abs(x)-Math.abs(y))){
+  for(const shift of [shiftToSide(1),shiftToSide(-1)].sort((x,y)=>Math.abs(x)-Math.abs(y))){
     const [x,y,z]=node.position
     const px=x+normal[0]*shift,pz=z+normal[1]*shift
     if(Math.max(Math.abs(px),Math.abs(pz))>site.world.terrain.span/2)continue
@@ -119,6 +185,7 @@ export function suggestRepair(site:Compiled,rules:PlayRules,routeId:string,block
     try{
       const next=compile(draft.world)
       if(!sameSamples(site,next)||!freeLanding(next,node.id))continue
+      if(street&&blocks(street.points,next.obstacles.find(o=>o.id===node.id)!,height,required))continue
       if(safeResult(before,evaluatePlaySpace(next,rules),index,radius))return [op]
     }finally{
       scratch.discard(draft.id)

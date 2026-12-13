@@ -12,14 +12,17 @@ export function walkingSite(site:Compiled,groups:Pick<Solution,'prisms'>[],loose
   }
   const ids=new Set(prisms.map(s=>s.id))
   const ground=Object.create(site.ground) as Compiled['ground']
-  ground.walkSpace=(p:XZ,previous=Infinity,step=.5)=>{
-    const result=site.ground.walkSpace(p,previous,step)
+  ground.walkSpace=(p:XZ,previous=Infinity,step=.5,contact)=>{
+    const result=site.ground.walkSpace(p,previous,step,contact)
     const solids:Interval[]=[]
     for(const prism of prisms){
       const margin=prism.walkable||prism.overhead?0:radius
       for(const hit of sectionsAt(prism,p,margin)){
         if(!prism.walkable||hit.high>previous+step)solids.push(hit)
-        else if(hit.high>result.floor){result.floor=hit.high;result.support=Infinity}
+        else if(hit.high>result.floor){
+          result.floor=hit.high;result.support=Infinity
+          if(contact){contact.owner=prism;contact.level=undefined}
+        }
       }
     }
     for(const hit of solids)if(hit.high>result.floor)result.ceiling=Math.min(result.ceiling,hit.low)

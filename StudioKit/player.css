@@ -1,0 +1,50 @@
+#playNow{color:var(--accent);border-color:#795f3e}
+#playNow span{font-size:10px}
+#demo{background:#171a1cb5;border-color:#ffffff52}
+#film{background:transparent;border-color:transparent;color:#ece8dd}
+.caption button{padding-inline:13px}
+body.playing{display:block}
+.playing :is(header,footer){display:none}
+.playing main{height:100dvh;overflow:hidden}
+.playing #deck{pointer-events:none}
+.playing #deck iframe{pointer-events:none}
+#game,#loading{position:fixed;inset:0;z-index:5;color:#fff;user-select:none;touch-action:none}
+#game{outline:0;background:linear-gradient(#080b113d,transparent 25%,transparent 77%,#0b0d13a1);text-shadow:0 2px 5px #000a}
+#game button{background:#101319b8;border:1px solid #efddbc54;line-height:1.5;padding:9px 16px;transition:background .2s}
+#game button:hover,#game button.selected{background:#473824db;border-color:#f5cc8c}
+#game button.primary{color:#2a2216;background:var(--accent)}
+#quest,#gameActions{position:absolute;top:4.4vh}
+#quest{left:3.1vw;padding:3px 60px 5px 21px;border-left:2px solid #ffdc99;background:linear-gradient(90deg,#0d1014c2,transparent)}
+#quest strong{display:block;font:600 clamp(18px,1.7vw,29px)/1.8 "Microsoft YaHei UI";letter-spacing:2px}
+#chapter{font-size:13px;letter-spacing:3px;color:#ffdda3}
+#hint{color:#f5f1e8;font-size:14px}
+#gameActions{right:3.1vw;display:flex;gap:9px}
+#controls{position:absolute;bottom:4vh;left:3.1%;right:3.1%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:15px;pointer-events:none}
+#controls button{pointer-events:auto}
+#moveHelp{font-size:13px;line-height:32px}
+#moveHelp #chain{padding:6px 10px}
+#spells{max-width:46vw;max-height:135px;overflow-y:auto;pointer-events:auto}
+#spells:has(> :nth-child(5)) button{min-width:80px;font-size:13px;padding:8px}
+@media(max-width:760px){#spells{max-width:90vw}}
+kbd{font:600 12px "Segoe UI";padding:4px 8px;background:#11151acf;border:1px solid #ffffff6b;box-shadow:0 1px 2px #0003;border-radius:4px;color:white}
+#spells,#talkHelp{display:flex;gap:9px;justify-content:center;flex-wrap:wrap}
+#talkHelp{justify-content:flex-end}
+#talkHelp button{padding:6px 10px;font-size:13px;gap:6px}
+#spells button{display:grid;grid-template-columns:auto 1fr;gap:9px;padding:13px 15px;border-color:var(--tint);border-bottom-width:3px;background:linear-gradient(0deg,#131921f7,#0f121ab8);min-width:108px;font-size:16px}
+#spells button span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:8em}
+#spells button.casting{color:var(--tint);box-shadow:0 0 24px -4px var(--tint)}
+#tag,#outcome,#speech{position:absolute;pointer-events:none;transform:translate(-50%,-100%);text-align:center}
+#tag{white-space:nowrap;border-radius:20px;padding:4px 13px;background:#0c1013a8;font-size:14px}
+#tag::before{content:"◇";font-size:16px;color:#ffe4a7;margin-right:8px}
+#tag.locked::before{content:"◆"}
+#outcome{left:50%;bottom:18%;font-size:18px;letter-spacing:1px;font-weight:600;color:#ffe1a5;transition:opacity .3s}
+#speech{left:50%;bottom:10%;font-size:clamp(15px,1.25vw,23px);max-width:65vw;padding:8px 9vw 12px;background:linear-gradient(90deg,transparent,#101218c4 25%,#101218c4 75%,transparent)}
+#speech b{display:block;letter-spacing:3px;font-size:14px;color:#ffd78e}
+#result{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);min-width:min(420px,92vw);padding:30px 46px;text-align:center;border:1px solid #dec29566;border-radius:10px;background:#14181de8;box-shadow:0 18px 120px #0004}
+#result small{color:#ffdc93}#result h2{font-size:32px;margin-top:10px;letter-spacing:5px}
+#result p{margin:8px 0 25px;color:#dfe5eb}#result button{margin:0 4px}
+#loading{display:grid;place-content:center;text-align:center;gap:14px;background:linear-gradient(#161b20c9,#0d1014e8),url(/media/cover.webp) center/cover}
+#loading strong{font-size:28px;letter-spacing:4px}#loading span{color:#ccc}
+progress{width:100%;height:4px;accent-color:#e9bd77}
+@media(max-width:1160px){#controls{display:flex;justify-content:space-between;flex-wrap:wrap}#moveHelp{width:100%}#spells button{font-size:14px;padding:6px;min-width:80px}#talkHelp button{padding:5px}#speech{bottom:18%}#outcome{bottom:22%}}
+@media(max-width:760px){#moveHelp{display:none}#gameActions{top:2vh}#gameActions button{font-size:12px;padding:6px}#quest{top:10vh}#quest strong{font-size:16px}#hint{font-size:12px}#controls{justify-content:center}#speech{bottom:24%;max-width:95vw;width:92vw}#outcome{bottom:26%}#film{display:none}}

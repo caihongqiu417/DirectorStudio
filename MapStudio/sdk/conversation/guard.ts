@@ -21,6 +21,7 @@ type Policy={
   words:ReturnType<typeof parse>
   mode:'add'|'edit'|'sky'|'general'
   scoped?:boolean
+  start?:{location?:string,weather:string[]}
 }
 
 /** Never trust a summary, a target name or even the action list as proof
@@ -64,7 +65,7 @@ export function audit(before:Compiled,after:Compiled,ops:Op[],policy:Policy){
   }
   for(const op of ops){
     if(op.op==='sky'){
-      if(mode!=='sky'&&(mode!=='general'||!sky.test(command)&&!mood.test(command)&&!policy.scoped))
+      if(mode!=='sky'&&(mode!=='general'||!sky.test(command)&&!mood.test(command)&&!policy.scoped&&!policy.start?.weather.length))
         fail('这次还会改动全局光照。')
       checkFields(before.world.sky,after.world.sky,/仅|只/.test(command)&&!mood.test(command))
       if(bright.test(original)){
@@ -73,7 +74,7 @@ export function audit(before:Compiled,after:Compiled,ops:Op[],policy:Policy){
         if(preserve.some(k=>a[k]!==b[k]))fail('无法同时保持时刻、日照、曝光和云量。')
       }
     }else if(op.op==='terrain'){
-      if(mode!=='general'||!policy.scoped&&!terrain.test(command)||terrain.test(deny))
+      if(mode!=='general'||!policy.scoped&&!terrain.test(command)&&!policy.start?.location||terrain.test(deny))
         fail('这会改动整张地图的地形。')
     }else if(op.op==='insert'){
       if(mode==='sky'||mode==='edit'&&!promoting.size)fail('这次还会多放物件。')

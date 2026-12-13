@@ -4,7 +4,7 @@ import {AssemblyBook,buildAssembly,compileAssembly,throughDoor,worldPoints} from
 import {Box3,Group,Mesh,Raycaster,Vector3} from 'three'
 import {Palette,TextureBank} from '../../renderer/kit.js'
 import {primitive} from '../../renderer/routes.js'
-import {makeCurve,type CurveRoof} from './curve.js'
+import {makeCurve,spireCount,type CurveRoof} from './curve.js'
 import {smoothCurve} from './curve-smooth.js'
 
 const loops:Record<string,XZ[]>={
@@ -17,7 +17,7 @@ const loops:Record<string,XZ[]>={
 }
 const kinds=['vault','dome','swept','spire'] as const
 const measurements=[]
-let samples=0,nav=0,refused=0
+let samples=0,exterior=0,nav=0,refused=0
 for(const [name,outline] of Object.entries(loops))for(const kind of kinds){
   let rise=0
   for(const scale of [1,.8]){
@@ -31,13 +31,12 @@ for(const [name,outline] of Object.entries(loops))for(const kind of kinds){
         openings:side<0?[]:[{edge:'p'+side,t:.5,width:1.45,height:2.3}]})
     const spec:CurveRoof={kind,pitch:29,eave:.38*scale,surface:'slate'}
     const r=assembly.recipe
-    if((name==='recess'||name==='double')&&kind==='spire'){
-      assert.throws(()=>makeCurve(r,spec,w.terrain.span),/凹角|顶峰/)
-      refused++
-      continue
-    }
     const ns=makeCurve(r,spec,w.terrain.span)
-    if((name==='recess'||name==='double')&&kind!=='vault')assert(ns.some(n=>n.name===(kind==='dome'?'连拱穹面':'多峰弧檐')))
+    const multi=name==='recess'||name==='double'
+    const spires=spireCount(ns,r.id)
+    if(kind==='spire')assert(multi?spires>=2:spires===1)
+    else assert.equal(spires,0)
+    if(multi&&kind!=='vault'&&kind!=='spire')assert(ns.some(n=>n.name===(kind==='dome'?'连拱穹面':'多峰弧檐')))
     assert.equal(ns.filter(n=>n.id===r.id+'_roof_base').length,1)
     const complete={...assembly,ops:[...assembly.ops,...ns.map(node=>({op:'insert' as const,node}))]}
     const preview=book.stage(complete,'检查屋面')
@@ -45,7 +44,9 @@ for(const [name,outline] of Object.entries(loops))for(const kind of kinds){
     book.session.approve(preview.id)
     const {world,manifest}=book.save()
     manifest.loose.push(...ns.map(n=>({id:n.id,walkable:false,overhead:true})))
-    const site=compileAssembly(new AssemblyBook(world,manifest))
+    const reopened=JSON.parse(JSON.stringify({world,manifest}))
+    const site=compileAssembly(new AssemblyBook(reopened.world,reopened.manifest))
+    assert.equal(spireCount(site.world.nodes,r.id),spires)
     const group=new Group(),pal=new Palette(world,new TextureBank())
     for(const n of ns){
       if(!n.id.startsWith(r.id+'_roof_face'))continue
@@ -59,6 +60,10 @@ for(const [name,outline] of Object.entries(loops))for(const kind of kinds){
     group.updateMatrixWorld(true)
     smoothCurve(group)
     const box=new Box3().setFromObject(group,true),peak=box.max.y-3.46
+    if(name==='rectangle'){
+      const expected=3.5*scale*Math.tan(spec.pitch*deg)*(kind==='spire'?1.85:1)
+      assert(Math.abs(peak-expected)<.0001,'矩形屋面抬升量不符')
+    }
     if(!mirror)rise=peak
     assert(peak>0&&Math.abs(peak/scale-rise)<.002,name+' '+kind+' height '+peak+' versus '+rise)
     const pts=worldPoints(r),{left,top,width,depth}=bounds(pts)
@@ -66,9 +71,15 @@ for(const [name,outline] of Object.entries(loops))for(const kind of kinds){
     let count=0
     for(let i=0;i<19;i++)for(let j=0;j<19;j++){
       const q:XZ=[left+width*(i+.47)/19,top+depth*(j+.53)/19]
-      if(!inside(q,pts))continue
+      const room=inside(q,pts)
+      if(!room&&edgeDistance(q,pts)<2.1*(spec.eave+r.parameters.thickness/2)+.1)continue
       const ray=new Raycaster(new Vector3(q[0],80,q[1]),dir)
       const hit=ray.intersectObject(group,true)[0]
+      if(!room){
+        assert(!hit,name+' '+kind+' extended outside eave at '+q)
+        exterior++
+        continue
+      }
       assert(hit&&hit.point.y>3.45,name+' '+kind+' missing panel at '+q)
       if(count%20===0&&edgeDistance(q,pts)>.55){
         const space=site.ground.walkSpace(q,0,.48)
@@ -95,7 +106,7 @@ for(const [name,outline] of Object.entries(loops))for(const kind of kinds){
     })
     if(kind!=='spire')assert(changed>0)
     pal.dispose()
-    measurements.push({name,kind,scale,nodes:ns.length,faces:group.children.length,rise:peak,count,changed})
+    measurements.push({name,kind,scale,spires,nodes:ns.length,faces:group.children.length,rise:peak,count,changed})
   }
 }
-console.log(JSON.stringify({accepted:measurements.length,refused,samples,nav,measurements},null,2))
+console.log(JSON.stringify({accepted:measurements.length,refused,samples,exterior,nav,measurements},null,2))

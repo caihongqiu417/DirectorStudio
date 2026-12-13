@@ -1,5 +1,6 @@
 """Single local preview worker, binary HTTP/1.1. Benchmark files are opt-in."""
 import argparse
+import base64
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
@@ -55,15 +56,24 @@ class Channel:
         ready = time.perf_counter()
         out = net.step(full, first, calibrate=data.get('calibrate') is True)
         end = time.perf_counter()
-        if mode == 'jpeg':
+        shot = getattr(net, 'readout', None) is not None
+        if data.get('mapOnly') is True and shot and first is not None:
+            result = b''
+        elif mode == 'jpeg':
             ok, result = cv2.imencode('.jpg', out, [cv2.IMWRITE_JPEG_QUALITY, 94])
             if not ok:
                 raise ValueError('编码失败')
         else:
             result = cv2.cvtColor(out, cv2.COLOR_BGR2RGBA)
         self.prev = (key, i)
-        return dict(index=i, reset=reset, palette=net.palette is not None,
-                    inferMs=(end-ready)*1000, processMs=(time.perf_counter()-start)*1000), memoryview(result).cast('B')
+        info = dict(index=i, reset=reset, palette=shot or net.palette is not None, shot=shot,
+                    inferMs=(end-ready)*1000)
+        if shot and first is not None:
+            # The client can evaluate the same learned map locally from here.
+            packed = net.hidden.tobytes() + net.readout.tobytes()
+            info['shotMap'] = base64.b64encode(packed).decode('ascii')
+        info['processMs'] = (time.perf_counter()-start)*1000
+        return info, memoryview(result).cast('B')
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -141,9 +151,15 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('weights', type=Path)
     parser.add_argument('--bench', type=Path, help='仅测试时提供页面与本机只读资源')
-    parser.add_argument('--reference', action='store_true')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--reference', action='store_true')
+    modes.add_argument('--shot', action='store_true', help='材质稿提供首帧并开启校色时，拟合整段共用的颜色映射')
     args = parser.parse_args()
-    channel = Channel(args.weights, ref.Stream if args.reference else FastStream)
+    factory = ref.Stream if args.reference else FastStream
+    if args.shot:
+        from shot import ShotStream
+        factory = ShotStream
+    channel = Channel(args.weights, factory)
     with ThreadingHTTPServer(('127.0.0.1', 48237), Handler) as server:
         server.channel, server.bench = channel, args.bench
         print('ready', flush=True)

@@ -1,10 +1,11 @@
+import {homedir as reviewHome} from 'node:os'
 import {writeFileSync,mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {designSfx,renderSfx,kinds} from './index.ts'
 import {takes} from './project.mjs'
 import example from './example.json' with {type:'json'}
 
-const out=resolve(process.argv[2]||'C:/Users/26349/Documents/SkillStudioDev/contrib/soundfx')
+const out=resolve(process.argv[2]||reviewHome() + '/Documents/SkillStudioDev/contrib/soundfx')
 mkdirSync(out,{recursive:true})
 const rate=48000
 function wav(name,pcm){

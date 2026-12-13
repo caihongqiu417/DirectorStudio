@@ -4,7 +4,7 @@ import {Aura,type AuraLayer} from './aura.js'
 import {StrikeFx,type StrikeLayer} from './strikeFx.js'
 import {overlapPose} from './chainPose.js'
 import {nearestOpponent} from '../sdk/combat.js'
-import {gestureTime,leadTime} from '../sdk/performance.js'
+import {gestureTime,leadTime,planSteps} from '../sdk/performance.js'
 import {sampleHitResponse} from '../motion/response.js'
 import {ContactFx,type ContactLayer} from './contactFx.js'
 import {facingYaw,facingDuration} from '../sdk/facing.js'
@@ -83,6 +83,7 @@ export class View {
   private effectLights=new EffectLights()
   private chainFx:Effects[]=[]
   private chain?:Sequence
+  private steps?:ReturnType<typeof planSteps>
   private binding?:Project
   private chainId=''
   layers:Layer[]=[]
@@ -129,6 +130,9 @@ export class View {
     this.renderer.setSize(w,h,false)
     this.composer.setPixelRatio(this.renderer.getPixelRatio());this.composer.setSize(w,h)
     this.camera.aspect=w/h;this.camera.updateProjectionMatrix();this.lastCamera=undefined;this.requestDraw()
+    // Resizing clears the WebGL drawing buffer. Repaint before the browser
+    // composites the resized canvas, even while preview playback is paused.
+    if(this.state&&!this.disposed)this.draw(this.state,true)
   }
   private pointAt(e:PointerEvent){
     const rect=this.canvas.getBoundingClientRect()
@@ -331,6 +335,7 @@ export class View {
         })
         return {origins,aim}
       },p.graph?.edges,p.graph?.behaviors)
+      this.steps=planSteps(this.chain.casts,p.fps)
       actor.root.rotation.y=initialHeading
       this.binding=p;this.chainId=s.id;this.planKey='';this.cached=''
       this.hooks.measured(s,p,this.chain.last,this.chain.span)
@@ -369,23 +374,34 @@ export class View {
     const lead=leadTime(traverse,next)
     const preparing=next&&lead>0&&next.start-t<lead
     const bodyTime=body?gestureTime(body,t,p.fps,leadTime(traverse,body)):0
+    const footwork=this.steps?.(t)
     let held=body?.skill,heldTime=bodyTime
     if(body&&(!travel||t<body.start+actionDuration(body.skill))&&!(cross&&cross.start>body.start)){
       const elapsed=t-body.start,to=this.posture(p,body.skill,bodyTime)
+      to.footwork=footwork
       const prior=this.chain.casts.findLast(c=>!c.passive&&c.index<body.index)
       const fade=Math.min(.19,body.skill.release*.7)
       if(prior&&(body.skill.melee||prior.skill.melee)&&elapsed<fade&&prior.start+actionDuration(prior.skill)>body.start+1e-7){
-          const from=this.posture(p,prior.skill,gestureTime(prior,body.start+elapsed*.65,p.fps,leadTime(traverse,prior)))
+        const from=this.posture(p,prior.skill,gestureTime(prior,body.start+elapsed*.65,p.fps,leadTime(traverse,prior)))
+        from.footwork=footwork
         blend={skill:prior.skill,time:from.time,weight:1-T.MathUtils.smoothstep(elapsed,0,fade)}
         overlapPose(actor,from,to,elapsed/fade)
       }else actor.sample(to)
     }
     else {
       const walk:Pose={action:speed>.03?'move':'idle',hand:'right',time:t,duration:1,release:.5,power:1,speed,distance:first.distance}
+      if(traverse?.behavior?.kind==='dash'){
+        const length=traverse.behavior.duration,at=t-traverse.start
+        if(at>=0&&at<=length){
+          walk.travelMix=T.MathUtils.smoothstep(Math.min(at,length-at),0,Math.min(.112,length*.38))
+          walk.distance=at*5
+          walk.speed=5
+        }
+      }
       if(preparing){
         held=next.skill
         heldTime=gestureTime(next,t,p.fps,lead)
-        overlapPose(actor,walk,this.posture(p,held,heldTime),1-(next.start-t)/lead)
+        overlapPose(actor,walk,{...this.posture(p,held,heldTime),footwork},1-(next.start-t)/lead)
         actor.reground?.()
       }else actor.sample(walk)
     }
@@ -542,26 +558,33 @@ export class View {
     this.effectLights.sample(this.effects,this.chainFx)
     this.line.visible=this.handle.visible=!!s&&drawPath
     if(s&&drawPath)this.guideLine(p,s)
-    const key=camera==='film'&&s?.cameraKeys?.length?sampleCamera(s.cameraKeys,t):undefined
+    const activeShot=camera==='film'?this.chain?.casts.findLast(c=>!c.passive&&t>=c.start&&t<c.start+actionDuration(c.skill)):undefined
+    const lens=activeShot?.skill??s
+    const localTime=t-(activeShot?.start??0)
+    const key=camera==='film'&&lens?.cameraKeys?.length?sampleCamera(lens.cameraKeys,localTime):undefined
     if(key){
       this.camera.position.copy(vec(key.eye))
       this.orbit.target.copy(vec(key.focus))
       this.camera.lookAt(this.orbit.target)
-    }else if(camera==='film'&&s&&this.chain?.casts.some(c=>c.skill.melee)&&!s.cameraKeys?.length){
-      const from=entities[0],to=nearestOpponent(entities)??entities[1]
-      const center=vec(from.pos),gap=to?Math.hypot(to.pos.x-from.pos.x,to.pos.z-from.pos.z):2
-      if(to)center.lerp(vec(to.pos),.5)
-      center.y=1.04+(to?.pos.y??0)*.18
-      this.orbit.target.copy(center)
-      const distance=Math.max(6.4,(gap+3.7)/(.58*this.camera.aspect))
-      this.camera.position.copy(center).addScaledVector(new T.Vector3(.19,.32,1).normalize(),distance)
-      this.camera.lookAt(center)
-    }else if(camera==='film'&&s){
-      this.camera.position.copy(this.baseCamera)
-      if(s.camera==='push')this.camera.position.lerp(this.orbit.target,.25*T.MathUtils.smoothstep(t,0,s.release+.65))
-      if(s.camera==='shake'){
-        const dt=t-(this.frame.contacts.at(-1)?.time??-2)
-        this.camera.position.y+=Math.sin(dt*66)*Math.exp(-dt*8)*.16
+    }else if(camera==='film'&&lens){
+      const paired=this.chain?.casts.some(c=>c.skill.melee)
+      if(paired){
+        const from=entities[0],to=nearestOpponent(entities)??entities[1]
+        const center=vec(from.pos),gap=to?Math.hypot(to.pos.x-from.pos.x,to.pos.z-from.pos.z):2
+        if(to)center.lerp(vec(to.pos),.5)
+        center.y=1.04+(to?.pos.y??0)*.18
+        this.orbit.target.copy(center)
+        const distance=Math.max(6.4,(gap+3.7)/(.58*this.camera.aspect))
+        this.camera.position.copy(center).addScaledVector(new T.Vector3(.19,.32,1).normalize(),distance)
+      }else this.camera.position.copy(this.baseCamera)
+      if(lens.camera==='push'){
+        const scale=paired?.14:.25
+        this.camera.position.lerp(this.orbit.target,scale*T.MathUtils.smoothstep(localTime,0,lens.release+.65))
+      }
+      if(lens.camera==='shake'){
+        const hit=this.frame.contacts.findLast(h=>!h.immune&&h.target>0&&(!activeShot||Math.floor(h.shot/32)===activeShot.index))
+        const dt=hit?t-hit.time:Infinity
+        if(dt>=0&&dt<.6)this.camera.position.y+=Math.sin(dt*66)*Math.exp(-dt*8)*.16
       }
       this.camera.lookAt(this.orbit.target)
     }

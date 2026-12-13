@@ -32,9 +32,9 @@
 .welcome>div:first-child span{width:26px;height:1px;background:#ebbf8780}
 .welcome h1{font-size:clamp(23px,2vw,32px);font-weight:550;letter-spacing:.05em;margin:10px 0 5px}
 .welcome p{margin:0 0 22px;font-size:14px;letter-spacing:.35px;color:#c5d1d6}
-.welcome .hrow{justify-content:center;gap:10px}
-.welcome .btn{pointer-events:auto;background:#1f262bbe;border:1px solid #ffffff27;backdrop-filter:blur(8px);color:#d6dde3;height:35px;padding:0 15px}
-.welcome .btn:hover{background:#354146}
+.dock .startChoices{justify-content:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.startChoices .btn{pointer-events:auto;background:#1f262bbe;border:1px solid #ffffff27;backdrop-filter:blur(8px);color:#d6dde3;height:35px;padding:0 11px}
+.startChoices .btn:hover{background:#354146}
 .begin:has(.notification.error) .welcome{display:none}
 .viewInfo{position:absolute;bottom:0;left:0;right:0;pointer-events:none;color:#dbe1e4c4;text-shadow:0 1px 4px #000;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.3px;padding:9px 15px;background:linear-gradient(0deg,#0004,transparent);font-variant-numeric:tabular-nums}
 .dock{position:absolute;bottom:42px;left:50%;transform:translateX(-50%);width:min(648px,calc(100% - 72px));display:flex;flex-direction:column;align-items:center;gap:9px;pointer-events:none}

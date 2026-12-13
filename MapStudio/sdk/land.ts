@@ -1,3 +1,4 @@
+import type {FootContact} from './walk-segment.js'
 import {catalog} from './library.js'
 import {supportFrames} from './rest.js'
 import { createNoise2D } from 'simplex-noise'
@@ -291,7 +292,7 @@ export class Ground {
     // normal so a straight-cut end does not subtract longitudinal clearance.
     const support=road.route.use==='bridge'?radius-Math.abs(side):Infinity
     const y=kerb??(road.route.use==='road'?this.streetHeight(road,p):this.roadHeight(road,hit.t,side))
-    return {...hit,side,support,y}
+    return {...hit,side,support,y,kerb:kerb!==undefined}
   }
   /** A foot approaching a step overlaps its rim before the centre enters.
    * A query at ground level must not bypass an entire raised platform. */
@@ -302,18 +303,25 @@ export class Ground {
   isPlatform(id:string){return this.platforms.has(id)}
   /** Select the highest reachable floor and the first deck above it.
    * A walker below an overpass must stay below and have room to stand. */
-  walkSpace(p:XZ,previous=Infinity,step=.5) {
+  walkSpace(p:XZ,previous=Infinity,step=.5,contact?:FootContact) {
+    if(contact){contact.owner=this;contact.level=undefined}
     const terrain=this.height(p)
     let floor=terrain,ceiling=Infinity,support=Infinity
     for(const {n,slabs} of this.entries){
       if(n.body.kind!=='building')continue
       const y=landingHeight(n,n.body,p,slabs)
-      if(y!==undefined)floor=Math.max(floor,y)
+      if(y!==undefined&&y>floor){
+        floor=y
+        if(contact){contact.owner=n;contact.level=y}
+      }
     }
     for(const s of this.platforms.values()){
       if(outside(s,p))continue
       if(s.high>previous+step)ceiling=Math.min(ceiling,s.low)
-      else if(s.high>=floor){floor=s.high;support=Infinity}
+      else if(s.high>=floor){
+        floor=s.high;support=Infinity
+        if(contact){contact.owner=s;contact.level=floor}
+      }
     }
     for(const road of this.decks){
       const hit=this.deckAt(road,p)
@@ -322,6 +330,7 @@ export class Ground {
       else if(hit.y>floor){
         floor=hit.y
         support=hit.support
+        if(contact){contact.owner=hit.kerb?this.sections(road):road;contact.level=undefined}
       }else if(hit.y===floor)support=Math.max(support,hit.support)
     }
     // A level approach is still supported by the bank. Do not reject

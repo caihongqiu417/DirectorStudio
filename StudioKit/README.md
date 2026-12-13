@@ -1,8 +1,19 @@
 # 导演片场创作套件
 
-[下载 Windows x64 便携包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-kit-20261213/DirectorStudio-Kit-win-x64.zip) · [观看 2 分 51 秒原速剪辑](DirectorStudio.mp4) · [打开发布页](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-kit-20261213)
+[下载 Windows x64 包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/DirectorStudio-Unified-win-x64.zip) · [试玩与编辑实录](DirectorStudio-Play.mp4) · [四模块工程](showcase/Mountain.directorproject) · [55 项能力与源码](COVERAGE.md) · [发布页](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-unified-20261214)
 
-将 ZIP 完整解压到可写目录，例如 `C:\DirectorKit`，双击 **Start.cmd**。保持启动窗口开启。首页可进入造境、月桥、场景物理的柔性道具排练及星织。下方可以播放或拖动驿站示例。关闭启动窗口停止服务。推荐使用支持 WebGL 2 的新版 Chrome 或 Edge。
+将 ZIP 完整解压到可写目录，双击 **Play.cmd** 直接进入山驿。双击 **Start.cmd** 进入创作。保持启动窗口开启，结束使用时关闭窗口。推荐使用支持 WebGL 2 的新版 Chrome 或 Edge。
+
+### 第一次试玩
+
+1. 按 E 听角色对白，反复按 E 推进。用 WASD 移动，拖动鼠标环视，滚轮调节远近。
+2. 数字键 1 到 9 或点击图标选一招。空格从第一招开始沿技能蓝图接招。Q 切换锁定和自由瞄准。交谈并两次命中后，画面会显示同伴受力移动的距离。Tab 互换角色并重置，R 从头试玩。
+3. 按 Esc 回到创作。进入技能编辑，展开第一段，点近战范围节点。把 1.65 米改成 0.5 米，预览后点「采用」。按 F5，在原来的站位按 1。缩小范围会落空，恢复 1.65 米会命中。
+4. 在工程标题处改名，按 Ctrl+S 保存。将下载的 `.directorproject` 拖到 **Play.cmd** 上可直接玩。对方需要同版便携包，文件可在「打开」中继续编辑。示例和编辑器都在本机运行。
+
+试玩复用当前地图的渲染、通行区域和地面高度。换角切换操控对象，角色由技能角色模型和 NPC 工程第二个角色呈现。对白来自已保存的分镜与配音。对方会转身、跟随和受击。技能由 WASM 求解，判定按技能范围。地面路线限制移动和击退，遮挡用地图平面通行检测，不涵盖所有装饰物或空中轨迹。命中后 Rapier 计算水平响应，质量与阻尼的来源可悬停查看左上角任务。影片展示的是这套双人切磋规则，宿主可另写目标、输入、行为和三维遮挡检测。
+
+未打开某个模块时保留其原生文件。缺少 NPC、技能或柔性道具时，试玩临时借用示例并在界面提示，保存不会把这些临时素材写回。编辑器仍保留预览，待采用或放弃后才能保存、替换和试玩。整个工程使用 `director-studio/project@1`，可包含四个原始文件及一份独立物理镜头。帧率供宿主读取，原作采样率保持不变。每个文件均有长度和 CRC32 校验，工程数据上限 512 MiB。
 
 便携包包含 Node.js 24.13.0、编译结果、运行依赖和源码。打开已有作品、手工编辑、预录对白和物理示例均可离线使用。模型推理、重新合成语音及神经预览需按模块文档另行配置。包中不含用户账户、API 密钥、外部服务或大语言模型权重。开发和重新编译请使用源码安装方式。
 
@@ -18,11 +29,13 @@ node StudioKit/launch.mjs --setup --build-only
 node StudioKit/launch.mjs
 ```
 
+从源码直接试玩可执行 `node StudioKit/launch.mjs --play`，或执行 `node StudioKit/launch.mjs --play StudioKit/showcase/Mountain.directorproject`。
+
 服务只监听 127.0.0.1。默认主页端口 47950，造境 47960，月桥 47972，星织 48937。端口被占用时新进程使用空闲端口。浏览器存储按端口隔离，切换前请下载工程。服务器上可加 `--no-browser`，只检查启动可加 `--check`。
 
 ## 先打开一份可以修改的作品
 
-以下文件都在 [showcase](showcase) 中。建议将自己的修改另存为新文件。
+下表时间对应[独立工作台原速剪辑](DirectorStudio.mp4)。以下文件都在 [showcase](showcase) 中。
 
 | 影片位置 | 入口和工程 | 可直接复核的操作 |
 | --- | --- | --- |
@@ -33,7 +46,16 @@ node StudioKit/launch.mjs
 
 ## 嵌入项目
 
-每个 SDK 都能独立安装。在上面构建完成后，从仓库根目录逐个执行需要的命令，在自己的项目中用 `npm install <生成的 tgz 文件路径>` 安装。随包保留素材作者、许可证和第三方 NOTICE。游戏引擎适配示例由宿主编译，安装 Node 包不会自动改动 Unity 或 Unreal 项目。
+下载[统一 SDK](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/director-studio-sdk-0.1.0.tgz) 或使用便携包里的 `StudioKit/sdk/director-studio-sdk-0.1.0.tgz`，在自己的项目里执行以下命令。
+
+```sh
+npm install ./director-studio-sdk-0.1.0.tgz
+node node_modules/@director-studio/sdk/examples/rehearsal.mjs
+```
+
+[SDK 指南](sdk/README.md)说明如何读取统一工程、绑定角色和采样。浏览器联动见 [player.js](player.js)，工程保存见 [workspace.js](workspace.js)，Unity 2022.3.62f3c1 独立工程见 [UnityProject](UnityProject/README.md)。Unity 示例演示引擎接入，完整试玩使用浏览器。请保留素材作者、许可证和第三方 NOTICE。
+
+如仅需单模块，源码构建后也可分开打包。
 
 ```sh
 npm pack ./MapStudio
@@ -51,7 +73,7 @@ npm pack ./SkillStudio/dist/sdk-package
 
 ### 在同一时钟下接戏
 
-[驿站示例](example/README.md) 从石路和导航点生成走位，NPC 排练驱动握点，物理 SDK 解算绳索。首页按 30 fps 回放该例的 176 帧采样，显示的是简化握点和绳形。进入 MapStudio 执行下面的命令可生成新的独立副本。第二个命令从已有工程取材，输出目录须不存在。
+[驿站示例](example/README.md) 从石路和导航点生成走位，NPC 排练驱动握点，物理 SDK 解算绳索。镜头物理工作台可按 30 fps 回放 176 帧的双人牵绳。进入 MapStudio 执行下面的命令可生成新的独立副本。第二个命令从已有工程取材，输出目录须不存在。
 
 ```sh
 node --import tsx --test ../StudioKit/example/index.test.mts
@@ -66,6 +88,10 @@ node --import tsx ../StudioKit/example/index.mts ../rehearsal ../StudioKit/showc
 
 ```sh
 node StudioKit/launch.mjs --check
+node --test StudioKit/sdk/project.test.mjs StudioKit/sdk/play.test.mjs
+node StudioKit/sdk/verify.mjs --browser
+node StudioKit/player.test.mjs ../review-player
+node StudioKit/workspace.test.mjs ../review-editor
 node StudioBridge/check.mjs
 npm test --prefix MapStudio/physics
 npm run demo --prefix MapStudio/physics

@@ -1,10 +1,10 @@
 import {createHash} from 'node:crypto'
-import {join,dirname} from 'node:path'
+import {join,dirname,relative} from 'node:path'
 import {readFileSync,writeFileSync,existsSync} from 'node:fs'
 import {unzipSync,strFromU8} from 'fflate'
-import {compile,Session,blank,walk,placeFootprint,rotate,routeCurve} from '../../sdk/index.ts'
+import {compile,Session,blank,walk,placeFootprint,rotate} from '../../sdk/index.ts'
 import {miniSite,placeCard,stage} from '../minisets/sdk.ts'
-import {addToTop,carry,byEdge,pave,exchange} from './edit.ts'
+import {addToTop,carry,byEdge,pave,pavingLine} from './edit.ts'
 import {routes} from './village.mjs'
 import assert from 'node:assert/strict'
 const out=dirname(process.env.MAP_DIST),logs=[]
@@ -19,6 +19,20 @@ const s=load('scene'),base=s.world,hashes=new Set(base.assets.map(a=>a.hash))
 const group=base.nodes.find(n=>n.id==='tea').group
 const members=base.nodes.filter(n=>n.group===group)
 const site=compile(base)
+const start=[-5.34,3.39],end=[-3.29,3.12]
+for(const [u,v] of [[start,end],[end,start]]){
+  const p=pavingLine(s,u,v)
+  assert.deepEqual(p.diff.modified,[])
+  assert.equal(p.diff.added.length,1)
+  assert.throws(()=>pave(s,'gate','paving'))
+  assert.equal(s.preview.id,p.id)
+  s.discard(p.id)
+}
+for(const [u,v] of [[[-5.34,4.42],[-1.6,4.42]],[[0,10],[0,20]]]){
+  assert.throws(()=>pavingLine(s,u,v))
+  assert.equal(s.preview,undefined)
+}
+log({newLane:'双向新铺通过，横穿桌椅或入水已拒绝'})
 assert.equal(members.length,10)
 for(const [action,preview] of Object.entries({
   朝左:()=>carry(s,group,[0,0],30,hashes),
@@ -75,6 +89,12 @@ for(const name of ['ui-restored','reopened']){
   log({identical:name})
 }
 const variant=load('ui-harbour')
+const extra=load('ui-path').world
+assert.deepEqual(extra.nodes.slice(0,-1),base.nodes)
+const line=extra.nodes.at(-1)
+assert.equal(line.body.kind,'path')
+const curve=compile(extra).ground.roads.get(line.id).curve
+log({uiPathMetres:curve.length,unchangedNodes:base.nodes.length})
 for(const site of [compile(variant.world),compile(base)])for(const route of Object.values(routes)){
   for(const points of [route,route.slice().reverse()]){
     const [a,...path]=points
@@ -95,7 +115,7 @@ for(const sign of [-1,1]){
   log({origin:[sign*3,-4],yaw:sign*126,transferred:target.world.nodes.length})
 }
 for(const name of ['garden','valley']){
-  const external=join('../pattern-ui03',name)
+  const external=process.env.PATTERN_SOURCE?join(relative(out,process.env.PATTERN_SOURCE),name):join('../pattern-ui03',name)
   if(!existsSync(join(out,external+'.zaojing')))continue
   const session=load(external),prior=session.world
   const road=prior.nodes.find(n=>n.body.kind==='path'&&n.body.use==='road')

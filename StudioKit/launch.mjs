@@ -1,7 +1,8 @@
 import { createServer } from 'node:http'
 import { readFile, access } from 'node:fs/promises'
-import { createReadStream } from 'node:fs'
+import { gateway } from './gateway.mjs'
 import { spawn, execFileSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
@@ -27,6 +28,9 @@ if(args.has('--setup')) {
   for(const dir of [...entries.map(e=>e[1]),'MapStudio/physics']) npm(dir,'ci','--no-audit','--no-fund')
   for(const dir of ['MapStudio','SkillStudio']) npm(dir,'run','build')
   npm('SkillStudio','run','build:sdk')
+  npm('MapStudio/physics','run','build:studio')
+  execFileSync(process.execPath,[at('StudioKit/avatars.build.mjs')],{cwd:root,stdio:'inherit',windowsHide:true})
+  execFileSync(process.execPath,[at('StudioKit/sdk/build.mjs')],{cwd:root,stdio:'inherit',windowsHide:true})
   if(args.has('--build-only')) process.exit(0)
 }
 async function listen(server, preferred) {
@@ -42,7 +46,9 @@ async function boot([key,dir,script,variable,preferred]){
   const probe=createServer()
   const port=await listen(probe,preferred)
   await new Promise(done=>probe.close(done))
-  const child=spawn(process.execPath,[script],{cwd:at(dir),env:{...process.env,[variable]:String(port)},
+  const env={...process.env,[variable]:String(port)}
+  if(key==='map'&&!env.ZAOJING_WORKS&&existsSync(at('StudioKit/gallery/index.json')))env.ZAOJING_WORKS=at('StudioKit/gallery')
+  const child=spawn(process.execPath,[script],{cwd:at(dir),env,
     windowsHide:true,stdio:'inherit'})
   children.push(child)
   for(let i=0;i<150;i++){
@@ -56,27 +62,14 @@ async function boot([key,dir,script,variable,preferred]){
   }
   throw Error(dir+' 启动失败，请检查依赖及控制台上面的错误')
 }
-const routes = {
-  '/':['StudioKit/index.html','text/html; charset=utf-8'],
-  '/preview.js':['StudioKit/preview.js','text/javascript'],
-  '/reel.mp4':['StudioKit/DirectorStudio.mp4','video/mp4'],
-  '/samples.json':['StudioKit/showcase/samples.json','application/json'],
-  '/report.json':['StudioKit/showcase/report.json','application/json']
+const startPlay=args.has('--play')
+const file=startPlay?process.argv[process.argv.indexOf('--play')+1]:undefined
+const gamePath=file&&!file.startsWith('--')?resolve(file):null
+if(gamePath){
+  if(!gamePath.toLowerCase().endsWith('.directorproject'))throw Error('请选择 .directorproject 文件')
+  await access(gamePath)
 }
-for(const file of ['workbench.html','index.mjs','contact.mjs','material.mjs','takes.mjs','view.mjs','self/index.mjs','couple/index.mjs']){
-  routes['/cloth/'+file]=['MapStudio/physics/cloth/'+file,file.endsWith('.html')?'text/html; charset=utf-8':'text/javascript']
-}
-const hub=createServer(async(req,res)=>{
-  const url=req.url
-  if(req.headers.host!==host+':'+hub.address().port||req.method!=='GET'){res.writeHead(403);res.end();return}
-  res.setHeader('Cache-Control','no-store')
-  res.setHeader('X-Content-Type-Options','nosniff')
-  if(url==='/ports'){res.setHeader('Content-Type','application/json');res.end(JSON.stringify(ports));return}
-  if(!Object.hasOwn(routes,url)){res.writeHead(404);res.end();return}
-  const [path,type]=routes[url]
-  res.setHeader('Content-Type',type)
-  createReadStream(at(path)).on('error',()=>{res.writeHead(404);res.end()}).pipe(res)
-})
+const hub=createServer(gateway(root,ports,gamePath))
 function close(){
   for(const child of children)if(child.exitCode===null&&!child.killed)child.kill()
   hub.close()
@@ -89,15 +82,17 @@ try{
     'NpcSandbox/node_modules/three/package.json','MapStudio/physics/node_modules/@dimforge/rapier3d-compat/package.json'].map(f=>access(at(f))))
   const port=await listen(hub,47950)
   await Promise.all(entries.map(boot))
-  const url='http://'+host+':'+port+'/'
+  const url='http://'+host+':'+port+'/'+(startPlay?(gamePath?'?play=file':'?play'):'')
   console.log('DIRECTOR_READY '+url)
   if(args.has('--check')){
-    for(const [path,[file]] of Object.entries(routes)){
-      if(path==='/reel.mp4')continue
-      if(!(await fetch(url+path.slice(1))).ok)throw Error('缺少 '+file)
+    for(const path of ['', 'workspace.js','project.mjs','player.js','player.css','avatars.js','play-runtime.js','runtime.wasm',
+      'theme.css','embed.js','shell.css','studio/timeline/',...['map','npc','skill','physics'].flatMap(id=>['studio/'+id+'/','demo/'+id])]){
+      const result=await fetch(url+path)
+      if(!result.ok)throw Error('缺少 '+path)
+      await result.arrayBuffer()
     }
-    const summary=JSON.parse(await readFile(at(routes['/report.json'][0])))
-    const samples=JSON.parse(await readFile(at(routes['/samples.json'][0])))
+    const summary=JSON.parse(await readFile(at('StudioKit/showcase/report.json')))
+    const samples=JSON.parse(await readFile(at('StudioKit/showcase/samples.json')))
     if(!samples.length||samples.length!==summary.frames)throw Error('示例帧数不一致')
     console.log('PASS',ports,'physics',samples.length)
     close()

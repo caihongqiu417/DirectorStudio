@@ -28,7 +28,7 @@ const identity=[0,0,0,1]
 // Move those too when the solver replaces a sampled pose.
 function moved(previous,patch){
   const body={...previous,...patch}
-  if(!previous?.position||!patch.position||(!previous.anchors&&!previous.proxies))return body
+  if(!previous?.position||(!patch.position&&!patch.rotation)||(!previous.anchors&&!previous.proxies))return body
   const q=mul(unit(body.rotation??identity),inverse(unit(previous.rotation??identity)))
   const rotate=v=>mul(mul(q,[...v,0]),inverse(q)).slice(0,3)
   const move=p=>rotate(p.map((v,i)=>v-previous.position[i])).map((v,i)=>v+body.position[i])
@@ -83,6 +83,7 @@ export function createTimeline({fps,length,systems={},sample=()=>({}),dynamicIds
                                 interval=Math.max(1,Math.round(fps)),maxCheckpoints=12}){
   check(Number.isFinite(fps)&&fps>0,'Invalid fps')
   for(const n of [length,interval,maxCheckpoints])check(Number.isSafeInteger(n)&&n>0,'Invalid timeline length or checkpoint limit')
+  systems={...systems}
   const ids=new Set(dynamicIds)
   const stack=phases.filter(name=>systems[name]).map(name=>[name,systems[name]])
   for(const [name,system] of Object.entries(systems)){
@@ -116,7 +117,9 @@ export function createTimeline({fps,length,systems={},sample=()=>({}),dynamicIds
       if(system){
         const extra=phase==='rigid'?feedback.impulses:phase==='grasp'?feedback.failures:[]
         const input=extra.length?{...frame,events:[...frame.events,...extra]}:frame
-        const delta=clone(system.step(input))
+        const output=system.step(input)
+        check(!output?.then,'Expected synchronous '+phase+' output')
+        const delta=clone(output)
         merge(frame,delta,phase)
         if(phase==='rigid')rigid=delta
       }

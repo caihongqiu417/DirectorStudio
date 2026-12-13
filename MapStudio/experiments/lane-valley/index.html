@@ -10,7 +10,8 @@ nav a,button{display:inline-block;font:inherit;text-decoration:none;border:1px s
 h1,h2{font-family:STSong,SimSun,serif;font-weight:600;margin:.35em 0;letter-spacing:.05em;line-height:1.27}
 h1{font-size:clamp(2em,4vw,3.85em)}h2{font-size:clamp(1.6em,2.2vw,2.1em)}
 p{margin:.6em 0 1em;color:#c5ccbf}small,.kicker{color:#efc587;letter-spacing:.12em}
-img,video{width:100%;height:auto;display:block;background:#0e1414}figure{margin:1.1em 0}figcaption{margin:.65em 0;color:#c6ccbd;font-size:.9em}
+img,video{width:100%;height:auto;display:block;background:#0e1414}figure{margin:1.1em 0;position:relative}figcaption{margin:.65em 0;color:#c6ccbd;font-size:.9em}
+#line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 section{margin-top:3.4em;padding-top:1.5em;border-top:1px solid #6b7567}
 .split,.pair{display:grid;gap:2em;grid-template-columns:1.6fr 1fr;align-items:center}.pair{grid-template-columns:1fr 1fr;gap:1.2em}
 strong{color:#ffc986}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
@@ -29,21 +30,20 @@ summary{cursor:pointer;color:#f3c382}summary:hover{color:white}details{padding:1
 <video poster="frames/0000.jpg" src="play.mp4" playsinline controls preload="metadata"></video>
 <div><small>01　 /　地面试走</small><h2>从丹楼到青旗</h2>
 <p>从西街出发，穿过两座桥头楼，跨过白沙溪，在东边岔口停下。用工作台同一套碰撞和步行代码，每秒跑 7 米，视点高 1.67 米，实走 42 米。</p>
-<p>脚本控制，普通三维视口逐帧缓存。960 × 540，18 帧/秒原速播放。软件渲染 109 帧约用 362 秒，未达实时。</p>
+<p>脚本控制，普通三维视口逐帧缓存。960 × 540，18 帧/秒原速播放。软件渲染 109 帧约用 {{seconds}} 秒，未达实时。</p>
 <a href="play.mp4">单独播放</a>　<a href="play.json">每帧位置</a></div></section>
 <section><small>02　 /　封桥实验</small><h2>拆掉中桥，绕行多远？</h2>
-<div class="split"><div><figure><img id="crossing" src="scene-view0.jpg" alt="中桥通行与拆除对照"></figure>
-<div class="buttons" data-image="crossing"><button aria-pressed="true" data-file="scene-view0">三桥通行</button><button data-file="scene-closed-view0">拆中桥</button><button data-file="scene-closed-view2">近看缺口</button></div></div>
-<div><p>按道路中心走，绕行增加约 <strong>27.89 米</strong>。从任一岸出发，到己方药站约 32.55 米，到北桥或南桥中心约 57.02 米。</p>
+<div class="split"><div><figure><img id="crossing" src="scene-view0.jpg" alt="中桥通行与拆除对照"><svg id="line" viewBox="0 0 1920 1080" aria-hidden="true"></svg></figure>
+<div class="buttons"><button id="toggle">拆中桥</button><button id="swap">交换双方</button><button id="trace" aria-pressed="true">路线</button><a href="scene-closed-view2.jpg">近看缺口</a></div>
+<p id="distance" aria-live="polite"></p><small>叠加线为道路最短路径，圆点为起点，金色菱形为补给。仅切换本地对照图，不改工程。</small></div>
+<div><p>按道路中心走，绕行增加约 <strong>27.91 米</strong>。从任一岸出发，到己方药站约 32.57 米，到北桥或南桥中心约 57.03 米。</p>
 <table><thead><tr><th>平面比例</th><th>通行</th><th>拆桥</th><th>撤销</th></tr></thead><tbody>
-<tr><td>78%</td><td>67.20</td><td>88.96</td><td>67.20</td></tr>
-<tr><td>100%</td><td>86.15</td><td>114.04</td><td>86.15</td></tr>
-<tr><td>124%</td><td>106.82</td><td>141.40</td><td>106.82</td></tr></tbody></table>
+{{rows}}</tbody></table>
 <p>单位为米。两边交换出发点后，比较同类目标路程。数字只表示几何成本，未做真人胜率测试。</p>
 <a href="scene-closed.zaojing" download>另存拆桥版</a>　<a href="scene-nav.json">路线标记</a></div></div>
 <details><summary>看道路净空、遮挡与离路测试</summary>
-<p>默认人形半径 0.28 米，身高 1.75 米，不涉水。主街最窄约 3.37 米，牌楼下净高 4.36 米。桥上能看通对岸正街，岩岗和灯楼会挡住看向侧路的视线。遮挡用地形和碰撞体测量，树叶的孔隙未计入。</p>
-<p>道路按曲线搜索。另一组测量允许走到路外，但方格只准上下左右移动。主图用 2 米格时，对应资源点最大距离差约 4.03 米，换 1 米格后小于 0.01 米。起点和药站在粗格的两格之间，取最近格心会偏向一侧。精格绕路约 132 米，四向格的折线路程不能与曲线路程直接比较。</p>
+<p>默认人形半径 0.28 米，身高 1.75 米，不涉水。主街最窄约 3.34 米，牌楼下净高 4.365 米。桥上能看通对岸正街，岩岗和灯楼会挡住看向侧路的视线。遮挡用地形和碰撞体测量，树叶的孔隙未计入。</p>
+<p>道路按曲线搜索。另一组测量允许走到路外，但方格只准上下左右移动。主图用 2 米格时，对应资源点最大距离差约 2.01 米，换 1 米格后小于 0.01 米。起点和药站在粗格的两格之间，取最近格心会偏向一侧。精格绕路约 132 米，四向格的折线路程不能与曲线路程直接比较。</p>
 <a href="roads.json">道路与逐段实走</a>　<a href="field.json">粗格</a>　<a href="fine.json">细格</a></details></section>
 <section><small>03　 /　脚本编排</small><h2>同一个机位，从空白到成景</h2>
 <p>按手工编写的场景数据，SDK 逐批预览并由测试脚本确认。树木可从散布中单独提取，建筑、道具、桥梁和道路分别可选。总计 329 个源节点。</p>
@@ -57,13 +57,32 @@ summary{cursor:pointer;color:#f3c382}summary:hover{color:white}details{padding:1
 <figure><a href="scene-ui4.jpg"><img loading="lazy" src="scene-ui4.jpg" alt="对照原版"></a><figcaption>工作台原版，越过水面的桥仍在。</figcaption></figure></div>
 <p>用浏览器自动点击真实控件。上面的拆桥实验由 SDK 删除桥对象，这里单独验证隐藏和撤销。<a href="scene-ui.json">操作记录</a>　<a href="scene-restored.zaojing">撤销后保存的工程</a></p></section>
 <section id="yard"><small>05　 /　另一种尺度</small><h2>风口货场 · 换班</h2>
-<p>同一编排和测量代码，换成南北对开的仓库，检修栈桥跨过干沟。沿两边的砖房外墙能到发电机。两座储运所间沿路约 34.10 米，拆桥后约 46.39 米。</p>
+<p>同一编排和测量代码，换成南北对开的仓库，检修栈桥跨过干沟。沿两边的砖房外墙能到发电机。两座储运所间沿路约 34.08 米，拆桥后约 46.42 米。在 0.5 米四向方格中允许走土路，绕行只需约 38.03 米。</p>
 <div class="split"><div><figure><img id="yardphoto" loading="lazy" src="yard-view0.jpg" alt="风口货场和检修栈桥"></figure>
 <div class="buttons" data-image="yardphoto"><button data-file="yard-view0" aria-pressed="true">货场</button><button data-file="yard-closed-view0">拆栈桥</button><button data-file="yard-view1">反面</button><button data-file="yard-view2">栈桥入口</button></div></div>
 <div><figure><img loading="lazy" src="yard-view3.jpg" alt="发电机和周转箱"></figure><nav><a href="yard.zaojing" download>货场工程 ↓</a><a href="yard-ui.json">界面记录</a></nav></div></div></section>
+<details><summary>查看修正前的交叉口</summary><p>混凝土与碎石曾共面。混凝土路床抬高 2 厘米，接着用同机位复拍。场边也改为成组筒仓和埋入地面的砂岩。</p><a href="junctions.json">查看五处路面的三角面高度</a><img loading="lazy" src="yard-prior/yard-view0.jpg" alt="旧版货场"></details>
 <section><p>本地作品，使用造境内置资源。工程需用带对应资源的工作台打开。补给为可编辑地标，尚无联网、拾取、战斗或胜负规则。所有画面均为普通渲染。</p></section>
 </main>
 <script>
+const data={{routes}},byId=id=>document.getElementById(id)
+let closed=false,reversed=false,showRoute=true
+function route(){
+  const v=data[closed?'closed':'open'],r=v[reversed?'swapped':'forward']
+  const color=reversed?'#5dfafd':'#ff9761'
+  byId('crossing').src=closed?'scene-closed-view0.jpg':'scene-view0.jpg'
+  byId('distance').textContent=(closed?'中桥已拆':'三桥通行')+'　'+(reversed?'东 → 西':'西 → 东')+'　'+r.length.toFixed(2)+' 米'
+  byId('toggle').textContent=closed?'恢复中桥':'拆中桥'
+  byId('trace').setAttribute('aria-pressed',String(showRoute))
+  const line=' points="'+r.pts.join(' ')+'" stroke-linejoin="round" fill="none"'
+  byId('line').innerHTML=showRoute?'<polyline'+line+' stroke="#172729" stroke-width="19"/><polyline'+line+' stroke="'+color+'" stroke-width="10"/>'+
+    '<circle cx="'+r.pts[0][0]+'" cy="'+r.pts[0][1]+'" r="23" stroke="#152427" stroke-width="7" fill="'+color+'"/>'+
+    v.resources.map(p=>'<path transform="translate('+p+')" d="M0,-22L19,0 0,22 -19,0Z" stroke="#34231d" stroke-width="6" fill="#ffe483"/>').join(''):''
+}
+byId('swap').onclick=()=>{reversed=!reversed;route()}
+byId('toggle').onclick=()=>{closed=!closed;route()}
+byId('trace').onclick=()=>{showRoute=!showRoute;route()}
+route()
 for(const group of document.querySelectorAll('[data-image]')){
   const img=document.getElementById(group.dataset.image)
   for(const button of group.querySelectorAll('button'))button.addEventListener('click',()=>{

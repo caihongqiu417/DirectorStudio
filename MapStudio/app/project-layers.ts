@@ -1,6 +1,6 @@
 import {strFromU8} from 'fflate'
 import {AssemblyBook,compileAssembly} from '../sdk/assembly-query.js'
-import {readWorld,walker,type Compiled,type World} from '../sdk/index.js'
+import {changes,readWorld,walker,type Compiled,type World} from '../sdk/index.js'
 import type {Project} from './files.js'
 import openings from './openings.json'
 
@@ -21,6 +21,25 @@ export function projectExtensions(files:Record<string,Uint8Array>){
   return layers
 }
 export function assemblyBytes(layers?:Extensions){return layers?.get(member)}
+
+/** An ID only has meaning in its own world. Reopening another edition of
+ * this world should show actual edits, even if only a sidecar changed. */
+export function projectChanges(before:World,prior:Extensions|undefined,next:Project){
+  const diff=changes(before,next.world)
+  if(before.id!==next.world.id){
+    diff.added=next.world.nodes.map(n=>n.id)
+    diff.removed=before.nodes.map(n=>n.id)
+    diff.modified=[]
+  }
+  const keys=new Set([...prior?.keys()??[],...next.extensions?.keys()??[]])
+  for(const key of keys){
+    const a=prior?.get(key),b=next.extensions?.get(key)
+    if(a&&b&&a.byteLength===b.byteLength&&a.every((byte,i)=>b[i]===byte))continue
+    const field=key==='navigation.json'?'navigation':key===member?'assembly':'attachments'
+    if(!diff.fields.includes(field))diff.fields.push(field)
+  }
+  return diff
+}
 
 const prepared=new WeakMap<World,{bytes:Uint8Array,radius:number,site:Compiled}>()
 /** Fail before a draft can be approved if it would detach a recipe from

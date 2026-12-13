@@ -4,6 +4,7 @@ import { surfaces, detach, relocate, opening, defaultGradeLimit, type Node, type
 import { Btn, Empty, Field, Group, Knob, NumberBox, Options, Thumbnail, type Props } from './ui.js'
 import { kinds, type Panel } from './workspace.js'
 import { Table } from './table.js'
+import {groupTitle} from './sets/shelf.js'
 import { Traversal } from './traversal.js'
 import { X } from 'lucide-react'
 
@@ -53,7 +54,7 @@ function Environment({w}:Props){
           <Btn key={name} label={name} active={Math.abs(sky.hour-hour)<.5}
             onClick={()=>air({...sky,hour})}>{name}</Btn>)}</div>
         <Knob name="时间" min={0} max={24} step={.1} value={sky.hour} set={hour=>air({...sky,hour})} unit="h"/>
-        <Field name="季节"><Options value={sky.season} options={seasons} set={season=>air({...sky,season})}/></Field>
+        <Field name="季节"><Options label="季节" value={sky.season} options={seasons} set={season=>air({...sky,season})}/></Field>
         <Knob name="亮度" min={-4} max={4} value={sky.exposure} set={exposure=>air({...sky,exposure})}/>
         <Knob name="冷暖" min={-1} value={sky.warmth} set={warmth=>air({...sky,warmth})}/>
         <Knob name="云量" value={sky.cloud} set={cloud=>air({...sky,cloud})}/>
@@ -154,7 +155,8 @@ function ObjectPanel({w}:Props){
           <Field name="名称"><input value={draft.name} onChange={e=>change({name:e.target.value})}/></Field>
           <Field name="色调"><input type="color" value={draft.tint} onChange={e=>change({tint:e.target.value})}/></Field>
           <details><summary>分组和备注</summary>
-          <Field name="分组"><input value={draft.group} placeholder="按类型" onChange={e=>change({group:e.target.value})}/></Field>
+          <Field name="分组"><input value={groupTitle(draft.group)} readOnly={!!w.favorites.grouped}
+            title={w.favorites.grouped?'点「拆开这组」后可以换组':undefined} placeholder="按类型" onChange={e=>change({group:e.target.value})}/></Field>
           <textarea aria-label="物件备注" rows={2} value={draft.note} placeholder="道具来历或使用痕迹" onChange={e=>change({note:e.target.value})}/>
           </details>
         </fieldset>

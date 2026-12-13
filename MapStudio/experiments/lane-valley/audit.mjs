@@ -40,12 +40,13 @@ for(const item of tests){
         'blocked',result.straight.crossError,'sight',result.visibility.map(v=>v.hit?.id??v.hit?.kind??'open'),Math.round(result.ms)+'ms')
       const check=(ok,label)=>{if(!ok)problems.push({name,scale,phase,label})}
       check(maxEnd<.025,'步行终点')
+      check(routes.every(r=>r&&r.drift<.0001&&r.unsupported<.0001),'实际落脚面与水平漂移')
       check(result.visibility[0].hit===null&&result.visibility.slice(1).every(v=>v.hit),'遮挡')
       check(phase==='closed'?result.straight.crossError>1:result.straight.crossError<.01,'直接穿越')
       if(mode==='roads'){
         check(result.rejections===0,'道路采样')
         check(result.equalPairs.every(r=>r.error!==null&&r.error<.01),'同类目标距离')
-        check(routes.every(r=>r&&r.playback.maxError<.025),'累计步行误差')
+        check(routes.every(r=>r&&r.playback.maxError<.041),'累计偏差在两层路面高差内')
       }
       records.push({name,phase,scale,rules,...result})
       writeFileSync(join(out,mode+'.json'),JSON.stringify({records,problems},null,2))

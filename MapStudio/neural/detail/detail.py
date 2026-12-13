@@ -193,8 +193,8 @@ class Detail:
         return u8(corrected+(ref-corrected)*alpha[...,None]),u8(alpha*255)
 
 
-def render(source,model,dest,start=0,end=None,first=None,grain=0.):
-    """Reads only the four inputs and one explicit optional colour image."""
+def render(source,model,dest,start=0,end=None,first=None,grain=0.,material=False):
+    """The optional neutral material pass requires a separate model and explicit opt-in."""
     dest.mkdir(parents=True,exist_ok=False)
     t0 = perf_counter()
     meta = json.loads((source/'sequence.json').read_text('utf-8-sig'))
@@ -202,10 +202,12 @@ def render(source,model,dest,start=0,end=None,first=None,grain=0.):
     if start<0 or not timeline:
         raise ValueError('空片段或起点无效')
     stream = Detail(Paint(model))
+    if stream.painter.material!=material:
+        raise ValueError('材质稿开关与权重类型不符')
     rows=[]
     for j in timeline:
         t = perf_counter()
-        frame = read(source,j)
+        frame = read(source,j,material=material)
         anchor = rgb(first) if j==start and first is not None else None
         loaded = perf_counter()
         out,mask = stream.step(frame,j,'offline',meta['keys'],first=anchor,grain=grain)
@@ -214,7 +216,7 @@ def render(source,model,dest,start=0,end=None,first=None,grain=0.):
         save(dest/f'{j:04d}-reference.png',mask)
         rows.append(dict(index=j,time=meta['track'][j]['time'],referenceShare=float(mask.mean()/255),
                          cpuMs=1000*(complete-loaded),diskToDiskMs=1000*(perf_counter()-t)))
-    record=dict(source=str(source),sha256=sha256(model.read_bytes()).hexdigest(),grain=grain,
+    record=dict(source=str(source),sha256=sha256(model.read_bytes()).hexdigest(),grain=grain,material=material,
                 first=str(first) if first else None,seconds=perf_counter()-t0,frames=rows)
     (dest/'run.json').write_text(json.dumps(record,indent=2),encoding='utf8')
     print(dest,len(rows),record['seconds'],flush=True)
@@ -228,4 +230,5 @@ if __name__=='__main__':
     parser.add_argument('--start',type=int,default=0)
     parser.add_argument('--end',type=int)
     parser.add_argument('--grain',type=float,default=0.)
+    parser.add_argument('--material',action='store_true')
     render(**vars(parser.parse_args()))

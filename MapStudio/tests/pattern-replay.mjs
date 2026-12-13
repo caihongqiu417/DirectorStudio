@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 /** Replay the two original cameras without generating or editing content.
  * MAP_SOURCE points to the earlier pattern-player run. Use a fresh MAP_REPORTS.
  * For a staged build set MAP_DIST, STATIC_PREVIEW=1 and run
@@ -10,7 +11,7 @@ import {strFromU8,unzipSync} from 'fflate'
 import {compileLandform,meshPath,readExchange,readWorld} from '../dist/sdk/index.js'
 import {base,reports} from './driver.mjs'
 
-const source=await realpath(process.env.MAP_SOURCE||'C:/Users/26349/Documents/ZaojingReview/pattern-ui01')
+const source=await realpath(process.env.MAP_SOURCE||reviewHome() + '/Documents/ZaojingReview/pattern-ui01')
 assert.notEqual(await realpath(reports),source,'MAP_REPORTS 不能覆盖原拍摄目录')
 assert.ok(!(await readdir(reports)).some(f=>/\.(?:jpg|png|zaojing|zip|mp4)$|^trace\.json$/i.test(f)),
   '请为 MAP_REPORTS 指定全新的拍摄目录')

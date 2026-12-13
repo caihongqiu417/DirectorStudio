@@ -1,6 +1,6 @@
 /** One private display per viewport. No scene operations or frame backlog.
  * The source must be an opaque canvas/image/video. Clip centrally, like stream. */
-export function fastPreview(target, {codec='jpeg', endpoint='/preview'}={}){
+export function fastPreview(target, {codec='jpeg', endpoint='/preview',mapOnly=false}={}){
   if(!['jpeg','rgba','blob'].includes(codec))throw Error('未知画面格式')
   const raw=codec==='rgba', W=512,H=288
   const asyncJPEG=codec==='blob'
@@ -48,6 +48,7 @@ export function fastPreview(target, {codec='jpeg', endpoint='/preview'}={}){
       const body=first?new Blob([image,ref]):image
       const meta={stream,index:index++,pass,revision,bytes:image.size??image.byteLength,
         codec:raw?'rgba':'jpeg',calibrate}
+      if(mapOnly&&first&&calibrate)meta.mapOnly=true
       const sent=time()
       const res=await fetch(endpoint,{method:'POST',signal:ctl.signal,body,
         headers:{'Content-Type':'application/octet-stream','X-Frame':JSON.stringify(meta)}})
@@ -56,7 +57,9 @@ export function fastPreview(target, {codec='jpeg', endpoint='/preview'}={}){
       const buffer=await res.arrayBuffer(), received=time()
       const info=JSON.parse(res.headers.get('X-Frame'))
       if(info.index!==meta.index)throw Error('返回帧错位')
-      if(raw){
+      if(meta.mapOnly&&info.shotMap){
+        if(ctl.signal.aborted)return
+      }else if(raw){
         if(ctl.signal.aborted)return
         dst.putImageData(new ImageData(new Uint8ClampedArray(buffer),W,H),0,0)
       }else{

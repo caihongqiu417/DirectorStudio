@@ -12,6 +12,27 @@ const setup=()=>{
 }
 const options={radius:.28,spacing:1,maxRelative:.1,margin:6}
 const pins:[XZ,XZ]=[[-4,0],[4,0]]
+test('沿街测量只走路网，重开不切回方格，旧记录仍按方格走',()=>{
+  const s=new Session(blank())
+  const paths={...options,alongRoads:true}
+  const preview=s.propose([{op:'insert',node:{id:'road',name:'三面巷道',body:{kind:'path',use:'road',
+    points:[[-4,0],[-4,4],[4,4],[4,0]],curve:0,width:1.6}}}])
+  const site=compile(preview.world)
+  const saved={rules:twoPoints(site.world,pins,paths),options:paths}
+  const restored=restoreProbe(site.world,JSON.parse(JSON.stringify(saved)))
+  const streets=twoPoints(site.world,restored.pins,restored.options)
+  const along=evaluatePlaySpace(site,streets).routes[0]
+  assert.equal(streets.traversal?.mode,'paths')
+  assert.ok(along.journey&&Math.abs(along.journey.length-16)<1e-9)
+  assert.ok(along.walk?.endError!=null&&along.walk.endError<1e-9)
+  assert.throws(()=>restoreProbe(site.world,{...saved,options}))
+  const old=restoreProbe(site.world,{rules:twoPoints(site.world,pins,options),options})
+  const grid=twoPoints(site.world,old.pins,old.options)
+  assert.equal(grid.traversal?.mode,'square')
+  assert.ok(evaluatePlaySpace(site,grid).routes[0].journey!.length<along.journey!.length)
+  s.discard(preview.id)
+  assert.equal(s.world.nodes.length,0)
+})
 test('原位测目标净空，墙内不能以零距离蒙混过关，禁区与地图边缘一致',()=>{
   const site=setup()
   const rules:PlayRules={

@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import assert from 'node:assert/strict'
 import { cpus } from 'node:os'
 import { join } from 'node:path'
@@ -11,7 +12,7 @@ import { faults, extraControls } from './controls.js'
 import { conversations,evaluateLanguage,sdkOffline } from './corpus.js'
 import { runNeighbors } from './neighbors.js'
 
-const out='C:/Users/26349/Documents/SkillStudioDev/contrib/avcheck'
+const out=reviewHome() + '/Documents/SkillStudioDev/contrib/avcheck'
 await mkdir(out,{recursive:true})
 const save=(name:string,value:unknown)=>writeFile(join(out,name),JSON.stringify(value,null,2)+'\n','utf8')
 const wasm=await readFile(new URL('../../public/runtime.wasm',import.meta.url))

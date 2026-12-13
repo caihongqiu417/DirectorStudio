@@ -21,6 +21,13 @@ function speed(points,i,hz) {
   const a=Math.max(0,i-1),b=Math.min(points.length-1,i+1)
   return points[a]&&points[b]?dist(points[b],points[a])*hz/Math.max(1,b-a):Infinity
 }
+function unloading(points,i,hz,base) {
+  const a=Math.max(0,i-1),b=Math.min(points.length-1,i+1)
+  if(!points[b]||!points[a]||b===a)return false
+  // Exclude heel rise on push-off. Pinning a rolling heel also shortens
+  // the support leg and makes the other knee pop at weight transfer.
+  return points[i][1]-base>.006 && (points[b][1]-points[a][1])*hz/(b-a)>.075
+}
 function runs(n,test,min,visit) {
   for(let i=0;i<n;){
     if(!test(i)){i++;continue}
@@ -40,6 +47,7 @@ export function analyzeTrack(samples,{fps=30,firstTick=0,floor=0,rig={},surfaces
     const feet=samples.map(j=>j[side+'Foot']),toes=samples.map(j=>j[side+'Toes'])
     runs(samples.length,i=>feet[i] && Math.abs(sole(samples[i],side,pads,floor))<=.028 &&
       feet[i][1]-floor-pads.heel<=.032 &&
+      !unloading(feet,i,fps,floor+pads.heel) &&
       speed(feet,i,fps)<.23 && (!toes[i]||speed(toes,i,fps)<.23),
       Math.max(2,Math.ceil(.09*fps)),(a,b)=>{
         const anchor=center(feet.slice(a,b+1))

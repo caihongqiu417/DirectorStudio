@@ -4,22 +4,38 @@
 
 ## 运行
 
-Node ≥22.16，已测 24.13。先用 [SDK 锁文件](../package-lock.json) 安装运行库。旧版独立安装仍支持通过 RIGID_HOME 指定查找路径。视频工具需要 Python 的 NumPy、OpenCV 和 PATH 中的 FFmpeg。以下均在仓库根目录的 PowerShell 执行。
+Node ≥22.16，已测 24.13。可使用已按 [SDK 锁文件](../package-lock.json) 安装的运行库，也可通过 RIGID_HOME 从独立目录加载。视频工具需要 Python 的 NumPy、OpenCV 和 PATH 中的 FFmpeg。以下从仓库根目录的 PowerShell 执行，依赖和实验输出均留在独立目录。
 
 ```powershell
-$env:RIGID_HOME = "$HOME/Documents/ZaojingReview/CinePhysics-1213/rigid"
+$root = "$HOME/Documents/ZaojingReview/CinePhysics-1213/rigid"
+$env:RIGID_HOME = "$root/upstream"
+$env:TEMP = $env:TMP = "$root/tmp"
+$env:MAP_DIST = "$root/dist"
+$env:npm_config_cache = "$root/cache"
+New-Item -ItemType Directory -Force $env:TEMP, $env:MAP_DIST | Out-Null
 $env:PYTHONDONTWRITEBYTECODE = "1"
 $env:OPENBLAS_NUM_THREADS = $env:OMP_NUM_THREADS = $env:MKL_NUM_THREADS = "1"
 $env:CUDA_VISIBLE_DEVICES = "-1"
-npm.cmd ci --prefix MapStudio/physics
+# 仅在缺少运行库时执行下一行
+# npm.cmd install --prefix $root --no-save --no-package-lock --ignore-scripts @dimforge/rapier3d-compat@0.21.0
 Set-Location MapStudio/physics/rigid
 node --test --test-concurrency=1 rigid.test.mjs bridge.test.mjs
 node demo.mjs
 node audit.mjs
+node generalize.mjs
+node timeline.mjs
 python -B review.py wide reverse move before
 ```
 
-独立复制本目录时只跑 `rigid.test.mjs`。可选的 `bridge.test.mjs` 同时导入邻接的 scene 和 grasp。闭合手指自动触发，分别测命令与目标位姿两种接线。
+独立复制本目录时可运行 `rigid.test.mjs`、demo、audit 和 generalize。可选的 `bridge.test.mjs` 同时导入邻接的 scene 和 grasp。闭合手指自动触发，分别测命令与目标位姿两种接线。`timeline.mjs` 另需邻接的 core，在临时空会话内完成预览、应用、撤销、重做、存盘和重开，输出可继续编辑的 `review/timeline/*.take.json`。这些工程保存源帧和刚体配置。临时握持约束、接触和求解器快照留在预览实例内。
+
+`generalize.mjs` 覆盖 6 组不同尺寸、质量、方向和帧率的连锁碰撞，4 组移动基座及 3 组不同重力方向或采样率的松手。报告写入 `review/families.json`。有旧版求解器和旧帧缓存时，可用以下命令生成同输入的前后对照。需先完成本版 demo。比较影片会检查两边工程内容和总帧数，遇到不匹配会停止。
+
+```powershell
+node generalize.mjs "$root/baseline/index.mjs"
+$env:RIGID_PRIOR_REVIEW = "$root/review"
+python -B review.py compare
+```
 
 `demo.mjs` 从无内容的工作台样本构造道具、机械约束、演员动作和握持指令。结果在 `$env:RIGID_HOME/review`，重跑会更新该目录的同名实验文件。原版 counter、cabinet，修改预览 shift、mass、clear，撤销 counterUndo、cabinetUndo，求解参数对照 tuningBefore。每版的 `*.project.json` 可继续编辑，`*.frames.json` 是逐帧缓存，`report.json` 记录碰撞、载荷、峰值、变化事件、求解耗时和全帧 SHA-256。两次撤销均用保存的原始配置重新求解并核对哈希。`audit.mjs` 独立计算盒体分离轴和示意手臂胶囊到盒面的最短距离，结果在 `geometry.json`。
 
@@ -68,12 +84,18 @@ try {
 |---|---|
 | rigid.impulse | body、impulse 世界冲量 N·s，可选世界 point，偏心会转动 |
 | rigid.drive | joint、target，越界的目标保留在诊断中，电机只驱动到行程内，null 撤去驱动 |
-| rigid.grab | body、proxy，按真实代理表面间距检查 reach，默认 0.025 m。自由物体保持相对位姿，受 maxForce 150 N 和 maxTorque 12 N·m 限制，超出 breakDistance 0.12 m 时滑脱。机械物体按握点转角或轴向位移驱动 |
+| rigid.grab | body、proxy，按代理表面间距检查 reach，默认 0.025 m。由最近的两个表面点建立临时固定关节。自由物体驱动默认 maxForce 150 N 和 maxTorque 12 N·m，手的跟踪误差超出 breakDistance 0.12 m 时滑脱。机械物体按相对基座的转角或轴向位移驱动，使用关节的力矩或推力上限 |
 | rigid.release | body、可选 proxy，保留松手时线速度和角速度。交接同帧先 release 再 grab |
 
 抓握识别的接入可选 `grasp.rigidCommands(events, proxyFor)`，或仅给 `frame.channels.grasp.constraints`。后一种取主手的 bodyTarget，限力跟踪自由物体，丢失目标即撤去驱动，误差在 `channels.rigid.grasp`。识别端负责接触意图。机械物体用前一种。两种接法应择一，同物体的命令和已有握持优先。主线若保留完整 channels 又用命令驱动，可设 `graspCommandsOnly:true` 关闭逐帧目标通路。将本帧结果和失败事件传给下帧识别，参见 [bridge.test.mjs](bridge.test.mjs)。
 
 输出 events 含 rigid.contact、rigid.separate、rigid.grabbed、rigid.missed、rigid.released、joint.blocked、joint.clear、joint.limit。channels.rigid.contacts 按物体对合计法向冲量 N·s，normal 由 a 指向 b，firstSubstep 从 1 开始。atEnd 表示末子步表面仍在 0.2 mm 容差内，distance 为符号距离 m，负值相交，单纯冲量事件可能为 null。supports 按重力反方向、末端间距、相对法向速度和正冲量估算竖向承载 normalLoad（N），不含摩擦贡献。joints 提供 value、speed、drift、limit、blocked。blocked 是有相反接触冲量的阻挡物 ID，不等同于静止或到限位。holds.surfaceGap 是驱动手与物件碰撞体之间的间隙。
+
+## 求解行为与兼容性
+
+- 所有动态碰撞体共用接触过滤回调。对应接触对在每次窄相检查时重新评估，降低旋转薄件沿用旧接触锚点的风险。参阅 [Rapier 接触复用条件](https://github.com/dimforge/rapier/blob/master/src/dynamics/integration_parameters.rs#L286-L296)、[接触距离与局部锚点](https://github.com/dimforge/rapier/blob/master/src/geometry/contact_pair.rs#L503-L505) 和 [Parry 接触流形更新](https://github.com/dimforge/parry/blob/master/src/query/contact_manifolds/contact_manifold.rs#L679-L716)。额外过滤会增加 CPU 工作量。几何误差用求解后两盒的分离轴独立测量，接触流形内记录的距离可能较早。
+- 自由握持时手与物件共同参与接触求解。速度跟踪用冲量，重力补偿在整个子步持续施力，两项合力共用握力预算。释放只拆除临时关节并保留瞬时速度。参考 [Rapier 力和冲量](https://rapier.rs/docs/user_guides/javascript/rigid_body_forces_and_impulses/) 与 [Small Steps](https://mmacklin.com/smallsteps.pdf)。存储握持关节句柄的快照版本为 `rigid/2`，旧快照需由源帧重新生成。
+- 运动学基座先把两帧手位置分别变换到当时的基座坐标系，再插值。铰链按子步累计角度，跨过 ±π 时保持连续。滑轨使用等效质量，铰链按平行轴定理计算绕轴转动惯量，计入抓握代理。stiffness 单位 s⁻²，damping 单位 s⁻¹。主动驱动按基座线加速度、角加速度和转动负荷估算额外推力或扭矩，与位置和速度反馈共用 maxForce 上限。无驱动时不施加补偿。目标保持不变时仍可能有惯性位移。
 
 ## 依据与许可
 

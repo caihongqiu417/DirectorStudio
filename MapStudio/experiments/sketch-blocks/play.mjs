@@ -7,6 +7,7 @@ import {unzipSync,strFromU8} from 'fflate'
 import * as T from 'three'
 import {serve} from './serve.mjs'
 import {buildingTour} from './tour.mjs'
+import {stairTour} from './stair-tour.mjs'
 
 const root=resolve(process.env.MAP_DIST,'..')
 const run=join(root,'run-'+Date.now())
@@ -98,7 +99,33 @@ try{
     await p.screenshot({path:join(run,name+'.jpg'),quality:95})
   }
   let deviations=[]
-  if(process.argv.includes('--advanced')){
+  if(process.argv.includes('--ridge')){
+    await shot('r00-empty')
+    const ring=(w,d,n)=>Array.from({length:n+1},(_,i)=>[w*Math.cos(i*2*Math.PI/n),d*Math.sin(i*2*Math.PI/n)])
+    await write(ring(9.6,7.3,14),point,.12)
+    await click('#dome')
+    await p.locator('#pitch').press('End');await wait(450);await check()
+    await shot('r01-dome')
+    await click('#approve')
+    await click('#mass')
+    await write(ring(5.3,4.3,10),point,.12)
+    const height=Number(await p.locator('#rise').inputValue())
+    assert(height>4.2,'没有为高屋脊抬高上层')
+    assert((await p.locator('#note').innerText()).includes('避开屋脊'))
+    assert.equal(await p.locator('#trips button').count(),4)
+    await click('#fit');await shot('r02-fitted')
+    await p.locator('#rise').press('ArrowLeft');await wait(440)
+    assert.match(await p.locator('#error').innerText(),/屋脊/)
+    await shot('r03-reject')
+    await click('#compare');await shot('r04-before');await click('#compare')
+    assert.equal(Number(await p.locator('#rise').inputValue()),height)
+    await p.locator('#cap').selectOption('spire');await wait(440);await check()
+    await click('#back');await click('#fit');await shot('r05-spire')
+    await click('#approve');await save('ridge')
+    await open(join(run,'ridge.zaojing'));await shot('r06-open')
+  }else if(process.argv.includes('--stairs')){
+    await stairTour({p,b,point,click,write,shot,wait,check,run,open,save,root,quick})
+  }else if(process.argv.includes('--advanced')){
     await buildingTour({p,b,point,click,write,shot,wait,check,run,open,save,root,quick})
   }else{
   await shot('00-empty')

@@ -13,6 +13,10 @@ section{display:flex;align-items:center;justify-content:center;position:relative
 #plan{position:absolute;inset:auto;width:100%;aspect-ratio:16/9;max-height:100%;display:grid;place-items:center}#plan>*{grid-area:1/1}svg{cursor:crosshair}nav{position:absolute;top:16px;left:19px}#tag,#meter{position:absolute;right:18px;background:#102126e8;border:1px solid #455351;color:var(--lime);padding:7px 13px;border-radius:6px}#tag{top:16px}#meter{bottom:15px;left:18px;right:auto;color:#e2ede9;font-size:14px;font-variant-numeric:tabular-nums}
 footer{border-top:1px solid var(--edge);height:80px}#msg{color:#d4e1db;max-width:69%}#msg.error{color:#ffae82}
 #check div{display:flex;justify-content:space-between;margin:9px 0;font-size:14px;color:#9cb2b3}#check em{color:#eef3e8;font:16px Consolas}
+#walkNotice{position:absolute;bottom:15px;right:18px;max-width:min(415px,55%);padding:9px 14px;border:1px solid #82bda7;border-radius:8px;background:#102a22f7;color:#b9f9cb;pointer-events:none;overflow-wrap:anywhere}
+#walkNotice[data-state="lost"],#walkNotice[data-state="alreadyBlocked"],#walkNotice[data-state="unknown"]{border-color:#ef9563;background:#3d2018f7;color:#ffcfab}
+#walkNotice small{display:block;color:inherit}
+@media(max-width:1050px){#walkNotice{bottom:65px;max-width:85%;font-size:14px}}
 [hidden]{display:none!important}.push{margin-left:auto}#camera{color:#e9f2eb;background:#1b2a30;border:1px solid #4a5754;border-radius:7px;padding:10px;font:inherit}
 @media(max-height:985px){aside{padding:16px 22px}hr{margin:12px 0}aside button{padding:7px 10px}#check div{margin:5px 0}p{line-height:1.6}aside b{margin-bottom:5px}}
 @media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 237px}aside{padding:13px}#title{display:none}header,footer{padding:0 10px}button,label{padding:7px 9px}}
@@ -23,6 +27,7 @@ footer{border-top:1px solid var(--edge);height:80px}#msg{color:#d4e1db;max-width
 <div id="plan"><canvas id="map" width="560" height="315"></canvas><svg viewBox="0 0 1120 630" id="ink"></svg></div>
 <nav><button id="flat" class="on">布置</button><button id="look">三维</button><select id="camera" hidden></select></nav>
 <div id="tag">正在准备模型</div><div id="meter">每格 1 米</div>
+<div id="walkNotice" hidden role="status"></div>
 </section>
 <aside>
 <b>准备场地</b>

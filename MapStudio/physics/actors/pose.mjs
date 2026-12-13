@@ -20,7 +20,10 @@ function solve(j,a,b,c,target,forward) {
   const along=(upper*upper-lower*lower+d*d)/(2*d)
   const bend=Math.sqrt(Math.max(0,upper*upper-along*along))
   let pole=reject(sub(j[b],j[a]),old)
-  if(forward&&dist(j[c],target)>1e-6){
+  // Preserve the captured pole on a nearly straight leg unless the edit
+  // actually creates extra bend. Reorienting it for a submillimetre ankle
+  // correction can send the knee across the extension axis for one frame.
+  if(forward&&bend>len(pole)+.003&&dist(j[c],target)>1e-6){
     const guide=unit(reject(forward,n),unit(pole))
     if(dot(guide,pole)<0&&len(pole)<.04)pole=mul(pole,-1)
     pole=mix(guide,unit(pole,guide),ease(len(pole)/.045))
@@ -74,28 +77,51 @@ function lean(j,body,rig,weight) {
   }
 }
 
-// Trunk and shoulders carry a moving spherical contact volume. In relative
-// space the closest point of the previous/current segment detects a fast pass
-// even when the obstacle has already left the pose by this frame.
+const probes=j=>({hips:[hip(j),.14],chest:[j.Chest,.15],left:[j.LeftUpperArm,.065],right:[j.RightUpperArm,.065]})
+
+// Sweep in relative space so a moving obstacle and a moving actor can both
+// cross the contact plane between two samples.
+function sweep(a,b,size) {
+  const ab=sub(b,a),t0=-dot(a,ab)/Math.max(dot(ab,ab),1e-12)
+  const gap=len(mix(a,b,clamp(t0)))-size
+  if(gap>0)return null
+  const nearest=mix(a,b,t0),started=len(a)<=size
+  const fraction=started?0:clamp(t0-Math.sqrt(Math.max(0,size*size-dot(nearest,nearest)))/Math.max(len(ab),1e-8))
+  const normal=unit(mix(a,b,fraction)),endGap=len(b)-size
+  return {fraction,normal,gap,endGap,started,sweptOnly:!started&&endGap>0}
+}
+
+// Keep response triggers separate from geometric intersections of the final
+// pose. An authored obstacle can still traverse an actor after the recoil.
+function solvedSweeps(j,objects,prev,response) {
+  const rel={},sweeps=[]
+  for(const o of objects)for(const [probe,[p,r]] of Object.entries(probes(j))){
+    if(!p)continue
+    const id=JSON.stringify([o.id,probe]),b=sub(p,o.position)
+    rel[id]=b
+    const contact=sweep(prev.solvedRel?.[id]??b,b,o.radius+r)
+    if(contact)sweeps.push({bodyId:o.id,probe,...contact})
+  }
+  response.solvedRel=rel
+  response.sweeps=sweeps
+}
+
 function react(raw,d,prev,dt,objects,events) {
-  const probes={hips:[hip(raw),.14],chest:[raw.Chest,.15],left:[raw.LeftUpperArm,.065],right:[raw.RightUpperArm,.065]}
+  const points=probes(raw)
   const rel={},hits=[]
   const decay=Math.exp(-13*dt)
   let v=mul(prev.velocity??[0,0,0],decay)
   let shift=add(mul(prev.shift??[0,0,0],Math.exp(-9*dt)),mul(v,dt))
   for(const o of objects) {
     let worst=null,impact=null
-    for(const [key,[p,r]] of Object.entries(probes)) {
+    for(const [key,[p,r]] of Object.entries(points)) {
       if(!p)continue
       const id=JSON.stringify([o.id,key]),b=sub(add(p,d),o.position),a=prev.rel?.[id]??b
       rel[id]=b
-      const ab=sub(b,a),t0=-dot(a,ab)/Math.max(dot(ab,ab),1e-12)
-      const size=o.radius+r,closest=mix(a,b,clamp(t0)),gap=len(b)-size
-      if(len(closest)<=size&&len(a)>size){
-        const closestOnLine=mix(a,b,t0)
-        const entry=t0-Math.sqrt(Math.max(0,size*size-dot(closestOnLine,closestOnLine)))/Math.max(len(ab),1e-8)
-        const n=unit(mix(a,b,clamp(entry))),speed=Math.max(0,-dot(ab,n)/dt)
-        if(!impact||speed>impact.speed)impact={type:'actor.impact',bodyId:o.id,probe:key,speed,normal:n,fraction:clamp(entry),sweptOnly:gap>0}
+      const size=o.radius+r,gap=len(b)-size,hit=sweep(a,b,size)
+      if(hit&&!hit.started){
+        const {normal,fraction,sweptOnly}=hit,speed=Math.max(0,-dot(sub(b,a),normal)/dt)
+        if(!impact||speed>impact.speed)impact={type:'actor.impact',bodyId:o.id,probe:key,speed,normal,fraction,sweptOnly}
       }
       const clearance=o.clearance??.11
       const push=gap<0?-gap+.25*clearance:.25*clearance*(1-ease(gap/Math.max(1e-6,clearance)))
@@ -137,6 +163,16 @@ export function pose(raw,active,objects,prev,dt,rig,floor,events,supports) {
   // During seated shuffles preserve world foot clearance. A seat edit must
   // not pull both unweighted feet upward along with the pelvis.
   const follow=foot=>(1-foot.w)*(1-(seat?.weight??0))
+  // A raised ankle on a nearly straight support leg can add several
+  // centimetres of knee bend. Let the pelvis share that lift in single stance.
+  if(!seat)sides.forEach((s,i)=>{
+    const a=raw[s+'Thigh'],b=raw[s+'Shin'],c=raw[s+'Foot'],f=feet[i]
+    if(!a||!b||!f?.w)return
+    const flex=dist(a,b)+dist(b,c)-dist(a,c)
+    const weight=f.w*(1-(feet[1-i]?.w??0))*ease(1-flex/.036)
+    const lift=clamp(f.goal[1]-c[1],0,.018)
+    d[1]+=weight*lift
+  })
   // Project the pelvis into both reachable spheres before reconstructing knees.
   for(let pass=0;pass<5;pass++) sides.forEach((s,i)=>{
     const a=raw[s+'Thigh'],b=raw[s+'Shin'],c=raw[s+'Foot']
@@ -158,19 +194,39 @@ export function pose(raw,active,objects,prev,dt,rig,floor,events,supports) {
     const f=s+'Foot'
     let goal=add(foot.goal,mul(d,follow(foot)))
     goal[1]=Math.max(goal[1],floor+rig.heel,foot.delta?floor+rig.toe-foot.delta[1]:-Infinity)
+    const a=j[s+'Thigh']
+    if(a&&foot.w<1&&!seat){
+      const delta=sub(goal,a),size=dist(a,j[f])
+      const release=ease(1-foot.w)
+      const preserved=add(a,mul(unit(delta),size))
+      goal=mix(goal,preserved,release)
+      goal[1]=Math.max(goal[1],floor+rig.heel,foot.delta?floor+rig.toe-foot.delta[1]:-Infinity)
+    }
     for(const o of supports)if(o.supports.includes('seat'))goal=steer(j,s,goal,o,rig.heel,follow(foot))
     if(j[s+'Thigh']&&j[s+'Shin'])solve(j,s+'Thigh',s+'Shin',f,goal,foot.delta)
     else j[f]=goal
     if(foot.delta)j[s+'Toes']=add(j[f],foot.delta)
     if(seat&&foot.delta)rolls[s]=rollToe(j,s,seat.surface,ease(seat.weight*1.55),solve)
-    if(!seat)for(const o of supports)if(o.supports.includes('seat'))clearKnee(j,s,o)
+    if(!seat)for(const o of supports)if(o.supports.includes('seat'))clearKnee(j,s,o,follow(foot))
   })
   if(rest) lean(j,rest.surface,rig,rest.weight)
-  for(const o of supports)if(o.supports.includes('back'))clearBack(j,o,rig)
+  for(const o of supports)if(o.supports.includes('back'))clearBack(j,o,rig,rest?.body===o.id?rest.weight:0,prev,response,dt)
   const handTargets={}
   for(const s of sides) {
     const hand=find('hand',s),name=s+'Hand'
-    if(!hand||!j[name]) continue
+    if(!j[name])continue
+    if(!hand){
+      // A palm may arrive above the top face before its support interval,
+      // particularly after resampling the approach at a different frame rate.
+      for(const o of supports){
+        if(!o.supports.includes('hand'))continue
+        const p=local(o,j[name]),h=o.halfExtents
+        if(p[1]<h[1]||p[1]>=h[1]+rig.hand)continue
+        const goal=aboveEdge(p,h,rig.hand)
+        if(goal[1]>p[1])solve(j,s+'UpperArm',s+'Forearm',name,world(o,goal))
+      }
+      continue
+    }
     const surface=hand.surface
     const h=surface.halfExtents
     const source=local(hand.reference,raw[name])
@@ -180,7 +236,22 @@ export function pose(raw,active,objects,prev,dt,rig,floor,events,supports) {
     // Reproject into the edited surface every frame, including release.
     // The old exit offset lives in the reference frame, not this one.
     const desired=hand.weight===1?pin:mix(initial,pin,hand.weight)
-    solve(j,s+'UpperArm',s+'Forearm',name,world(surface,aboveEdge(desired,h,rig.hand)))
+    let target=world(surface,aboveEdge(desired,h,rig.hand))
+    const shoulder=j[s+'UpperArm'],elbow=j[s+'Forearm']
+    if(hand.weight<1&&shoulder&&elbow){
+      // Preserve elbow flexion on the approach to a low surface. A fully
+      // weighted hand still takes priority over this preferred joint angle.
+      const total=dist(shoulder,elbow)+dist(elbow,j[name])
+      const flex=Math.max(0,total-dist(shoulder,j[name]))
+      const reserve=Math.min(.032,flex*.65)*(1-hand.weight)
+      const width=Math.min(.018,reserve,.35*flex)
+      const excess=dist(shoulder,target)+reserve-total
+      if(excess>-width){
+        const correction=excess>=width?excess:(excess+width)**2/(4*width)
+        target=add(target,mul(unit(sub(shoulder,target)),correction))
+      }
+    }
+    solve(j,s+'UpperArm',s+'Forearm',name,target)
   }
   const contacts=[]
   for(const c of active){
@@ -214,6 +285,7 @@ export function pose(raw,active,objects,prev,dt,rig,floor,events,supports) {
       ...(kind==='foot'?{toeRoll:rolls[side]??0}:{}),
       touching:weight===1&&Math.abs(gap)<.003&&error<.005})
   }
+  solvedSweeps(j,objects,prev,response)
   return {j,response,contacts}
 }
 

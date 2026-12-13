@@ -9,14 +9,15 @@ export function smoothCurve(objects:Group){
   const buckets=new Map<string,Vertex[]>()
   objects.traverse(mesh=>{
     if(!(mesh instanceof Mesh))return
-    const id=String(mesh.userData.id).match(/^(.*_roof_face(?:dome|vault|swept))/)
+    const id=String(mesh.userData.id).match(/^(.*_roof_(face|lining)(?:dome|vault|swept))/)
     if(!id)return
+    const side=id[2]==='lining'?-1:1
     const {position,normal}=mesh.geometry.attributes
     const rotation=mesh.getWorldQuaternion(new Quaternion())
-    const up=new Vector3(0,1,0).applyQuaternion(rotation),inv=rotation.invert()
+    const up=new Vector3(0,side,0).applyQuaternion(rotation),inv=rotation.invert()
     const tmp=new Vector3()
     for(let i=0;i<position.count;i++){
-      if(normal.getY(i)<.99999)continue
+      if(normal.getY(i)*side<.99999)continue
       const xyz=tmp.fromBufferAttribute(position,i).applyMatrix4(mesh.matrixWorld)
       const key=id[1]+'/'+xyz.toArray().map(v=>Math.round(v*10000)).join('/')
       if(!buckets.has(key))buckets.set(key,[])

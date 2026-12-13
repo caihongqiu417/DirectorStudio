@@ -122,6 +122,13 @@ test('全场无台词时开启审校也只编排一次，保持所有镜头无�
   assert.ok(take.cues.every(c=>c.text===''&&c.pcm===''))
 })
 
+test('自动台词去掉自我呼喊，保留对同伴的呼救',async()=>{
+  const {beats}=await plan(scene,{scriptReview:true,generate:({schema})=>
+    schema.properties.turn?reply(schema):{value:{shot2:'夜阑！快退回来！',shot3:'长风！快退回来！'}}})
+  assert.equal(beats[1].text,'')
+  assert.equal(beats[2].text,'长风！快退回来！')
+})
+
 test('局部指定保留原话、同伴交流、落点和预演，未指定部分仍能自动编排',async()=>{
   const pins=[{shot:2,actor:'mist',target:'wind',action:'speak',text:'看身后！'},
     {shot:4,actor:'gate',target:'mist',action:'frost',text:''}]

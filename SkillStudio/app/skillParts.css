@@ -1,0 +1,57 @@
+.cueHead .openParts{width:auto;padding:0 8px;font-size:12px;color:var(--mint);border:1px solid #446476;background:#102735cc;border-radius:7px}
+.cueHead .openParts:hover,.partBack:hover{background:#265066}
+.desk.graphDesk:has(.partsOpen:not(.expanded)){grid-template-rows:auto minmax(135px,1fr) clamp(344px,48dvh,580px)}
+.boardBar .partBack{border-color:#417062;color:var(--mint)}
+.boardBar .partName{max-width:15vw;font-size:14px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+.partsWorkspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(235px,20vw,310px);height:100%;min-height:0}
+.partsWorkspace .react-flow__node-skillPart{cursor:pointer}
+.mapCanvas .react-flow__attribution.bottom{left:auto;right:0;width:max-content}
+.partNode{position:relative;width:144px;height:57px}
+.partNode button{display:flex;align-items:center;text-align:left;gap:8px;width:100%;height:100%;padding:7px 13px;border-radius:11px;border:1px solid #395368;background:#172735;box-shadow:0 4px 15px #050c1540}
+.partNode button:hover{background:#1d3745;border-color:var(--tone)}
+.partsWorkspace :is(button,input,select,summary):focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+.partNode.selectedPart button{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,#112230);box-shadow:0 0 0 3px color-mix(in srgb,var(--tone) 18%,transparent)}
+.partNode button svg{color:var(--tone);width:18px;height:18px;flex:none}
+.partNode button span{min-width:0}
+.partNode button b,.partNode button small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.partNode button b{font-size:14px;color:#eff7ff;font-weight:600}
+.partNode button small{font-size:12px;color:#b6ccdd;margin-top:2px}
+.partNode .react-flow__handle{width:9px;height:9px;border:1px solid #101c28;background:#73889b;pointer-events:none}
+.partNode .react-flow__handle.connectable{width:13px;height:13px;pointer-events:auto;cursor:crosshair;background:var(--tone);border:2px solid #122230}
+.partNode .react-flow__handle.connectable:hover{outline:3px solid #69ebc09e}
+.partNode .react-flow__handle.connectable:after{content:'';position:absolute;inset:-5px;border-radius:50%}
+.partsInspector{padding:10px 14px;border-left:1px solid #314458;overflow:auto;background:#13212f;color:#c5d7e7;font-size:13px;scrollbar-width:thin}
+.partsInspector h3,.partsInspector label,.partActions{display:flex;align-items:center;gap:8px}
+.partsInspector h3{font-size:15px;color:#f1f8ff;margin:0 0 8px}
+.partsInspector h3 small{flex:1;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--mint);font-size:12px;font-weight:400}
+.partsInspector label{min-height:31px;margin-top:5px}
+.partsInspector input,.partsInspector select{margin-left:auto;padding:5px 8px;background:#0c1925;border:1px solid #425e76;color:#effaff;border-radius:7px;accent-color:var(--mint);font-size:13px}
+.partsInspector label small{min-width:20px;color:#a7bfd0;font-size:12px}
+.partsInspector input[type=number]{width:83px;font-variant-numeric:tabular-nums}
+.partsInspector input:disabled,.partsInspector select:disabled{opacity:.5;cursor:not-allowed}
+.partsInspector input[type=checkbox]{width:17px;height:17px}
+.partsInspector input[type=color]{width:64px;height:28px;padding:1px 3px;cursor:pointer}
+.partsInspector details summary{padding:7px 0;border-top:1px solid #304356;cursor:pointer}
+.partsInspector select{width:60%;min-width:0;text-overflow:ellipsis}
+.partsInspector button{font-size:13px;min-height:28px;padding:4px 8px}
+.partsInspector button svg{height:15px;width:15px}
+.partsInspector p{color:#9eb5c9;font-size:12px;line-height:1.6;margin:6px 0}
+.partActions,.partLinks{margin-top:10px;border-top:1px solid #304356;padding-top:7px}
+.partActions button:first-child{flex:1}
+.partLinks button{display:flex;width:100%;margin:5px 0;color:var(--mint);white-space:normal}
+.partLegend{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-top:9px;border-top:1px solid #304356;color:#b4cadb;font-size:12px}
+.partLegend span{display:flex;align-items:center;gap:5px}
+.partLegend span:before{content:'';display:inline-block;width:17px;border-top:2px dashed #8296ad}
+.partLegend span+span:before{border-top:3px solid var(--mint)}
+@media(max-width:1120px){
+ .partsOpen .boardBar{flex-wrap:wrap;padding-inline:6px;gap:3px}
+ .partsOpen .boardBar .row{flex-wrap:wrap;gap:4px}
+ .partsOpen .boardBar button{font-size:12px;padding-inline:7px}
+ .partsOpen .boardBar .partName{max-width:90px}
+}
+@media(max-width:760px){
+ .desk.graphDesk:has(.partsOpen){grid-template-rows:auto minmax(135px,1fr) 64dvh}
+ .partsWorkspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) 142px}
+ .partsInspector{border-top:1px solid #345267;padding-block:6px}
+ .partsInspector label{min-height:25px}
+}

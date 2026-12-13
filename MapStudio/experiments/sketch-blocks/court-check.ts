@@ -18,11 +18,13 @@ const sets:{name:string,wall:XZ[],holes:XZ[][]}[]=[
   {name:'折角内院',wall:rect([0,0],20,18),
     holes:[[[-5,-5],[5,-5],[5,0],[0,0],[0,5],[-5,5]]]}
 ]
-function run({name,wall,holes}:typeof sets[number],kind:'hip'|'gable'|'flat',flipped:boolean){
+const curves=process.argv.includes('--curved')
+function run({name,wall,holes}:typeof sets[number],kind:string,flipped:boolean){
   const k=flipped?.84:1
   const map=(points:XZ[])=>points.map(([x,z]):XZ=>[flipped?-k*x:x,k*z])
   const outer=map(wall),inner=holes.map(h=>map(h).reverse())
-  const world=blank(),input={kind,pitch:31,eave:.38,surface:'terracotta' as const}
+  const openCeiling=curves&&flipped
+  const world=blank(),input={kind,pitch:31,eave:.38,surface:'terracotta' as const,openCeiling}
   const result=buildAssembly(compile(world),{points:outer,closed:true,yaw:flipped?-33:0,origin:flipped?[12,0,-14]:[0,0,0]},
     {kind:'wall',height:3.2,thickness:.24,roof:false,openings:[{edge:'p0',t:.5,width:1.65,height:2.3}]})
   const {recipe:r}=result
@@ -61,6 +63,7 @@ function run({name,wall,holes}:typeof sets[number],kind:'hip'|'gable'|'flat',fli
     assert(n.body.kind==='shape')
     const mesh=primitive(n.body,pal)
     mesh.position.fromArray(n.position)
+    mesh.scale.fromArray(n.scale)
     mesh.rotation.set(0,n.rotation[1]*deg,n.rotation[2]*deg,'YXZ')
     mesh.name=n.id
     all.add(mesh)
@@ -68,9 +71,10 @@ function run({name,wall,holes}:typeof sets[number],kind:'hip'|'gable'|'flat',fli
   all.updateMatrixWorld(true)
   const faces=all.children.filter(c=>c.name.includes('_roof_face'))
   const {left,top,width,depth}=bounds(outer)
-  let clear=0,cover=0,wallSamples=0
-  for(let i=0;i<37;i++)for(let j=0;j<37;j++){
-    const q:XZ=[left+width*(i+.37)/37,top+depth*(j+.29)/37]
+  let clear=0,cover=0,wallSamples=0,underside=0,maxHeightError=0
+  const resolution=curves?23:37
+  for(let i=0;i<resolution;i++)for(let j=0;j<resolution;j++){
+    const q:XZ=[left+width*(i+.37)/resolution,top+depth*(j+.29)/resolution]
     if(!inside(q,outer))continue
     const p=place(r.sketch,q),ray=new Raycaster(new Vector3(p[0],100,p[1]),new Vector3(0,-1,0))
     if(inner.some(v=>inside(q,v))){
@@ -82,7 +86,15 @@ function run({name,wall,holes}:typeof sets[number],kind:'hip'|'gable'|'flat',fli
       assert(ray.intersectObjects(faces,true).length,'屋面缺失')
       cover++
       if([outer,...inner].every(v=>edgeDistance(q,v)>.65)){
-        assert(Math.abs(site.ground.walkSpace(p,0,.48).ceiling-3.188)<.001)
+        const {ceiling}=site.ground.walkSpace(p,0,.48)
+        if(openCeiling){
+          const hit=new Raycaster(new Vector3(p[0],1.6,p[1]),new Vector3(0,1,0)).intersectObjects(faces,true)[0]
+          assert(hit&&ceiling>3.2,'室内吊顶没有打开')
+          const error=Math.abs(hit.point.y-ceiling)
+          maxHeightError=Math.max(maxHeightError,error)
+          assert(error<.002,'房顶内侧的物理净高与可见底面不同 '+error+' m')
+          underside++
+        }else assert(Math.abs(ceiling-3.188)<.001)
         wallSamples++
       }
     }
@@ -99,11 +111,13 @@ function run({name,wall,holes}:typeof sets[number],kind:'hip'|'gable'|'flat',fli
   all.traverse(obj=>{if(obj instanceof Mesh)obj.geometry.dispose()})
   pal.dispose()
   assert(clear>1&&cover>50&&wallSamples>1)
-  return {name,kind,flipped,nodes:nodes.length,faces:faces.length,clear,cover,wallSamples,
+  return {name,kind,flipped,openCeiling,nodes:nodes.length,faces:faces.length,clear,cover,wallSamples,underside,maxHeightError,
     wallContacts:sides.length,bidirectionalDoors:doors.length+1}
 }
 const runs=[],errors=[]
-for(const set of sets)for(const kind of ['hip','gable','flat'] as const)for(const flipped of [false,true]){
+if(curves)sets.push({name:'深凹双翼',wall:[[-12,-9],[12,-9],[12,9],[4,9],[4,0],[-4,0],[-4,9],[-12,9]],
+  holes:[rect([-8,2],4),rect([8,2],4)]})
+for(const set of sets)for(const kind of curves?['dome','vault','swept','spire']:['hip','gable','flat'])for(const flipped of [false,true]){
   try{runs.push(run(set,kind,flipped))}
   catch(e){
     errors.push({name:set.name,kind,flipped,reason:(e as Error).stack?.split('\n').slice(0,3)})
@@ -117,7 +131,8 @@ for(const invalid of [
 ])assert.throws(()=>makeCourt(r,{kind:'flat',pitch:29,surface:'slate',eave:.38},120,invalid))
 const totals={passed:runs.length,failed:errors.length,clear:runs.reduce((sum,t)=>sum+t.clear,0),
   cover:runs.reduce((sum,t)=>sum+t.cover,0),doors:runs.reduce((sum,t)=>sum+t.bidirectionalDoors,0),
-  contacts:runs.reduce((sum,t)=>sum+t.wallContacts,0),invalidRejected:4}
+  contacts:runs.reduce((sum,t)=>sum+t.wallContacts,0),invalidRejected:4,
+  underside:runs.reduce((sum,t)=>sum+t.underside,0),maxHeightError:Math.max(...runs.map(t=>t.maxHeightError))}
 console.log(totals)
-if(process.argv[2])writeFileSync(join(process.argv[2],'court-check.json'),JSON.stringify({totals,runs,errors},null,2))
+if(process.argv[2])writeFileSync(join(process.argv[2],curves?'court-curves.json':'court-check.json'),JSON.stringify({totals,runs,errors},null,2))
 assert.equal(errors.length,0)

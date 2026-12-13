@@ -5,7 +5,7 @@ from time import perf_counter
 from geometry import Path, json, features, read, rgb, np, cv
 
 
-def train(orbit,lab,dest,steps=4200):
+def train(orbit,lab,dest,steps=4200,material=False):
     dest.mkdir(parents=True,exist_ok=False)
     rng = np.random.default_rng(9283)
     training = []
@@ -14,7 +14,7 @@ def train(orbit,lab,dest,steps=4200):
     for root,count in ((orbit,24),(lab,14)):
         for j in range(count):
             folder = root/'frames'/f'{j:04d}'
-            f = read(root,j)
+            f = read(root,j,material=material)
             g = dict(features(f))
             keys = [k for k,a in g.items() for _ in range(a.shape[-1])]
             x = np.concatenate(list(g.values()),axis=2).reshape(-1,len(keys))
@@ -24,14 +24,18 @@ def train(orbit,lab,dest,steps=4200):
             y = cv.cvtColor(target,cv.COLOR_RGB2GRAY)
             # Use local absolute high-pass as a scale target. No source texels saved.
             micro = cv.blur(np.abs(y-cv.GaussianBlur(y,(5,5),.95)),(5,5))
-            ys.append(np.column_stack(((target.reshape(-1,3)[idx]-80)/80,micro.ravel()[idx]/18)))
+            base = f['surface'] if material else 80
+            ys.append(np.column_stack(((target-base).reshape(-1,3)[idx]/80,micro.ravel()[idx]/18)))
             training.append(dict(folder=str(folder),sha256={file:sha256((folder/file).read_bytes()).hexdigest()
-                for file in ['block.png','depth.png','id.png','normal.png','beauty.png','camera.json']}))
+                for file in ['block.png','depth.png','id.png','normal.png','beauty.png','camera.json']+
+                (['surface.png'] if material else [])}))
     print('loaded',len(training),perf_counter()-t,flush=True)
     x = np.concatenate(xs)
     y = np.concatenate(ys)
     # Zero denotes a missing channel. Group masks never remove block RGB.
     modes = ['bnzi']*7+['b','bzi','bni','bnz']
+    if material:
+        modes = [mode+'m' for mode in modes]
     masks = np.array([[set(k)<=set(mode) for k in keys] for mode in modes],np.float32)
     widths = [len(keys),64,40,4]
     params = []
@@ -74,4 +78,5 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     for key in ('orbit','lab','dest'):
         parser.add_argument(key,type=Path)
+    parser.add_argument('--material',action='store_true')
     train(**vars(parser.parse_args()))

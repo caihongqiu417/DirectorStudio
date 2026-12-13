@@ -4,6 +4,7 @@ import type { Lens, Tool } from '../renderer/viewport.js'
 import type { Pass } from '../renderer/set.js'
 import { Btn, FileButton, Photo, Thumbnail, type Props } from './ui.js'
 import {BuildBar} from './build-bar.js'
+import {SetActions,SetBar,Suggestions} from './sets/controls.js'
 import {PatternPanel} from './pattern-panel.js'
 import { isPen } from './workspace.js'
 import { LivePanel } from './live.js'
@@ -52,19 +53,23 @@ export function Bars({w}:Props){
     {w.welcome&&<div className="welcome">
       <div><span/>新地图<span/></div><h1>你想去什么地方？</h1>
       <p>{w.status?.ready?'写一句话就能开始，满意后再保留':'画条路或放件东西，满意后再保留'}</p>
-      <div className="hrow">
+    </div>}
+    {!board&&<div className="viewInfo"><span>{guide[w.lens]}</span><span title={fps+' FPS'}>地图边长 {w.doc.terrain.span} 米</span></div>}
+  </>
+}
+
+function StartChoices({w}:Props){
+  return <div className="hrow startChoices">
         <FileButton icon={ImagePlus} label="从参考图开始" accept="image/png,image/jpeg,image/webp" choose={w.uploadBoard}>添加参考图</FileButton>
         <Btn icon={PenLine} label="画条路" onClick={()=>{w.setLens('map');w.add({kind:'path',points:[],use:'road'},'道路')}}>画条路</Btn>
         <Btn icon={Box} label="从资产开始" onClick={()=>{w.left='library';w.changed()}}>放件东西</Btn>
+        <Btn icon={Library} label="挑一组搭配" onClick={w.favorites.browse}>挑搭配</Btn>
         <Btn icon={Grip} label="动手搭" onClick={()=>{
           w.setTool('place',{name:'方体',body:{kind:'shape',shape:'box'}})
           w.tune(b=>{b.repeat=true;b.mode='edge'})
         }}>动手搭</Btn>
           {!!w.status?.works?.length&&<Btn icon={Images} label="逛逛作品" onClick={()=>w.popup('works')}>逛逛作品</Btn>}
       </div>
-    </div>}
-    {!board&&<div className="viewInfo"><span>{guide[w.lens]}</span><span title={fps+' FPS'}>地图边长 {w.doc.terrain.span} 米</span></div>}
-  </>
 }
 
 function PenBar({w}:Props){
@@ -98,7 +103,8 @@ function PenBar({w}:Props){
     <Btn icon={X} label="清除笔迹" onClick={()=>w.select()}/>
   </div>
 }
-const fields:Record<string,string>={sky:'光照',terrain:'地形',title:'名称',seed:'种子',story:'故事',boards:'参考图',assets:'资产',cameras:'机位'}
+const fields:Record<string,string>={sky:'光照',terrain:'地形',title:'名称',seed:'种子',story:'故事',boards:'参考图',assets:'资产',cameras:'机位',
+  navigation:'路线',assembly:'拼装',attachments:'附件'}
 const examples:Record<AuthorScope,string>={
   plant:'想种什么？可以混种，也可以说每片有多大…',
   ground:'地面是什么样？比如，中间留一块平地，四周是缓坡…',
@@ -117,7 +123,7 @@ export function Dock({w}:Props){
   const first=w.selected??w.expanded
   const delta=p?.diff
   const pics=w.doc.boards.filter(b=>w.refs.has(b.id))
-  const uploaded=p?.diff.fields.includes('assets')?w.doc.assets.at(-1):undefined
+  const uploaded=!w.pendingProject&&!p?.diff.added.length&&!w.compare&&p?.diff.fields.includes('assets')?w.doc.assets.at(-1):undefined
   const ai=!!w.latest&&!!p&&w.plannedReview===p.id
   const facts=p&&!w.pendingProject?reviewFacts(w.session.world,p,w.site?.ground,w.site):[]
   return <div className="dock">
@@ -127,6 +133,7 @@ export function Dock({w}:Props){
     {w.toast&&!w.warning&&!w.busy&&<div className="notification">{w.toast}</div>}
     {w.busy?<div className="floating waiting"><LoaderCircle size={17} className="spinner"/>{w.busy}
       {w.canCancel&&<Btn label="停止请求" onClick={w.cancel}>停止</Btn>}
+      {w.favorites.seeking&&<Btn label="停止找空地" onClick={w.favorites.cancelSeek}>停止</Btn>}
     </div>:p&&delta?<section className="review floating" data-review={p.id}>
       <div className="reviewTitle"><span><ScanLine size={15}/>{w.compare?'原场景':'待确认'}</span>
         <strong>{p.mode==='undo'?'撤销 · ':p.mode==='redo'?'重做 · ':''}{p.label}</strong>
@@ -143,6 +150,7 @@ export function Dock({w}:Props){
       {ai&&!w.compare&&<RowPicker w={w}/>}
       {w.ideas.active&&<IdeaControls w={w}/>}
       {w.build?.active&&<BuildBar w={w}/>}
+      {w.favorites.hand?.laid&&<SetBar w={w}/>}
       {w.pattern&&<PatternPanel w={w}/>}
       {(!!w.site?.notes.length||!!(ai&&w.latest?.notes.length))&&<details className="notes"><summary>查看参考和摆放记录</summary>
         {[...(ai?w.latest?.notes??[]:[]),...w.site?.notes??[]].map((note,i)=><p key={i}>{note}</p>)}
@@ -157,7 +165,8 @@ export function Dock({w}:Props){
         <Btn label="放弃预览" onClick={()=>w.decide(false)}>放弃</Btn>
         <Btn label="确认写入" className="primary" icon={Check} disabled={w.compare||w.pattern?.pendingCount} onClick={()=>w.decide(true)}>确认修改</Btn>
       </div>
-    </section>:w.pattern&&w.lens!=='walk'?<section className="composer floating"><PatternPanel w={w}/></section>:
+    </section>:w.favorites.hand&&w.lens!=='walk'?<section className="composer floating"><SetBar w={w}/></section>:
+      w.pattern&&w.lens!=='walk'?<section className="composer floating"><PatternPanel w={w}/></section>:
       w.build&&w.lens!=='walk'?<section className="composer floating"><BuildBar w={w}/></section>:
       w.lens!=='walk'&&(!w.welcome||w.status?.ready)?<section className="composer floating">
       {w.selection.stroke&&<PenBar w={w}/>}
@@ -167,9 +176,11 @@ export function Dock({w}:Props){
         {(ids.length>0||w.selection.hit)&&<button onClick={()=>w.select()}>
           <Crosshair size={13}/>{ids.length===1?first?.name:ids.length?'已选 '+ids.length+' 件':'选中了地面'}<X size={12}/>
         </button>}
+        {!!ids.length&&<SetActions w={w}/>}
         {pics.map(b=><button key={b.id} title={b.name+' · 点击取消引用'} onClick={()=>w.toggleRef(b.id)}>
           <Photo blob={w.files.get(b.hash)}/>{{style:'风格',plan:'平面',view:'视角',asset:'物件'}[b.role]} · <span className="referenceName">{b.name}</span><X size={12}/></button>)}
       </div>}
+      <Suggestions w={w}/>
       {w.status?.ready&&<textarea rows={2} aria-label="场景指令" value={w.request} onChange={e=>{w.request=e.target.value;if(w.gradeOption)w.warn('');else w.changed()}}
         placeholder={w.scope?examples[w.scope]:w.selection.stroke?'说说想法，或直接预览这一笔…':w.blank?'一个模糊的想法也可以，比如“想有条小路”…':'想怎么改？可以点一件东西，或圈一块地方…'}
         onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();w.plan()}}}/>}
@@ -202,5 +213,6 @@ export function Dock({w}:Props){
           disabled={!w.request.trim()&&!(w.canImagine&&(w.canAnswer||w.selection.stroke))} onClick={w.plan}>生成预览</Btn>}
       </div>
     </section>:null}
+    {w.welcome&&<StartChoices w={w}/>}
   </div>
 }

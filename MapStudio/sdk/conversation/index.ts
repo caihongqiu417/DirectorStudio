@@ -5,6 +5,7 @@ import {add,bright,change,destruction,empty,extreme,mood,nameHits,parse,pointing
 import {behind,curveMore,looseLayout,motion,paths,plan,separateObjects,type Draft} from './spatial.js'
 import {audit,fieldWords} from './guard.js'
 import {checkCandidate} from './checks.js'
+import {atStart,readOpening,composeOpening,type OpeningBrief} from './opening.js'
 import type {Candidate,Reading,TurnInput,TurnResult} from './types.js'
 export type {Candidate,Reading,TurnInput,TurnResult} from './types.js'
 
@@ -227,6 +228,7 @@ export async function proposeTurn(input:TurnInput,provider:Provider,signal:Abort
     return ask('操作超出当前范围','要先切换修改范围吗？')
   const drafts:Draft[]=[]
   const notes:string[]=[]
+  let start:OpeningBrief|undefined
   if(restoring){
     reading.intent.push('回到选中的草案')
     drafts.push({summary:label,make:()=>[]})
@@ -273,12 +275,33 @@ export async function proposeTurn(input:TurnInput,provider:Provider,signal:Abort
         try{return await provider(task,cancel)}
         catch(e){transport=true;throw e}
       }
+      let planner=tracked
+      if(!scope&&!refs.length&&!ctx.planBoard&&!ctx.roadCount&&!stroke&&!selected.hit&&!picked.length&&
+        !previous&&!edits&&!keep.length&&!bans.length&&atStart(base)){
+        const opening=await readOpening(command,tracked,signal)
+        start=opening.brief
+        if(start){
+          planner=composeOpening(start,site,tracked)
+          reading.assumptions.push('先试搭 '+start.buildings+' 栋，连同周围环境一起预览。')
+          if(start.location)reading.evidence.push('地貌来自「'+start.location+'」。')
+          if(start.forest)reading.evidence.push('树林来自「'+start.forest+'」。')
+        }else if(opening.direct){
+          const reply=opening.direct
+          let first=true
+          planner=async(task,cancel)=>{
+            if(!first)return tracked(task,cancel)
+            first=false
+            return reply
+          }
+        }
+      }
       let suggestion
-      try{suggestion=await suggest(tracked,site,ctx,requestText,observations,signal)}
+      try{suggestion=await suggest(planner,site,ctx,requestText,observations,signal)}
       catch(e){
         signal.throwIfAborted()
         if(transport)throw e
         const reason=questionFor(e)
+        if(start)return ask(reason,'试试换个位置，或先搭其中一部分？')
         if(/目标|范围|选中|修改|笔迹|解锁|锁定|入口|重叠/.test(reason))
           return ask(reason,'这次只想改哪一处？')
         throw e
@@ -311,7 +334,7 @@ export async function proposeTurn(input:TurnInput,provider:Provider,signal:Abort
       const after=compile(p.world)
       sandbox.discard(p.id)
       if(!restoring&&same(base,p.world))throw Error('和当前预览相同。')
-      if(!restoring)audit(site,after,delta,{selection,targets,keep:[...protects],words,mode,scoped:scope==='ground'})
+      if(!restoring)audit(site,after,delta,{selection,targets,keep:[...protects],words,mode:start?'general':mode,scoped:scope==='ground',start})
       const checks=checkCandidate(initial,after)
       checks.notes.push(...notes)
       const summary=(prefix.length&&!restoring?label+'，再':'')+(draft.summary||operationSummary(base,p.world))

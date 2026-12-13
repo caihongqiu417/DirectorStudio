@@ -6,4 +6,7 @@ dialog .workShelf {padding:0 20px 20px;overflow:auto}
 .workShelf img {display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
 .workShelf strong {font-size:15px;margin:13px 14px 5px}
 .workShelf span {font-size:13px;line-height:1.6;margin:0 14px;color:#bac7cb}
-.begin .welcome .hrow:has([aria-label="逛逛作品"]){width:max-content;max-width:min(90vw,640px);flex-wrap:wrap}
+.savedWalk,.savedWalk>div{display:grid;gap:7px}
+.savedWalk{margin-bottom:10px}
+.savedWalk>div{grid-template-columns:1fr 1fr}
+.savedWalk select{min-width:0;width:100%}

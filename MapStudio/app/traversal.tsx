@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, Download, Route, X } from 'lucide-react'
 import { dist, horizontal, walker, type Compiled, type Rejection, type XZ } from '../sdk/index.js'
 import { Btn, Group, Field, NumberBox, Options, type Props } from './ui.js'
 import { clean, download, json } from './files.js'
 import type { Answer, Probe } from './traversal-worker.js'
+import { readRouteFile } from './travel-points.js'
 
 const modes={auto:'自动找路',links:'直线试走',paths:'沿道路中心线',square:'方格绕行',hex:'六角格绕行'}
 type Mode=keyof typeof modes
@@ -75,6 +76,11 @@ function Panel({w,site}:Props&{site:Compiled}){
   const [config,setConfig]=useState({radius:Number(walker.radius),height:Number(walker.height),wade:0,slope:90,spacing:1,margin:6})
   const [pending,start]=useState<Probe>()
   const [answer,finish]=useState<Answer>()
+  const file=w.routeFile
+  const stops=useMemo(()=>readRouteFile(file,site.world.id),[file,site])
+  const [picked,setPicked]=useState<[string,string]>()
+  const [following,follow]=useState(false)
+  const pair=picked??stops?.pair
   const line=w.selection.stroke?.tool==='line'?w.selection.stroke.points:undefined
   const road=site.ground.decks.find(r=>r.node.id===w.first)
   const hit=w.selection.hit
@@ -105,12 +111,20 @@ function Panel({w,site}:Props&{site:Compiled}){
     if(result&&!w.preview&&site.world===w.session.world)w.navigation={world:site.world,data:result.data}
   },[result,site,w])
   function reset(next:Pair){
+    follow(false)
     if(w.navigation?.world===site.world)w.navigation=undefined
     start(undefined);finish(undefined);setPins(next)
   }
   function choose(next:Pair){
     reset(next)
     if(next[0]&&next[1]&&dist(next[0].at,next[1].at)>.001)measure(next)
+  }
+  function followMap(endpoints=pair){
+    if(!endpoints||!stops?.data||endpoints[0]===endpoints[1])return
+    const {margin,...rules}=config
+    reset([]);follow(true);setPicked(endpoints)
+    start({world:site.world,assembly:w.assembly,data:stops.data,endpoints,automatic:false,
+      rules:{...rules,mode:stops.data.links.length?'links':'paths'}})
   }
   function pick(pin:Pin){choose(pins[0]&&!pins[1]?[pins[0],pin]:[pin])}
   function hitPoint(at:XZ):Pin{
@@ -162,14 +176,24 @@ function Panel({w,site}:Props&{site:Compiled}){
   return <>
     <div className="scroll extend">
       <Group title={'能走过去吗 · '+label} aside={<div className="hrow">
-        <Btn label="交换起终点" icon={ArrowLeftRight} onClick={()=>choose([pins[1],pins[0]])}/>
+        <Btn label="交换起终点" icon={ArrowLeftRight} onClick={()=>following&&pair?followMap([pair[1],pair[0]]):choose([pins[1],pins[0]])}/>
         <Btn label="清除测量" icon={X} onClick={()=>reset([])}/>
       </div>}>
-        <Plan site={site} pins={pins} result={answer} pick={at=>pick({at})}/>
-        <p>{pending?'正在试走…':valid?'再点一次，重新选择起点。':pins[0]?'再点一下选择终点。':'在小图或场景里先点起点，再点终点。'}</p>
+        {stops?.error&&<small role="alert">{stops.error}</small>}
+        {stops?.data&&pair&&<div className="savedWalk">
+          <div>{pair.map((id,i)=><select key={i} value={id} aria-label={i?'路线终点':'路线起点'}
+            onChange={e=>{const next:[string,string]=[...pair];next[i]=e.target.value;reset([]);setPicked(next)}}>
+            {stops.data.markers.map((m,k)=><option key={m.id} value={m.id} disabled={m.id===pair[1-i]}>
+              {m.tags.at(-1)||'地点 '+(k+1)}
+            </option>)}
+          </select>)}</div>
+          <Btn label="沿图中路线试走" className="soft" icon={Route} disabled={!!pending||!!w.busy} onClick={()=>followMap()}>沿图中路线试走</Btn>
+        </div>}
+        <Plan site={site} pins={following&&result?[{at:horizontal(result.from)},{at:horizontal(result.to)}]:pins} result={answer} pick={at=>pick({at})}/>
+        <p>{pending?'正在试走…':following?'点小图可以另选一条路。':valid?'再点一次，重新选择起点。':pins[0]?'再点一下选择终点。':'在小图或场景里先点起点，再点终点。'}</p>
         {line&&line.length>1&&<Btn label="取笔迹两端" className="soft" onClick={()=>choose([{at:line[0]},{at:line.at(-1)!}])}>取笔迹两端</Btn>}
         {road&&<Btn label="取所选道路端点" className="soft" onClick={useRoad}>取道路两端 · 闭环取半圈</Btn>}
-        <details><summary>更多设置 · {modes[mode]}</summary>
+        <details><summary>更多设置 · {following?'随图路线':modes[mode]}</summary>
         {[0,1].map(i=><div className="hrow" key={i}>
           <Btn label={'取视口落点为 '+(i?'B':'A')} className="soft" disabled={!hit}
             onClick={()=>place(i as 0|1,hitPoint(hit!))}>取 {i?'B':'A'}</Btn>
@@ -187,7 +211,7 @@ function Panel({w,site}:Props&{site:Compiled}){
         }}/>
       }>
         <div role="status" style={{fontSize:12,lineHeight:1.95}}>
-          {route?<><div>{!follows?'偏差超过半径，请检查转角与障碍。':result.directFailure?'直走'+failures[result.directFailure.reason]+'，已找到绕行路线。':result.rules.mode==='links'?'沿直线可以通过。':'沿图中路线可以通过。'}</div>
+          {route?<><div>{!follows?'偏差超过半径，请检查转角与障碍。':result.directFailure?'直走'+failures[result.directFailure.reason]+'，已找到绕行路线。':!following&&result.rules.mode==='links'?'沿直线可以通过。':'沿图中路线可以通过。'}</div>
             <div>最窄处 {route.minWidth===null?'—':metres(route.minWidth)} · {route.minHeadroom===null?'上方无遮挡':'上方留空 '+metres(route.minHeadroom)}</div>
             <details><summary>查看沿途测量</summary>
             <div>绕行 {route.detour===null?'—':number(route.detour)+' 倍'} · 最大坡度 {number(route.maxSlope)}°</div>
@@ -195,14 +219,14 @@ function Panel({w,site}:Props&{site:Compiled}){
             <div>逐点试走最大偏差 {metres(deviation)}</div>
             {!!route.roads.length&&<div>经过 {route.roads.map(object).join('、')}</div>}
             </details>
-          </>:<div>{result.outside.length?result.outside.join('、')+' 未落在路面上。':grid?'可扩大范围或减小格距再试。':mode==='paths'?'检查道路交点、桥面与高差。':'试试方格或六角格绕行。'}</div>}
+          </>:<div>{result.outside.length?result.outside.join('、')+' 未落在路面上。':following?'检查沿途的阻挡，或换两个地点。':grid?'可扩大范围或减小格距再试。':mode==='paths'?'检查道路交点、桥面与高差。':'试试方格或六角格绕行。'}</div>}
           <div>返程 {result.reverse?(result.reverse.walk.maxError??0)>config.radius?'偏离路线':metres(result.reverse.length):'未找到'} · {result.sight?'看不见终点':'能看见终点'}</div>
         </div>
-        {!route&&result.examples.slice(0,3).map((r,i)=><p key={i}>采样遇到{failures[r.reason]} {r.blocker&&object(r.blocker)}<br/>X / Z　{horizontal(r.at).map(number).join(' , ')} m</p>)}
+        {!route&&result.examples.slice(0,3).map((r,i)=><p key={i}>沿途检查发现{failures[r.reason]} {r.blocker&&object(r.blocker)}<br/>位置　{horizontal(r.at).map(number).join(' , ')} 米</p>)}
         <small>试走可能漏掉细小障碍。{result.rules.window&&result.rules.mode!=='links'?'只搜索了两点附近。':''}</small>
       </Group>}
     </div>
     <div className="commit"><Btn className="primary" label={pending?'停止测量':'测量通行'} icon={Route}
-      disabled={!valid||!!w.busy} onClick={()=>pending?start(undefined):measure(pins)}>{pending?'停止测量':'重新试走'}</Btn></div>
+      disabled={!valid&&!following||!!w.busy} onClick={()=>pending?start(undefined):following?followMap():measure(pins)}>{pending?'停止测量':'重新试走'}</Btn></div>
   </>
 }

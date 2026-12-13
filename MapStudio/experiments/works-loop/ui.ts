@@ -5,7 +5,8 @@ import {Editor,report,bend} from './author.js'
 import {workshopKit} from './models.js'
 import {rules,views,stockCount,stockTime,example,templates,location} from './content.js'
 import {port,type Graph} from './flow.js'
-import {cursor,draw,drawGround,ink} from './plan.js'
+import {cursor,draw,drawGround,ink,point} from './plan.js'
+import {compareWalk,type WalkImpact} from './walking.js'
 import {Ground} from '../../sdk/land.js'
 
 const btn=(name:string)=>document.getElementById(name) as HTMLButtonElement
@@ -23,6 +24,38 @@ let shot=0
 function msg(value:string,error=false){
   btn('msg').textContent=value;btn('msg').className=error?'error':''
 }
+const walking=new WeakMap<object,WalkImpact|undefined>()
+function showWalk(){
+  const status=btn('walkNotice'),s=editor.session,draft=s.preview
+  ink.querySelector('#walkPin')?.remove()
+  status.hidden=true;status.replaceChildren()
+  if(compare||!draft||candidate||!editor.routeFile)return
+  if(!walking.has(draft))walking.set(draft,compareWalk(s.world,draft.world,editor.routeFile))
+  const effect=walking.get(draft)
+  if(!effect)return
+  const labels={clear:'原来的步行路线还能走',lost:'原来能走，这次改动会挡路',detour:'原路有阻挡，行人可以绕行',
+    alreadyBlocked:'原来的步行路线仍未接通',restored:'改动后，行人可以通过了',unknown:'没能查清步行路线，请先核对'}
+  status.hidden=false;status.dataset.state=effect.state
+  status.textContent='预览 · '+labels[effect.state]
+  if(!('hit' in effect)||!effect.hit)return
+  const {at,reason}=effect.hit
+  const reasons={overhead:'下方太低',obstacle:'挡住了路',slope:'坡太陡',narrow:'路太窄',step:'台阶太高',drop:'落差太大',
+    boundary:'超过边界',water:'水太深',jump:'跳不过去',region:'区域不可走',unsupported:'没有落脚处'}
+  const detail=document.createElement('small')
+  detail.textContent=(effect.name?effect.name+' ':'这里')+reasons[reason]+'　X '+at[0].toFixed(2)+' / Z '+at[2].toFixed(2)+' 米'
+  status.append(detail)
+  const ring=document.createElementNS(ink.namespaceURI,'g')
+  ring.setAttribute('transform','translate('+point(at)+')')
+  ring.setAttribute('pointer-events','none')
+  ring.setAttribute('id','walkPin')
+  ring.innerHTML='<circle r="19" fill="#571905" stroke="#fff" stroke-width="5"/><circle r="16" fill="#cf461a"/><text text-anchor="middle" fill="white" y="8" font-size="24" font-weight="bold">!</text>'
+  ink.append(ring)
+}
+function showReview(){
+  btn('accept').disabled=compare
+  btn('compare').textContent=compare?'返回预览':'对照原版'
+  showWalk()
+}
 function refresh(text?:string,failed=false){
   serial++;playing=false;refreshControls()
   const w=shown(),g=graph(),s=editor.session,p=pending()
@@ -32,7 +65,6 @@ function refresh(text?:string,failed=false){
   btn('tag').textContent=p?(compare?'原版':'预览 · 待确认'):'已确认 · '+w.nodes.length+' 个对象'
   btn('meter').textContent='每格 1 米　·　朝上为 −Z'
   for(const key of ['compare','accept','discard'])btn(key).hidden=!p
-  btn('accept').disabled=compare;btn('compare').textContent=compare?'返回预览':'对照原版'
   btn('undo').disabled=p||!s.canUndo;btn('redo').disabled=p||!s.canRedo
   btn('terrain').disabled=p||w.nodes.length>0;btn('load').disabled=p
   btn('save').disabled=p;btn('start').disabled=!g.links.length
@@ -43,6 +75,7 @@ function refresh(text?:string,failed=false){
   }
   drawGround(w,new Set(active().data(w).nodes.map(n=>n.id)))
   draw(g,tool)
+  showReview()
   const check=summary(),l=check.routes[0],door=check.doors[0]
   const row=(k:string,x:number,u='m')=>'<div>'+k+'<em>'+x.toFixed(2)+' '+u+'</em></div>'
   btn('check').innerHTML=(door?row('门框每侧余量',door.side)+row('箱顶余量',door.head):'<p>放下车间后检查门洞。</p>')+
@@ -64,8 +97,13 @@ async function task(fn:()=>Promise<void>){
 action('terrain',()=>{tool=-1;editor.stage(location(editor.session.world),'铺设山谷与设备');refresh()})
 action('undo',()=>{tool=-1;editor.session.undo();refresh('撤销预览　·　'+editor.session.preview!.label)})
 action('redo',()=>{tool=-1;editor.session.redo();refresh('重做预览　·　'+editor.session.preview!.label)})
-action('compare',()=>{compare=!compare;if(btn('scene').hidden)refresh();else void show(false)})
+action('compare',()=>{
+  compare=!compare
+  if(btn('scene').hidden)refresh()
+  else{showReview();void show(false)}
+})
 function decide(commit:boolean){
+  if(commit&&compare)return
   if(candidate){if(commit)editor=candidate;candidate=undefined}
   else{
     const s=editor.session

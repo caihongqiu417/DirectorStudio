@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import assert from 'node:assert/strict'
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -9,7 +10,7 @@ import {controls,editComposition,limits,liveInputs,lockedEdits,meleeChain,newDef
 import {compare,hash,trace} from './probe.js'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
-const output='C:/Users/26349/Documents/SkillStudioDev/impact/impactcheck'
+const output=reviewHome() + '/Documents/SkillStudioDev/impact/impactcheck'
 const baselineDir=process.argv[2]??join(output,'baseline-k6KbqV')
 const baseline=JSON.parse(await readFile(join(baselineDir,'baseline.json'),'utf8')) as {
   wasm:string;schema:string;examples:{filename:string;bloom:boolean;entries:{entry:string;sha256:string}[]}[]}

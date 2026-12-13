@@ -1,5 +1,6 @@
+import {homedir as reviewHome} from 'node:os'
 import { Session, createSkill, emptyProject, modify, pt } from '../../sdk/document.js'
-export const output='C:/Users/26349/Documents/SkillStudioDev/contrib/listen'
+export const output=reviewHome() + '/Documents/SkillStudioDev/contrib/listen'
 
 /** 从空会话新增一段，然后改成六次出手。每一步都和宿主使用相同的候选事务。 */
 export function editFixture() {

@@ -2,7 +2,8 @@ import { useEffect, useRef, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { ArrowDownToLine, ChevronDown, CircleHelp, Download, FilePlus2, FolderOpen, Fullscreen, Maximize, Minimize, Redo2, Save, Undo2, X } from 'lucide-react'
 import { Workspace } from './workspace.js'
-import { Boxes, Trees, Sun, Route } from 'lucide-react'
+import { mapEditor } from './director-editor.js'
+import { Boxes, Trees, Sun, Route, Images } from 'lucide-react'
 import { Btn, FileButton, type Props } from './ui.js'
 import { Sources } from './sources.js'
 import { Inspector } from './inspector.js'
@@ -23,6 +24,7 @@ function Header({w}:Props){
       <span>{w.doc.title}</span><ChevronDown size={14}/></button>
     <Btn label="新建工程" icon={FilePlus2} disabled={w.frozen} onClick={()=>w.open()}/>
     <FileButton label="打开工程" accept=".zaojing,.json" icon={FolderOpen} disabled={w.frozen} choose={w.open}/>
+    {!w.blank&&!!w.status?.works?.length&&<Btn label="逛逛作品" icon={Images} disabled={w.frozen} onClick={()=>w.popup('works')}/>}
     <div className="topSep"/>
     <Btn label="撤销 Ctrl+Z" icon={Undo2} disabled={w.frozen||!w.session.canUndo} onClick={()=>w.undo()}/>
     <Btn label="重做 Ctrl+Y" icon={Redo2} disabled={w.frozen||!w.session.canRedo} onClick={()=>w.undo(true)}/>
@@ -49,6 +51,9 @@ function shortcut(w:Workspace,e:KeyboardEvent){
     e.preventDefault();w.cleanView(!w.collapse);return
   }
   if(w.busy||w.lens==='walk')return
+  if(w.favorites.hand&&!w.compare&&e.code==='KeyR'&&!e.ctrlKey&&!e.metaKey){
+    w.favorites.adjust(0,0,e.shiftKey?15:90);return
+  }
   if(w.build&&!w.compare){
     if(e.code==='Escape'&&w.build.page){w.tune(v=>v.page=undefined);return}
     if(e.code==='KeyR'&&!e.ctrlKey&&!e.metaKey){w.tune(b=>b.next.yaw=(b.next.yaw+90)%360);return}
@@ -80,10 +85,12 @@ function Studio({w}:Props){
   useSyncExternalStore(w.subscribe,w.snapshot)
   const ref=useRef<HTMLCanvasElement>(null)
   useEffect(()=>{
-    w.mount(ref.current!).catch(e=>w.warn(e.message))
-    const key=(e:KeyboardEvent)=>shortcut(w,e)
+    w.mount(ref.current!).then(()=>{
+      if(w.embedded)window.directorEditor=mapEditor(w)
+    }).catch(e=>w.warn(e.message))
+    const key=(e:KeyboardEvent)=>{if(!w.view?.playing)shortcut(w,e)}
     const paste=(e:ClipboardEvent)=>{
-      if(w.frozen||w.menu)return
+      if(w.view?.playing||w.frozen||w.menu)return
       const file=Array.from(e.clipboardData?.files??[]).find(f=>isModel(f)||f.type.startsWith('image/'))
       if(file){e.preventDefault();drop(file)}
     }
@@ -93,7 +100,7 @@ function Studio({w}:Props){
   },[w])
   const isModel=(file:File)=>/\.glb$/i.test(file.name)||file.type==='model/gltf-binary'
   const drop=(file?:File)=>{
-    if(w.frozen||!file)return
+    if(w.view?.playing||w.frozen||w.menu||!file)return
     if(file.type.startsWith('image/'))w.uploadBoard(file)
     else if(isModel(file))w.uploadAsset(file)
     else w.open(file)
@@ -114,5 +121,5 @@ function Studio({w}:Props){
     <Dialogs w={w}/>
   </div>
 }
-const work=new Workspace()
+const work=new Workspace(window.__directorStudio===true)
 createRoot(document.getElementById('root')!).render(<Studio w={work}/>)

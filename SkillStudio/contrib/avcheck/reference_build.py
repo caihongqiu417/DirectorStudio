@@ -8,7 +8,7 @@ import sys
 from urllib.request import urlretrieve
 from zipfile import ZipFile
 
-OUT = Path("C:/Users/26349/Documents/SkillStudioDev/contrib/avcheck")
+OUT = Path.home() / Path("Documents/SkillStudioDev/contrib/avcheck")
 TOOLS = OUT / "reference-tools"
 QUALITY = OUT / "quality"
 REV = "c52943c31aa1e64fa9b5313620d5065f91c22773"

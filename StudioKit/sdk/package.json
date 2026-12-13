@@ -1,0 +1,10 @@
+{
+  "name": "@director-studio/sdk-builder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node verify.mjs",
+    "pack:sdk": "node build.mjs && npm pack ./dist"
+  }
+}

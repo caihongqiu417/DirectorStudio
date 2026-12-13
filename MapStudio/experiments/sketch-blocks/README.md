@@ -1,6 +1,132 @@
 # 造境 · 草图搭建
 
-## 屋顶版 · 从这里开始
+## 屋顶、楼梯与旧工程续搭
+
+[三段实录中的九个视口画面](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/buildings.jpg) · [高穹顶工程的楼梯复测](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797179142878/stair-check.json)
+
+[启动独立窗口](start.cmd) · [144 秒原速录屏](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/walk.mp4) · [视口六格](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/gallery.jpg) · [高穹顶加层实录](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797179142878/walk.mp4) · [回归汇总](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/checks-1797179036413/summary.json)
+
+双击 start.cmd。打开以下任一工程，先确认打开，再点选墙或顶。用「背面」检查另一侧，「看全」按当前角度把选中建筑放进视口。没有选中时会显示全部。预览能看原版，确认后才写入当前工程，可撤销、重做、另存副本。主工作台和引擎工程保持原样。
+
+| 想检查什么 | 可修改副本 |
+| --- | --- |
+| 同一轮廓切换两种楼梯 | [直梯](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/straight.zaojing) · [折返梯](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/turn.zaojing) · [撤销后](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/undo-straight.zaojing) · [重做后](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/redo-turn.zaojing) |
+| 打开旧合院，两翼分别配梯 | [原版](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/combined.zaojing) · [带楼梯](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/two.zaojing) |
+| 从门外经两段楼梯走到三层 | [三层](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/third.zaojing) · [三层回看](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/s20-up-return.jpg) |
+| 深凹形分成几座尖顶 | [三尖顶](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/spires.zaojing) · [六种轮廓背面](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/curve/spires-back.jpg) |
+| 曲面留院和挑空 | [单院](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/open-court.zaojing) · [双院](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/court/courts-dome.zaojing) · [双院加层](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/court/courts-spire-mirror-raised.zaojing) · [室内外视图](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/court/court-curved-views.jpg) |
+| 在椭圆高穹顶上加尖顶，避免压住上层屋檐 | [工程](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797179142878/ridge.zaojing) · [低一格时的提示](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797179142878/r03-reject.jpg) · [背面看全](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797179142878/r05-spire.jpg) |
+
+### 画上层和走楼梯
+
+1. 从空白画外圈，选有门的墙，点「搭上层」再围一圈。也可以在已有上层内继续画。选中某一块可换层顶、改高度、选直梯或折返梯，按「换位置」比较其他可行布局。单独查看楼梯时临时隐藏周围楼板和墙。
+2. 点「从门外上楼」或「原路下楼」试走，抵达后镜头原地回看。无外门时只验证从梯口出发的路线。点「在上层走动」，W A S D 移动，按方向键或拖动转头，Esc 退出。上层入口和手动走动也可用于未确认的预览。
+3. 旧存档中没有 stairs 的上层保持实心。选中相应一行，将「实心白模」改为「自动」。嵌套加层要从下往上配梯。楼梯两端所在层均需至少 2.05 米高。自动放不下时新画部分会提示并预览为实心，手动指定的楼梯无法安放时保留上次有效预览。压住楼梯的新增障碍也会拒绝。
+4. 新画上层先用 4.2 米，测完与下层各面交界处的最高点，若被挡就按 0.1 米向上建议够用的高度。只在初次预览时建议。已有层或用户指定高度有冲突时会提示。高穹顶实录里 6.7 米通过，降为 6.6 米提示冲突，仍可比较原版、改顶并保存。
+
+[stairs.ts](stairs.ts) 按楼层边界、门口、梯井和院墙选位，梯段名义宽度为 0.88、0.96 或 1.10 米，踏面进深为 0.22、0.24 或 0.27 米，单步高度至多 0.23 米。楼板按梯井轮廓裁切，踏步和平台直接参与碰撞。[floor-path.ts](floor-path.ts) 在门口和梯段之间找路，[stair-walk.ts](stair-walk.ts) 用 SDK walk 对路径按最长 0.105 米一步双向复核，眼高 1.6 米，只平滑镜头。[floor-index.ts](floor-index.ts) 将局部棱柱划进 2 米方格，保留原有查询和重叠顺序。参考 [Recast 的角色高度、半径与最大跨步参数](https://recastnav.com/structrcConfig.html) 和 [Epic 关于导航与可通行区域的说明](https://dev.epicgames.com/documentation/en-us/unreal-engine/overview-of-the-navigation-system-in-unreal-engine)。本地角色高 1.75 米、半径 0.28 米、SDK 最大跨步 0.48 米。这里验证的是游戏角色在白模中的通行。
+
+自动搜索只试有限方向、偏移和三组踏步尺寸，无法保证找到每个可行布局。没有自动分房、窗户、旋转楼梯或跨独立建筑的连廊。地形有高差时要另查墙脚和入口。所有数据来自 CPU 或 SwiftShader。本原型没有运行神经模型。
+
+### 回归结果与复现
+
+- [录屏日志](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/report.json) 记录 2,322 次画面更新，[成片](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/video.json) 143.92 秒，1440 × 900，按原时间戳编码为每秒 24 帧，实际视口帧率有波动。[整段抽帧](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/contact.jpg) · [折返平台](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797178689223/stairs.jpg) · [高屋脊对照](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797179142878/contact.jpg)。键鼠通过 Playwright 操作独立 Chrome 视口，实际按 W 向下走并检查脚下高度。第二段补测加入「看全」后的取景。
+- [走楼梯](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/checks-1797179036413/projects/stair-check.json) 13 组布局各测原位、镜像旋转换位、镜像旋转并放大 6%。39 例、51 段楼梯、102 次上下楼，9,486 个脚下样点与原 SDK 逐点重放一致，最低净空 2.2 米。另对八份重开副本复测 16 次，最低净空 2.1 米。两组共 3,044 条上行射线检查脚下可见踏步或楼板，最大高度差小于 0.00001 米。[重开与编辑](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/checks-1797179036413/roundtrip.json) 的八份副本共 10 处门，均可再改高、撤销和重做。
+- [曲面](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/checks-1797179036413/curve.json) 48 组通过，11,252 个屋内样点命中，3,088 个屋外样点没有溢出。原来四例无法覆盖的深凹形已通过。[挑空与多尖顶](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/checks-1797179036413/open.json) 60 组、7,636 个内外射线样点、2,640 次斜射检查，另做 300 次微扰、改起点、反向和旋转检查。U 形、H 形和梳齿形的尖顶数量稳定为 3、3、4。
+- [带院曲面](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/checks-1797179036413/court-curves.json) 四种曲面共 48 组，1,416 个院内样点露天、20,300 个室内样点有屋面、120 次过门。6,948 处下表面与净空查询的最大高度误差小于 0.000001 米。[梯井裁切](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/checks-1797179036413/access.json) 七种顶型共 14 组、28 处梯井，另测切边重合、正负一微米和正负两毫米。
+- [旧轮廓复测](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/checks-1797179036413/ranges.json) 66 组、标准建筑 42 组及既有工程内存副本 9 组通过。不同测试集有重复输入，不能相加当作独立建筑数量。
+
+在 MapStudio 目录运行 `node experiments/sketch-blocks/regress.mjs`。脚本只在当前用户的 Documents/ZaojingReview/SketchBlocks-1213 下新建 checks-时间戳 目录。默认复制最新完整楼梯录屏的八份副本复测，缺少实录时会注明跳过重开。加 `--record` 先录制新流程，录制还需要上表中旧版合院、Chrome、ffmpeg 和本仓库已有依赖。独立窗口使用本机 48235 端口，已有服务保持运行。下列命令可分别重录并检查各步骤。
+
+```powershell
+$base = Join-Path $env:USERPROFILE 'Documents/ZaojingReview/SketchBlocks-1213'
+$env:TEMP = $env:TMP = Join-Path $base 'tmp'
+$env:MAP_DIST = Join-Path $base 'dist'
+$exp = 'experiments/sketch-blocks'
+node "$exp/play.mjs" --stairs
+$run = (Get-ChildItem $base -Directory -Filter 'run-*' | Sort-Object Name -Descending | Select-Object -First 1).FullName
+node "$exp/tour-sheet.mjs" $run
+node --import tsx "$exp/stair-check.mjs" $run
+node --import tsx "$exp/roundtrip.ts" $run
+node "$exp/play.mjs" --ridge
+```
+
+## 内院、叠层与曲面
+
+[启动独立原型](start.cmd) · [86 秒实录](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/walk.mp4) · [视口六格](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/gallery.jpg) · [同一笔迹三种方案](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/choices.jpg) · [带内院的两座上层](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/combined.zaojing) · [重画右侧后](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/redrawn.zaojing) · [双院与上层](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/court/courts-raised.zaojing) · [穹顶](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/dome.zaojing) · [连拱](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/arches.zaojing)
+
+双击 start.cmd 进入独立窗口，旧服务和公共工作台保持原样。点「打开工程」可读上面的 .zaojing 副本。工程打开、修改和撤销都先预览，点「确认采用」才替换当前状态，另存留副本。
+
+1. 在空地画闭合外圈，松手后继续在里面画一圈。同一组线可以切换「留内院」「向上加盖」「平顶留院」。内外圈顺序可换，断笔可以组成其中一圈。互不相连的两栋房子请分别确认。
+2. 旧工程先点选闭合装配墙或屋面。用「画内院」或「搭上层」在俯视图画出边界。各院和上层可重画或移除。点一行上层，单独调加高米数和顶型。重画和移除会重新按包含关系判断承载层，采用前请检查高度。上层可以并排、共边、错开、完整套叠，部分重叠会拒绝。默认加高 4.2 米，新画的上层会按实际屋脊调高并提示。可调 0.6 至 40 米，带楼梯还需要满足下文的净空和层高。
+3. 「掀顶查看」保留内外墙、楼板、楼梯和门框。每道门均可单独试走。带梯上层能从楼下进入，未配梯的部分保留实心白模。单层空心墙可点「挑空看屋顶」，从屋内抬头看顶面。
+4. 单圈墙可选多坡、双坡、平顶、穹顶、拱顶、弧檐或尖顶。深凹形可能转为连拱穹面、多峰弧檐，页面给出提示。一个顶点无法覆盖深凹轮廓时会拆成多座尖顶。曲面用有厚度的平板近似，在本视口平滑相邻上表面法线，近看或在其他宿主中仍可能看到接缝。曲面的角度控制起拱，尖顶另有增高系数。现有 SDK building 可用自身的多坡、双坡、平顶、弧檐、尖顶、露台和无顶。
+5. 有内院或上层时，底层也可选上述七种顶型。每院有一道自动选位的门。内院和外墙或另一座院墙的净距须大于 0.65 米，还需给人和门口留够空间。外墙加院墙合计最多 96 条边，最多 12 座内院和 12 块上层。内院可并列，暂不支持院中套院、屋面天窗、任意外部网格自动拆解，或对多栋已有楼自动布尔拼接。
+6. 过尖的转角经 [bevel.ts](bevel.ts) 在装配前加短斜边，收进距离随角度和墙厚变化。画新墙时遇到窄口，出檐从 0.38 米按 2 厘米递减到能放下为止。页面会提示轮廓修正或缩短出檐。手动指定尺寸时，若无法容纳则提示调整。参考 [Clipper2 的斜接限长](https://www.angusj.com/clipper2/Docs/Units/Clipper.Offset/Classes/ClipperOffset/Properties/MiterLimit.htm) 和 [CGAL 的带孔多边形偏移](https://doc.cgal.org/latest/Straight_skeleton_2/index.html)。没有新增运行依赖。
+
+### 最小接线
+
+在 MapStudio 下使用下列相对导入。笔迹为世界 XZ 米，传给 suggest 的第三个参数是每个屏幕像素对应的地面米数。预览和保存使用同一份 Desk。
+
+```ts
+import {blank, type XZ} from './sdk/index.js'
+import {Desk, suggest, cover, inset} from './experiments/sketch-blocks/blocks.js'
+import {roofOf} from './experiments/sketch-blocks/roof.js'
+import {stairTrips} from './experiments/sketch-blocks/stair-walk.js'
+import {fitNewStorey} from './experiments/sketch-blocks/mass.js'
+
+const d = new Desk(blank())
+const outer: XZ[] = [[-8,6],[8,6],[8,-6],[-8,-6],[-8,6]]
+const inner: XZ[] = [[-3,2.6],[3,2.6],[3,-2.6],[-3,-2.6],[-3,2.6]]
+const options = suggest(d.original.site, [outer, inner], .02).options
+const preview = d.stage(options.find(o => o.roof?.holes)!) // 左右比较 original 与 preview
+function acceptCourt() { d.session.approve(preview.id) } // 只绑定用户确认
+function addStorey(line: XZ[]) { // 在确认内院后调用
+  const r = d.book.recipes[0]
+  const roof = roofOf(d.original.site.world, r.id)!
+  const {points} = inset(r, line) // 从世界坐标转到本地
+  const layers = roof.masses ?? []
+  const {height,value} = fitNewStorey(layers.length+1,4.2,h =>
+    d.stage(cover(r, {...roof, openCeiling:undefined, masses:[
+      ...layers, {points,height:h,kind:'gable',stairs:'auto'}
+    ]})))
+  const routes = stairTrips(d.preview.site,r) // up、down 为世界 XYZ 米
+  return {height, routes, preview:value, confirm:()=>d.session.approve(value.id)}
+}
+// 确认内院后调用 addStorey([[4,-4],[7,-4],[7,4],[4,4],[4,-4]])。
+// 实测此例双向各 124 个点。确认时再调用返回的 confirm()。
+```
+
+holes 和 masses[].points 存装配本地 XZ，不重复末点。曲面由 [curve.ts](curve.ts) 生成，内院由 [court.ts](court.ts) 分片、收边和留门，[mass.ts](mass.ts) 沿上层边界裁去下方被覆盖的坡面与接缝。生成件仍是标准 shape。短参数只写顶板，长参数按 220 个字符分片到顶板、楼板和屋面 note，按序号重组，兼容原先单条记录。用 roofOf 读取整套参数后修改，直接传 standard 会替换原结构。确认后用 d.book.save() 获取 world 与 manifest，保留 assemblies.json。院墙、上层墙和护栏在 loose 中保留碰撞，踏步、平台和楼板为 walkable，其他顶面为 overhead。内外门均通过 checkDoors 检查，保留原有锁定规则。
+
+### 早期实录和交叉验证
+
+- Chrome SwiftShader 本地运行，[原速录制](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/report.json) 收到 1,006 次画面更新，按时间戳保留停顿。[视频](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/video.json) 长 86.21 秒，1440 × 900，编码 24 帧/秒，运行帧率会波动。[抽帧复看](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/contact.jpg) · [过门](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/door.jpg) · [重开复测](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797175200757/roundtrip.json)。15 个 UI 副本均能改层高、撤销、重做，检查 19 处门。院墙锁定后可改独立上层，故意侵入内院会拒绝且保留上次有效预览。三跨凹轮廓按 12 个起点重算均为 11 块坡面。
+- [旧样本复跑](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/ranges-now.json)。11 种轮廓、2 种方位和比例、3 种顶型共 66 组通过实际屋面射线和门洞检查。其中 6 组缩短出檐，尖角三角形与锯齿形会增加短斜边。交换内外圈顺序和镜像后 12 次候选预览通过。7 种标准结构的一层和五层切换三种基础顶共 42 组，柱廊和残垣不测开门。另从 workshop 只读三份同源工程，验证锁定拒绝后仅在内存副本解锁，完成 9 组换顶。
+- [内院](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/court/court-check.json) 30 组通过，2,628 个院内样点无遮挡，33,003 个室内点屋面覆盖，72 次过门检查。[双院和镜像](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/court/court-flow.json) 四份存档，16 条外门至两院往返路线重放通过。[实景视口](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/court/court-views.jpg)
+- [组合](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/mass/mass-check.json) 30 组加层和 6 组合院通过，13,548 个基础组样点中有 3,870 个在上层内部，均没有多余低坡面。另查 168 个合院样点均露天。[240 组随机轮廓](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/mass/random.json) 只检查建模。[九格图](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/mass/mass-court.jpg)
+- 早期压力测试中，单峰无法覆盖的四例深凹轮廓已纳入多尖顶回归。[早期压力记录](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/curve/stress.json) · [改动后](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/curve/stress-final.json)。绕开草图修角直接调用几何模块时，162 次中 144 次按原出檐生成，另 12 次需要缩短出檐，6 次过尖墙角仍须先修角。离散检查无法证明每条接缝完全密合。
+
+```powershell
+Set-Location -LiteralPath D:\Cdev\DirectorStudio\MapStudio
+$base = 'C:\Users\26349\Documents\ZaojingReview\SketchBlocks-1213'
+$env:TEMP = $env:TMP = Join-Path $base 'tmp'
+$env:MAP_DIST = Join-Path $base 'dist'
+$exp = 'experiments/sketch-blocks'
+$test = Join-Path $base ('test-' + (Get-Date -Format yyyyMMdd-HHmmss))
+New-Item -ItemType Directory -Force -Path $env:TEMP,$test | Out-Null
+node --import tsx "$exp/range-check.mjs"
+node --import tsx "$exp/curve-check.ts" > "$test/curve.json"
+node --import tsx "$exp/court-check.ts" $test
+node --import tsx "$exp/court-flow.ts" $test
+node --import tsx "$exp/mass-check.ts" $test > "$test/mass.json"
+node "$exp/play.mjs" --advanced
+$run = (Get-ChildItem $base -Directory -Filter 'run-*' | Sort-Object Name -Descending | Select-Object -First 1).FullName
+node --import tsx "$exp/roundtrip.ts" $run
+node "$exp/tour-sheet.mjs" $run
+```
+
+## 早期屋顶版与对照
 
 [双击启动](start.cmd) · [同机位补顶前后](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797138569226/before-after.jpg) · [59 秒实录](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797138569226/walk.mp4) · [高清过程](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797138569226/process.jpg) · [多坡顶工程](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797138569226/repaired.zaojing) · [双坡顶工程](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797138569226/gable.zaojing) · [平屋顶工程](C:/Users/26349/Documents/ZaojingReview/SketchBlocks-1213/run-1797138569226/flat.zaojing)
 
@@ -25,7 +151,7 @@ function previewRoof(desk: Desk, partId: string) {
 
 比较 desk.original.site 与 desk.preview.site。采用用 desk.session.approve(提案.id)，取消用 discard。只保存 desk.book.save() 交出的 world 和 manifest。顶板、山墙、坡面、檐边、女儿墙、脊线和压条均保存为标准 shape 节点。顶板 note 存 sketch-roof@1/ 参数，子件关联原配方 ID。RoofBook.save 补齐 assemblies.json 的 loose 上方实体记录，公共 AssemblyBook 和 compileAssembly 可以直接重读。手改生成件前需注意，后续重建同一屋顶会重新计算这些子件。被锁定的改动会被拒绝。
 
-[pitches.ts](pitches.ts) 对凹多边形分三角，裁剪分坡平面，再消掉共面内边。多坡使用有限檐边的分段线性距离，凹角采用邻坡相交，双坡沿最长檐边布置屋脊。[roof.ts](roof.ts) 把面投回有厚度的局部棱柱。参考 [CGAL 多边形偏移与直骨架](https://doc.cgal.org/5.6.2/Straight_skeleton_2/index.html)、[Houdini Poly Expand 2D](https://www.sidefx.com/docs/houdini/nodes/sop/polyexpand2d) 和 [开源直骨架实现](https://github.com/StrandedKitty/straight-skeleton)。本实验采用独立的平面裁剪算法，没加入第三方依赖。对极端凹轮廓不保证与精确直骨架一致。屋顶仅支持一个闭环、最多 96 段，窄缝处出檐相交会拒绝。当前只做到可编辑白模，不含瓦片细模、开天窗和带内院孔洞的屋面。
+[pitches.ts](pitches.ts) 对凹多边形分三角，裁剪分坡平面，再消掉共面内边。多坡使用有限檐边的分段线性距离，凹角采用邻坡相交，双坡沿最长檐边布置屋脊。[roof.ts](roof.ts) 把面投回有厚度的局部棱柱。参考 [CGAL 多边形偏移与直骨架](https://doc.cgal.org/5.6.2/Straight_skeleton_2/index.html)、[Houdini Poly Expand 2D](https://www.sidefx.com/docs/houdini/nodes/sop/polyexpand2d) 和 [开源直骨架实现](https://github.com/StrandedKitty/straight-skeleton)。本实验采用独立的平面裁剪算法，没加入第三方依赖。对极端凹轮廓不保证与精确直骨架一致。
 
 ### 屋顶实测
 
@@ -134,6 +260,6 @@ node experiments/sketch-blocks/sheet.mjs $run
 
 交互参考 [Igarashi 与 Hughes 的多候选草图界面](https://cs.brown.edu/people/jhughes/papers/Igarashi-ASI-2001/paper.pdf)、[Epic Draw Polygon 交互拉伸](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/MeshModelingTools/EDrawPolygonExtrudeMode) 和 [Simplify.js](https://github.com/mourner/simplify-js)。采用的简化器是项目 sdk/geometry.ts 中的 RDP。候选用原轮廓装配墙、实体或回廊。只有面积占旋转包围盒至少 91%、面宽和进深至少 3 米、层高适配的轮廓会额外尝试整栋 building。会改变轮廓的方案需手动选择。
 
-- 最多 32 笔、8192 个输入点，简化后最多 128 个角。一次处理一条连通链，不支持画中庭内孔、分叉路网或自动拆多栋。多端点密集时采用贪心拼接，形状特别尖或太挤会被装配器拒绝。单张未知相机照片不能直接反推三维。斜视使用本视口真实相机与地面或墙面，掠射角需换位。
+- 最多 32 笔、8192 个输入点，简化后每圈最多 128 个角。支持相套闭环，分叉路网或多栋拆分尚未处理。多端点密集时采用贪心拼接，形状特别尖或太挤会被装配器拒绝。单张未知相机照片不能直接反推三维。斜视使用本视口真实相机与地面或墙面，掠射角需换位。
 - 任意划门只适用于可编辑的装配墙，每源边一个口。独立 shape 和 building 可调高度，已有标准建筑沿用其自身门洞规则。续画只应用于保留配方的装配。墙脚随首点定高，起伏地形需检查悬空与埋地。道具仅以简化体显示，未替换作品资源。门前后短程校验不能证明全图可达，也未执行所有新旧实体间的布尔碰撞处理。
 - 预览以单项操作为单位，数据仍是标准 .zaojing。手绘原始采样、当前机位、撤销栈不随副本保存，续改依据为已拟合轮廓、边键和子件。未做硬件 GPU、引擎宿主、实景材质或神经增强评估。

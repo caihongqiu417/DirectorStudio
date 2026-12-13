@@ -68,7 +68,10 @@ const frame=sampleFx(program,12)
 await mkdir(join(out,'examples/score'),{recursive:true})
 for(const name of ['sample.mjs','01-flight.skillproject','02-linked.skillproject','fighter.mjs','loadout.mjs',
   '12-basic-combo.skillproject','13-fighter.skillproject','14-fighter-miss.skillproject',
-  '15-approach.skillproject','16-return.skillproject','17-mixed.skillproject'])
+  '15-approach.skillproject','16-return.skillproject','17-mixed.skillproject',
+  '18-ink-chain.skillproject','19-ink-drive.skillproject','20-ink-return.skillproject','21-ink-orb.skillproject',
+  '22-chain-footwork.skillproject','23-miss-branch.skillproject','24-hit-branch.skillproject',
+  '25-cross-graph.skillproject','26-chase.skillproject'])
   await copyFile('examples/'+name,join(out,'examples',name))
 for(const name of ['echo.skillproject','echo.score.json','echo.inputs.json'])
   await copyFile('contrib/score/sample/'+name,join(out,'examples/score',name))

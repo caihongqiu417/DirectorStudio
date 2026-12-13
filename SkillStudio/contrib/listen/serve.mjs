@@ -1,6 +1,7 @@
+import {homedir as reviewHome} from 'node:os'
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
-const page='C:/Users/26349/Documents/SkillStudioDev/contrib/listen/试听.html'
+const page=reviewHome() + '/Documents/SkillStudioDev/contrib/listen/试听.html'
 await readFile(page)
 createServer(async (req,res)=>{
   if (req.method!=='GET' || req.url!=='/') {res.writeHead(404).end();return}

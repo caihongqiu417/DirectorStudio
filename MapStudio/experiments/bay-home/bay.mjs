@@ -5,7 +5,16 @@ import {Film} from '../../renderer/light.ts'
 import {openProject,saveProject,download} from '../../app/files.ts'
 import {cameras} from './village.mjs'
 import {controls} from './controls.mjs'
-const $=s=>document.querySelector(s),canvas=$('canvas')
+const params=new URLSearchParams(location.search)
+const $=s=>document.querySelector(s),screen=$('canvas')
+const canvas=params.has('review')?screen:document.createElement('canvas')
+const display=screen===canvas?null:screen.getContext('2d',{alpha:false})
+// Only cache a stationary, fully drawn camera. A change of pose, project,
+// sky or geometry requires a new render. Limit this to the last two frames.
+const stills=[]
+function present(source){
+  display.drawImage(source,0,0,screen.width,screen.height)
+}
 const gl=new T.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true,powerPreference:'low-power'})
 gl.shadowMap.enabled=true
 gl.shadowMap.type=T.PCFShadowMap
@@ -44,6 +53,7 @@ function draw(view=shot,time=0,pass='beauty'){
   cache.clock.value=time
   frame.setPass(pass)
   film.render(gl,frame.scene,camera,frame.lighting,pass==='beauty')
+  if(display)present(canvas)
 }
 async function show(){
   const world=original?session.world:opening?.world??session.preview?.world??session.world
@@ -52,9 +62,15 @@ async function show(){
     frame?.dispose()
     frame=next
   }
+  const found=stills.find(entry=>entry.world===world&&entry.shot===shot)
+  if(display&&found){present(found.bitmap);return}
   draw()
+  if(display){
+    const bitmap=await createImageBitmap(canvas)
+    stills.unshift({world,shot,bitmap})
+    if(stills.length>2)stills.pop().bitmap.close()
+  }
 }
-const params=new URLSearchParams(location.search)
 if(params.has('review')){
   window.review=async(name,i,w=1024,view,time=0,pass='beauty')=>{
     if(name)await fetchMap(name)
@@ -67,7 +83,8 @@ if(params.has('review')){
   document.body.dataset.ready='yes'
 }else{
   gl.setSize(896,504,false)
-  await controls({canvas,gl,show,draw,fetchMap,choose,shots,load,
+  screen.width=canvas.width;screen.height=canvas.height
+  await controls({canvas:screen,camera,gl,show,draw,fetchMap,choose,shots,load,
     get opening(){return opening},finish(ok){if(ok)adopt(opening);opening=undefined},
     get frame(){return frame},get session(){return session},get media(){return media},
     get shot(){return shot},set shot(v){shot=v},

@@ -6,15 +6,18 @@ import {evalAt,left,planesFor,signed,sub,unit} from './pitches.js'
 import {makeCurve} from './curve.js'
 import {makeCourt} from './court.js'
 import {makeMass} from './mass.js'
+import {stairParts,stairPlan} from './stairs.js'
 
 const basicSchema=z.strictObject({
   kind:z.enum(['hip','gable','flat']),pitch:z.number().min(8).max(45),
   eave:z.number().min(0).max(1.2),surface:z.enum(['slate','terracotta']),
 })
 const loop=z.array(z.tuple([z.number().finite(),z.number().finite()])).min(3).max(96)
-const block=z.strictObject({points:loop,height:z.number().min(.6).max(40),kind:basicSchema.shape.kind})
+const styles=z.enum(['hip','gable','flat','dome','vault','swept','spire'])
+const block=z.strictObject({points:loop,height:z.number().min(.6).max(40),kind:styles,
+  stairs:z.enum(['auto','straight','turn']).optional(),variant:z.number().int().min(0).max(9999).optional()})
 const schema=basicSchema.extend({
-  kind:z.enum(['hip','gable','flat','dome','vault','swept','spire']),
+  kind:styles,openCeiling:z.boolean().optional(),
   holes:z.array(loop).max(12).optional(),masses:z.array(block).max(12).optional()
 })
 export type Mass=z.infer<typeof block>
@@ -50,7 +53,7 @@ function stamp(r:Recipe,spec:Roof,nodes:Node[]){
   check(chunks.length<=nodes.length&&chunks.length<=512,'轮廓记录过长，请简化转角。')
   // An edit to an upper storey must not dirty a locked courtyard wall.
   // Keep parameter fragments on ceiling panels and roof skin only.
-  const order=[base,...nodes.filter(n=>n.id.startsWith(prefix(r.id)+'plate')),
+  const order=[base,...nodes.filter(n=>n.id.startsWith(prefix(r.id)+'plate')||n.id.startsWith(prefix(r.id)+'deck')),
     ...nodes.filter(n=>n.id.startsWith(prefix(r.id)+'face'))]
   check(chunks.length<=order.length,'屋顶记录过长，请简化上层轮廓。')
   for(const n of nodes)n.note=tag+r.id
@@ -68,22 +71,39 @@ export type BasicRoof={kind:'hip'|'gable'|'flat',pitch:number,eave:number,surfac
 export class RoofBook extends AssemblyBook{
   override save(){
     const data=super.save()
-    const ids=new Set(data.manifest.loose.map(m=>m.id))
-    for(const n of data.world.nodes)if(owner(n)&&!ids.has(n.id))
-      data.manifest.loose.push({id:n.id,walkable:false,overhead:!n.id.includes('_roof_courtwall')})
+    const ids=new Map(data.manifest.loose.map(m=>[m.id,m]))
+    for(const n of data.world.nodes)if(owner(n)){
+      const walkable=n.name==='楼板'||n.name==='露台地面'||n.id.includes('_roof_tread')
+      const overhead=!walkable&&!/_roof_(courtwall|upperwall|guard)/.test(n.id)
+      ids.set(n.id,{id:n.id,walkable,overhead})
+    }
+    data.manifest.loose=[...ids.values()]
     return data
   }
 }
 
 export function makeRoof(r:Recipe,input:Roof,extent:number){
   const spec=schema.parse(input)
-  const {kind,holes,masses,...rest}=spec
-  if(kind==='dome'||kind==='vault'||kind==='swept'||kind==='spire'){
-    check(!holes?.length&&!masses?.length,'有内院或上层时，请用多坡、双坡或平顶。')
-    return stamp(r,spec,makeCurve(r,{kind,...rest},extent))
+  const {kind,holes,masses,openCeiling,...rest}=spec
+  if(openCeiling)check(!masses?.length&&r.parameters.levels===1&&r.parameters.kind==='wall'&&!r.parameters.roof,
+    '挑空只适用于没有上层的单层外墙。')
+  if(masses?.length){
+    const flights=stairPlan(r,spec)
+    const parts=makeMass(r,{kind,...rest},extent,masses,holes,flights.map(f=>f.access))
+    parts.push(...flights.flatMap(f=>stairParts(r,f)))
+    return stamp(r,spec,parts)
   }
-  if(masses?.length)return stamp(r,spec,makeMass(r,{kind,...rest},extent,masses,holes))
-  if(holes?.length)return stamp(r,spec,makeCourt(r,{kind,...rest},extent,holes))
+  const shape={kind,openCeiling,...rest}
+  if(holes?.length)return stamp(r,spec,makeCourt(r,shape,extent,holes))
+  if(kind==='dome'||kind==='vault'||kind==='swept'||kind==='spire'){
+    return stamp(r,spec,makeCurve(r,{...shape,kind},extent))
+  }
+  if(openCeiling){
+    const nodes=makeBasicRoof(r,{kind,...rest},extent)
+    const band=nodes.find(n=>n.id===prefix(r.id)+'band0')!
+    band.id=prefix(r.id)+'base'
+    return stamp(r,spec,nodes.filter(n=>n.name!=='顶板'))
+  }
   return stamp(r,spec,makeBasicRoof(r,{kind,...rest},extent))
 }
 function rings(r:Recipe,eave:number,extent:number){

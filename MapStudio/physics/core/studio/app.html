@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; worker-src blob:; style-src 'self' 'unsafe-inline'">
+<title>表演与场景 · 导演片场</title>
+<style>
+:root{color-scheme:dark;--ink:#efeee9;--muted:#b0b7c0;--line:#363f4b;--blue:#99bde2;--orange:#ffc080;--base:#13181f;--green:#83ddc8}
+*{box-sizing:border-box}
+body{margin:0 auto;padding:24px 3.8% 14px;max-width:1620px;color:var(--ink);background:#101419;font:14px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+header,.bar,footer,nav,.head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+header{margin-bottom:16px}
+h1{font-size:22px;margin:0 15px 0 0;letter-spacing:.03em}
+small,#subtitle,.note,footer{font-size:13px;color:var(--muted)}
+b{color:var(--orange);font-size:13px;letter-spacing:.07em}
+.spacer{flex:1}
+button,input,select,.file{border-radius:6px;border:1px solid #3c4651;background:#242c36;color:var(--ink);font:inherit;min-height:34px;padding:6px 12px;cursor:pointer}
+button:disabled,.file:has(:disabled){cursor:default;opacity:.48}
+fieldset:disabled input,fieldset:disabled select{color:var(--ink);opacity:1;cursor:default}
+button:hover:enabled,.file:hover{border-color:var(--orange)}
+[aria-pressed=true]{background:#314653;border-color:#496677;color:#dbf5ff}
+.accent{background:var(--orange);color:#231700;font-weight:700;border-color:transparent}
+.yes{color:var(--green);border-color:#456b63}
+input[type=number]{padding:5px 6px;width:100%;background:#161d25;cursor:text}
+main{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px}
+nav{margin-bottom:9px}
+nav button{font-size:13px;min-height:31px;padding:4px 12px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+section,aside{background:#1b222b;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+canvas{display:block;width:100%}
+.head{padding:10px 12px;background:#222b36;font-weight:600;justify-content:space-between}
+.head span{font-size:12px;font-weight:400;color:#bed2ec}
+.head .fresh{color:var(--green)}
+.bar{margin:14px 0}
+code{font:14px Consolas,monospace;color:#d3dce5}
+#clock{font-size:16px;white-space:nowrap}
+#tracks{display:grid;grid-template-columns:64px minmax(0,1fr);align-items:stretch}
+#jumps{display:grid;grid-auto-rows:1fr}
+#jumps button{text-align:left;background:none;padding:0 2px;min-height:0;border:none;font-size:13px;line-height:1}
+#jumps button:hover:enabled{text-decoration:underline}
+#lanes{cursor:crosshair;touch-action:none;height:100%;min-height:120px}
+input[type=range]{width:100%;margin:0;min-height:21px;accent-color:var(--orange);padding:0}
+#summary{margin-top:7px;min-height:23px;font-size:13px;color:var(--muted)}
+aside{padding:16px;align-self:start}
+h2{font-size:17px;margin:0}
+fieldset{margin:14px 0 0;padding:0;border:none;min-width:0}
+fieldset label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}
+select{width:100%;margin-bottom:14px}
+#values{display:flex;gap:6px;flex-wrap:wrap}
+#values>div{flex:1;min-width:0}
+#values>div:nth-child(4){flex-basis:100%}
+#library{width:auto;max-width:265px;margin:0}
+#context{font-size:13px;margin:0 0 10px;color:#c7d6e3}
+#detail{color:var(--orange);font-size:13px;min-height:21px;margin-top:4px}
+#desc{margin:8px 0 14px;min-height:42px}
+#preview{width:100%}
+#status{margin:14px 0;min-height:44px;font-size:14px;color:var(--green)}
+#status.bad{color:#ff9a82}
+#status.warn{color:var(--orange)}
+aside .bar{margin:8px 0 0}aside .bar button{flex:1}
+hr{border:0;border-bottom:1px solid var(--line);margin:14px 0}
+footer{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
+@media(max-width:1020px){main{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;gap:14px}aside hr{display:none}}
+@media(max-width:650px){body{padding:13px}aside{display:block}.head{padding:6px}.head span{font-size:11px}.pair{gap:3px}nav{gap:4px}h1{font-size:19px}}
+</style>
+<header><b>导演片场</b><h1>表演与场景</h1><span id="subtitle">正在读取镜头…</span>
+<div class="spacer"></div><select id="library" aria-label="切换镜头" hidden disabled></select>
+<label class="file">打开镜头<input id="open" type="file" accept=".json" hidden disabled></label>
+<button id="save" disabled>另存已确认版本</button></header>
+<main>
+<div>
+<p id="context" hidden></p>
+<nav><button data-view="0" aria-pressed="true">正面</button><button data-view="1">反面</button><button data-view="3">侧面</button><button data-view="2">俯看</button><div class="spacer"></div>
+<button id="closeup" aria-pressed="false" hidden>手部近景</button>
+<button id="cloth" aria-pressed="true">布料</button><button id="field" aria-pressed="true">地表</button></nav>
+<div class="pair">
+<section><div class="head"><div>原版</div><span id="stateA"></span></div><canvas id="a" width="576" height="412"></canvas></section>
+<section><div class="head"><div id="right">当前镜头</div><span id="stateB" class="fresh"></span></div><canvas id="b" width="576" height="412"></canvas></section>
+</div>
+<div class="bar"><button id="play" class="accent">播放</button><button id="prev">前一帧</button><button id="next">后一帧</button>
+<button id="slow" aria-pressed="false">半速</button><button id="loop" aria-pressed="false">循环</button>
+<div class="spacer"></div><code id="clock"></code></div>
+<div id="tracks">
+<div></div><input type="range" id="scrub" aria-label="帧号" min="0" max="1" value="0">
+<div id="jumps"></div><canvas id="lanes" width="1100" height="129" aria-label="接触与施力记录"></canvas>
+</div>
+<div id="summary"></div><div id="detail"></div>
+</div>
+<aside>
+<div>
+<div class="head" style="background:none;padding:0"><h2>调整镜头</h2><code id="revision"></code></div>
+<fieldset id="edit" disabled>
+<label for="choice">选择要改的内容</label>
+<select id="choice"></select>
+<div id="values"></div>
+<div class="note" id="desc"></div>
+<button id="preview" class="accent">计算预览</button>
+</fieldset>
+</div>
+<div>
+<div id="status" role="status">读取原版…</div>
+<div class="bar"><button id="approve" class="yes" disabled>确认</button><button id="discard" disabled>放弃</button></div>
+<div class="bar"><button id="undo" disabled>撤销预览</button><button id="redo" disabled>重做预览</button></div>
+<hr>
+<div class="note">每次改动先在右侧试拍。确认后保留在本页，关闭前请另存。打开文件会开始新的编辑记录。</div>
+</div>
+</aside>
+</main>
+<footer>时间线显示右侧结果 · 细线标出只在原版出现的接触 · 点击名称定位<span class="spacer"></span>空格播放或暂停　← → 逐帧</footer>
+<script type="application/octet-stream" id="data">/*SCENE*/</script>
+<script type="application/octet-stream" id="solver">/*WORKER*/</script>
+<script>/*APP*/</script>
+</html>

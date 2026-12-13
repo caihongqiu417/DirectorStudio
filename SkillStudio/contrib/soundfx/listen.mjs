@@ -1,10 +1,11 @@
+import {homedir as reviewHome} from 'node:os'
 import {build} from 'esbuild'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {createServer} from 'node:http'
 import {fileURLToPath} from 'node:url'
 
-const out=resolve(process.argv[2]||'C:/Users/26349/Documents/SkillStudioDev/contrib/soundfx')
+const out=resolve(process.argv[2]||reviewHome() + '/Documents/SkillStudioDev/contrib/soundfx')
 const entry=fileURLToPath(new URL('./listen.ts',import.meta.url))
 const js=await build({entryPoints:[entry],bundle:true,write:false,target:'es2022',format:'iife',minify:true})
 const markup=readFileSync(new URL('./listen.html',import.meta.url),'utf8')

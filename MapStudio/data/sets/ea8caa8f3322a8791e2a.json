@@ -1,0 +1,183 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_1fbdd35f2ccd456d",
+  "title": "航海日记",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "desk",
+      "name": "办公桌",
+      "group": "小组 · 航海日记 #set_aa29bdf52b054546",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "desk",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        90,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "ship",
+      "name": "帆船",
+      "group": "小组 · 航海日记 #set_aa29bdf52b054546",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "skiff",
+        "height": 0.49,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.44,
+        0.78,
+        0
+      ],
+      "rotation": [
+        0,
+        62,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "desk",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "diary",
+      "name": "写到一半的信",
+      "group": "小组 · 航海日记 #set_aa29bdf52b054546",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "note",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.136,
+        0.78,
+        0.05
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "desk",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "oil",
+      "name": "油灯",
+      "group": "小组 · 航海日记 #set_aa29bdf52b054546",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "lanternOil",
+        "height": 0.36,
+        "solid": false,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.693,
+        0.78,
+        -0.123
+      ],
+      "rotation": [
+        0,
+        -6,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "desk",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [
+    {
+      "id": "note",
+      "name": "写到一半的信",
+      "hash": "160626c305f99baa90dc71aced923fc2d932bb59a8d99ebbee9f28f0bfd9f8a1",
+      "height": 0.030790168680250647,
+      "radius": 0.15000000000000005,
+      "source": "造境 · 程序建模 / props.mjs",
+      "license": "项目原创",
+      "bounds": {
+        "width": 7.794695674711329,
+        "depth": 5.846022119002307,
+        "low": 0
+      },
+      "tags": []
+    }
+  ],
+  "boards": [],
+  "cameras": []
+}

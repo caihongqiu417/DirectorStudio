@@ -19,7 +19,8 @@ const out=resolve(folder)
 const {ZAOJING_VIDEO_PYTHON:python,ZAOJING_STREAM_WEIGHTS:weights,MAP_DIST:dist}=process.env
 const review=resolve(weights,'../..')
 const origin='http://127.0.0.1:48237'
-const isLive=['live','live-old','soak','soak-blob'].includes(task)
+const isLook=task==='look'||task==='look-test'
+const isLive=isLook||['live','live-old','soak','soak-blob'].includes(task)
 const save=(name,data)=>writeFile(join(out,name),JSON.stringify(data,null,2))
 const keep=(name,data)=>writeFile(join(out,name),Buffer.from(data,'base64'))
 const sha=b=>createHash('sha256').update(b).digest('hex')
@@ -76,7 +77,7 @@ async function launchLegacy(){
 
 async function launchFast(){
   const start=Date.now()
-  const p=spawnPy('service.py',weights,'--bench',dist,...(task==='reference'?['--reference']:[]))
+  const p=spawnPy('service.py',weights,'--bench',dist,...(isLook?['--shot']:task==='reference'?['--reference']:[]))
   const done=once(p,'exit')
   const ready=await Promise.race([once(p.stdout,'data').then(([data])=>String(data).trim()),done.then(()=>false)])
   if(ready!=='ready'){p.kill();throw Error('无法启动本机预览')}
@@ -102,7 +103,7 @@ const exe=process.env.ZAOJING_BROWSER||['C:/Program Files/Google/Chrome/Applicat
     'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'].find(existsSync)
 await mkdir(out)
 await mkdir(dist,{recursive:true})
-await build({entryPoints:[{in:join(here,isLive?'live.js':'bench.js'),out:'bench'}],outdir:dist,
+await build({entryPoints:[{in:join(here,isLook?'look.js':isLive?'live.js':'bench.js'),out:'bench'}],outdir:dist,
   format:'esm',bundle:true,target:'es2022',define:{'process.env.NODE_ENV':'"production"',
   'process.env.PREVIEW_TEST_CODEC':JSON.stringify(task==='live-old'?'legacy':task==='soak-blob'?'blob':'jpeg')}})
 await writeFile(join(dist,'index.html'),html)
@@ -122,6 +123,12 @@ async function bench(mode){
   const stop=await (mode==='legacy'?launchLegacy():launchFast())
   try{
     const page=await pageFor(mode==='legacy')
+    if(isLook){
+      const {reviewLook}=await import('./look.mjs')
+      await reviewLook({page,review,out,save,keep,stats,short:task==='look-test'})
+      await page.close()
+      return
+    }
     if(task.startsWith('soak')){
       await page.waitForFunction(()=>window.live)
       const file=(await readFile(join(review,'pattern-ui03/garden.zaojing'))).toString('base64')

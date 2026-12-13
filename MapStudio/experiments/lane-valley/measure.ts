@@ -19,8 +19,19 @@ export function survey(world:World,nav:NavigationInput,query:Check,rules:Travers
     if(!j)return null
     const {length,cost,minWidth,minHeadroom,maxSlope,ascent,descent,detour}=j
     const playback=replayWalk(site,j,rules)
+    // At a junction the higher deck temporarily covers the lower road.
+    // Keep the raw centreline deviation, but also check the actual support
+    // and accumulated XZ drift, independently of the design elevations.
+    let feet=j.points[0],drift=0,unsupported=0
+    for(let i=1;i<j.points.length;i++){
+      const [x,,z]=j.points[i],prev=j.points[i-1]
+      const floor=site.ground.floor([x,z],feet[1],rules.step)
+      feet=walk(site,feet,x-prev[0],z-prev[2],rules.radius,rules.step,rules)
+      drift=Math.max(drift,Math.hypot(feet[0]-x,feet[2]-z))
+      unsupported=Math.max(unsupported,Math.abs(feet[1]-floor))
+    }
     return {from,to,length,cost,minWidth,minHeadroom,maxSlope,ascent,descent,detour,
-      pathIds:[...new Set(j.segments.map(p=>p.source).filter(Boolean))],playback}
+      pathIds:[...new Set(j.segments.map(p=>p.source).filter(Boolean))],playback,drift,unsupported}
   }
   const targets=[...new Set(query.paired.flat().concat(query.neutral))]
   const approaches=query.spawns.flatMap(from=>targets.map(to=>direct(from,to)))

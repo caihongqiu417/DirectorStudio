@@ -95,7 +95,7 @@ function measure(rows,frames,ctx,channels) {
 }
 
 const trunk=['torso','head','back','LeftShoulder','RightShoulder']
-function support(c,rows,samples,frames,ctx) {
+function support(c,rows,samples,frames,ctx,source) {
   const {kind,side,start,end}=c, {fps,limits,rig}=ctx
   const part=kind==='hand'?side+'Hand':kind
   const gaps=[],errors=[]
@@ -106,9 +106,10 @@ function support(c,rows,samples,frames,ctx) {
     if (kind==='back') errors.push(Math.abs(hit.value))
     else {
       const [x,y,z]=hit.local, [u,v,w]=frames[i].h
-      const free=kind==='seat'||!c.anchor
-      errors.push(Math.hypot(free?Math.max(0,Math.abs(x)-u):x-c.anchor[0],y-v-rig[kind],
-        free?Math.max(0,Math.abs(z)-w):z-c.anchor[2]))
+      const anchor=c.slide&&kind==='hand'?source.local(source.raw[i][part]):c.anchor
+      const free=kind==='seat'||!anchor
+      errors.push(Math.hypot(free?Math.max(0,Math.abs(x)-u):x-anchor[0],y-v-rig[kind],
+        free?Math.max(0,Math.abs(z)-w):z-anchor[2]))
     }
   }
   const result={maxAbsGap:peak(gaps,false,start),maxTargetError:peak(errors,false,start)}
@@ -137,7 +138,8 @@ export function boxes(take,solved,ctx) {
     if (channelError?.value>1e-6) issues.push({type:'clearanceMismatch',bodyId,...channelError})
     const supports=contacts.filter(c=>c.kind!=='foot'&&c.body===bodyId).map(c=>{
       const {kind,side='',start,end}=c
-      const raw=support(c,take.raw,a.samples,frames,ctx), adjusted=support(c,solved,b.samples,frames,ctx)
+      const source={local:frame(ref).local,raw:take.raw}
+      const raw=support(c,take.raw,a.samples,frames,ctx,source), adjusted=support(c,solved,b.samples,frames,ctx,source)
       const {maxTargetError,maxAbsGap,release}=adjusted
       if (maxAbsGap.value>limits.contact || maxTargetError.value>limits.target)
         issues.push({type:'missedSupport',bodyId,kind,side,...(maxAbsGap.value>limits.contact?maxAbsGap:maxTargetError)})

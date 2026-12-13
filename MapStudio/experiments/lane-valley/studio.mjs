@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { existsSync,mkdirSync,readFileSync,writeFileSync,createReadStream,statSync } from 'node:fs'
+import { existsSync,mkdirSync,readFileSync,writeFileSync,createReadStream,statSync,appendFileSync } from 'node:fs'
 import { resolve,join,extname,sep } from 'node:path'
 import { build } from 'esbuild'
 import { chromium } from 'playwright-core'
@@ -27,6 +27,18 @@ const server=createServer((req,res)=>{
   createReadStream(path).pipe(res)
 })
 await new Promise((ok,no)=>server.once('error',no).listen(48244,'127.0.0.1',ok))
+if(mode==='probe'){
+  // Short-lived static page for an external frame debugger. No extra browser.
+  writeFileSync(join(dist,'index.html'),`<!doctype html><meta charset=utf-8><style>body{margin:0}canvas{display:block;width:100vw;height:100vh}</style>
+    <canvas></canvas><script type="module">import './viewer.js'
+    await window.show('road-prior')
+    for(let i=0;i<6;i++){
+      await new Promise(requestAnimationFrame)
+      window.picture(0)
+    }</script>`)
+  console.log(base)
+  setTimeout(()=>server.close(),120000)
+}else{
 let browser
 try{
   const chrome=process.env.ZAOJING_BROWSER||'C:/Program Files/Google/Chrome/Application/chrome.exe'
@@ -35,6 +47,10 @@ try{
   const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,acceptDownloads:true})
   await page.route('**/*',r=>r.request().url().startsWith(base+'/')?r.continue():r.abort())
   page.on('pageerror',e=>console.error('PAGE ERROR',e))
+  page.on('console',m=>{
+    if(/GL_INVALID|feedback loop|CONTEXT_LOST/i.test(m.text()))
+      appendFileSync(join(out,'graphics.log'),[mode,file,m.type(),m.text()].join(' ')+'\n')
+  })
   page.on('console',m=>{if(['error','warning'].includes(m.type()))console.log(m.type(),m.text().slice(0,230))})
   page.setDefaultTimeout(120000)
   const start=Date.now(),log=(...s)=>console.log(((Date.now()-start)/1000).toFixed(2),...s)
@@ -71,3 +87,4 @@ try{
     }
   }
 }finally{await browser?.close();server.close()}
+}

@@ -12,6 +12,7 @@ import { createWalkPlayback, makeTraveller, type WalkFrame } from './traveller.j
 export type SceneProps={
   site:Compiled,media:Media,pins:Pins,result?:Result,mode:ViewMode,collision:boolean,span:number,
   center:XZ,flip:boolean,highlight?:string,original?:Obstacle,disabled:boolean,onPick:(p:XZ)=>void,
+  onBuilding?:(id:string)=>void,
   run:{id:number,kind:'direct'|'route'}|null,onTravel:(state:WalkFrame['status'])=>void,onFallback:()=>void,
 }
 
@@ -48,6 +49,7 @@ function createScene(canvas:HTMLCanvasElement,label:HTMLSpanElement,pickNotice:H
   let raf=0,previousMs:number|undefined,settle=0,playing:ReturnType<typeof createWalkPlayback>|undefined
   let actual:WalkFrame|undefined,anchor='',selection='',cameraKey='',queued:number|undefined
   let framing=''
+  let lastCenter:XZ|undefined
   const preferredDirection=new T.Vector3()
   let renderState:ReadyState='loading',selectedId:string|undefined
   const ray=new T.Raycaster();ray.firstHitOnly=true
@@ -60,39 +62,41 @@ function createScene(canvas:HTMLCanvasElement,label:HTMLSpanElement,pickNotice:H
   }
   canvas.addEventListener('webglcontextlost',restore,opts)
   function aim(force=false){
-    const p=getProps(),base=[p.center[0],p.center[1],p.span,p.site.world.id].join('/'),frame=base+'/'+p.flip
-    if(!force&&frame===cameraKey)return
+    const p=getProps()
+    const tour=p.run?.kind==='route'&&p.result?.rules.traversal?.mode==='paths'
+    const base=[p.center[0],p.center[1],p.span,p.site.world.id,tour].join('/'),frame=base+'/'+p.flip
+    if(!force&&frame===cameraKey&&lastCenter===p.center)return
+    lastCenter=p.center
     cameraKey=frame
     const [x,z]=p.center
     const y=p.site.ground.floor(p.center,p.site.ground.height(p.center))+walker.height*.54
     const overview=T.MathUtils.smoothstep(p.span,15,46)
-    const elevation=T.MathUtils.lerp(.22,.85,overview)
+    const elevation=tour?4:T.MathUtils.lerp(.22,1.24,overview)
     const distance=Math.max(6.5,p.span*.72/Math.min(1,camera.aspect))
     orbit.target.set(x,y,z)
     const a=p.pins[0],b=p.pins[p.mode==='share'?2:1]
     const forward=a&&b?new T.Vector3(b[0]-a[0],0,b[1]-a[1]).normalize():new T.Vector3(1,0,0)
     if(!forward.lengthSq())forward.set(1,0,0)
     const side=new T.Vector3(-forward.z,0,forward.x)
-    function fromSide(sign:number,lead=.56){
+    function fromSide(sign:number,lead=-.56){
       return forward.clone().multiplyScalar(lead).addScaledVector(side,sign).setY(elevation).normalize()
     }
-    let direction=fromSide(1)
+    let direction=tour?fromSide(1,0):fromSide(1)
     if(framing===base){
       direction.copy(preferredDirection)
-    }else if(a&&b&&overview<1){
+    }else if(!tour&&a&&b&&overview<1){
       const start=new T.Vector3(...footPosition(p.site,a));start.y+=walker.height*.77
-      const probes=[start,orbit.target.clone().add(new T.Vector3(0,.35,0))]
-      const hit=activeRoute(p.result,p.mode).row?.directFailure?.at
-      if(hit){
-        const feet=new T.Vector3(...hit)
-        probes.push(feet.clone().add(new T.Vector3(0,.34,0)),feet.add(new T.Vector3(0,walker.height*.8,0)))
-      }
+      // Keep the approach visible. A pending route calculation must not
+      // decide which side the camera sees when the scene finishes loading.
+      const approach=start.clone().lerp(orbit.target,.6)
+      const probes=[start,approach,approach.clone().add(new T.Vector3(0,-walker.height*.4,0)),
+        orbit.target.clone().add(new T.Vector3(0,.35,0))]
       const score=(d:T.Vector3)=>{
         const eye=orbit.target.clone().addScaledVector(d,distance).toArray()
         return probes.reduce((n,v)=>n+Number(!!traceSight(p.site,v.toArray(),eye,.36)),0)
       }
       let best=score(direction)
-      for(const other of [fromSide(1,-.56),fromSide(-1),fromSide(-1,-.56)]){
+      for(const other of [fromSide(1,.56),fromSide(-1),fromSide(-1,.56)]){
         if(!best)break
         const n=score(other)
         if(n<best){best=n;direction=other}
@@ -141,7 +145,8 @@ function createScene(canvas:HTMLCanvasElement,label:HTMLSpanElement,pickNotice:H
       while(obj){if(!obj.visible||obj===decoration)return false;obj=obj.parent}
       return true
     })
-    if(!hit)return rejectPick('请点场景里的地面。')
+    const onBuilding=getProps().onBuilding
+    if(!hit)return rejectPick(onBuilding?'请点一栋房屋。':'请点场景里的地面。')
     const at=horizontal(hit.point.toArray())
     if(Math.max(Math.abs(at[0]),Math.abs(at[1]))>view.site.world.terrain.span/2)
       return rejectPick('这里超出了地图边缘。')
@@ -151,6 +156,12 @@ function createScene(canvas:HTMLCanvasElement,label:HTMLSpanElement,pickNotice:H
     let id:string|undefined=hit.instanceId===undefined?undefined:owner.userData.ids?.[hit.instanceId]
     while(owner&&!id){id=owner.userData.id;owner=owner.parent}
     const n=id?view.site.byId.get(id):undefined
+    if(onBuilding){
+      if(n?.body.kind!=='building')return rejectPick('请点一栋房屋。')
+      pickNotice.hidden=true
+      onBuilding(n.id)
+      return
+    }
     const supported=hit.object===view.land.mesh||hit.object.userData.groundPick||
       n?.body.kind==='path'&&['road','stairs','bridge'].includes(n.body.use)||n?.body.kind==='building'
     const floor=footPosition(view.site,at)[1]

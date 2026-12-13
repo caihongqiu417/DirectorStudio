@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 // node tests/expression-ui.mjs。CAMERAS=none 跳过录像，保留工程、界面和远程同帧对照。
 import assert from 'node:assert/strict'
 import {execFileSync} from 'node:child_process'
@@ -5,7 +6,7 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises'
 import {join,resolve,extname} from 'node:path'
 import {chromium} from 'playwright-core'
 
-const out=resolve(process.env.STUDY||'C:/Users/26349/Documents/SkillStudioDev/impact/interface')
+const out=resolve(process.env.STUDY||reviewHome() + '/Documents/SkillStudioDev/impact/interface')
 await mkdir(out,{recursive:true})
 process.env.TEMP=process.env.TMP=out
 const url='http://127.0.0.1:'+(process.env.SKILL_PORT||48938)+'/?review&graph'

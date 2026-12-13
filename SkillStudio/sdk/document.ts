@@ -81,7 +81,10 @@ const cameraKeys=z.array(z.strictObject({at:z.number().min(0).max(14400),eye:cam
   .max(64).refine(list=>list.every(({at,eye,focus},i)=>(!i||at>list[i-1].at)&&Math.hypot(eye.x-focus.x,eye.z-focus.z)>.001))
 export const skillSchema=z.strictObject({id,prop:rule('prop').optional(),pattern:rule('pattern').optional(),
   melee:z.strictObject({kind:z.enum(['basic','heavy','rising','empowered','sweep']),chain:z.number().min(0).max(600)}).optional(),
-  expression:z.strictObject({amplitude:z.number().min(.4).max(1.8),weight:z.number().min(.4).max(1.8),shade:z.enum(['light','ink'])}).optional(),
+  expression:z.strictObject({
+    amplitude:z.number().min(.4).max(1.8),weight:z.number().min(.4).max(1.8),shade:z.enum(['light','ink']),
+    step:z.enum(['auto','stay','left','right']).optional(),stride:z.number().min(.4).max(1.1).optional()
+  }).optional(),
   spin:rule('spin').optional(),propScale:rule('propScale').optional(),showRange:rule('showRange').optional(),
   zone:z.strictObject({x:z.number().min(-40).max(40),y:z.literal(0),z:z.number().min(-40).max(40)}).optional(),
   cameraKeys:cameraKeys.optional(),look:look.optional(),form:formSchema.optional(),animation:motionWindow.optional(),
@@ -97,7 +100,9 @@ export function createSkill(name='新技能',id=crypto.randomUUID() as string):S
 const point=z.strictObject({x:z.number().min(-40).max(40),y:z.literal(0),z:z.number().min(-40).max(40)})
 const actor=z.strictObject({id:z.int().min(1).max(100000),team:z.int().min(0).max(1),pos:point,velocity:point,
   radius:z.number().min(.05).max(3),height:z.number().min(.1).max(6),immune:z.boolean(),rig:id})
-const graphEdge:z.ZodType<GraphEdge>=link.omit({next:true}).extend({from:id,to:id})
+const graphEdge:z.ZodType<GraphEdge>=link.omit({next:true}).extend({
+  from:id,to:id,when:z.enum(['start',...link.shape.when.options])
+})
 const nodePosition=z.strictObject({x:z.number().finite(),y:z.number().finite()})
 // 按自有键逐一校验，避免普通对象词典在解析时悄悄丢弃特殊名称的节点。
 const positions=z.preprocess(raw=>raw&&typeof raw==='object'&&!Array.isArray(raw)?Object.entries(raw):null,
@@ -169,7 +174,8 @@ export function patternDefaults(s:Skill,pattern:NonNullable<Skill['pattern']>):C
 }
 function expressionChanged(k:string,a:Partial<Skill>,b:Partial<Skill>){
   const x=a.expression,y=b.expression
-  return k==='action'&&((x?.amplitude??1)!==(y?.amplitude??1)||(x?.weight??1)!==(y?.weight??1))||
+  return k==='action'&&((x?.amplitude??1)!==(y?.amplitude??1)||(x?.weight??1)!==(y?.weight??1)||
+    (x?.step??'auto')!==(y?.step??'auto')||(x?.stride??1)!==(y?.stride??1))||
     k==='body'&&(x?.shade??'light')!==(y?.shade??'light')
 }
 export function modify(p:Project,id:string,values:Changes):Project{

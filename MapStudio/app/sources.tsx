@@ -5,6 +5,8 @@ import {ImageRegion} from './image-region.js'
 import { imageCanvas } from './files.js'
 import { Btn, Empty, FileButton, Photo, Thumbnail, type Props } from './ui.js'
 import { kinds, roles, type Tab } from './workspace.js'
+import {Heart} from 'lucide-react'
+import {groupTitle} from './sets/shelf.js'
 
 const icons:Record<Body['kind'],LucideIcon>={building:Building2,path:Route,prop:Box,shape:Boxes,patch:Brush,light:Lightbulb,scatter:Trees}
 const labels:Record<Tab,string>={scene:'物件',library:'素材',board:'参考图'}
@@ -48,7 +50,7 @@ function Hierarchy({w}:Props){
       <button className="treeEnv" onClick={()=>{w.right='environment';w.changed()}}><Mountain size={15}/>地形与天空</button>
       {[...groups].map(([key,rows])=><div className="branch" key={key}>
         <button className="sub" onClick={()=>toggle(key)}>
-          {closed.has(key)?<ChevronRight size={13}/>:<ChevronDown size={13}/>}<span>{key}</span><small>{rows.length}</small>
+          {closed.has(key)?<ChevronRight size={13}/>:<ChevronDown size={13}/>}<span>{groupTitle(key)}</span><small>{rows.length}</small>
         </button>
         {!closed.has(key)&&rows.map(n=>{
           const Icon=icons[n.body.kind],selected=w.selection.ids.includes(n.id)||w.expanded?.sourceId===n.id
@@ -158,6 +160,7 @@ function Library({w}:Props){
       <FileButton icon={FileUp} label="导入 GLB" accept=".glb" choose={w.uploadAsset} disabled={w.frozen}>导入</FileButton>
       <Btn icon={Sparkles} label="生成素材" onClick={()=>w.popup('generate')} disabled={w.frozen}>生成素材</Btn>
     </div>
+    <Btn className="favoriteShelf" icon={Heart} label="我的搭配" disabled={w.frozen} onClick={w.favorites.browse}>我的搭配{w.favorites.tiles.length?' · '+w.favorites.tiles.length:''}</Btn>
     <div className="cats">{['',...new Set(items.map(i=>i.category))].map(c=>
       <button key={c} onClick={()=>choose(c)} className={c===cat?'active':''}>{c||'全部'}</button>)}</div>
     <div className="scroll extend">

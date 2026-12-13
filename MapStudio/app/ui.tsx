@@ -73,9 +73,9 @@ export function Modal({title,close,children,wide=false}:{title:string,close:()=>
 export function Field({name,children}:{name:string,children:ReactNode}){
   return <label className="field"><span>{name}</span>{children}</label>
 }
-export function Options({options,value,set,disabled}:{
-  options:Record<string,string>,value:string,set:(v:any)=>void,disabled?:boolean}){
-  return <select value={value} onChange={e=>set(e.target.value)} disabled={disabled}>
+export function Options({options,value,set,disabled,label}:{
+  options:Record<string,string>,value:string,set:(v:any)=>void,disabled?:boolean,label?:string}){
+  return <select aria-label={label} value={value} onChange={e=>set(e.target.value)} disabled={disabled}>
     {Object.entries(options).map(([key,label])=><option key={key} value={key}>{label}</option>)}
   </select>
 }

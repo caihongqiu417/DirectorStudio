@@ -34,7 +34,9 @@ try{
   await click('back');await snap('back')
   await click('cloth');await snap('back-open')
   await click('above');await snap('above')
-  await click('cloth');await click('field');await click('field')
+  await click('cloth');await click('field');await click('side')
+  await seek(390);await snap('side')
+  await click('field')
   await click('front');await seek(54)
   await snap('hand')
   await page.keyboard.press('ArrowLeft')
@@ -60,5 +62,6 @@ try{
   assert.deepEqual(errors,[])
   assert.equal(stats.ticks.at(-1),523)
   await writeFile(join(out,'browser.json'),JSON.stringify({errors,...stats},null,2))
+  assert.deepEqual(stats.ticks,Array.from({length:524},(_,i)=>i))
   console.log('审片页通过',stats.ticks.length,stats.ms)
 }finally{await browser.close()}

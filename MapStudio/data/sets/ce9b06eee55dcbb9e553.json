@@ -1,0 +1,167 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_6967f2cfe7784ac4",
+  "title": "双烟囱与回收仓",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "wl_set10",
+      "name": "主烟囱",
+      "group": "小组 · 双烟囱与回收仓 #set_1f0cb0a74fbf4d51",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "wl_stack",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.3999999999999986,
+        0,
+        1.9750000000000005
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "wl_set11",
+      "name": "副烟囱",
+      "group": "小组 · 双烟囱与回收仓 #set_1f0cb0a74fbf4d51",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "wl_stack",
+        "height": 12.3,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        3.400000000000002,
+        0,
+        1.4450000000000003
+      ],
+      "rotation": [
+        0,
+        25,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "wl_set12",
+      "name": "回收仓",
+      "group": "小组 · 双烟囱与回收仓 #set_1f0cb0a74fbf4d51",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "wl_silo",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -3.3999999999999986,
+        0,
+        -1.9749999999999996
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [
+    {
+      "id": "wl_silo",
+      "name": "分级料仓",
+      "hash": "6d3d42e46a62f0a09d70b085d83164f37d4812d2b52c3abd8959823f957564ee",
+      "height": 9.689999628067017,
+      "radius": 3.2526911260231612,
+      "source": "造境 · 原创参数化建模",
+      "license": "项目自制",
+      "bounds": {
+        "width": 0.47471621064965785,
+        "depth": 0.47471621064965785,
+        "low": 0
+      },
+      "tags": [
+        "工业"
+      ]
+    },
+    {
+      "id": "wl_stack",
+      "name": "检修烟囱",
+      "hash": "4f6c8520a2522d60d407d8dc2135fcade8f1db201f4a556fd62008486d61e861",
+      "height": 15.925000197887421,
+      "radius": 2.064751855012685,
+      "source": "造境 · 原创参数化建模",
+      "license": "项目自制",
+      "bounds": {
+        "width": 0.18335950015757657,
+        "depth": 0.18335950015757657,
+        "low": 0
+      },
+      "tags": [
+        "工业"
+      ]
+    }
+  ],
+  "boards": [],
+  "cameras": []
+}

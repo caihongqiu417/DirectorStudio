@@ -164,6 +164,7 @@ const peakAt=values=>({value:peak(values),tick:values.indexOf(peak(values))})
 const mean=v=>v.reduce((a,b)=>a+b,0)/v.length
 const delta2=(xs,i)=>!i||i===xs.length-1?0:dist(mul(xs[i],2),add(xs[i-1],xs[i+1]))
 const segments=sides.flatMap(s=>[['Thigh','Shin'],['Shin','Foot'],['Foot','Toes'],['UpperArm','Forearm'],['Forearm','Hand']].map(pair=>pair.map(k=>s+k)))
+for(const s of sides)segments.push(['Pelvis',s+'Thigh'])
 const drift=(rows,c,key='Foot')=>peak(rows.slice(c.start,c.end+1).map(j=>dist(flat(j[c.side+key]),flat(rows[c.start][c.side+key]))))
 const length=rows=>rows.reduce((v,j,i)=>v+(i?dist(flat(hip(j)),flat(hip(rows[i-1]))):0),0)
 
@@ -239,7 +240,7 @@ function run(label,input,settings,options={}) {
     }
   }
   save(label+'.json',{fps,config,rig,raw,actors:rows.map(joints=>({id:'lead',joints})),bodies:frames.map(f=>f.bodies),events,
-    channels:chan.map(({contacts,soleGaps,shift,clearances,diagnostics})=>({contacts,soleGaps,shift,clearances,diagnostics}))})
+    channels:chan.map(({contacts,soleGaps,shift,clearances,diagnostics,sweeps})=>({contacts,soleGaps,shift,clearances,diagnostics,sweeps}))})
   save(label+'.report.json',report,true)
   console.log(label,rows.length,Math.round(ms)+' ms',Object.entries(contact).map(([k,v])=>k+':'+v.miss+'/'+v.samples).join(' '),
     'peak d2 (mm)',Object.values(report.accelerationChange).map(o=>Math.round(o.value*1000)),

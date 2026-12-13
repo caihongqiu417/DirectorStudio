@@ -6,6 +6,9 @@ import {download,openProject,saveProject,type Project} from '../../app/files.js'
 import {canCover,names,roofOf,standard,type Roof,type Mass} from './roof.js'
 import {checkDoors,cover,coverBuilding,cut,Desk,extend,findPart,inset,resize,suggest,type Draft} from './blocks.js'
 import {View,type Screen} from './view.js'
+import {spireCount} from './curve.js'
+import {stairTrips} from './stair-walk.js'
+import {fitNewStorey} from './mass.js'
 const el=<T extends HTMLElement=HTMLElement>(id:string)=>document.getElementById(id) as T
 const btn=(id:string)=>el<HTMLButtonElement>(id)
 const set=(id:string,s:string)=>el(id).textContent=s
@@ -19,6 +22,7 @@ let tool:Tool='draw',id='',compare=false,loading=false,walking=0
 let strokes:XZ[][]=[],pixels:number[]=[],ink:Screen[]=[],choices:Draft[]=[],info='',note=''
 let peek=false
 let section=0
+let solo=0
 let replacing:number|undefined
 let spawn=false,feet:XYZ|undefined,heading=0,dragYaw:number|undefined,dragY=0,look=-.18
 const down=new Set<string>()
@@ -42,6 +46,7 @@ function safe(fn:()=>void){
   try{fn()}catch(e){refresh();error(e)}
 }
 function clear(){
+  solo=0
   peek=false;section=0;replacing=undefined;id='';strokes=[];pixels=[];choices=[];ink=[];info='';note='';compare=false
 }
 function stop(){
@@ -111,6 +116,7 @@ function refresh(){
   const target=recipe?.parameters.kind
   const changing=!!p||!!strokes.length
   const viewOnly=frozen||!!walking||spawn
+  if(viewOnly||!recipe||tool!=='pick')solo=0
   btn('walk').disabled=!!walking&&!feet||loading
   btn('walk').classList.toggle('on',spawn||!!feet)
   set('walk',spawn||feet?'退出走动':'走一走')
@@ -151,7 +157,7 @@ function refresh(){
     b.classList.toggle('on',id===d.id)
     b.innerHTML=thumbnail(d)
     const title=document.createElement('span'),small=document.createElement('small')
-    title.textContent=d.roof?'坡顶房 · 留门':d.title;small.textContent=d.detail;title.append(small);b.append(title)
+    title.textContent=d.roof&&!d.roof.holes&&!d.roof.masses?'坡顶房 · 留门':d.title;small.textContent=d.detail;title.append(small);b.append(title)
     b.onclick=()=>safe(()=>{if(id!==d.id)choose(d)})
     el('choices').append(b)
   }
@@ -161,6 +167,10 @@ function refresh(){
   if(config&&(style==='dome'||style==='swept')&&!viewOnly){
     const multi=snapshot.site.world.nodes.find(n=>n.id.startsWith(id+'_roof_face')&&(n.name==='连拱穹面'||n.name==='多峰弧檐'))
     if(multi)set('info','这圈墙有深凹角，预览改用'+multi.name+'。')
+  }
+  if(style==='spire'&&config&&!viewOnly){
+    const peaks=spireCount(snapshot.site.world.nodes,id)
+    set('info',peaks?'当前屋面保留 '+peaks+' 座尖顶。':'顶峰落在院口或上层内，已随开口裁去。')
   }
   el('roof').hidden=viewOnly||!(recipe&&canCover(recipe)||native)
   btn('peek').hidden=!config
@@ -174,9 +184,39 @@ function refresh(){
   btn('none').title=structured?'请先移除内院或上层，保留原墙体。':'拆除屋顶'
   btn('dome').hidden=btn('vault').hidden=!!native
   btn('terrace').hidden=!native
-  el('more').hidden=structured
-  el('levels').hidden=!recipe||target!=='wall'||!['hip','gable','flat','none'].includes(style)
+  el('levels').hidden=!recipe||target!=='wall'
+  btn('openCeiling').hidden=!recipe||target!=='wall'||!!config?.masses?.length||recipe.parameters.roof||recipe.parameters.levels!==1
+  btn('openCeiling').classList.toggle('on',!!config?.openCeiling)
+  set('openCeiling',config?.openCeiling?'恢复吊顶':'挑空看屋顶')
   updateSections(config)
+  el('trips').replaceChildren()
+  if(!viewOnly&&recipe&&config?.masses?.some(m=>m.stairs)){
+    try{
+      for(const {flight,up,down,fromDoor} of stairTrips(snapshot.site,recipe)){
+        const text=document.createElement('small'),row=document.createElement('div'),more=document.createElement('div')
+        const n=flight.n*(flight.mode==='turn'?2:1)
+        text.textContent='上层 '+flight.id+' · '+(flight.mode==='turn'?'折返梯':'直梯')+' · '+n+' 级 · 高 '+(flight.top-flight.floor).toFixed(2)+' 米'
+        row.className='row'
+        for(const [i,path] of [up,down].entries()){
+          const b=document.createElement('button')
+          b.textContent=i?'原路下楼':fromDoor?'从门外上楼':'从梯口上楼'
+          b.onclick=()=>safe(()=>travel(path,i===0?'up':'down'))
+          row.append(b)
+        }
+        more.className='row'
+        const detail=document.createElement('button'),enter=document.createElement('button')
+        detail.textContent=solo===flight.id?'回到房屋':'单看楼梯'
+        detail.onclick=()=>safe(()=>{tool='pick';peek=false;solo=solo===flight.id?0:flight.id;refresh()})
+        enter.textContent='在上层走动'
+        enter.onclick=()=>safe(()=>{
+          const a=up.at(-1)!,b=up.at(-4)!
+          beginWalk([0,0],a,Math.atan2(a[0]-b[0],a[2]-b[2]))
+        })
+        more.append(detail,enter)
+        el('trips').append(text,row,more)
+      }
+    }catch(e){set('trips',(e as Error).message)}
+  }
   el('settings').hidden=!config
   if(config){
     el('slope').hidden=style==='flat'
@@ -200,20 +240,41 @@ function refresh(){
   const uncovered=!!config&&!compare&&!walking&&!history&&!incoming&&
     (peek||tool==='extend'||tool==='cut'&&view.top)
   if(uncovered)set('badge','临时掀顶 · '+(pending?'预览':'已确认'))
-  view.show(snapshot.site,id,uncovered)
+  if(solo&&!config?.masses?.[solo-1]?.stairs)solo=0
+  if(solo)set('badge','单看楼梯 · 右键旋转检查')
+  view.show(snapshot.site,id,uncovered,solo)
   drawInk()
 }
-function travel(points:[number,number,number][]){
+function travel(points:XYZ[],stairs?:'up'|'down'){
   const start=walking=performance.now()
   refresh()
-  const from=points[0],to=points.at(-1)!,dx=to[0]-from[0],dz=to[2]-from[2],length=Math.hypot(dx,dz)
+  const distances=[0]
+  for(let i=1;i<points.length;i++)distances.push(distances[i-1]+Math.hypot(points[i][0]-points[i-1][0],points[i][2]-points[i-1][2]))
+  const length=distances.at(-1)!,speed=length>4?1.48:1.15
+  const at=(s:number):XYZ=>{
+    s=clamp(s,0,length)
+    let i=0
+    while(i<points.length-2&&distances[i+1]<s)i++
+    const a=points[i],b=points[i+1],t=(s-distances[i])/Math.max(.000001,distances[i+1]-distances[i])
+    return a.map((x,k)=>x+(b[k]-x)*t) as XYZ
+  }
   function frame(){
     if(walking!==start)return
     const elapsed=(performance.now()-start)/1000
-    const f=clamp((elapsed-.55)*1.15/length)*(points.length-1)
-    const i=Math.min(points.length-2,Math.floor(f)),a=points[i],b=points[i+1]
-    view.eye([a[0]+(b[0]-a[0])*(f-i),a[1]+(b[1]-a[1])*(f-i),a[2]+(b[2]-a[2])*(f-i)],[dx/length,dz/length])
-    if(elapsed<1.25+length/1.15)requestAnimationFrame(frame)
+    const s=clamp((elapsed-.55)*speed,0,length),a=at(s-.34),b=at(s+(stairs?.74:.46)),p=at(s)
+    // Smooth only the eye. The SDK foot samples are kept intact.
+    p[1]=(at(s-.12)[1]+2*p[1]+at(s+.12)[1])/4
+    const dx=b[0]-a[0],dz=b[2]-a[2],run=Math.max(.001,Math.hypot(dx,dz))
+    const grade=(b[1]-a[1])/run
+    // On a small landing looking ahead shows a blank wall. After the last
+    // step turn in place to show where the player arrived from.
+    const end=elapsed-.55-length/speed
+    const t=stairs?clamp(end/1.45,0,1):0,turn=t*t*(3-2*t)
+    const yaw=Math.atan2(dx,dz)+turn*Math.PI
+    const tilt=clamp(-.18+grade*(grade>0?.35:.88),-.94,.21)
+    view.eye(p,[Math.sin(yaw),Math.cos(yaw)],tilt*(1-turn)+(stairs==='up'?-.66:-.07)*turn)
+    if(length>4||stairs)set('badge',(t===1?'回看 · ':'')+'脚下高度 '+p[1].toFixed(2)+' 米 · 全程 '+length.toFixed(1)+' 米')
+    if(end<(stairs?2.55:.7))requestAnimationFrame(frame)
     else{stop();refresh()}
   }
   requestAnimationFrame(frame)
@@ -232,6 +293,8 @@ function sketch(){
   choices=options
   info=strokes.length+' 笔 · '+(c.closed?'首尾已合':c.maybe?'可补口，也可敞开':'开放折线')+
     ' · 首尾相距 '+c.gap.toFixed(2)+' 米'+(c.joins.length?' · 补齐 '+c.joins.length+' 处断笔':'')
+  if(options.some(d=>d.roof?.holes||d.roof?.masses))info='画了内外圈。点选下方方案，比较留院和加层。'
+  else if(c.closed)info+='。再画一圈可留院或加层。'
   note=issues.join(' ')
   for(const d of options){
     try{choose(d);return}catch(e){note+=' '+(e as Error).message}
@@ -240,6 +303,7 @@ function sketch(){
 }
 function refine(d:Draft){
   desk.stage(d)
+  solo=0
   id=d.id;peek=false;choices=[];strokes=[];pixels=[];info=d.detail;note='';refresh()
 }
 function updateSections(spec:Roof|null){
@@ -273,6 +337,8 @@ function updateSections(spec:Roof|null){
   el('part').hidden=!chosen
   if(chosen){
     rise.value=String(chosen.height);cap.value=chosen.kind
+    stairs.value=chosen.stairs??'off'
+    btn('shiftStairs').disabled=!chosen.stairs
     set('riseText',chosen.height.toFixed(1)+' 米')
   }
 }
@@ -307,11 +373,26 @@ function handle(mode:Tool,pts:Screen[]){
     const spec=roofOf(site.world,id)??standard
     const masses=spec.masses??[],holes=spec.holes??[]
     if(mode==='mass'){
-      const m:Mass={points:drawing.points,height:4.2,kind:'hip'}
+      const m:Mass={points:drawing.points,height:4.2,kind:'hip',stairs:'auto'}
       const i=replacing??masses.length
       const updated=masses.slice()
       updated[i]=masses[i]?{...masses[i],points:drawing.points}:m
-      changeRoof({masses:updated});section=i
+      const preview=()=>{
+        if(masses[i])return changeRoof({masses:updated})
+        const fit=fitNewStorey(i+1,m.height,height=>{
+          updated[i]={...m,height}
+          changeRoof({masses:updated})
+        })
+        if(fit.height!==m.height)drawing.notice+=' 为避开屋脊，上层暂加高 '+fit.height+' 米。'
+      }
+      try{preview()}
+      catch(e){
+        if(masses[i]||!(e instanceof Error)||!/楼梯|梯井|梯口|起步处|上层太低/.test(e.message))throw e
+        delete m.stairs
+        preview()
+        drawing.notice+=' '+e.message+' 现预览实心白模。'
+      }
+      section=i
     }else{
       const i=replacing??holes.length,updated=holes.slice()
       updated[i]=drawing.points
@@ -329,10 +410,10 @@ function handle(mode:Tool,pts:Screen[]){
   }
 }
 canvas.oncontextmenu=e=>e.preventDefault()
-function beginWalk(p:Screen){
+function beginWalk(p:Screen,landing?:XYZ,yaw?:number){
   const site=shown().site
-  const q=view.trace([p]).points[0]
-  const {floor,ceiling,support}=site.ground.walkSpace(q,site.ground.height(q),walker.step)
+  const q:XZ=landing?[landing[0],landing[2]]:view.trace([p]).points[0]
+  const {floor,ceiling,support}=site.ground.walkSpace(q,landing?.[1]??site.ground.height(q),walker.step)
   const water=site.ground.waterAt(q)
   check(ceiling-floor>=walker.height&&support>=walker.radius&&(water===null||water<=floor)&&
     !site.obstacles.some(o=>o.low<floor+walker.height&&o.high>floor&&overlaps(o,q,walker.radius))&&
@@ -340,10 +421,10 @@ function beginWalk(p:Screen){
     '这里站不下，请另点一块空地。')
   spawn=false
   feet=[q[0],floor,q[1]]
-  heading=view.heading;look=-.18
+  heading=yaw??view.heading;look=landing?-.51:-.18
   let last=walking=performance.now()
   refresh()
-  let previous=NaN,lastLook=NaN
+  let previous=NaN,lastLook=NaN,eyeY=floor
   function frame(){
     if(!feet)return
     const now=performance.now(),dt=Math.min((now-last)/1000,.16)
@@ -354,8 +435,9 @@ function beginWalk(p:Screen){
     const speed=2.1*dt/Math.max(1,Math.hypot(f,r))
     if(f||r)feet=walk(site,feet,(x*f-z*r)*speed,(z*f+x*r)*speed)
     look=clamp(look+axis('ArrowUp','ArrowDown')*dt*1.4,-1.25,1.42)
-    if(f||r||heading!==previous||lastLook!==look){
-      view.eye(feet,[x,z],Math.tan(look));previous=heading;lastLook=look
+    if(f||r||heading!==previous||lastLook!==look||Math.abs(eyeY-feet[1])>.0001){
+      eyeY=feet[1]+clamp((eyeY-feet[1])*Math.exp(-dt*14),-.16,.16)
+      view.eye([feet[0],eyeY,feet[2]],[x,z],Math.tan(look));previous=heading;lastLook=look
       set('badge','脚下　'+feet.map(q=>q.toFixed(2)).join(' / ')+' 米')
     }
     requestAnimationFrame(frame)
@@ -431,8 +513,22 @@ for(const mode of ['draw','pick','cut','raise','extend'] as const)btn(mode).oncl
 })
 for(const [key,mode] of [['top','俯视'],['tilt','斜看'],['back','背面']] as const)
   btn(key).onclick=()=>safe(()=>{stop();view.change(mode);refresh()})
+btn('fit').onclick=()=>safe(()=>{stop();view.fit(id);refresh()})
 const pitch=el<HTMLInputElement>('pitch'),eave=el<HTMLInputElement>('eave')
 const rise=el<HTMLInputElement>('rise'),cap=el<HTMLSelectElement>('cap')
+const stairs=el<HTMLSelectElement>('stairs')
+stairs.onchange=()=>safe(()=>editSection({stairs:stairs.value==='off'?undefined:stairs.value as Mass['stairs'],variant:undefined}))
+btn('shiftStairs').onclick=()=>safe(()=>{
+  const m=roofOf(shown().site.world,id)?.masses?.[section]
+  check(m?.stairs,'请先选择楼梯。')
+  let last:unknown
+  for(let attempt=1;attempt<=6;attempt++){
+    try{editSection({variant:((m.variant??0)+attempt)%10000});return}
+    catch(e){last=e}
+  }
+  throw last
+})
+btn('openCeiling').onclick=()=>safe(()=>changeRoof({openCeiling:!roofOf(shown().site.world,id)?.openCeiling}))
 rise.oninput=()=>set('riseText',Number(rise.value).toFixed(1)+' 米')
 rise.onchange=()=>safe(()=>editSection({height:Number(rise.value)}))
 cap.onchange=()=>safe(()=>editSection({kind:cap.value as Mass['kind']}))
@@ -448,6 +544,7 @@ function changeRoof(change:Partial<Roof>|null){
   const spec=change?{...(was??standard),...change}:null
   if(!spec?.holes?.length&&spec)delete spec.holes
   if(!spec?.masses?.length&&spec)delete spec.masses
+  if(spec&&(!spec.openCeiling||spec.masses?.length))delete spec.openCeiling
   const current=desk.session.preview
   if(current&&'sketch' in target&&
     JSON.stringify(roofOf(desk.original.site.world,id))===JSON.stringify(spec)&&
@@ -459,13 +556,15 @@ function changeRoof(change:Partial<Roof>|null){
   const draft='sketch' in target?cover(target,spec):coverBuilding(shown().site,target,kind as Exclude<typeof kind,'dome'|'vault'>)
   if(spec?.holes?.length||spec?.masses?.length){
     draft.detail=[spec.holes?.length&&spec.holes.length+' 座内院',spec.masses?.length&&spec.masses.length+' 块上层'].filter(Boolean).join(' · ')
-    if(spec.masses?.length)draft.detail+=' · 上层为实心白模'
+    const solids=spec.masses?.filter(m=>!m.stairs).length
+    if(solids)draft.detail+=' · '+solids+' 块为实心白模'
   }
   if(view.top)view.change('斜看')
   refine(draft)
   tool='pick';replacing=undefined;refresh()
 }
 btn('peek').onclick=()=>safe(()=>{
+  solo=0
   const was=peek||tool==='extend'||tool==='cut'&&view.top
   tool='pick';peek=!was;refresh()
 })

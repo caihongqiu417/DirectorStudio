@@ -115,3 +115,38 @@ test('bad configuration, duplicate tracking and clock reversal fail without adva
   assert.throws(()=>run(s,1,probe([0,0,0]),probe([0,0,0])))
   assert.deepEqual(s.snapshot(),before)
 })
+
+test('recorded actor reblocking and free prop with core checkpoints',{skip:!process.env.FLEX_TAKES},async()=>{
+  const {createTimeline}=await import('../core/index.mjs')
+  const {createSystem}=await import('./index.mjs')
+  const {readFileSync,createReadStream,writeFileSync}=await import('node:fs')
+  const {createInterface}=await import('node:readline')
+  const {join}=await import('node:path')
+  const flex={elements:[
+    {id:'hanging',anchor:[-1.75,.63,.035],tip:[-1.75,.1,.035],radius:.04,frequency:1.2,damping:.32,curvature:.15},
+    {id:'lateral',anchor:[-.08,.52,-1],tip:[-.08,.52,-.5],radius:.024,frequency:2.5}
+  ]}
+  const records={}
+  for(const name of ['original','bypass','undo']) {
+    const path=join(process.env.FLEX_TAKES,name)
+    const {system:{probes},fps,frames}=JSON.parse(readFileSync(path+'.json','utf8'))
+    const input=[]
+    for await(const line of createInterface({input:createReadStream(path+'.ndjson'),crlfDelay:Infinity}))
+      input.push(JSON.parse(line).frame)
+    assert.equal(input.length,frames)
+    const timeline=createTimeline({fps,length:frames,sample:i=>input[i],
+      systems:{environment:createSystem({probes,flex})}})
+    try {
+      const at=i=>timeline.at(i).channels.environment.flex
+      const trace=records[name]=input.map((_,i)=>at(i))
+      for(const i of [20,46,85,226,262,12]) assert.deepEqual(at(i),trace[i])
+    } finally {timeline.dispose()}
+  }
+  writeFileSync(join(process.env.MAP_DIST,'flex-takes.json'),JSON.stringify({flex,records}))
+  const {original,bypass,undo}=records
+  assert.deepEqual(original,undo)
+  assert.ok(original.some(t=>t.elements[0].contacts.length))
+  assert.ok(bypass.every(t=>t.elements[0].offset===0))
+  assert.ok(original.some(t=>t.elements[1].contacts.includes('ball')))
+  assert.deepEqual(original.map(t=>t.elements[1]),bypass.map(t=>t.elements[1]))
+})

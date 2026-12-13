@@ -65,7 +65,7 @@ export function rangerMotion(model:THREE.Group,joints:Map<string,Joint>) {
       clip=run?'Jog_Fwd_Loop':'Walk_Loop'
       const dist=p.distance??Math.abs(p.speed??1.04)*p.time
       at=euclideanModulo(dist/(run?4.75:1.375),1)*(run?28:40)/30
-      mix=1
+      mix=p.travelMix??1
     }else if(p.action==='hit'||p.action==='frozen') {
       clip='Hit_Chest'
       const frozen=p.action==='frozen'

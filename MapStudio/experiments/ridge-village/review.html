@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雁回岭 · 秋驿 ｜ 造境</title>
+<style>
+:root{color-scheme:dark;--bg:#121914;--ink:#f6efdc;--light:#f2c184;--mute:#afbdaf;--hair:#364439;--red:#c5603b;--serif:"STSong","SimSun",serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{background:var(--bg);color:var(--ink);margin:0;font:16px/1.8 "Microsoft Yahei","PingFang SC",sans-serif}
+main,header,footer{width:min(92%,1390px);margin:auto}header,.actions,footer,.split{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header,footer{padding:23px 0}
+header a{color:var(--mute);font-size:14px}header b{font-size:18px;letter-spacing:.19em}a{color:var(--light);text-decoration:none}a:hover{text-decoration:underline}.actions a{margin-left:12px}
+.hero{position:relative;isolation:isolate;min-height:min(750px,57vw);overflow:hidden;display:flex;align-items:end;background:#182819}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0e150eed,transparent 53%);z-index:-1}
+.lead{width:100%;padding:4% 5% 3.6%}.lead p{color:#eee8d9;margin-bottom:0}h1,h2,h3{font-family:var(--serif);margin:0;font-weight:600;line-height:1.3}
+h1{font-size:clamp(38px,6.15vw,92px);letter-spacing:.08em;text-shadow:0 2px 20px #262314}h1 span{font-size:.46em;vertical-align:middle;letter-spacing:.12em}
+h2{font-size:clamp(25px,3vw,42px);letter-spacing:.04em;margin-bottom:12px}h3{font-size:23px}
+.eyebrow{letter-spacing:.23em;color:var(--light);font-size:13px;font-weight:bold;margin:0 0 12px}
+.download{display:inline-flex;align-items:center;background:#ffdb99;color:#29230f;border-radius:4px;padding:11px 26px;font-weight:700;gap:15px}
+section{padding:58px 0;border-bottom:1px solid var(--hair)}p,.muted{color:var(--mute);margin:10px 0}small{display:block;color:var(--mute);margin-top:10px;line-height:1.7}
+.two{display:grid;grid-template-columns:minmax(0,1.38fr) minmax(260px,.72fr);gap:clamp(20px,4vw,68px);align-items:center}
+img,video{display:block;width:100%;height:auto}video{background:#090c08}
+figure{margin:0}figcaption{color:var(--mute);font-size:14px;padding-top:9px}
+button{color:var(--ink);background:transparent;font:inherit;padding:7px 14px;cursor:pointer;border:1px solid var(--hair);border-radius:3px}button[aria-pressed=true],button:hover{background:#304638;border-color:#768b77}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.tabs button{font-size:14px}
+#media{margin-top:12px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 15px;margin-top:27px}
+.grid figure{min-width:0}.grid figcaption b{color:var(--light);margin-right:12px}
+details{margin-top:23px}summary{cursor:pointer;color:var(--light)}
+table{width:100%;font-size:15px;border-collapse:collapse;margin:20px 0}
+th,td{text-align:left;padding:8px 2px;border-bottom:1px solid var(--hair)}td:last-child,th:last-child{text-align:right}
+th{color:var(--mute);font-weight:400}td:first-child::before{display:inline-block;content:"";width:10px;height:10px;border-radius:100%;background:var(--c);margin-right:9px}
+#map{position:relative}#map svg{position:absolute;inset:0;width:100%;height:100%}
+#map:has(+ button[aria-pressed=false]) svg{display:none}
+#layers{margin-top:10px;font-size:13px}
+.swipe{position:relative;margin-top:22px;--x:49%}.swipe img+img,.swipe:after{position:absolute;inset:0}
+.swipe img+img{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.swipe:after{content:"";left:var(--x);width:2px;background:white;pointer-events:none}
+.swipe span{position:absolute;top:12px;background:#111b11ba;padding:4px 12px;left:12px;font-size:13px}.swipe span+span{left:auto;right:12px}
+input{width:100%;accent-color:var(--light)}.full{margin-top:20px}
+.note{border-left:2px solid var(--red);padding-left:16px;margin-top:24px}
+footer{color:var(--mute);font-size:14px;padding-bottom:65px}code{color:#ecdbb5}
+@media(max-width:850px){.two{grid-template-columns:1fr}.grid{grid-template-columns:1fr 1fr}.actions a{margin-left:0}section{padding:36px 0}.hero{min-height:490px}.hero:before{background:linear-gradient(0deg,#0e150efc,transparent 85%)}.lead p{font-size:14px}.hero img{object-position:51% center}}
+@media(max-width:490px){.grid{grid-template-columns:1fr}.actions{gap:10px}.lead{padding:22px}.hero{min-height:410px}.download{font-size:14px}}
+</style>
+<header><b>造境　/　山地聚落</b><nav class="actions"><a href="#walk">原速漫游</a><a href="#views">换机位</a><a href="#make">搭建过程</a><a href="#edit">继续编辑</a></nav></header>
+<main>
+<div class="hero">
+<img alt="南坡眺望朱门、钟阁与北峰报时塔" src="cover.jpg">
+<div class="lead"><p class="eyebrow">实景视口　/　秋日 · 南坡</p><div class="split"><h1>雁回岭<span>　秋驿</span></h1><a class="download" download href="scene.zaojing">保存可编辑工程　↓</a></div>
+<p>沿着芒草间的石路走进驿门。横街往西是茶铺，穿过前面的驿厅，右转上山能到报时塔。</p></div>
+</div>
+<section id="walk" class="two">
+<figure><video src="play.mp4" preload="none" controls playsinline poster="views/view0.jpg"></video>
+<figcaption>11 秒连拍　·　960 × 540　·　24 帧/秒　·　<a href="play.mp4" download>另存影片</a></figcaption></figure>
+<div><p class="eyebrow">01　/　进村</p><h2>先看门，再找塔</h2>
+<p>从迎风道南段出发，看右手边的塔顶从檐后露出来。进村后向左看，客舍外的茶桌上还留着两只碗。</p>
+<p>录像沿真实道路中心线行进了 <strong>29.59 米</strong>。视线高 1.67 米，采用工作台默认步速 2.7 米/秒。脚下位置逐帧经过 SDK 碰撞检查。</p>
+<small>脚本控制相机，工作台渲染器逐帧记录。CPU 软件渲染平均每秒生成 0.35 帧，阴影贴图沿用首帧。树叶、花草随时间摆动，远山自制针叶树和幡为静态模型。<a href="movie/track.json">查看轨迹和耗时</a></small></div>
+</section>
+<section id="views">
+<p class="eyebrow">02　/　同一座村庄</p><h2>从屋檐下望到山脊</h2>
+<div class="tabs" id="tabs"></div>
+<figure id="media"><a href="views/view8.jpg" id="big"><img alt="南坡山门" src="views/view8.jpg" id="view"></a><figcaption id="caption"></figcaption></figure>
+</section>
+<section class="two">
+<div><p class="eyebrow">03　/　通行检查</p><h2>五条路，两个方向</h2>
+<p>320 米见方的编辑区域内，五条道路中心线合计 484.18 米。每条都用半径 28 厘米、身高 1.75 米的行人往返测试。图中彩线投影到实际俯视机位，白线是录像段。</p>
+<table><thead><tr><th>路段</th><th>长度</th><th>往返</th></tr></thead><tbody id="roads"></tbody></table>
+<small>从南端到北峰塔首层中央，单程 256.76 米，整段可连续往返。另测 15 栋建筑正门内外各一段。未验证上楼、全图任意两点寻路或车辆通行。<a href="checks.json">查看检测记录</a></small></div>
+<div><div id="map"><img alt="路网俯视实景" src="views/view3.jpg"><svg viewBox="0 0 1600 900" aria-label="各段道路中心线"></svg></div><button id="layers" aria-pressed="true">隐藏路线</button></div>
+</section>
+<section id="make">
+<p class="eyebrow">04　/　从空白开始</p><div class="split"><h2>用同一个机位看搭建过程</h2><a href="process.jpg">打开高清过程图 ↗</a></div>
+<p>脚本从 SDK 空工程开始，分阶段创建山地、道路、建筑、灯火和植被。每张图均取自造境三维视口。首张显示空工程网格。</p>
+<div class="grid" id="process"></div>
+<div class="full"><p class="eyebrow">光照对照　/　拖动下方滑块</p>
+<div class="swipe" id="swipe"><img alt="午后暖光" src="views/step5.jpg"><img alt="正午原版" src="views/step4.jpg"><span>正午</span><span>晚照</span></div>
+<input type="range" min="0" max="100" value="49" id="blend" aria-label="比较正午与晚照">
+<small>两版共用机位和植被分布。晚照在工程中调整了时刻、光向、云量、雾气、亮度、冷暖、光强和湿度。雾气单项对照见下方工作台实测。</small></div>
+</section>
+<section id="edit">
+<p class="eyebrow">05　/　公共工作台</p><h2>打开后可以接着改</h2>
+<p>在造境中点「打开工程」，选择 <a href="scene.zaojing" download>scene.zaojing</a>，检查预览后点「确认修改」。在「环境 → 视角」中选择「山道 · 入村」，再点「走进去」。用 WASD 移动，拖动环视，Esc 退出。</p>
+<p>工程保留 189 个编辑节点和 16 个机位。道路控制点、屋面、门洞、树丛和道具都能修改。移动客舍外的桌子，桌上三件器物会一起移动。门楼各部件独立，整座移动时需多选。</p>
+<div class="grid" id="controls"></div>
+<p class="note">上方是自动化点击公共界面的实际截图。只调整雾气，分别保存了<a href="ui/fog.zaojing">浓雾版</a>和<a href="ui/restored.zaojing">撤销版</a>。场景最初由 SDK 脚本搭建，未进行神经视频增强。</p>
+<p>浓雾里，远塔先失去了细节。同一机位把雾气从 0.19 调到 0.71，北峰塔区域的灰度跨度从 93 降至 39，近处瓦檐从 126 降至 90。因此成品保留较薄的雾，让进村的人能看清两座塔。</p>
+<small>灰度跨度用截图局部第 95 和第 5 百分位之差计算，取值范围 0 至 255。界面有风动，数值只用于比较所见画面。<a href="appearance.json">查看取样位置与明暗数据</a></small>
+<details><summary>版本、素材与边界</summary>
+<p>工程使用造境 world@1，需使用带公共素材库的造境工作台。两种针叶树、青瓦飞檐和红幡的 GLB 已嵌入工程。近处树木和草花由公共渲染器生成。<a href="sources.json">素材与许可</a> · <a href="ui/steps.json">操作记录</a> · <a href="views/capture.json">机位</a></p>
+<p>山坡草木覆盖仍不均匀，远松近看能见到枝叶片。多数房屋仅有首层可走，内部陈设有限。山脊远景延伸到编辑区外，行走边界仍是工程内的 320 米。</p></details>
+</section>
+</main><footer><span>雁回岭 · 秋驿　/　造境实验作品</span><a href="cover.jpg">查看无字全景 ↗</a></footer>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id)
+const gallery=[
+['山门','view8','近看红幡、青瓦和芒草，沿中间的路进入聚落。'],
+['南坡','view9','左侧四层钟阁与右侧七层报时塔形成两个辨向点。'],
+['茶桌','view2','白瓷器和两只茶碗都保留与桌面的支撑关系。'],
+['横街','view6','穿过前方红幡之间的门洞，可以抵达北院。'],
+['穿堂','through','驿厅内朝南望，前后两道门都留出通路。'],
+['回头看','view14','从驿厅回望村口，检查檐口、幡背与两侧街道。'],
+['塔坡','view5','从山脚仰望报时塔。登塔道绕到山背，入口朝北。'],
+['塔内','tower-inside','到达报时塔首层，转身检查来路。'],
+['背面','view7','从北面回望南坡。'],
+['风草 A','wind1','固定机位，第 1 秒。可与下一张对照门前芒草和树冠。'],
+['风草 B','wind2','固定机位，第 2 秒。']]
+function show(i){
+  const [label,file,desc]=gallery[i]
+  $('big').href=$('view').src='views/'+file+'.jpg'
+  $('view').alt=label
+  $('caption').textContent=desc+'　点击图片查看原图。'
+  Array.from($('tabs').children).forEach((b,k)=>b.setAttribute('aria-pressed',i===k))
+}
+gallery.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>show(i);$('tabs').append(b)})
+show(0)
+function sequence(id,folder,items){
+  $(id).innerHTML=items.map(([key,name],i)=>'<figure><a href="'+folder+'/'+key+'.jpg"><img alt="'+name+'" src="'+folder+'/'+key+'.jpg" loading="lazy"></a><figcaption><b>0'+(i+1)+'</b>'+name+'</figcaption></figure>').join('')
+}
+sequence('process','views',data.stages)
+sequence('controls','ui',[['01-open','打开工程，查看预览'],['02-accepted','确认后进入编辑'],['03-haze','预览雾气 0.71'],['04-source','对照原版 0.19'],['05-undo','确认撤销并另存'],['06-recovered','刷新后恢复']])
+$('blend').oninput=e=>$('swipe').style.setProperty('--x',e.target.value+'%')
+$('layers').onclick=()=>{const show=$('layers').getAttribute('aria-pressed')==='false';$('layers').setAttribute('aria-pressed',show);$('layers').textContent=show?'隐藏路线':'显示路线'}
+for(const {color,points,name,length} of data.routes){
+  $('map').querySelector('svg').insertAdjacentHTML('beforeend','<polyline fill="none" points="'+points+'" stroke="#1a201d" stroke-linecap="round" stroke-width="10"/><polyline fill="none" points="'+points+'" stroke="'+color+'" stroke-linecap="round" stroke-width="6"/>')
+  if(name)$('roads').insertAdjacentHTML('beforeend','<tr><td style="--c:'+color+'">'+name+'</td><td>'+length.toFixed(1)+' 米</td><td>通过</td></tr>')
+}
+</script>
+</html>

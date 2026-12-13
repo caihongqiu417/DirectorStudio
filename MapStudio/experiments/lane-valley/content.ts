@@ -61,8 +61,8 @@ for(const s of [-1,1]){
   for(const t of [-1,1]){
     const h=k+(t<0?'n':'s'),label=side+(t<0?'北':'南')
     const mg=label+' · 转运站'
-    bed.push(road(h+'upper',label+'巡山路',[[39*s,0],[36*s,10*t],[30*s,19*t],[23*s,24*t],[14*s,24*t],[8*s,24*t]],3.85,t<0?'moss':'gravel'),
-      road(h+'cut',label+'采药小径',[[25*s,0],[22*s,6*t],[17*s,12*t],[14*s,18*t],[14*s,24*t]],2.55,'dirt'),
+    bed.push({...road(h+'upper',label+'巡山路',[[39*s,0],[36*s,10*t],[30*s,19*t],[23*s,24*t],[14*s,24*t],[8*s,24*t]],3.85,t<0?'moss':'gravel'),position:[0,.02,0]},
+      {...road(h+'cut',label+'采药小径',[[25*s,0],[22*s,6*t],[17*s,12*t],[14*s,18*t],[14*s,24*t]],2.55,'dirt'),position:[0,-.02,0]},
       patch(h+'hill',label+'岗地',circle([26*s,12*t],8.5),'raise',2.1,7),
       patch(h+'yard',mg,circle([17*s,12*t],4.45),'paint',1,1.45,'gravel'))
     markers.push({id:h,at:[17*s,12*t],tags:['补给',mg]})

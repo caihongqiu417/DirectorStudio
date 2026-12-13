@@ -659,13 +659,17 @@ $('save').onclick=()=>{
   a.href=URL.createObjectURL(new Blob([JSON.stringify(take)],{type:'application/json'}))
   a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
+function openTake(data){
+  commit(data)
+  say('作品已打开，可以播放或逐镜改戏')
+}
 $('open').onclick=()=>$('project').click()
 $('project').onchange=async e=>{
   try{
     const file=e.target.files[0];e.target.value=''
     if(!file)return
     const data=JSON.parse(await file.text())
-    if(data.cues){validate(data);commit(data);say('作品已打开，可以播放或逐镜改戏')}
+    if(data.cues)openTake(data)
     else{setForm(data);say('设定已载入，可以生成演出')}
   }catch(err){say(err.message)}
 }
@@ -677,19 +681,25 @@ async function example(name){
 $('fill').onclick=async()=>{
   const key=$('preset').value
   try{
-    setForm(await example(key.startsWith('eclipse')?key:key.startsWith('ferry')?'ferry':heroSample(key)?'afterbell':key==='moon'?'moon':'key'))
+    const spec=key.startsWith('eclipse')?key:key.startsWith('ferry')?'ferry':heroSample(key)?'afterbell':key==='moon'?'moon':'key'
+    setForm(await example($('preset').selectedOptions[0].dataset.take||spec))
     say(pins.length?'示例设定已填入。修改指定镜头，或放开分镜交给 AI。':'示例设定已填入。修改剧情和角色后由 AI 编排全场。')
   }catch(e){say(e.message)}
 }
+async function loadSample(){
+  const option=$('preset').selectedOptions[0],key=option.value,neural=$('voice').options.length>1
+  const source=option.dataset.take||(heroSample(key)?key+'.take':key==='friday'?'friday.take':key==='key'?'dinner.take':(neural?'moonlight.take':'letter.take'))
+  const data=await example(source)
+  commit({...data,preview:data.preview??(heroSample(key)?'hero':'human')})
+  $('view').value='auto'
+  say('样片 · '+option.text+'　可以改表演、台词或动作')
+  return key==='moon'||option.dataset.take?null:source.split('.')[0]
+}
 $('sample').onclick=async()=>{
   await audio()
-  const key=$('preset').value,neural=$('voice').options.length>1
-  const source=heroSample(key)?key+'.take':key==='friday'?'friday.take':key==='key'?'dinner.take':(neural?'moonlight.take':'letter.take')
-  const preview=heroSample(key)?'hero':'human'
-  try{commit({...await example(source),preview})}catch(e){say(e.message);return}
-  $('view').value='auto'
-  say('样片 · '+$('preset').selectedOptions[0].text+'　可以改表演、台词或动作')
-  if($('cache').checked)await movie(true,key==='moon'?null:source.split('.')[0])
+  let sample
+  try{sample=await loadSample()}catch(e){say(e.message);return}
+  if($('cache').checked)await movie(true,sample)
   else await play()
 }
 function blank(){
@@ -717,5 +727,9 @@ try{
   draw=await film($('screen'))
   draw(cover,coverFrame)
   $('draft').disabled=$('make').disabled=$('sample').disabled=$('open').disabled=false
+  if(window.__directorStudio===true){
+    const {connectDirector}=await import('./directorEditor.mjs')
+    connectDirector({state:()=>({take,busy,selected,pendingCatalog}),install:openTake,loadSample,say})
+  }
   say('空白工程 · 写下剧情生成全场，或点「看成片」播放《破阵》。')
 }catch(e){say('启动失败 · '+e.message);console.error(e)}

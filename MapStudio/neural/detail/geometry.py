@@ -28,10 +28,12 @@ def u8(a):
     return np.clip(np.rint(a), 0, 255).astype(np.uint8)
 
 
-def read(root, index):
+def read(root, index, *, material=False):
     folder = Path(root)/'frames'/f'{index:04d}'
     record = json.loads((folder/'camera.json').read_text('utf-8-sig'))
     f = {k:rgb(folder/(k+'.png')) for k in ('block','id','depth','normal')}
+    if material:
+        f['surface'] = rgb(folder/'surface.png')
     h,w = f['block'].shape[:2]
     if any(a.shape[:2] != (h,w) for a in f.values()) or (w,h)!=(record['width'],record['height']):
         raise ValueError('图层和相机尺寸不一致')
@@ -113,11 +115,15 @@ def features(f):
         g['n'].append(1-np.linalg.norm(blur(n),axis=-1))
         z = blur(d)-d
         g['z'].append(z/(np.abs(z)+.1))
+    if 'surface' in f:
+        # Optional neutral-light material draft. It is never part of the block experiment.
+        material = (f['surface'].astype(np.float32)-110)/80
+        g['m'] = [*material.transpose(2,0,1),*cv.blur(material,(7,7)).transpose(2,0,1)]
     for group,channels in g.items():
         yield group,np.stack(channels,axis=-1).astype(np.float32)
 
 
-def matrix(f,channels='bnzi'):
+def matrix(f,channels='bnzim'):
     return np.concatenate([a if set(k)<=set(channels) else np.zeros_like(a)
                            for k,a in features(f)],axis=2)
 
@@ -126,9 +132,12 @@ class Paint:
     def __init__(self, path):
         with np.load(path,allow_pickle=False) as params:
             self.params = [params[f'arr_{i}'] for i in range(6)]
+        self.material = self.params[0].shape[0]==46
 
     def __call__(self, x):
         h,w,c = x.shape
+        if self.params[0].shape[0]!=c:
+            raise ValueError('材质稿开关与权重类型不符')
         out = np.empty((h*w,4),np.float32)
         w1,b1,w2,b2,w3,b3 = self.params
         for j in range(0,len(out),8192):
@@ -137,4 +146,5 @@ class Paint:
             b = np.maximum(0,a @ w2 + b2)
             out[j:j+8192] = b @ w3 + b3
         image = out.reshape(h,w,4)
-        return np.clip(image[...,:3]*80+80,0,255), np.clip(image[...,3]*18,0,32)
+        base = (x[...,-6:-3]*80+110) if self.material else 80
+        return np.clip(image[...,:3]*80+base,0,255), np.clip(image[...,3]*18,0,32)

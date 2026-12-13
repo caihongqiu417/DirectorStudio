@@ -1,3 +1,4 @@
+import {obstacleSweep,supportProfile,type FootContact} from './walk-segment.js'
 import { z } from 'zod'
 import { walk, walker, type Compiled, type Obstacle } from './compiler.js'
 import type { Road } from './land.js'
@@ -167,16 +168,20 @@ export function buildNavigation(site:Compiled,input:NavigationInput,rules:Traver
     let minWidth=span?span.road.width:Infinity,minHeadroom=Infinity
     if(minWidth+epsilon<2*cfg.radius)return fail('narrow',a,source)
     const points:XYZ[]=[]
-    let previous=a,lastRate=1
+    let previous=a,lastRate=1,priorContact:FootContact|undefined
+    function spend(){
+      if(++samples>cfg.maxSamples)throw Error('超过路线采样预算，请分区测量或提高 maxSamples。')
+    }
     const airborne=lift>0?new Map<Road,number>():null
     for(let i=0;i<=count;i++){
-      samples++
+      spend()
       const t=i/count,u=span?stations[i]:0
       const p=span?span.road.curve.at(u).point:mid(start,end,t)
       // A composed ground can supply both a tread and the underside of a
       // member above it. Keep that interval when sampling the route. Such
       // members need not have a separate bounding box in site.obstacles.
-      const space=ground.walkSpace(p,span?ground.roadHeight(span.road,u):i?previous[1]:a[1],cfg.step)
+      const contact:FootContact|undefined=span||lift?undefined:{}
+      const space=ground.walkSpace(p,span?ground.roadHeight(span.road,u):i?previous[1]:a[1],cfg.step,contact)
       const y=!i?a[1]:i===count?b[1]:span?ground.roadHeight(span.road,u):
         lift?lerp(a[1],b[1],t)+4*lift*t*(1-t):space.floor
       const here=v3(p,y),dy=y-previous[1]
@@ -186,11 +191,19 @@ export function buildNavigation(site:Compiled,input:NavigationInput,rules:Traver
         if(dy>cfg.step+epsilon)return fail('step',here)
         if(-dy>cfg.drop+epsilon)return fail('drop',here)
         if(flat>epsilon){
-          const angle=Math.atan2(Math.abs(dy),flat)/deg
+          let angle=Math.atan2(Math.abs(dy),flat)/deg
+          if(contact&&priorContact&&space.floor===y&&
+             (contact.owner!==priorContact.owner||contact.level!==priorContact.level)){
+            const profile=supportProfile(ground,previous,here,priorContact,contact,cfg.step,epsilon,spend)
+            if(profile.up>cfg.step+epsilon)return fail('step',here)
+            if(profile.down>cfg.drop+epsilon)return fail('drop',here)
+            angle=profile.slope
+          }
           maxSlope=Math.max(maxSlope,angle)
           if(angle>cfg.slope+epsilon)return fail('slope',here)
         }
       }
+      priorContact=space.floor===y?contact:undefined
       const floor=ground.height(p)
       if(floor>y+epsilon)return fail('unsupported',here)
       const water=ground.waterAt(p)
@@ -208,6 +221,16 @@ export function buildNavigation(site:Compiled,input:NavigationInput,rules:Traver
       }
       if(!Number.isFinite(rate)||rate<=0)throw Error('区域代价相乘超出有效范围。')
       for(const o of obstacles){
+        if(i&&(!ground.isPlatform(o.id)||lift||o.high>Math.min(previous[1],y)+cfg.step)){
+          const hit=obstacleSweep(o,previous,here,cfg.height,minWidth/2)
+          if(hit){
+            if(hit.gap+epsilon<cfg.radius){
+              const at=v3(mid(horizontal(previous),p,hit.t),lerp(previous[1],y,hit.t))
+              return fail(o.low>at[1]?'overhead':'obstacle',at,o.id)
+            }
+            minWidth=Math.min(minWidth,2*hit.gap)
+          }
+        }
         if(o.high<=y||!lift&&ground.stepEdge(o.id,p,y,cfg.step))continue
         const d=clearance(o,p)
         if(o.low<y+cfg.height){

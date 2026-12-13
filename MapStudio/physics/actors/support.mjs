@@ -6,7 +6,7 @@ const trunk=new Set(['back','head','torso','LeftShoulder','RightShoulder'])
 
 // Find the smallest swing with a clear front surface. Never turn through
 // the support to get to its far side. Leave infeasibility to diagnostics.
-function swing(j,base,axis,parts,keys,body,limit,margin=0) {
+function swing(j,base,axis,parts,keys,body,limit,soft,margin=0,steer=0,residual=0) {
   if(!parts.length||!base||len(axis)<1e-8)return
   const n=unit(axis)
   const turn=(p,angle)=>add(base,rotate(axisAngle(n,angle),sub(p,base)))
@@ -19,25 +19,29 @@ function swing(j,base,axis,parts,keys,body,limit,margin=0) {
     return g
   }
   const source=gap(0)
-  if(source>=margin-1e-7)return
-  // A free arm may steer before the box. Ease into that correction without
-  // putting a safety offset between an intentional back support and the pad.
-  const steer=margin ? .14*ease((margin-source)/(margin*1.5)) : 0
-  let lo=0,hi=steer
-  if(gap(hi)<0){
-    lo=hi
+  if(source>=margin+soft-1e-7&&residual<1e-5)return
+  // Round the transition into a unilateral constraint. The derivative of
+  // this quadratic joins both the free motion and the constrained pose.
+  // Near a shoulder pivot an angle change barely increases clearance.
+  // Limit anticipatory steering in angle space for a free arm.
+  const target=steer?0:margin+(soft ? Math.max(0,source-margin+soft)**2/(4*soft) : 0)
+  let hi=steer?steer*ease((soft-source)/(soft*1.65)):0
+  if(gap(hi)<target){
+    let lo=hi
     hi=limit
-    if(gap(hi)<0)return
-    for(let k=0;k<13;k++){
+    if(gap(hi)<target)return
+    for(let k=0;k<14;k++){
       const mid=(lo+hi)/2
-      if(gap(mid)<0)lo=mid
+      if(gap(mid)<target)lo=mid
       else hi=mid
     }
   }
+  if(residual>hi&&gap(residual)>=0)hi=residual
   for(const k of keys)j[k]=turn(j[k],hi)
+  return hi
 }
 
-export function clearBack(j,body,rig) {
+export function clearBack(j,body,rig,weight,previous,response,dt) {
   const normal=sub(world(body,[0,0,1]),body.position)
   const parts=()=>proxies('',j,null,1,rig)
   // The pelvis is parent to both legs. Rotating it around their midpoint
@@ -45,14 +49,18 @@ export function clearBack(j,body,rig) {
   const pivot=j.Pelvis??hip(j)
   if(!pivot)return
   const keys=Object.keys(j).filter(k=>!/(Thigh|Shin|Foot|Toes)$/.test(k))
-  swing(j,pivot,cross([0,1,0],normal),parts().filter(p=>trunk.has(p.key)),keys,body,.58)
+  const free=1-ease(weight)
+  swing(j,pivot,cross([0,1,0],normal),parts().filter(p=>trunk.has(p.key)),keys,body,.58,.028*free,.0012*free)
   const arms=parts()
   for(const s of sides){
     const a=j[s+'UpperArm'],b=j[s+'Forearm']
     if(!a||!b)continue
     const names=[s+'UpperArm',s+'Forearm',s+'Hand']
     const movable=names.filter(k=>j[k])
-    swing(j,a,cross(sub(b,a),normal),arms.filter(p=>names.includes(p.key)),movable,body,.75,.045)
+    const id=JSON.stringify([body.id,s])
+    const residual=(previous.swings?.[id]??0)*Math.exp(-10*dt)
+    const angle=swing(j,a,cross(sub(b,a),normal),arms.filter(p=>names.includes(p.key)),movable,body,.75,.05,0,.14,residual)
+    if(angle)(response.swings??={})[id]=angle
   }
 }
 

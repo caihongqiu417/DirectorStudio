@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import { access, readFile, writeFile } from 'node:fs/promises'
 import { inspectTake, differences, inspectEdit, timingBudget, type Verdict } from './index.js'
 
@@ -73,7 +74,7 @@ async function checkSoundRender(module:Record<string,any>,add:Collector) {
   ])
 }
 
-const evidenceDir='C:/Users/26349/Documents/SkillStudioDev/contrib/avcheck/'
+const evidenceDir=reviewHome() + '/Documents/SkillStudioDev/contrib/avcheck/'
 const ok=(id:string,pass:boolean,detail:unknown):Verdict=>({id,pass,detail})
 
 async function effectkit(add:Collector,missing:(probe:string,reason:string)=>void){

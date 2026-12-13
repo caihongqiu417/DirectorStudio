@@ -110,7 +110,9 @@ function compileMovement(entities:Entity[],release:number,events:Event[],moves:M
  * Supplying an array (including []) makes it the only source of connections.
  * The host supplies release poses, never raw bone names. For behavior layers,
  * bind receives the start snapshot, and may supply just aim with origins:[].
- * For ordinary skills the snapshot is taken at release, including prior travel. */
+ * For ordinary skills the snapshot is taken at release, including prior travel.
+ * A start edge requests a child at the accepted parent's start + wait seconds.
+ * Active children still wait for the actor to become available. */
 export function buildSequence(engine:Runtime,skills:Skill[],first:string,entities:Entity[],
   bind:(s:Skill,start:number,actors:Entity[],passive:boolean)=>Attachment,edges?:GraphEdge[],
   behaviors?:Record<string,Behavior>):Sequence{
@@ -228,10 +230,15 @@ export function buildSequence(engine:Runtime,skills:Skill[],first:string,entitie
     }
     const behavior=cues.get(id)
     const cast:Cast=reserved??{index:casts.length,skill,start,span:0,passive,contacts:[],actors:[],aim:caster.pos,origins:[]}
+    const outgoing:GraphEdge[]=edges===undefined?
+      (skill.link?[{...skill.link,from:id,to:skill.link.next}]:[]):edges.filter(e=>e.from===id)
+    // 只把出手前到期的分支提前登记。同刻或更晚的分支仍按原出手顺序和边序排队。
+    const beforeRelease=(e:GraphEdge)=>!behavior&&e.when==='start'&&e.wait<skill.release
     if(!reserved){
       visited.add(id)
       casts.push(cast)
       if(!passive)lastActive=cast
+      for(const edge of outgoing)if(beforeRelease(edge))pending.push({edge,owner:cast.index,trigger:start})
       if(!behavior&&(pending.length||releases.length)){
         schedule(request,cast)
         request=next()
@@ -240,8 +247,6 @@ export function buildSequence(engine:Runtime,skills:Skill[],first:string,entitie
     }
     const actors=snapshotAt(start+(behavior?0:skill.release))
     const {origins,aim:target}=bind(skill,start,actors,passive)
-    const outgoing=edges===undefined?
-      (skill.link?[{...skill.link,from:id,to:skill.link.next}]:[]):edges.filter(e=>e.from===id)
     const follow=behavior?.kind==='dash'&&outgoing.find(e=>e.when==='finish'&&!e.passive&&idx.get(e.to)?.melee)
     const travel=behavior?.kind==='dash'?behavior.travel:undefined
     const aim=travel&&behavior?.kind==='dash'?planTraversal(actors,target,travel,behavior.distance,anchor,
@@ -294,8 +299,10 @@ export function buildSequence(engine:Runtime,skills:Skill[],first:string,entitie
     span=Math.max(span,start+cast.span)
     record(cast,cast.contacts)
     for(const edge of outgoing){
+      if(beforeRelease(edge))continue
       let trigger:number|undefined
       switch(edge.when){
+        case 'start':trigger=start;break
         case 'release':trigger=start+(behavior?0:skill.release);break
         case 'contact':trigger=contactAt;break
         case 'finish':trigger=start+(behavior?.duration??(edge.passive||cues.has(edge.to)?actionDuration(skill):chainTime(skill,idx.get(edge.to))));break

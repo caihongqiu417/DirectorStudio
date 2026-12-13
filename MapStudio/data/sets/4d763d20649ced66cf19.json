@@ -1,0 +1,233 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_7a81ec66f0df4957",
+  "title": "山门茶摊",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "tea1",
+      "name": "迎客茶桌",
+      "group": "小组 · 山门茶摊 #set_299c3a41b3634a20",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "teatable",
+        "height": 0.76,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.11999999999999922,
+        0,
+        -0.025000000000000355
+      ],
+      "rotation": [
+        0,
+        12,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "pot",
+      "name": "白瓷茶盅",
+      "group": "小组 · 山门茶摊 #set_299c3a41b3634a20",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "jar",
+        "height": 0.28,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.21,
+        0.8,
+        -0.04
+      ],
+      "rotation": [
+        0,
+        34,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea1",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "cup",
+      "name": "客人的茶碗",
+      "group": "小组 · 山门茶摊 #set_299c3a41b3634a20",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "bowl",
+        "height": 0.073,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.26,
+        0.8,
+        -0.24
+      ],
+      "rotation": [
+        0,
+        13,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea1",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "cup2",
+      "name": "店主的茶碗",
+      "group": "小组 · 山门茶摊 #set_299c3a41b3634a20",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "bowl",
+        "height": 0.073,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.18,
+        0.8,
+        0.31
+      ],
+      "rotation": [
+        0,
+        68,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea1",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "stool1",
+      "name": "朝山木凳",
+      "group": "小组 · 山门茶摊 #set_299c3a41b3634a20",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "stool",
+        "height": 0.51,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.08000000000000007,
+        0,
+        -1.1950000000000003
+      ],
+      "rotation": [
+        0,
+        8,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "stool2",
+      "name": "门前木凳",
+      "group": "小组 · 山门茶摊 #set_299c3a41b3634a20",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "stool",
+        "height": 0.51,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.1200000000000001,
+        0,
+        1.1950000000000003
+      ],
+      "rotation": [
+        0,
+        -5,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [],
+  "boards": [],
+  "cameras": []
+}

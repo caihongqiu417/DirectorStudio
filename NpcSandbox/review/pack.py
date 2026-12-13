@@ -38,7 +38,7 @@ def external_reviews(folder):
     # an extracted archive. Never include scratch renders or provider logs.
     titles = ['ferry','ferry-ai','ferry-wide','ferry-reverse','ferry-spacing',
               'storm','afterbell','pickup','storm-wide','storm-reverse','storm-spacing']
-    names = fight_reels + [title+'.mp4' for title in titles]
+    names = fight_reels + ['eclipse-branch.mp4','eclipse-branch-wide.mp4','eclipse-miss.npc.json'] + [title+'.mp4' for title in titles]
     names += ['final-ferry/checks.json','final-ferry/playback.json','final-ferry/four-ui.json',
               'events/compare.mp4','events/reports.json','rehearse.json','checkout.json',
               'playback.json','final-storm/checks.json','final-afterbell/checks.json']

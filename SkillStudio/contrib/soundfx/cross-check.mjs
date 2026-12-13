@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 // 原量表由 avcheck 提供。将其输出重定向到本线，仅读取以前的模型决策。
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {resolve} from 'node:path'
@@ -9,7 +10,7 @@ import {audibleEnd} from '../avcheck/decay.ts'
 import {wave} from '../avcheck/fixture.ts'
 import {designSfx,planSfx,renderSfx,kinds} from './index.ts'
 
-const dir=resolve(process.argv[2]||'C:/Users/26349/Documents/SkillStudioDev/contrib/soundfx','cross')
+const dir=resolve(process.argv[2]||reviewHome() + '/Documents/SkillStudioDev/contrib/soundfx','cross')
 mkdirSync(resolve(dir,'current'),{recursive:true})
 const read=f=>JSON.parse(readFileSync(f,'utf8'))
 const baseline=read(new URL('../avcheck/cross-baseline.json',import.meta.url))

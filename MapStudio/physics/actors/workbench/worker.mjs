@@ -1,6 +1,7 @@
 import {compile,shot,portable} from './model.mjs'
 import {readBVH} from '../sampling/index.mjs'
 import {exportBVH} from '../export/index.mjs'
+import {auditTake} from '../audit/index.mjs'
 
 let source,take
 self.onmessage=({data:m})=>{
@@ -19,8 +20,17 @@ self.onmessage=({data:m})=>{
     } else if(m.op==='preview'){
       take=compile(source,m.edit)
       self.postMessage({id:m.id,take})
+    } else if(m.op==='audit'){
+      const clip=compile(source,m.edit)
+      const result=auditTake({fps:source.fps,raw:clip.input,config:clip.config,
+        bodies:clip.input.map(()=>clip.bodies),actors:clip.solved.map(joints=>({id:'lead',joints})),
+        channels:clip.channels,events:clip.edit.enabled?clip.events:undefined})
+      self.postMessage({id:m.id,result})
     } else if(m.op==='deliver'){
-      const result=m.bvh?exportBVH(take.solved,{fps:source.fps}):JSON.stringify(portable(source,take))
+      // A preview may have been discarded on the UI thread. Resolve the
+      // approved edit explicitly so a stale worker cache cannot be exported.
+      const approved=compile(source,m.edit)
+      const result=m.bvh?exportBVH(approved.solved,{fps:source.fps}):JSON.stringify(portable(source,approved))
       self.postMessage({id:m.id,result})
     }
   }catch(error){self.postMessage({id:m.id,error:error.message})}

@@ -14,7 +14,7 @@ const mm=v=>Math.abs(v)<.00005?'0.0 mm':(v*1000).toFixed(1)+' mm'
 const btn=(title,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=fn;return b}
 let timer,serial=0,pendingTask,session,source,active,saved,box,dirty=false
 let busy=false,tick=0,first=0,last=0,view=0,yaw=0,zoom=1,playing=false,loop=true,baseTime=0,baseFrame=0
-let undos=0,redos=0,draftToken=0,selection='0',editTimer,staged
+let draftToken=0,selection='0',editTimer,staged,animation
 const controls=[
   ['height','座面顶高',20,75,1,100,'cm'],['x','横向走位 X',-30,30,.5,100,'cm'],
   ['z','纵向走位 Z',-30,30,.5,100,'cm'],['yaw','绕 Y 转身',-45,45,.5,180/Math.PI,'°']
@@ -35,10 +35,14 @@ function notify(message){
 }
 function refreshButtons(){
   const lock=busy||!session
+  const editing=!!staged&&pendingTask?.op!=='audit'
+  for(const [key] of controls)$(key).disabled=lock&&!editing||key==='height'&&!source?.surfaces.some(b=>b.supports.includes('seat'))
+  $('enabled').disabled=lock&&!editing
   $('approve').disabled=lock||!staged
   $('discard').disabled=lock||!staged
-  $('undo').disabled=lock||!!staged||!undos
-  $('redo').disabled=lock||!!staged||!redos
+  $('undo').disabled=lock||!!staged||!session?.canUndo
+  $('redo').disabled=lock||!!staged||!session?.canRedo
+  $('audit').disabled=lock
   for(const id of ['save','deliver','open','preset'])$(id).disabled=lock||!!staged
   for(const id of ['prev','play','next','markIn','markOut','whole','seek','issues'])$(id).disabled=lock
   $('busy').hidden=!busy
@@ -58,11 +62,12 @@ function renderControls(edit){
   }
   $('enabled').checked=edit.enabled
 }
-function change(){
-  if(!session||busy&&pendingTask?.op!=='preview')return
+function change(event){
+  if(!session||busy&&!staged)return
   pause()
-  const edit={...session.project,enabled:$('enabled').checked}
-  for(const [key,,,,factor,unit] of controls){
+  const edit={...(staged?.project??session.project),enabled:$('enabled').checked}
+  for(const [key,,,,,factor,unit] of controls){
+    if($(key).disabled||key!==event.target.id)continue
     edit[key]=Number($(key).value)/factor
     $(key+'Out').textContent=$(key).disabled?'无座面':$(key).value+' '+unit
   }
@@ -90,10 +95,15 @@ worker.onmessage=({data:r})=>{
   if(r.id!==serial||m.token&&m.token!==draftToken)return
   busy=false
   if(r.error){
-    if(staged){session.discard(staged.id);staged=undefined;active=saved;renderControls(saved.edit)}
+    if(staged&&m.op==='preview'){session.discard(staged.id);staged=undefined;active=saved;renderControls(saved.edit);update()}
     $('preset').value=selection
     refreshButtons()
     notify(r.error)
+    return
+  }
+  if(m.op==='audit'){
+    refreshButtons()
+    showAudit(r.result)
     return
   }
   if(m.op==='deliver'){
@@ -106,7 +116,6 @@ worker.onmessage=({data:r})=>{
     session=createEditSession(source)
     staged=undefined
     dirty=false
-    undos=redos=0
     saved=r.take
     first=0
     last=source.raw.length-1
@@ -147,10 +156,7 @@ function selectPreview(mode){
 $('undo').onclick=()=>selectPreview('undo')
 $('redo').onclick=()=>selectPreview('redo')
 $('approve').onclick=()=>{
-  const mode=staged.mode
   session.approve(staged.id)
-  if(mode==='undo'){undos--;redos++}
-  else {undos=Math.min(50,undos+1);redos=mode==='redo'?redos-1:0}
   saved=active;dirty=true;staged=undefined
   $('compare').value='raw'
   update()
@@ -243,7 +249,7 @@ function draw(){
   const warning=ch.diagnostics[0]
   if(warning)$('caption').textContent='F '+tick+' · '+(warning.part??label(warning))+' '+mm(warning.gap)
 }
-function pause(){playing=false;$('play').textContent='▶';$('play').setAttribute('aria-label','播放')}
+function pause(){playing=false;cancelAnimationFrame(animation);$('play').textContent='▶';$('play').setAttribute('aria-label','播放')}
 function seek(i){pause();tick=clamp(i,0,source.raw.length-1);draw()}
 function step(now){
   if(!playing)return
@@ -252,7 +258,7 @@ function step(now){
   if(offset>=count&&!loop){seek(last);return}
   const next=first+Math.max(0,offset)%count
   if(next!==tick){tick=next;draw()}
-  requestAnimationFrame(step)
+  animation=requestAnimationFrame(step)
 }
 function start(){
   if(tick<first||tick>=last)tick=first
@@ -262,7 +268,7 @@ function start(){
   $('play').textContent='Ⅱ'
   $('play').setAttribute('aria-label','暂停')
   draw()
-  requestAnimationFrame(step)
+  animation=requestAnimationFrame(step)
 }
 $('play').onclick=()=>playing?pause():start()
 $('prev').onclick=()=>seek(tick-1)
@@ -311,11 +317,41 @@ function modal(title,...content){
   $('modalBody').replaceChildren(...content)
   $('modal').showModal()
 }
+$('audit').onclick=()=>{
+  pause()
+  $('busy').textContent='正在独立复核关节、足底和支撑面…'
+  request({op:'audit',edit:active.edit})
+}
+function showAudit(report){
+  const labels={stillNearAtRelease:'松手首帧仍靠近支撑面',boxSweep:'帧间擦入',accelerationChange:'加速度变化',
+    speedChange:'速度变化',boneChange:'骨长变化',sourceBoneDrift:'原始骨长变化',bendChange:'弯曲变化',
+    hipOffset:'髋部偏移',belowFloor:'低于地面',floatingPlant:'支撑足悬空',footSlip:'足底滑动',
+    missedSupport:'支撑未到位',boxOverlap:'穿入支撑面',missingRelease:'缺少松手事件',clearanceMismatch:'间距不一致'}
+  const list=document.createElement('div')
+  list.className='findings'
+  const entries=report.issues
+  let start=0
+  function more(){
+    for(const item of entries.slice(start,start+80)){
+      const {type,value,tick}=item
+      let text=side(item.side)+(item.joint??item.part??'')+'  '+(labels[type]??type)
+      const unit={speedChange:' m/s',accelerationChange:' m/s²',bendChange:' rad'}[type]
+      if(Number.isFinite(value))text+='  '+(unit?value.toFixed(2)+unit:mm(value))
+      list.append(btn('F '+tick+'   '+text,()=>{$('modal').close();seek(tick)}))
+    }
+    start+=80
+    if(start<entries.length)list.append(btn('更多记录',()=>{list.lastChild.remove();more()}))
+  }
+  more()
+  modal((staged?'预览复核':'当前版本复核')+' · '+entries.length+' 条提示',
+    '独立测量关节和几何代理。松手后 3 毫米以内仍提示近距。点击记录定位到作品帧。',list,
+    btn('下载复核数据',()=>download(JSON.stringify({edit:active.edit,report}),'.audit.json')))
+}
 $('deliver').onclick=()=>{
   const send=bvh=>()=>{
     $('modal').close()
     $('busy').textContent='正在打包动作…'
-    request({op:'deliver',bvh})
+    request({op:'deliver',bvh,edit:saved.edit})
   }
   modal('导出当前版本','导出整段已确认内容。入点、出点只改变循环播放范围。',btn('动作文件 · BVH（米）',send(true)),btn('主线工程 · cine/take@1',send(false)),source.credit)
 }

@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import assert from 'node:assert/strict'
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises'
 import {join} from 'node:path'
@@ -8,7 +9,7 @@ import {assassin,makeProject,place,warrior} from '../slotcheck/fixtures.js'
 import {hash,trace} from './probe.js'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
-const output='C:/Users/26349/Documents/SkillStudioDev/impact/impactcheck'
+const output=reviewHome() + '/Documents/SkillStudioDev/impact/impactcheck'
 await mkdir(output,{recursive:true})
 const dir=await mkdtemp(join(output,'baseline-'))
 const bytes=await readFile(join(root,'public/runtime.wasm'))

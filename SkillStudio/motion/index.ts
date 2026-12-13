@@ -17,6 +17,7 @@ export interface Pose {
   /** 命中后由宿主采样。只读取本帧姿势偏移，时间映射由宿主负责。 */
   response?: import('./response.js').HitResponse
   melee?: NonNullable<Skill['melee']>
+  footwork?: import('../sdk/performance.js').Footwork
   /** 自起飞经过的秒数、空中总时长（秒）与最高点（米）。根节点位移由宿主提供。 */
   launch?: {time:number;duration:number;height:number}
   pivot?: {angle:number;weight:number}
@@ -28,6 +29,7 @@ export interface Pose {
   /** 平移由宿主负责。提供已走过的米数能让变速时的步幅跟上位置。 */
   distance?: number
   speed?: number
+  travelMix?: number
   motion?: MotionWindow
   channel?: {count:number;interval:number}
   showFx?: boolean
@@ -92,8 +94,8 @@ function cue(p: Pose, scale: number) {
       const distance = p.distance ?? (p.speed==null ? undefined : Math.abs(p.speed)*p.time)
       const cycles = distance == null ? p.time/period : distance/((run ? 2.54 : .86)*scale)
       at = THREE.MathUtils.euclideanModulo(cycles, 1)*period
-      mix = 1
-      grounded = !run
+      mix = p.travelMix??1
+      grounded = !run||mix<1
       break
     }
     case 'hit':

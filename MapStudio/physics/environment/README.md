@@ -81,3 +81,65 @@ node "$p/coupling.mjs"
 stage 从空工程建立两人、一球和三块地表。preview 只写新文件，走位 z 单位为米。undo 从 edit-log.json 读取原值，产生第三份工程。可用副本修改 cast 的节拍、停顿、路线和抛出时刻，props 的质量与初速度，system 的探头和地表，再执行 record 副本名。若改球半径，要同步修改对应探头。verify 针对这里提供的默认三份样本。
 
 take.mjs 是独立样片宿主，作者编排的脚步、双骨姿态、手部运动与离手后的自由球逐步采样。每作品帧 6 个短步，短步用 measuredImpulses 更新球的平动，池底简化为 y=0 的支撑面。输出 ndjson 中 impulses 存的是 6 步观测和，不传回主线。没有借用原动捕、既有模型或用户工程。review.py 使用三维关节和网格，投影到 CPU 画面，按波面坡度和压痕变化着色。渲染无 GPU 深度缓冲，不作最终蒙皮与遮挡验收。coupling.mjs 则直接用 core.createTimeline 驱动真实 Rapier 刚体，在 24 fps 只调用一次环境模块，另用 144 Hz 作数值参考，两者各测 8 秒并回退重放。
+
+## 可选交互与跨场景复用
+
+各层按需启用，共用同一组 probes。地表选择只控制水面、草木和土壤，探头的 surfaces:[] 可用于只追踪手部、道具局部或其它触点。相同 ID 的探头可被多个层引用。失去追踪后不跨空档连线。构造时检查材质源、接收面、粒子面和探头引用。未开启的层不参与逐帧计算和快照。
+
+| 配置及输出字段 | 用途 | 接线 |
+| --- | --- | --- |
+| transfer | 携带可转移材料，在接收面上留下逐渐衰减的印迹，遇清洗面减弱 | [来源与目标、覆盖度和冲洗](transfer.md) |
+| spray | 入水、离水、水平扫过、扬尘或碎屑。按速度和移动距离发射，停留不会持续喷发 | [材质参数、预算与风场](spray.md) |
+| flex | 按任意方向固定根部的柔性物，输出等长折线和末段相对旋转 xyzw | [枝条、悬挂物、回弹和剩余重叠](flex.md) |
+| zones | 控制开关、灯、自动门、共同按压等，输出信号和可选位移。实际设备由宿主绑定 | [zones.mjs](zones.mjs) 和 [单元测试](zones.test.mjs) |
+
+### 通用感应区
+
+```js
+const zones = [{
+  id:'contact', center:[0,.88,0], size:[.64,.018,.30], yaw:0,
+  minSources:2, minLoad:20, onDelay:.09, offDelay:.05,
+  rise:.04, fall:.08, travel:[0,.1,0]
+}]
+```
+
+- center 是世界中心，size 是完整长宽高的 xyz 分量，单位 m。yaw 是绕 Y 轴的弧度。可用 probes 字符串数组限定可触发的探头。
+- minSources 默认 1，按演员或道具去重，同一演员的两只手只计一人。minLoad 默认 0 N，累加当前重叠探头显式设置的 load。该值取决于创作者的载荷分配，未从蒙皮反推接触力。二者须同时达到。
+- onDelay、offDelay 为保持到切换所需秒数，默认 0。rise、fall 为一阶响应时间常数，默认 0.09、0.2 秒。travel 是最大世界位移，默认零。位移与信号只供宿主消费，未自动修改道具碰撞体。对需要承重的机构应将信号送到刚体驱动器。
+- 输出 zones 数组中每项为 id、active、signal、offset、contacts、sources、load。事件 environment.zone.on 和 environment.zone.off 含区间内时间比例 alpha。按探头前后球心的线段求与旋转盒的连续交叠区间，分段解点到盒子距离的二次不等式，包含棱边和角点。相切零时长忽略。当前支持固定中心和朝向，弯曲路径按采样弦线估算。
+
+### 可直接重播的两个工程
+
+先运行本页的 stage 和 record original 等命令。interactions.mjs 将录下的双人姿态与动态道具轨迹放进独立的 cine/take@1 工程，按作品帧重新触发所有层。workshop.mjs 从另一组演员手部轨迹和三个接收平面开始，没有水面、软地表、草地或刚体。两个样本都使用公共 createTake、createSession 做独立预览和撤销。脚本中的批准步骤只作用于本次测试新建的内存副本，不会打开或保存用户工程。
+
+```powershell
+node "$p/interactions.mjs"
+python -B "$p/review.py" cross fixed
+python -B "$p/review.py" cross reverse
+python -B "$p/review.py" aside fixed
+node "$p/workshop.mjs"
+python -B "$p/review.py" print table
+python -B "$p/review.py" solo table
+$env:SPRAY_TAKES=$env:MAP_DIST
+$env:TRANSFER_TAKES=$env:MAP_DIST
+$env:FLEX_TAKES=$env:MAP_DIST
+node --test --test-concurrency=1 "$p/*.test.mjs"
+```
+
+宿主可以直接读取 cross.json 或 print.json 中的 frames 和 systems.environment。复制另存后调用以下入口即可重算。取样与视角无关。review.py 仅为这两组演示设计固定布景和色彩，工作台可按通道绑定其它渲染器。旧的 take.mjs 工程存编排参数，公共工程存实际采样，二者的数据层级不同。
+
+```js
+import {createTake} from './MapStudio/physics/core/take.mjs'
+import {createSystem} from './MapStudio/physics/environment/index.mjs'
+const timeline=createTake(project,{environment:createSystem})
+try {
+  const frame=timeline.at(42)
+  console.log(frame.events,frame.channels.environment.transfer)
+} finally { timeline.dispose() }
+```
+
+### 资料与许可补充
+
+- [任天堂 GDC 2017 的系统设计演讲](https://www.gdcvault.com/play/1024562/Change-and-Constant-Breaking-Conventions-with-The-Legend-of-Zelda-Breath-of-the-Wild) 提供把材料属性和交互条件分开、在不同场景组合的设计参考。
+- [Epic 的 Trigger Volume Actors](https://dev.epicgames.com/documentation/en-us/unreal-engine/trigger-volume-actors-in-unreal-engine) 和 [Valve 的接触事件源码](https://github.com/ValveSoftware/source-sdk-2013/blob/master/src/game/server/triggers.cpp) 提供触发体、接触集合和进入退出事件的接口参考。Valve 文件受 [Source 1 SDK License](https://github.com/ValveSoftware/source-sdk-2013/blob/master/LICENSE) 限制。这里只阅读并链接，未引入或改编其源码和资产。本文档及各分项说明链接的演讲、论文和技术文档由各权利人保留版权。
+- 分项参考包括 [Sucker Punch 的环境特效实践](https://blog.playstation.com/2021/01/12/how-stunning-visual-effects-bring-ghost-of-tsushima-to-life/)、[Crytek 的局部弯曲](https://www.cryengine.com/docs/static/engines/cryengine-3/categories/1114113/pages/1310750) 和 [Guerrilla 的技术复盘](https://www.guerrilla-games.com/media/News/Files/Valient_Killzone_Shadow_Fall_Demo_Postmortem.pdf#page=67)。详见各层独立文档中的论文、实现参考和许可。

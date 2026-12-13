@@ -1,0 +1,362 @@
+import {createSession} from '../take.mjs'
+import {edited,controls} from './edit.mjs'
+import {cameraFit,raster} from '../screen/raster.mjs'
+import {lanes as trackInfo} from './bake.mjs'
+import {readTake,takeEditor} from './director-editor.mjs'
+
+const el=id=>document.getElementById(id)
+const labels=trackInfo.map(t=>t[0]),colors=trackInfo.map(t=>t[1])
+let available=[],selected=0,meshes
+const width=el('a').width,height=el('a').height
+const targets=['a','b'].map(id=>el(id).getContext('2d',{alpha:false}))
+const lanes=el('lanes'),ctx=lanes.getContext('2d')
+const laneImage=document.createElement('canvas')
+let current,origin,shown,editor,pending,job,bundle,draw,view=0,tick=0,playing=false,start,base,busy=false
+let list,version,options=[]
+// Only approved work in this open session can supply a playback cache.
+// A different source, including one changed event, falls through to the worker.
+const recent=new Map()
+function remember(project,cache){
+  const key=JSON.stringify(project)
+  version=key
+  recent.delete(key)
+  recent.set(key,cache)
+  if(recent.size>3)recent.delete(recent.keys().next().value)
+}
+const status=(msg,error=false)=>{el('status').textContent=msg;el('status').className=error?'bad':''}
+const toggle=id=>el(id).getAttribute('aria-pressed')==='true'
+const fps=()=>origin.fps
+const last=()=>origin.frames.length-1
+const active=()=>options[Number(el('choice').value)]
+const fmt=ms=>(ms/1000).toFixed(2)+' 秒'
+const summary=f=>labels.filter((_,i)=>f.flags[i]).join(' · ')||'无标记'
+const safe=f=>(...args)=>{try{return f(...args)}catch(error){status(error.message,true)}}
+const button=(id,action)=>{el(id).onclick=safe(action)}
+function refresh(){
+  for(const key of ['save','open','library'])el(key).disabled=busy||!!pending
+  el('edit').disabled=busy||!!pending||!options.length
+  el('approve').disabled=busy||!pending
+  el('discard').disabled=!pending&&!busy
+  el('undo').disabled=busy||!!pending||!editor.canUndo
+  el('redo').disabled=busy||!!pending||!editor.canRedo
+  el('revision').textContent='V'+editor.revision
+}
+function controlFields(){
+  const c=active(),panel=el('values')
+  panel.replaceChildren()
+  if(!c){el('desc').textContent='这个工程没有可调物件。';return}
+  const height=c.action==='height',impulse=c.action==='impulse'
+  const units=impulse?'牛·秒':'厘米'
+  const axes=height?['高度']:['actor','linked'].includes(c.action)?['X','Y','Z','转身']:['X','Y','Z']
+  for(const [i,title] of axes.entries()){
+    const div=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input')
+    input.id=label.htmlFor='v'+i
+    input.type='number'
+    input.step=impulse?'.01':'1'
+    input.disabled=c.action==='linked'&&i===1
+    input.value=height?Number((c.value*100).toFixed(3)):0
+    label.textContent=title+' '+(i===3?'度':units)
+    div.append(label,input)
+    panel.append(div)
+  }
+  el('desc').textContent=c.action==='linked'?'座面和支柱跟随演员一起移动、转向。其他物件留在原处。':
+    c.action==='actor'?'整段调整走位，绕起始位置转身。道具保留原位，重新判断接触。':
+    height?'改变支撑面和支柱的高度，演员会尝试适应新的位置。':impulse?
+    '在当前帧对物件中心施加一次冲量。Y 轴朝上。':'从第一帧起整体移动。输入偏移量，Y 轴朝上。'
+}
+function makeControls(reset=false,items=controls(editor.project)){
+  options=items
+  const select=el('choice'),index=select.selectedIndex
+  select.replaceChildren(...options.map((c,i)=>new Option(c.label,i)))
+  if(!reset&&options[index])select.selectedIndex=index
+  else if(reset&&!options.some(o=>o.action==='height')){
+    const first=options.findIndex(o=>o.action==='actor')
+    if(first>=0)select.selectedIndex=first
+  }
+  select.onchange=controlFields
+  controlFields()
+}
+function fitPair(left,right){
+  if(!left.frames.some(f=>f.actors.length||f.cloth.length||f.bodies.length))throw Error('没有找到可绘制的关节、布料或物件')
+  return cameraFit([left,right],{handsOnly:toggle('closeup')})
+}
+function setupView(){
+  const fit=fitPair(origin,shown)
+  // Keep a slight angle on the side so the cloth triangles remain visible.
+  draw=raster(fit,width,height,view,.09)
+  for(const btn of document.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',+btn.dataset.view===view)
+  buildLanes()
+  paint()
+}
+function buildLanes(){
+  const indices=labels.map((_,i)=>i).filter(i=>origin.frames.some(f=>f.flags[i])||
+    shown.frames.some(f=>f.flags[i])||i===5||i===4&&options.some(o=>o.action==='impulse'))
+  lanes.height=indices.length*21+3
+  lanes.style.minHeight=indices.length*19+'px'
+  laneImage.width=lanes.width
+  laneImage.height=lanes.height
+  const c=laneImage.getContext('2d'),len=shown.frames.length
+  const w=lanes.width/len
+  el('jumps').replaceChildren()
+  for(const [row,i] of indices.entries()){
+    const y=21*row+2
+    c.fillStyle='#222c38'
+    c.fillRect(0,y,lanes.width,18)
+    c.fillStyle=colors[i]
+    for(const f of shown.frames)if(f.flags[i])c.fillRect(Math.floor(f.tick*w),y,Math.ceil(w),18)
+    const starts=shown.frames.filter(f=>f.flags[i]&&!shown.frames[f.tick-1]?.flags[i]).map(f=>f.tick)
+    const b=document.createElement('button')
+    b.textContent=labels[i]
+    b.dataset.lane=String(i)
+    b.style.color=colors[i]
+    const before=origin.frames.filter(f=>f.flags[i]&&!origin.frames[f.tick-1]?.flags[i]).map(f=>f.tick)
+    const markers=starts.length?starts:before
+    b.disabled=!markers.length
+    b.title=markers.length?(starts.length?'跳到下一次':'原版曾发生')+' · F'+markers.join('、F'):'没有记录'
+    b.onclick=()=>seek(markers.find(n=>n>tick)??markers[0])
+    if(!starts.length&&before.length){
+      c.fillStyle=colors[i]
+      for(const f of origin.frames)if(f.flags[i])c.fillRect(Math.floor(f.tick*w),y+14,Math.ceil(w),2)
+    }
+    el('jumps').append(b)
+  }
+  const count=(cache,i)=>cache.frames.filter(f=>f.flags[i]).length
+  const messages=indices.map(i=>{
+    const now=count(shown,i),before=count(origin,i)
+    return labels[i]+' '+now+' 帧'+(before!==now?'（原 '+before+'）':'')
+  })
+  el('summary').textContent=messages.join('　')+(shown.diagnostics.length?'　'+shown.diagnostics.slice(0,3).join('，'):'')
+}
+function paint(){
+  if(!draw)return
+  const now=[origin.frames[tick],shown.frames[tick]]
+  for(let i=0;i<2;i++){
+    const pixels=draw(now[i],toggle('cloth'),toggle('field'),meshes)
+    targets[i].putImageData(new ImageData(pixels,width,height),0,0)
+  }
+  el('stateA').textContent=summary(now[0])
+  el('stateB').textContent=summary(now[1])
+  el('detail').textContent=now.some(f=>f.details.length)?
+    ['原版','右侧'].map((s,i)=>s+' '+(now[i].details.join(' · ')||'无')).join('　　 '):''
+  el('scrub').value=tick
+  el('clock').textContent='F '+tick+' / '+last()+'   '+(tick/fps()).toFixed(2)+' s'
+  ctx.clearRect(0,0,lanes.width,lanes.height)
+  ctx.drawImage(laneImage,0,0)
+  ctx.fillStyle='#ffddac'
+  ctx.fillRect(Math.floor((tick+.5)/shown.frames.length*lanes.width),0,2,lanes.height)
+}
+function stop(){playing=false;el('play').textContent='播放';cancelAnimationFrame(list)}
+function seek(n){stop();tick=Math.max(0,Math.min(last(),n));paint()}
+function render(ms){
+  if(!playing)return
+  const next=base+Math.floor((ms-start)*fps()*(toggle('slow')?.0005:.001))
+  if(next>last()&&!toggle('loop')){seek(last());return}
+  const n=Math.max(0,next%origin.frames.length)
+  if(n!==tick){tick=n;paint()}
+  list=requestAnimationFrame(render)
+}
+function play(){
+  if(playing){stop();return}
+  if(tick===last())seek(0)
+  playing=true
+  base=tick;start=performance.now()
+  el('play').textContent='暂停'
+  list=requestAnimationFrame(render)
+}
+function right(cache,title){
+  shown=cache
+  el('right').textContent=title
+  setupView()
+}
+function open(project,cache,index=-1){
+  const items=controls(project)
+  el('closeup').setAttribute('aria-pressed','false')
+  fitPair(cache,cache)
+  stop()
+  editor=createSession(project)
+  tick=0;pending=null;busy=false
+  origin=current=cache
+  meshes=project.systems.scene?.scene?.meshes
+  el('closeup').hidden=!cache.frames.some(f=>f.actors.some(a=>Object.values(a.hands??{}).some(h=>h?.palm)))
+  el('cloth').hidden=!cache.frames.some(f=>f.cloth.length)
+  el('field').hidden=!cache.frames.some(f=>f.fields.length)
+  for(const key of ['cloth','field'])el(key).setAttribute('aria-pressed','true')
+  recent.clear()
+  remember(project,cache)
+  el('scrub').max=last()
+  el('subtitle').textContent=[index===-1?project.title||project.metadata?.origin:null,fps()+' 帧/秒',(last()+1)+' 帧',fmt((last()+1)*1000/fps())].filter(Boolean).join('  ·  ')
+  selected=index
+  el('library').value=String(selected)
+  el('context').textContent=project.metadata?.description??''
+  el('context').hidden=!el('context').textContent
+  makeControls(true,items)
+  right(cache,'当前镜头')
+  refresh()
+  status('已载入镜头。先选一项调整，再计算预览。')
+}
+function cancel(message,error=false){
+  if(job){job.abort(new DOMException(message,'AbortError'));return}
+  busy=false
+  if(pending)editor.discard(pending.id)
+  pending=null
+  right(current,'当前镜头')
+  refresh()
+  status(message,error)
+}
+async function compute(project,signal){
+  const worker=new Worker(bundle)
+  try{
+    return await new Promise((resolve,reject)=>{
+      signal.addEventListener('abort',()=>reject(signal.reason),{once:true})
+      worker.onerror=e=>reject(Error(e.message||'无法启动计算'))
+      worker.onmessage=({data})=>{
+        if(data.progress){status('正在计算 '+data.progress+' / '+project.frames.length+' 帧');return}
+        if(data.error)reject(Error(data.error))
+        else resolve(data.result)
+      }
+      worker.postMessage(project)
+    })
+  }finally{worker.terminate()}
+}
+async function solve(project,opened=false,index=-1){
+  busy=true
+  refresh()
+  status('正在计算…')
+  job=new AbortController()
+  try{
+    const result=await compute(project,job.signal)
+    job=null;busy=false
+    if(opened){open(project,result,index);return true}
+    right(result,pending.title)
+    refresh()
+    const warning=result.frames.filter(f=>f.flags[5]).length
+    const missing=result.frames.find(f=>f.flags[15])
+    const advice=missing?'第 '+missing.tick+' 帧没有座面支撑。'+
+      (options.some(o=>o.action==='linked')?'放弃后可选“带座具走位”。':'请调整走位。'):
+      warning?warning+' 帧需复核，请检查接触。':'请检查右侧预览。'
+    status('计算用时 '+fmt(result.ms)+'。'+advice+(pending.note||''))
+    if(missing)el('status').className='warn'
+    return true
+  }catch(e){
+    job=null
+    cancel(e.message,e.name!=='AbortError')
+    return false
+  }
+}
+function propose(mode){
+  stop()
+  if(mode==='edit'){
+    const c=active(),values=[...el('values').querySelectorAll('input')].map(i=>i.valueAsNumber)
+    const value=c.action==='height'?values[0]/100:c.action==='impulse'?values:values.slice(0,3).map(v=>v/100)
+    if(c.action==='height'?value===c.value:values.every(x=>x===0))throw Error('请先修改数值。')
+    const notes=[],yaw=(values[3]??0)*Math.PI/180
+    pending=editor.propose(edited(editor.project,{...c,value,tick,yaw},m=>notes.push(m)))
+    pending.note=notes.join(' ')
+    pending.title=c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
+      ['actor','linked'].includes(c.action)?c.label:'修改预览'
+  }else{
+    pending=editor[mode]()
+    pending.title=mode==='undo'?'撤销预览':'重做预览'
+    const cached=recent.get(JSON.stringify(pending.project))
+    if(cached){
+      right(cached,pending.title)
+      refresh()
+      status('已读取同一版本的缓存。请检查右侧预览。')
+      return
+    }
+  }
+  void solve(pending.project)
+}
+function bind(){
+  const library=el('library')
+  library.hidden=available.length<2
+  library.replaceChildren(...available.map((p,i)=>new Option(p.title||p.metadata?.origin||'镜头 '+(i+1),String(i))))
+  library.onchange=()=>{
+    const index=+library.value
+    library.value=String(selected)
+    if(index===selected&&!editor.revision)return
+    if(editor.revision&&!confirm('切换镜头会结束本次编辑，是否已另存？'))return
+    stop()
+    void solve(available[index],true,index)
+  }
+  button('preview',()=>propose('edit'))
+  button('undo',()=>propose('undo'))
+  button('redo',()=>propose('redo'))
+  button('approve',()=>{
+    const project=editor.approve(pending.id)
+    remember(project,shown)
+    current=shown;pending=null
+    el('right').textContent='已确认 · V'+editor.revision
+    makeControls()
+    refresh()
+    status('已确认。另存镜头可以继续编辑。')
+  })
+  button('discard',()=>cancel('已放弃，保留当前版本。'))
+  button('play',play)
+  button('prev',()=>seek(tick-1))
+  button('next',()=>seek(tick+1))
+  button('closeup',()=>{
+    el('closeup').setAttribute('aria-pressed',!toggle('closeup'))
+    setupView()
+  })
+  el('scrub').oninput=e=>seek(Number(e.target.value))
+  const jump=e=>seek(Math.floor(e.offsetX/lanes.clientWidth*origin.frames.length))
+  lanes.onpointerdown=e=>{lanes.setPointerCapture(e.pointerId);jump(e)}
+  lanes.onpointermove=e=>{if(e.buttons===1)jump(e)}
+  for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{view=+b.dataset.view;setupView()}
+  for(const id of ['cloth','field','slow','loop'])button(id,()=>{
+    el(id).setAttribute('aria-pressed',!toggle(id))
+    if(id==='slow'&&playing){stop();play()}else paint()
+  })
+  onkeydown=e=>{
+    if(['INPUT','SELECT'].includes(e.target.tagName))return
+    if(e.key===' ')play()
+    else if(e.key==='ArrowRight')seek(tick+1)
+    else if(e.key==='ArrowLeft')seek(tick-1)
+    else return
+    e.preventDefault()
+  }
+  button('save',()=>{
+    const link=document.createElement('a')
+    link.href=URL.createObjectURL(new Blob([JSON.stringify(editor.project)],{type:'application/json'}))
+    link.download='scene-v'+editor.revision+'.take.json'
+    link.click()
+    setTimeout(()=>URL.revokeObjectURL(link.href),2000)
+  })
+  el('open').onchange=async e=>{
+    const file=e.target.files[0]
+    if(!file)return
+    e.target.value=''
+    try{
+      const project=readTake(await file.text())
+      if(busy||pending)return
+      if(editor.revision&&!confirm('打开另一个工程会结束本次编辑，是否已另存？'))return
+      stop()
+      await solve(project,true)
+    }catch(e){cancel(e.message,true)}
+  }
+}
+async function unpack(id){
+  const raw=atob(el(id).textContent)
+  const bytes=new Uint8Array(raw.length)
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i)
+  return new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')))
+}
+async function startUI(){
+  const code=await (await unpack('solver')).arrayBuffer()
+  bundle=URL.createObjectURL(new Blob([code],{type:'text/javascript'}))
+  const {project,cache,library=[]}=await (await unpack('data')).json()
+  available=[project,...library]
+  bind()
+  open(project,cache,0)
+  if(window.__directorStudio===true){
+    window.addEventListener('message',event=>{
+      if(playing&&event.origin===location.origin&&event.source===window.parent&&event.data==='director-hide')stop()
+    })
+    window.directorEditor=takeEditor(()=>({busy,pending,version}),async take=>{
+      stop()
+      if(!await solve(take,true))throw Error(el('status').textContent)
+    })
+  }
+}
+startUI().catch(e=>status(e.message,true))

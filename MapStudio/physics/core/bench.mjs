@@ -70,7 +70,9 @@ function compose(y,z){
   const proxies=probes.flatMap(p=>[p.joint,p.toe].map((joint,i)=>({
     id:joint,actor:p.actor,joint,radius:i?.036:.055,mass:1.5})))
   return {format:'cine/take@1',fps,frames,bodies,dynamicIds:['sphere'],interval:30,
-    metadata:{source:clip,sourceFrames:input.sourceFrames,origin:'CMU 14_31',seatHeightM:y,curtainZM:z},
+    metadata:{source:clip,sourceFrames:input.sourceFrames,origin:'CMU 14_31',seatHeightM:y,curtainZM:z,
+      controls:[{id:support.id,label:'凳面高度',key:'seatHeightM',legs:bodies.slice(3).map(b=>b.id)}],
+      labels:{sphere:'脚边的球',linen:'帘布'},clothZ:{linen:'curtainZM'}},
     systems:{scene:{scene},actors:{tracks:{lead:track},surfaces:reference},grasp:{},
       rigid:{bodies,proxies,hz:120},cloth:panel(z),
       environment:{fields:true,probes,surfaces:[

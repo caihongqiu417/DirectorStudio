@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {graphOf,graphRoot,removeNode,reviseGraph} from '../sdk/board.js'
+import {attachNode,graphOf,graphRoot,removeNode,reviseGraph} from '../sdk/board.js'
 import {createSkill,emptyProject,Session,type Project} from '../sdk/document.js'
 import type {GraphEdge} from '../sdk/graph.js'
 
@@ -16,6 +16,22 @@ function tree(){
   return reviseGraph(legacy(),[edge('a','b'),edge('a','d'),edge('b','c'),edge('b','e')],
     {a:{x:0,y:-40},b:{x:103.5,y:317},e:{x:220,y:315}})
 }
+
+test('任意命名的新技能、已有入口或行为都可以作后续。接线不改原稿或绕开锁定',()=>{
+  const p=legacy(),original=structuredClone(p)
+  const child={...createSkill('回声','echo'),count:3,speed:8}
+  const q=attachNode(p,'b','miss',{skill:child},{wait:.12,passive:true})
+  const r=attachNode(q,'echo','release','d')
+  const out=attachNode(r,'d','finish',{skill:createSkill('等一下','tail'),behavior:{kind:'delay',duration:.35}})
+  assert.equal(graphRoot(out,'tail'),'a')
+  assert.deepEqual(out.graph?.behaviors?.tail,{kind:'delay',duration:.35})
+  assert.deepEqual(out.skills.find(s=>s.id===child.id),child)
+  assert.deepEqual(graphOf(q).edges.at(-1),{from:'b',to:'echo',when:'miss',wait:.12,passive:true})
+  assert.deepEqual(p,original)
+  assert.throws(()=>attachNode(p,'a','contact','b'))
+  assert.throws(()=>attachNode(q,'echo','finish','a'))
+  assert.throws(()=>attachNode({...p,locks:[{id:'b',part:'casting'}]},'b','miss',{skill:child}),/锁定/)
+})
 
 test('只读展开旧联动，首招按父节点追溯，第一次编辑后统一清除 link',()=>{
   const p=legacy(),before=structuredClone(p)

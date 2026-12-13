@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeftRight, Box, Boxes, Check, ChevronDown, CircleStop, Compass, CornerUpRight, Crosshair, Diamond, Download, Ellipsis, FolderOpen, Footprints, Layers2,
-  LocateFixed, Map as MapView, MapPinned, Minus, Move, Image as SceneImage, PencilRuler, Play, Plus, RotateCw, Route, Scan, Shuffle, X, type LucideIcon } from 'lucide-react'
-import { blank, compile, dist, horizontal, makeId, mid, Session, walker, xz, type Op, type Rejection, type XZ } from '../../sdk/index.js'
+  DoorOpen, LocateFixed, Map as MapView, MapPinned, Minus, Mountain, Move, Image as SceneImage, PencilRuler, Play, Plus, RotateCw, Route, Scan, Shuffle, X, type LucideIcon } from 'lucide-react'
+import { blank, bounds, compile, dist, horizontal, makeId, mid, Session, walker, xz, type Op, type Rejection, type XZ } from '../../sdk/index.js'
 import { clean, download, json, openProject, saveProject, type Project } from '../files.js'
 import { PlayScene } from './Scene.js'
 import { PlayMap } from './Map.js'
+import type { EditRequest } from './worker.js'
 import { restoreProbe, twoPoints, type Options, type Pins, type Result, type ViewMode } from './probe.js'
 import './style.css'
 import './player.css'
@@ -40,7 +41,7 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
   const [error,warn]=useState('')
   const [points,select]=useState<Pins>([])
   const [mode,question]=useState<ViewMode>('pass')
-  const [tool,choose]=useState<'point'|'block'|'target'>('point')
+  const [tool,choose]=useState<'point'|'block'|'target'|'street'|'hill'>('point')
   const [size,setSize]=useState<XZ>([3,6])
   const [options,configure]=useState(defaults)
   const [span,zoom]=useState(40)
@@ -84,17 +85,27 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
   const failedWalk=walk?.maxError!==undefined&&walk.maxError>options.radius
   const state=compare?'原版':preview?'修改预览':incoming?'打开预览':'已确认'
   const changed=preview?.diff.modified[0]
-  const moved=changed?preview?.world.nodes.find(n=>n.id===changed):undefined
   const old=changed?session.world.nodes.find(n=>n.id===changed):undefined
-  const original=useMemo(()=>changed&&!compare?compile(session.world).obstacles.find(o=>o.id===changed):undefined,[changed,compare,session])
+  const moved=old&&preview?.world.nodes.find(n=>n.id===changed&&dist(horizontal(n.position),horizontal(old.position))>0)
+  const original=useMemo(()=>moved&&!compare?compile(session.world).obstacles.find(o=>o.id===moved.id):undefined,[moved,compare,session])
   const hint=busy?'正在处理…':pending?'检查改动后再决定是否保留':tool==='block'?'点击要摆放的中心位置':
     tool==='target'?'点击地图，放置公共资源点 C':!a?'先在地图上点起点 A':!b?'再点终点 B':'点地图可重新选起点'
   function clearTravel(){
     setRun(null);setTravel('idle');auto.current=false
   }
   function startTravel(kind:'direct'|'route'){
+    if(kind==='route'&&options.alongRoads&&journey?.points.length){
+      const area=bounds(journey.points.map(horizontal))
+      focus(area.center)
+      zoom(Math.max(10,Math.hypot(area.width,area.depth)*1.68))
+      details(false)
+    }
     setTravel('walking')
     setRun({id:++nextRun.current,kind})
+  }
+  function frameWalk(from:XZ,to:XZ){
+    focus(mid(from,to))
+    zoom(Math.max(10,dist(from,to)*1.4))
   }
   useEffect(()=>{
     if(!result||plan||!auto.current||pending)return
@@ -103,6 +114,7 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
   },[result,plan,pending,mode,journey])
   function switchView(next:typeof view){
     if(next===view)return
+    if(next==='plan'&&(tool==='street'||tool==='hill'))choose('point')
     if(next==='plan'||plan){stop();clearTravel()}
     setView(next);details(false);editTools(false)
   }
@@ -131,9 +143,11 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
   function pick(raw:XZ){
     if(busy||pending)return
     stop();warn('');clearTravel()
-    const p=plan?raw.map(v=>Math.round(v/options.spacing)*options.spacing) as XZ:raw
+    const p=plan&&!options.alongRoads?raw.map(v=>Math.round(v/options.spacing)*options.spacing) as XZ:raw
     if(Math.max(...p.map(Math.abs))>world.terrain.span/2)return warn('吸附点超过地图边界。')
-    if(tool==='block'){
+    if(tool==='hill'){
+      requestEdit({hill:p},'抬起缓坡','请在离道路和房屋远一点的空地上试试。')
+    }else if(tool==='block'){
       if(!size.every(n=>n>0&&n<=world.terrain.span))return warn('请检查障碍物的宽和深。')
       if(p.some((n,i)=>Math.abs(n)+size[i]/2>world.terrain.span/2))return warn('请往里放一些，让物件留在地图内。')
       const y=site.ground.height(p)
@@ -146,17 +160,28 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
     else if(dist(p,a)>.001){select([a,p]);auto.current=!plan}
     else warn('两个点太近，请换个位置。')
   }
-  function fix(){
-    if(!result||!affected||!blocker||pending||busy)return
+  function requestEdit(input:EditRequest,label:string,empty:string){
+    if(pending||busy)return
     const task=worker(),base=session.revision
     wait(true);warn('');stop()
-    task.onerror=()=>{task.terminate();wait(false);warn('无法计算移动位置。')}
+    task.onerror=()=>{task.terminate();wait(false);warn('无法计算这次改动。')}
     task.onmessage=({data})=>{
       task.terminate();wait(false)
-      if(!data.ops?.length)return warn(data.error||'两侧都没有安全落点，或物件有关联。请手动检查周边。')
-      propose(data.ops,'移开「'+obj!.name+'」',base)
+      if(!data.ops?.length)return warn(data.error||empty)
+      propose(data.ops,label,base)
     }
-    task.postMessage({world:session.world,rules:result.rules,fix:{route:affected.id,blocker}})
+    task.postMessage({world:session.world,...input})
+  }
+  function fix(){
+    if(!result||!affected||!blocker||!obj)return
+    requestEdit({rules:result.rules,fix:{route:affected.id,blocker}},'移开「'+obj.name+'」','两侧都没有安全落点，或物件有关联。请手动检查周边。')
+  }
+  function connect(id:string){
+    const building=site.byId.get(id)
+    if(!building||pending||busy)return
+    if(building.locked)return warn('房屋已锁定。')
+    if(site.ground.decks.some(r=>r.route.door?.building===id))return warn('门口已有连接道路。')
+    requestEdit({building:id},'接通 · '+building.name,'没有合适的新路。请检查门口朝向、空地和附近的街道。')
   }
   async function read(f:File){
     if(busy||pending)return
@@ -191,8 +216,7 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
       const start=xz.parse(content.pins?.[0]),end=xz.parse(content.pins?.[1])
       session.propose(content.ops,'体验街景',session.revision)
       samplePins.current=[start,end]
-      focus(mid(start,end))
-      zoom(Math.max(10,dist(start,end)*1.4))
+      frameWalk(start,end)
       select([start,end]);toggle(false);refresh(n=>n+1)
     }catch(e){warn(errorText(e))}finally{wait(false)}
   }
@@ -208,7 +232,7 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
       if(incoming){
         if(accept){
           install({session:new Session(incoming.world),media:incoming.media})
-          select([]);turn(false);focus([0,0]);question('pass')
+          select([]);turn(false);focus([0,0]);question('pass');configure(defaults)
           zoom(incoming.world.terrain.span)
         }
         open(undefined)
@@ -222,9 +246,11 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
     }catch(e){warn(errorText(e))}
   }
   const lock=busy||pending
+  const roads=!!options.alongRoads
+  const routeName=roads?'沿街':'方格'
   const label=mode==='share'?share?.relative==null?share?.left==null&&share?.right==null?'双方都到不了':'有一侧到不了':share.ok?'双方成本接近':'双方差距偏大':
     mode==='rear'?journey?'可以从背侧接近':'未找到背侧通路':
-    !journey?(row?.directLength!=null?'直线可通，方格未接通':'未找到通路'):obstacle?'直路受阻，能绕行':'可以通过'
+    !journey?(row?.directLength!=null?'直线可通，'+routeName+'路线未接通':'未找到通路'):obstacle?'直路受阻，能绕行':'可以通过'
   const canMove=!!obj&&obstacle?.reason==='obstacle'&&!obj.locked&&!obj.anchor&&!obj.rest&&obj.sample===undefined&&
     (obj.body.kind==='prop'||obj.body.kind==='shape'&&['box','cylinder'].includes(obj.body.shape))
   const walking=travel==='walking'
@@ -236,11 +262,20 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
     mode==='rear'&&row?(row.flank?'可以从背后走到':'背后这条路走不通'):
     row?obstacle?(activeName?activeName+'挡在路上':tip[obstacle.reason]):'前面可以直接走':
     measuring?'在看怎么走…':a?'点地面，选目的地':'点地面，放下人物')
-  const simpleHint=tool==='block'?'点地面摆放方块':tool==='target'?'点地面标记两边要去的地方':null
-  const fallback=useCallback(()=>{setView('plan');setTravel('idle');setRun(null)},[])
+  const simpleHint=tool==='street'?'点房屋，把门口接到街上':tool==='hill'?'点空地，抬起缓坡':
+    tool==='block'?'点地面摆放方块':tool==='target'?'点地面标记两边要去的地方':null
+  const fallback=useCallback(()=>{setView('plan');choose('point');setTravel('idle');setRun(null)},[])
   function framePoints(){
     if(!a||!b)return
+    if(!plan)return frameWalk(a,b)
     focus(mid(a,b));zoom(Math.max(10,dist(a,b)*1.65))
+  }
+  function overlook(){
+    const houses=site.objects.filter(n=>n.visible&&n.body.kind==='building').map(n=>horizontal(n.position))
+    const extent=houses.length>1?bounds(houses):undefined
+    focus(extent?.center??[0,0])
+    zoom(extent?Math.max(26,Math.hypot(extent.width,extent.depth)*1.86):world.terrain.span)
+    details(false);editTools(false)
   }
   return <main className={'pl'+(plan?'':' pl-player'+(advanced?' pl-advanced':''))}>
     <header>
@@ -255,7 +290,7 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
       <button disabled={lock} onClick={()=>file.current?.click()}><FolderOpen/>打开工程</button>
       <button disabled={lock} className="pl-green" onClick={save}><Download/>保存工程</button>
       </>:<>
-        <div className="pl-project"><Compass aria-hidden="true"/><span>{world.title}</span>
+        <div className="pl-project"><Tool name="俯瞰街区" icon={Compass} click={overlook}/><span>{world.title}</span>
           <Tool name="打开工程" icon={FolderOpen} disabled={lock} click={()=>file.current?.click()}/>
           <Tool name="保存工程" icon={Download} disabled={lock} click={save}/>
         </div>
@@ -280,10 +315,12 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
         <button title="缩小" onClick={()=>zoom(Math.min(world.terrain.span,span*2))}><Minus/></button>
         <button title="聚焦两点" disabled={!a||!b} onClick={framePoints}><LocateFixed/></button>
       </div>:<div className="pl-edit-tools">
-        <Tool name="地图工具" icon={PencilRuler} pressed={editing} expanded={editing} click={()=>editTools(!editing)}/>
+        <Tool name="地图工具" icon={PencilRuler} pressed={editing} expanded={editing} click={()=>{editTools(!editing);warn('')}}/>
         {editing&&<div className="pl-tool-picker" role="group" aria-label="地图工具">
           <Tool name="点地面试走" icon={Footprints} pressed={tool==='point'} disabled={lock} click={()=>{choose('point');editTools(false)}}/>
           <Tool name="放障碍物" icon={Boxes} pressed={tool==='block'} disabled={lock} click={()=>{choose('block');editTools(false)}}/>
+          <Tool name="连接街道" icon={DoorOpen} pressed={tool==='street'} disabled={lock} click={()=>{choose('street');editTools(false)}}/>
+          <Tool name="抬起缓坡" icon={Mountain} pressed={tool==='hill'} disabled={lock} click={()=>{choose('hill');editTools(false)}}/>
           <Tool name="放资源点" icon={Diamond} pressed={tool==='target'} disabled={lock||!b}
             click={()=>{switchQuestion('share');choose('target');editTools(false)}}/>
           <Tool name="交换起终点" icon={ArrowLeftRight} disabled={lock||!b} click={()=>{clearTravel();select([b,a,c]);editTools(false)}}/>
@@ -295,19 +332,20 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
           disabled={lock} onPick={pick}/>
         <div className="pl-guide">{hint}</div>
         <span className="pl-north">{flip?'↓':'↑'} −Z</span>
-        <span className="pl-key">格距 {options.spacing} m　·　虚框内找路</span></>:
+        <span className="pl-key">{roads?'沿街道和小路找路':'格距 '+options.spacing+' m　·　虚框内找路'}</span></>:
         <>
           <PlayScene {...{site,pins,mode,result,span,center,flip,original,run}} media={!compare&&incoming?incoming.media:media}
+            onBuilding={tool==='street'?connect:undefined}
             collision={view==='collision'} highlight={blocker} disabled={lock} onPick={pick} onTravel={setTravel} onFallback={fallback}/>
           <div className="pl-trip" data-travel={travel}>
             <span className="pl-trip-text pl-sr" role="status" aria-live="polite">{simpleHint||message}</span>
             {(error||active?.error)&&<p className="pl-instruction" role="alert">{error||active?.error}</p>}
-            {!pending&&(simpleHint||!b)&&<p className="pl-instruction">{simpleHint||message}</p>}
+            {!pending&&!error&&(simpleHint||!b)&&<p className="pl-instruction">{simpleHint||message}</p>}
             <div className="pl-trip-actions">
               {!a&&!lock&&!world.nodes.length&&exampleUrl&&<button className="pl-start" onClick={example}><Play/>体验街景</button>}
               {row&&mode==='pass'&&<Tool name="直走一次" icon={Play} primary={travel!=='blocked'} click={()=>startTravel('direct')} disabled={busy}/>}
-              {row&&journey&&(obstacle||mode!=='pass')&&<Tool name={mode==='pass'?'绕过去':mode==='rear'?'从背后走':'从第一处出发'}
-                icon={CornerUpRight} primary={travel==='blocked'} disabled={busy} click={()=>startTravel('route')}/>}
+              {row&&journey&&(obstacle||mode!=='pass'||roads)&&<Tool name={mode==='pass'?(roads?'沿街走':'绕过去'):mode==='rear'?'从背后走':'从第一处出发'}
+                icon={roads?Route:CornerUpRight} primary={travel==='blocked'} disabled={busy} click={()=>startTravel('route')}/>}
               {canMove&&!pending&&<Tool name={'预览移开「'+activeName+'」'} icon={Move} disabled={busy} click={fix}/>}
               {a&&b&&<span className="pl-hairline"/>}
               {obstacle&&<Tool name="看挡路处" icon={Scan} click={()=>{focus(horizontal(obstacle.at));zoom(Math.max(5,options.radius*16))}}/>}
@@ -323,6 +361,8 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
         <div className="pl-tabs">{questions.map(([key,text,Icon])=>
           <button key={key} className={mode===key?'pl-on':''} disabled={busy} onClick={()=>switchQuestion(key)}>
             <Icon/>{text}</button>)}</div>
+        <label>只沿街道和小路找路<input type="checkbox" checked={roads} disabled={busy}
+          onChange={e=>{stop();clearTravel();configure({...options,alongRoads:e.target.checked})}}/></label>
         <div className="pl-pins">{['A','B',...(mode==='share'?['C']:[])].map((key,i)=>
           <div key={key}><b>{key}</b> {pins[i]?pins[i]!.map(value).join(' , '):'未选'}</div>)}</div>
         {tool==='block'&&<div className="pl-card"><strong>石质方块 · 高 2 m</strong>
@@ -342,18 +382,18 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
               <p>{c?'按选定的 C 点测量。':'默认将两点中间作为 C。可点「放资源点」换位置。'}成本为加权里程，差值除以双方平均成本。容许 {value(options.maxRelative*100)}%。</p>
             </>:<>
               <div className="pl-metrics">
-                <div>{mode==='pass'?'方格路线':'背侧路线'}<b>{metres(journey?.length)}</b></div>
+                <div>{mode==='pass'?routeName+'路线':'背侧路线'}<b>{metres(journey?.length)}</b></div>
                 <div>中心最窄<b>{metres(journey?.minWidth)}</b></div>
                 <div>绕行倍数<b>{journey?.detour==null?'—':value(journey.detour)+'×'}</b></div>
               </div>
               {mode==='rear'?<p>B 面向 A。距 B {metres(result?.rules.routes[0].rear?.radius)} 内只走背后绿色扇区（左右各 60°）。{row.extraCost!=null?'额外成本 '+value(row.extraCost)+'。':''}</p>:
-                <p>方格返程 {routes?.[1].journey?metres(routes[1].journey.length):'未找到'}　·　{row.sight?'视线有遮挡':'能看见终点'}{journey&&('　·　'+(journey.minHeadroom==null?'未测到顶面':'净高 '+metres(journey.minHeadroom)))}</p>}
+                <p>{routeName}返程 {routes?.[1].journey?metres(routes[1].journey.length):'未找到'}　·　{row.sight?'视线有遮挡':'能看见终点'}{journey&&('　·　'+(journey.minHeadroom==null?'未测到顶面':'净高 '+metres(journey.minHeadroom)))}</p>}
             </>}
             {mode==='pass'&&row.directLength!=null&&<p>直走 {metres(row.directLength)}　·　步行最大偏差 {metres(row.directWalk?.maxError)}</p>}
             {mode!=='share'&&share&&!share.ok&&<p className="pl-note">
               {share.relative==null?'公共资源 C 未能从两边抵达':'到资源 C 的成本相差 '+value(share.relative*100)+'%，超过容许的 '+value(options.maxRelative*100)+'%。'}
             </p>}
-            {!journey&&<p>可尝试缩小格距或扩大搜索范围。</p>}
+            {!journey&&<p>{roads?'请检查路口是否接通，或关闭沿街找路。':'可尝试缩小格距或扩大搜索范围。'}</p>}
           </div>
           {obstacle&&<div className="pl-block">
             <strong>{affected?.from} → {affected?.to} 直线{tip[obstacle.reason]}</strong>
@@ -363,7 +403,7 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
               obstacle.reason==='obstacle'&&<p>{obj?.locked?'物件已锁定。':'请检查物件或墙的位置，预留人物直径。'}</p>}
           </div>}
           {journey&&<div className="pl-walk">
-            <p>{mode==='share'?'A → C　':mode==='rear'?'背侧路线 · ':'方格路线 · '}步行回放{walk?.maxError===undefined?'不可用':'最大偏差 '+metres(walk.maxError)}{failedWalk?'，已偏离路线':''}</p>
+            <p>{mode==='share'?'A → C　':mode==='rear'?'背侧路线 · ':routeName+'路线 · '}步行回放{walk?.maxError===undefined?'不可用':'最大偏差 '+metres(walk.maxError)}{failedWalk?'，已偏离路线':''}</p>
             <button onClick={()=>play(!playing)} disabled={busy||walk?.maxError===undefined}>
               {playing?<CircleStop/>:<Footprints/>}{playing?'停止试走':'沿线试走 · 3 m/s'}</button></div>}
         </>}
@@ -374,7 +414,7 @@ export function PlayWorkbench({exampleUrl,initialExample=false}:{exampleUrl?:str
               return <label key={key}>{title}<input type="number" disabled={lock} min={0} step="any"
                 value={Number((options[key]*scale).toFixed(4))} onChange={e=>configure({...options,[key]:+e.target.value/scale})}/></label>
             })}
-          <p>按方格搜索，优先取最高可站表面。宽度取沿途采样点的中心对称直径，细小物件可能漏测。视线使用碰撞轮廓。</p>
+          <p>{roads?'沿道路中心线和实际接通的路口搜索。':'按方格搜索，优先取最高可站表面。'}宽度取沿途采样点的中心对称直径，细小物件可能漏测。视线使用碰撞轮廓。</p>
         </details>
         <input type="file" hidden ref={checks} accept=".json" onChange={e=>{
           const f=e.target.files?.[0];if(f)restore(f);e.target.value=''

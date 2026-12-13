@@ -1,0 +1,241 @@
+{
+  "format": "skillstudio/project@1",
+  "graph": {
+    "edges": [
+      {
+        "when": "finish",
+        "wait": 0,
+        "passive": false,
+        "from": "9d023c11-121d-42c1-a7b6-c901c641d992",
+        "to": "155c246f-577a-46ef-8c16-50610f644de9"
+      },
+      {
+        "when": "finish",
+        "wait": 0,
+        "passive": false,
+        "from": "155c246f-577a-46ef-8c16-50610f644de9",
+        "to": "00bd2808-0dbe-4770-836c-e20c7c04da7c"
+      }
+    ],
+    "positions": {}
+  },
+  "skills": [
+    {
+      "id": "9d023c11-121d-42c1-a7b6-c901c641d992",
+      "prop": "blade",
+      "pattern": "sweep",
+      "melee": {
+        "kind": "basic",
+        "chain": 0.49
+      },
+      "expression": {
+        "amplitude": 1.2,
+        "weight": 1.2,
+        "shade": "ink"
+      },
+      "name": "普攻",
+      "action": "sweep",
+      "hand": "right",
+      "power": 0.85,
+      "release": 0.35,
+      "recovery": 0.4,
+      "charge": false,
+      "body": true,
+      "shape": "orb",
+      "color": "#71e9ff",
+      "accent": "#d3fcff",
+      "size": 0.41,
+      "glow": 0.9,
+      "density": 1,
+      "path": "line",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.2,
+      "impact": true,
+      "radius": 0.25,
+      "area": 1.65,
+      "effect": "none",
+      "duration": 0.4,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0,
+      "sound": "wind",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "155c246f-577a-46ef-8c16-50610f644de9",
+      "prop": "blade",
+      "pattern": "sweep",
+      "melee": {
+        "kind": "heavy",
+        "chain": 0.8
+      },
+      "expression": {
+        "amplitude": 1.2,
+        "weight": 1.2,
+        "shade": "ink"
+      },
+      "name": "重击",
+      "action": "sweep",
+      "hand": "right",
+      "power": 1.35,
+      "release": 0.55,
+      "recovery": 0.6,
+      "charge": true,
+      "body": true,
+      "shape": "orb",
+      "color": "#ff9e53",
+      "accent": "#ffedb3",
+      "size": 0.41,
+      "glow": 1.15,
+      "density": 1,
+      "path": "line",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.3,
+      "impact": true,
+      "radius": 0.25,
+      "area": 1.9,
+      "effect": "none",
+      "duration": 0.6,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0,
+      "sound": "pulse",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "00bd2808-0dbe-4770-836c-e20c7c04da7c",
+      "prop": "blade",
+      "pattern": "sweep",
+      "melee": {
+        "kind": "basic",
+        "chain": 0.44
+      },
+      "expression": {
+        "amplitude": 1.2,
+        "weight": 1.2,
+        "shade": "ink"
+      },
+      "name": "普攻",
+      "action": "sweep",
+      "hand": "right",
+      "power": 0.95,
+      "release": 0.3,
+      "recovery": 0.4,
+      "charge": false,
+      "body": true,
+      "shape": "orb",
+      "color": "#71e9ff",
+      "accent": "#d3fcff",
+      "size": 0.41,
+      "glow": 0.9,
+      "density": 1,
+      "path": "line",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.2,
+      "impact": true,
+      "radius": 0.25,
+      "area": 1.65,
+      "effect": "none",
+      "duration": 0.4,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0,
+      "sound": "wind",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": 0.24324898301005704,
+        "y": 0,
+        "z": 0.579951354195622
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.8,
+        "y": 0,
+        "z": 0.85
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ranger"
+    },
+    {
+      "id": 3,
+      "team": 1,
+      "pos": {
+        "x": 3.55,
+        "y": 0,
+        "z": -1.55
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ember"
+    }
+  ],
+  "aim": {
+    "x": 2.5,
+    "y": 0,
+    "z": 0
+  },
+  "scene": "court",
+  "fps": 30,
+  "locks": []
+}

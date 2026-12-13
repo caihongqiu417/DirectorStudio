@@ -71,6 +71,8 @@ await session(async({page,shot,errors,picture})=>{
   await pause(3450);await note('12-moving')
   await page.waitForFunction(()=>document.querySelector('#meter').textContent.includes('送达 6'),null,{timeout:35000})
   await note('13-delivery')
+  const trial=await page.textContent('#meter')
+  assert.match(trial,/送达 6 \/ 6/)
   await page.setInputFiles('#file',join(review,'before.zaojing'))
   await page.waitForSelector('#accept:visible')
   await accept()
@@ -79,7 +81,7 @@ await session(async({page,shot,errors,picture})=>{
     await window.stage.show(e.session.world,e.media,window.views[0].view,2048)
   })
   await picture('original')
-  const output={log,errors,frames:frames.length,seconds:frames.at(-1).time-frames[0].time,trial:await page.textContent('#meter')}
+  const output={log,errors,frames:frames.length,seconds:frames.at(-1).time-frames[0].time,trial}
   await writeFile(join(review,'edit-log.json'),JSON.stringify(output,null,2))
   console.log(errors,output.trial,output.frames)
 })

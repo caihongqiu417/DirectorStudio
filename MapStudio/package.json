@@ -11,6 +11,7 @@
     "./schema": "./dist/sdk/world.schema.json",
     "./assembly": "./dist/sdk/assembly-query.js",
     "./conversation": "./dist/sdk/conversation/index.js",
+    "./minisets": "./dist/sdk/minisets/index.js",
     "./landform": "./dist/sdk/landform/index.js",
     "./playability": "./dist/sdk/playability/index.js"
   },

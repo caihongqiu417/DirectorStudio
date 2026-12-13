@@ -45,8 +45,8 @@ export function village(items:Asset[]){
 
 
     [-48,-17,11,0,-8],[-39,-29,9,128,-6],[-40,-35,11,19,-7],
-    [40,-49,11,37,-6],[35,-47,9,106,-5],[25,-51,11,16,-7],
-    [20,-48,7,12,-4],[48,16,16,211,-6],[46,25,12,190,-5],
+    [38,-42,6,37,-3],[33,-44,6,106,-3],[26,-44,6,16,-3],
+    [18,-45,5,12,-3],[48,16,16,211,-6],[46,25,12,190,-5],
   ]
   crags.forEach(([x,z,h,yaw,sink],i)=>item('cliff'+i,'山壁 '+(i+1),'cliff',x,z,h,yaw,sink))
   r.stage('岭路与院落')
@@ -132,8 +132,8 @@ export function village(items:Asset[]){
   item('stool2','门前木凳','stool',-4.64,13.22,.51,-5)
   brush('worn','茶棚踏地',-4.4,13.4,3.1,4,1,1,'paint',5,'dirt')
   r.node('clear','茶棚净空',{kind:'patch',mode:'clear',area:ellipse(1.9,2.7),fade:0},-4.4,12.2)
-  item('vessel','储水罐','vessel',-4.96,16.72,.9,-23)
-  item('basket','茶篓','basket',-4.28,17.98,.52,17)
+  item('vessel','储水罐','vessel',-4.96,17.94,.78,-23)
+  item('basket','茶篓','basket',-4.26,19.28,.47,17)
   item('barrel','封好的货桶','barrel',4.37,16.47,.98,-35)
   item('case','卸货箱','crate',4.56,17.51,.61,8)
   item('bucket','空桶','bucket',4.92,15.47,.51)
@@ -152,7 +152,7 @@ export function village(items:Asset[]){
     ['pine',32,-45,10],['cedar',20,-56,15],['cedar',38,-57,11],['pine',23,-65,12],
   ]
   treeData.forEach(([a,x,z,h],i)=>item('tree'+i,'路树 '+(i+1),a,x,z,h,i*137%360))
-  const rocks=[[-5.8,30,1.22],[8,23,1.14],[-7,31,1.77],[5.14,8.5,.8],[-14,-5,4.5]]
+  const rocks=[[-5.8,30,1.22],[8,23,1.14],[-7,31,1.77],[5.14,8.5,.8],[-14,-6,2.2]]
   rocks.forEach(([x,z,h],i)=>item('rock'+i,'坡石 '+(i+1),'boulder',x,z,h,i*48,-h*.25))
   const scatter=(id:string,name:string,assets:string[],x:number,z:number,a:number,b:number,density:number,spacing:number,minScale:number,maxScale:number,seed:number,clump=0,yaw=0)=>
     r.node(id,name,{kind:'scatter',area:ellipse(a,b,.11),assets,density,spacing,minScale,maxScale,seed,maxSlope:34,...(clump?{grove:{clump,abundance:.93}}:{})},x,z,yaw)

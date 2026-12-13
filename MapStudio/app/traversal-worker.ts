@@ -3,18 +3,20 @@ import { buildNavigation, compileLandform, horizontal, navigationSchema, replayW
 
 import {assemblyView} from './project-layers.js'
 
-export type Probe={world:World,assembly?:Uint8Array,data:NavigationInput,rules:Rules,automatic:boolean}
-function measure({world,assembly,data,rules,automatic}:Probe){
+export type Probe={world:World,assembly?:Uint8Array,data:NavigationInput,rules:Rules,automatic:boolean,endpoints?:[string,string]}
+function measure({world,assembly,data,rules,automatic,endpoints=['A','B']}:Probe){
   const start=performance.now()
   let cfg=traversalSchema.parse(rules)
   const site=compileLandform(assemblyView(world,assembly,cfg.radius)??world),markers=navigationSchema.parse(data)
   let graph=buildNavigation(site,markers,cfg)
   const directFailure=automatic?graph.rejections[0]:undefined
-  if(automatic&&!graph.route('A','B')){
+  if(automatic&&!graph.route(...endpoints)){
     cfg={...cfg,mode:'square'}
     graph=buildNavigation(site,markers,cfg)
   }
-  const from=graph.vertices[graph.markers.get('A')!],to=graph.vertices[graph.markers.get('B')!]
+  const [a,b]=endpoints
+  const from=graph.vertices[graph.markers.get(a)!],to=graph.vertices[graph.markers.get(b)!]
+  if(!from||!to)throw Error('找不到这条路线的起点或终点。')
   const eye=([x,y,z]:XYZ):XYZ=>[x,y+cfg.height,z]
   const sight=traceSight(site,eye(from),eye(to))
   const compact=(route:Journey|null)=>{
@@ -22,7 +24,7 @@ function measure({world,assembly,data,rules,automatic}:Probe){
     const {segments,...result}=route
     return {...result,walk:replayWalk(site,route,cfg),roads:[...new Set(segments.flatMap(s=>s.kind==='path'&&s.source?[s.source]:[]))]}
   }
-  const forward=compact(graph.route('A','B')),reverse=compact(graph.route('B','A'))
+  const forward=compact(graph.route(a,b)),reverse=compact(graph.route(b,a))
   // Show real failed samples, never attribute the whole search to a
   // single failed edge somewhere else on the map.
   const first=new Map<string,Rejection>()

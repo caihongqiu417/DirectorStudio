@@ -10,6 +10,7 @@ import {roofOf,type Roof} from './roof.js'
 import {courtDoors} from './court.js'
 
 const dir=process.argv[2]
+const curved=process.argv.includes('--curved')
 const results=[]
 for(const flipped of [false,true]){
   const desk=new Desk(blank())
@@ -23,14 +24,16 @@ for(const flipped of [false,true]){
   const edit=new Desk(state.world,state.manifest)
   const trace=(points:XZ[])=>inset(r,shape([...points,points[0]]).map(q=>place(r.sketch,q))).points
   const holes=[trace(rect([-6,0],4,5)),trace(rect([6,0],4,5))]
-  const upper={points:trace(rect([0,1],4,6)),height:6,kind:'gable' as const}
-  const spec:Roof={kind:'hip',pitch:29,eave:.38,surface:'terracotta',holes}
+  const upper={points:trace(rect([0,1],4,6)),height:curved?8.7:6,kind:'gable' as const}
+  const spec:Roof={kind:curved?(flipped?'swept':'dome'):'hip',pitch:29,eave:.38,surface:'terracotta',holes,
+    ...(curved?{openCeiling:true}:{})}
   const propose=edit.stage(cover(r,spec))
   assert.deepEqual(edit.session.world,state.world)
   edit.session.approve(propose.id)
   const first=edit.book.save()
   for(const withUpper of [false,true]){
-    const input=withUpper?{...spec,masses:[upper]}:spec
+    const input:Roof=withUpper?{...spec,masses:[upper],
+      ...(curved?{openCeiling:false,kind:flipped?'spire' as const:'vault' as const}:{})}:spec
     if(withUpper){
       const pending=edit.stage(cover(r,input))
       assert.deepEqual(edit.session.world,first.world)
@@ -43,7 +46,7 @@ for(const flipped of [false,true]){
     }
     const {world,manifest}=edit.book.save()
     const blob=zipSync({'world.json':strToU8(JSON.stringify(world)),'assemblies.json':strToU8(JSON.stringify(manifest))})
-    const name='courts'+(flipped?'-mirror':'')+(withUpper?'-raised':'')+'.zaojing'
+    const name='courts'+(curved?'-'+input.kind:'')+(flipped?'-mirror':'')+(withUpper?'-raised':'')+'.zaojing'
     if(dir)writeFileSync(join(dir,name),blob)
     const incoming=unzipSync(blob),restored=readWorld(JSON.parse(strFromU8(incoming['world.json'])))
     assert(assemblyView(restored,incoming['assemblies.json']))
@@ -58,7 +61,7 @@ for(const flipped of [false,true]){
     const {site}=reopened.original
     const entries=courtDoors(site.world.nodes,r.id)
     const wp=(x:number,z:number)=>place(r.sketch,shape([[x,z]])[0])
-    const routeLengths=[]
+    const navSamples=[]
     for(const [i,entry] of entries.entries()){
       const x=i?6:-6
       assert.equal(site.ground.walkSpace(wp(x,0)).ceiling,Infinity)
@@ -72,7 +75,7 @@ for(const flipped of [false,true]){
         assert(route,JSON.stringify({entry,via,rejected:nav.rejections}))
         const playback=replayWalk(site,route,rules)
         assert((playback.maxError??Infinity)<1e-5)
-        routeLengths.push(nav.samples)
+        navSamples.push(nav.samples)
       }
     }
     reopened.session.approve(reopened.stage(resize(site,reopened.book.recipes[0],4.1)).id)
@@ -80,8 +83,8 @@ for(const flipped of [false,true]){
     assert(checkDoors(reopened.original,r.id).every(e=>e.test.pass))
     reopened.session.approve(reopened.session.undo().id)
     assert.deepEqual(reopened.book.save(),pristine)
-    results.push({name,flipped,withUpper,nodes:world.nodes.length,doors:checks.length,routeLengths})
-    console.log(name,world.nodes.length,routeLengths)
+    results.push({name,flipped,withUpper,nodes:world.nodes.length,doors:checks.length,navSamples})
+    console.log(name,world.nodes.length,navSamples)
   }
 }
-if(dir)writeFileSync(join(dir,'court-flow.json'),JSON.stringify(results,null,2))
+if(dir)writeFileSync(join(dir,curved?'court-flow-curved.json':'court-flow.json'),JSON.stringify(results,null,2))

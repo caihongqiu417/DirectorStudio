@@ -1,0 +1,147 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_09f67f9d22e24d7d",
+  "title": "回家",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "bed",
+      "name": "床铺 · 织毯和两只靠枕",
+      "group": "小组 · 回家 #set_1f37c72ab03a43b7",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "throws",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.3900000000000001,
+        0,
+        -0.6655000000000002
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "wardrobe",
+      "name": "木柜",
+      "group": "小组 · 回家 #set_1f37c72ab03a43b7",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "cabinet",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.9500000000000002,
+        0,
+        -1.5745
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "pack",
+      "name": "旅行箱",
+      "group": "小组 · 回家 #set_1f37c72ab03a43b7",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "bag",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.9500000000000002,
+        0,
+        1.5744999999999998
+      ],
+      "rotation": [
+        0,
+        29,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [
+    {
+      "id": "throws",
+      "name": "床铺 · 织毯和两只靠枕",
+      "hash": "9d73cd85f23c95212f0dd181be2b571500fce8f284eab1c7b73543a3217d020b",
+      "height": 1.0199999845027923,
+      "radius": 1.3148764552980425,
+      "source": "造境 · 程序建模 / props.mjs",
+      "license": "项目原创",
+      "bounds": {
+        "width": 1.4803921700050997,
+        "depth": 2.1176471751453985,
+        "low": 0
+      },
+      "tags": []
+    }
+  ],
+  "boards": [],
+  "cameras": []
+}

@@ -80,12 +80,14 @@ function seal(group,plane){
 export function arcFX(group,{silk,dust,base,pearl,gold,noise,dir,side,up,head}){
   const plane=new T.PlaneGeometry(2,2)
   const floor=seal(group,plane),palm=seal(group,plane),ward=seal(group,plane)
+  const corona=seal(group,plane),echo=seal(group,plane)
+  const hub=V(),normal=V(),across=V()
   const p=V(),n=V(),q=V()
   const offset=(o,x,y,z)=>p.copy(o).addScaledVector(dir,x).addScaledVector(up,y).addScaledVector(side,z)
   const ice=new T.InstancedMesh(new T.OctahedronGeometry(1),new T.MeshStandardMaterial({
     roughness:.23,metalness:.34,flatShading:true,emissiveIntensity:.16,
     transparent:true,opacity:.74,depthWrite:false
-  }),48)
+  }),80)
   ice.name='ArcCrystals'
   ice.frustumCulled=false
   ice.instanceMatrix.setUsage(T.DynamicDrawUsage)
@@ -104,7 +106,7 @@ export function arcFX(group,{silk,dust,base,pearl,gold,noise,dir,side,up,head}){
   }
 
   function reset(){
-    floor.hide();palm.hide();ward.hide()
+    floor.hide();palm.hide();ward.hide();corona.hide();echo.hide()
     ice.visible=false
     ice.count=0
   }
@@ -136,6 +138,27 @@ export function arcFX(group,{silk,dust,base,pearl,gold,noise,dir,side,up,head}){
     n.copy(dir).addScaledVector(side,.45).addScaledVector(up,.26).normalize()
     offset(o,.153+.088*burst,.028,0)
     palm.draw(p,n,size,t*.77+burst*.34,level,base)
+    // A full-size seal opens behind the shoulders. The fan contracts
+    // through the release plane and leaves the centre open for the face.
+    if(frost&&from){
+      const open=smooth((u-.12)/.68),fold=smooth((age+.024)/.31)
+      const light=level*open*(1-fold)
+      normal.copy(dir).setY(0).normalize().addScaledVector(side,.82).normalize()
+      across.crossVectors(Y,normal).normalize()
+      hub.copy(from).addScaledVector(normal,-.53)
+      hub.y=1.38+air+.16*open
+      const radius=(.42+1.02*open)*(1-.6*fold)
+      corona.draw(hub,normal,radius,t*.67,.82*light,base)
+      for(let i=0;i<11;i++){
+        const a=(i-5)*.364+.075*sin(t*2.6),x=sin(a),y=cos(a)
+        q.copy(across).multiplyScalar(x).addScaledVector(Y,y)
+        p.copy(hub).addScaledVector(q,radius*(.84+.28*open))
+        q.addScaledVector(normal,.43+fold*2.5)
+        const size=(i%2?.21:.42)*light
+        crystal(p,q,size,.16*size)
+        dust.add(p,.35,base,.59*light)
+      }
+    }
     if(frost&&age<.08){
       const draw=level*(1-smooth((age+.035)/.115))
       const r=(.31+.35*u)*(1-.82*smooth((age+.18)/.25))
@@ -339,11 +362,26 @@ export function arcFX(group,{silk,dust,base,pearl,gold,noise,dir,side,up,head}){
   // spike grows from the floor and contracts back into it before the cut.
   function freeze(o,t,level){
     if(!frost||t<0||t>1.05)return
+    const open=smooth(t/.29),fade=1-smooth((t-.29)/.75)
+    hub.copy(o).setY(.027)
+    echo.draw(hub,Y,.44+open*1.53,t*1.33,level*1.16*fade,base)
+    // Follow-through radiates from the contact mark. There is no ground
+    // response on a missed projectile or a protected target.
+    for(let i=0;i<17;i++){
+      const a=i*2.4,r=.34+noise(i+361)*1.42
+      const u=smooth((t-r*.046)/.49)
+      const v=sin(u*PI)*fade
+      if(v<.01)continue
+      q.set(cos(a)*.26,1,sin(a)*.26).normalize()
+      p.set(o.x+r*cos(a),.07+u*(.9+1.73*noise(i+171)),o.z+r*sin(a))
+      crystal(p,q,.27*v,.05*v)
+      dust.add(p,.23,base,.61*v)
+    }
     for(let i=0;i<21;i++){
       const a=2.4*i,r=.84+.97*noise(i+209)
       const age=t-.089*r
       const amount=level*smooth(age/.115)*(1-smooth((age-.22)/.57))
-      const h=(.073+.31*noise(i+151))*amount
+      const h=(.113+.51*noise(i+151))*amount
       if(h<.006)continue
       const x=cos(a),z=sin(a)
       n.set(x*.74,1,z*.74).normalize()

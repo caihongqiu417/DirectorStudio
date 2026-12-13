@@ -33,7 +33,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;border-top:1px 
 @media(max-width:740px){#review{gap:4px}article section{padding:8px;gap:3px;display:grid}article small,small{font-size:12px}button{padding:5px 9px}#clock{font-size:17px}body{padding:12px}}
 </style>
 <header><div><small>导演片场　 /　 剧情物理</small><h1>表演与场景互动</h1><div id="summary">正在读取逐帧记录…</div></div>
-<nav><button id="front">正面</button><button id="back">反面</button><button id="above">俯看</button><button id="cloth">显示布料</button><button id="field">显示地表</button></nav></header>
+<nav><button id="front">正面</button><button id="back">反面</button><button id="side">侧面</button><button id="above">俯看</button><button id="cloth">显示布料</button><button id="field">显示地表</button></nav></header>
 <div id="review">
 <article><section><strong id="a"></strong><b id="astate"></b></section><canvas id="left"></canvas><section><small id="astats"></small></section></article>
 <article><section><strong id="b"></strong><b id="bstate"></b></section><canvas id="right"></canvas><section><small id="bstats"></small></section></article>
@@ -63,8 +63,8 @@ async function start(){
  })
  const tracks=el('timeline'),ctx=tracks.getContext('2d')
  const colors=['#6ed2b9','#eab373','#869df0','#e46e60'],names=['触座','手撑','碰布','碰球']
- const angles=['front','back','above']
- let tick=0,view=0,mode=1,cloth=true,field=true,playing=false,slow=false,loop=false,base=0,startTime=0,raf,draw
+ const angles=['front','back','above','side']
+ let tick=0,mode=1,cloth=true,field=true,playing=false,slow=false,loop=false,deadline=0,raf,draw
  const first=frames.findIndex(f=>f.flags[0])
  const fmt=v=>String(v).padStart(String(n).length,'0')
  const status=f=>{
@@ -92,7 +92,7 @@ async function start(){
    tracks.setAttribute('aria-valuenow',String(tick))
  }
  function camera(i){
-   view=i;draw=raster(fit,width,height,view)
+   draw=raster(fit,width,height,i)
    angles.forEach((id,j)=>toggle(id,i===j));render()
  }
  function redraw(){
@@ -115,16 +115,21 @@ async function start(){
  }
  function advance(now){
    if(!playing)return
-   const target=base+Math.floor((now-startTime)*fps*(slow?.5:1)/1000)
-   const i=loop?target%n:Math.min(n-1,target)
-   if(i!==tick){tick=i;render()}
-   if(!loop&&target>=n){stop();return}
+   // Preserve every work frame when the compositor is late. A short stall
+   // catches up at the next refresh. A long stall must not skip a contact.
+   if(now>=deadline){
+     if(!loop&&tick===n-1){stop();return}
+     tick=(tick+1)%n
+     const period=(slow?2000:1000)/fps
+     deadline=Math.max(now,deadline+period)
+     render()
+   }
    raf=requestAnimationFrame(advance)
  }
  function play(){
    if(playing){stop();return}
    if(tick===n-1)tick=0
-   playing=true;base=tick;startTime=performance.now();text('play','暂停')
+   playing=true;deadline=performance.now()+(slow?2000:1000)/fps;text('play','暂停')
    render();raf=requestAnimationFrame(advance)
  }
  function seek(i){stop();tick=Math.max(0,Math.min(n-1,i));render()}
@@ -139,7 +144,7 @@ async function start(){
  el('prev').onclick=()=>seek(tick-1)
  el('next').onclick=()=>seek(tick+1)
  el('undo').onclick=()=>{mode=mode===1?2:1;redraw()}
- el('speed').onclick=()=>{base=tick;startTime=performance.now();slow=!slow;toggle('speed',slow)}
+ el('speed').onclick=()=>{slow=!slow;deadline=performance.now()+(slow?2000:1000)/fps;toggle('speed',slow)}
  el('loop').onclick=()=>{loop=!loop;toggle('loop',loop)}
  el('cloth').onclick=()=>{cloth=!cloth;toggle('cloth',cloth);render()}
  el('field').onclick=()=>{field=!field;toggle('field',field);render()}

@@ -8,6 +8,7 @@ import { Btn, Field, FileButton, Group, Modal, Options, Photo, type Props } from
 import { BoardForm } from './boards.js'
 import './asset-import.css'
 import './works.css'
+import {Keep,MySets} from './sets/controls.js'
 
 function ModelTurntable({draft}:{draft:AssetDraft}){
   const ref=useRef<HTMLCanvasElement>(null)
@@ -157,9 +158,11 @@ function Exchange({w}:Props){
   </Modal>
 }
 export function Dialogs({w}:Props){
+  if(w.menu==='favorites')return <MySets w={w}/>
+  if(w.menu==='keep'&&w.favorites.draft)return <Keep w={w} draft={w.favorites.draft}/>
   if(w.menu==='works')return <Modal title="挑一张接着搭" close={()=>w.popup()} wide>
     <section className="workShelf">
-      <p>点图片先看看，确认后就能改。保存时会得到自己的副本。</p>
+      <p>{w.blank?'点图片先看看，确认后就能改。保存时会得到自己的副本。':'点图片先看看，放弃后就回到这里。想保留当前作品，请先保存。'}</p>
       <div>{w.status?.works?.map(({id,title,hint})=><button key={id} type="button" onClick={()=>w.tryWork(id)}>
         <img src={'/api/works/'+encodeURIComponent(id)+'.jpg'} alt=""/>
         <strong>{title}</strong><span>{hint}</span>

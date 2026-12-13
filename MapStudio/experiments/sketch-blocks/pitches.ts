@@ -101,14 +101,30 @@ export function dissolve(cells:Face[]){
     groups.get(k)!.push(c)
   }
   for(const group of groups.values()){
-    const points=new Map(group.flatMap(c=>c.ring).map(v=>[key(v),v]))
+    // Intersections from opposite clipping orders can fall on either
+    // side of a rounding boundary. Look across neighbouring cells before
+    // assigning topology, retaining the original metre coordinates.
+    const points=new Map<XZ,number>(),grid=new Map<string,XZ[]>()
+    const step=eps*3
+    for(const {ring} of group)for(const p of ring){
+      const x=Math.floor(p[0]/step),z=Math.floor(p[1]/step)
+      let found=false
+      for(let u=x-1;u<=x+1&&!found;u++)for(let v=z-1;v<=z+1&&!found;v++){
+        found=!!grid.get(u+','+v)?.some(q=>dist(q,p)<step)
+      }
+      if(found)continue
+      const k=x+','+z
+      if(!grid.has(k))grid.set(k,[])
+      grid.get(k)!.push(p);points.set(p,points.size)
+    }
+    const coords=Array.from(points.keys())
     const edges=new Map<string,[string,string]>()
     for(const {ring} of group)for(let i=0;i<ring.length;i++){
       const a=ring[i],b=ring[(i+1)%ring.length]
-      const cuts=Array.from(points.values()).map(p=>({p,t:segmentT(p,a,b)}))
+      const cuts=coords.map(p=>({p,t:segmentT(p,a,b)}))
         .filter(v=>dist(v.p,mid(a,b,v.t))<eps*3).sort((x,y)=>x.t-y.t)
       for(let j=1;j<cuts.length;j++){
-        const x=key(cuts[j-1].p),y=key(cuts[j].p)
+        const x=String(points.get(cuts[j-1].p)),y=String(points.get(cuts[j].p))
         if(x!==y&&!edges.delete(y+'/'+x))edges.set(x+'/'+y,[x,y])
       }
     }
@@ -124,7 +140,7 @@ export function dissolve(cells:Face[]){
       do{
         const list=out.get(k)
         check(list?.length,'屋面接缝未闭合，请改变出檐尺寸。')
-        ring.push(points.get(k)!)
+        ring.push(coords[Number(k)])
         const next=list.pop()!
         if(!list.length)out.delete(k)
         k=next

@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises'
@@ -10,7 +11,7 @@ import {place,play} from './fixtures.js'
 import {composedCase,observeFinishFork,readFrames,replay,runSlotChecks} from './index.js'
 
 const root=fileURLToPath(new URL('../../',import.meta.url))
-const output='C:/Users/26349/Documents/SkillStudioDev/loadout/slotcheck'
+const output=reviewHome() + '/Documents/SkillStudioDev/loadout/slotcheck'
 const files=['public/runtime.wasm','sdk/loadout.ts','sdk/document.ts','sdk/kit.ts',
   'sdk/graph.ts','sdk/board.ts','sdk/runtime.ts','app/files.ts']
 const sha=(bytes:Uint8Array|string)=>createHash('sha256').update(bytes).digest('hex')

@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 // node tests/drive-ui.mjs  从主入口打开示例，采样、追改、保存重开并录像。
 // CASES=guard,shadow,mix  VERSIONS=default,edit  CAMERAS=素排,演出,反面
 // CAMERAS=none 仅测数值。FAST=1 仅采冲刺、接招、命中邻帧。PAIRS=1 另存原速双画面。
@@ -9,7 +10,7 @@ import {fileURLToPath} from 'node:url'
 import {execFileSync} from 'node:child_process'
 import {chromium} from 'playwright-core'
 
-const home='C:/Users/26349/Documents/SkillStudioDev'
+const home=reviewHome() + '/Documents/SkillStudioDev'
 const old=join(home,'loadout/review')
 const out=resolve(process.env.STUDY||join(home,'impact/drive'))
 const examples=fileURLToPath(new URL('../examples/',import.meta.url))

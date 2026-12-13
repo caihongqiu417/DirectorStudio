@@ -50,38 +50,57 @@ export function aboveEdge(p,h,r) {
   return [x,y+Math.max(0,h[1]+r-y)*ease(1-lateral/(3*r)),z]
 }
 
-// Preserve both leg lengths and the foot target. Test small changes in
-// the knee plane only when the leg is actually near a support box.
-export function clearKnee(j,s,body,limit=.18) {
+// Preserve leg lengths. For a planted foot change only the knee plane.
+// A swinging leg can also turn at the hip without changing sole height.
+export function clearKnee(j,s,body,freedom) {
   const a=j[s+'Thigh'],b=j[s+'Shin'],c=j[s+'Foot']
   if(!a||!b||!c)return
   const x=local(body,a),z=local(body,c),h=body.halfExtents
-  const gap=p=>{
+  const gap=(p,to)=>{
     const y=local(body,p)
-    return Math.min(segmentGap(x,y,.063,h),segmentGap(y,z,.047,h))
+    return Math.min(segmentGap(x,y,.063,h),segmentGap(y,to,.047,h))
   }
-  const initial=gap(b)
+  const initial=gap(b,z)
   if(initial>=0)return
   const n=unit(sub(c,a)),relative=sub(b,a)
-  let best=initial,angle=0
-  const sample=rad=>add(a,rotate(axisAngle(n,rad),relative))
-  for(let k=1;k<=12;k++){
-    for(const sign of [1,-1]){
-      const rad=limit/12*sign*k,d=gap(sample(rad))
-      if(d>best){best=d;angle=rad}
+  const around=(p,axis,rad)=>add(a,rotate(axisAngle(axis,rad),sub(p,a)))
+  const up=[0,1,0]
+  const bound=.28*ease(freedom*6)
+  let bestTurn
+  for(const yaw of bound>0?[0,bound,-bound]:[0]){
+    let angle=0
+    const sample=t=>{
+      const rad=t*yaw
+      const knee=around(add(a,rotate(axisAngle(n,t*angle),relative)),up,rad)
+      const foot=around(c,up,rad)
+      return {knee,foot,d:gap(knee,local(body,foot))}
     }
-    if(best>=.001)break
+    let best=sample(1).d
+    for(let k=1;k<=12&&best<0;k++){
+      let selected=angle
+      for(const sign of [1,-1]){
+        angle=.42/12*sign*k
+        const d=sample(1).d
+        if(d>best){best=d;selected=angle}
+      }
+      angle=selected
+    }
+    if(best<0)continue
+    let lo=0,hi=1
+    for(let i=0;i<10;i++){
+      const mid=(lo+hi)/2
+      if(sample(mid).d<0)lo=mid
+      else hi=mid
+    }
+    const cost=hi*Math.hypot(angle,1.25*yaw)
+    if(!bestTurn||cost<bestTurn.cost)bestTurn={...sample(hi),yaw:hi*yaw,cost}
   }
-  // Avoid swivelling a supporting knee when the obstacle is physically
-  // unreachable with planted feet. Keep the unsolved clearance observable.
-  if(best<0) return
-  let lo=0,hi=1
-  for(let i=0;i<8;i++){
-    const mid=(lo+hi)/2
-    if(gap(sample(mid*angle))<0)lo=mid
-    else hi=mid
+  if(!bestTurn)return
+  j[s+'Shin']=bestTurn.knee
+  if(bestTurn.yaw){
+    j[s+'Foot']=bestTurn.foot
+    if(j[s+'Toes'])j[s+'Toes']=around(j[s+'Toes'],up,bestTurn.yaw)
   }
-  j[s+'Shin']=sample(hi*angle)
 }
 
 // Round an unweighted leg around the outside of a finite support. Radial
@@ -94,6 +113,8 @@ export function steer(j,s,goal,body,heel,free) {
   const along=foot<shin?1:clamp((p[1]-h[1])/Math.max(.001,p[1]-q[1]))
   const dir=unit(flat(mix(p,q,along)),[1,0,0])
   const gap=Math.min(shin,foot)
-  const amount=free*.067*ease((.06-gap)/.087)
+  // An unweighted foot may advance several centimetres per work frame.
+  // Spread the turn across the approach to the edge.
+  const amount=free*.067*ease((.096-gap)/.14)
   return add(goal,mul(rotate(body.rotation??[0,0,0,1],dir),amount))
 }

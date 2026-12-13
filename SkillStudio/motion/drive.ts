@@ -36,21 +36,35 @@ export function bindDrive(model:Group){
   return (p:Pose)=>{
     if(!hip||!spine.length||p.motion||p.pivot)return
     const response=p.action==='hit'?p.response:undefined
-    if(!response&&(p.action!=='sweep'||p.time<=0||p.time>=p.duration||Math.abs(p.time-p.release)<1e-8))return
+    const casting=p.action==='cast'||p.action==='gather'
+    const footwork=!standard&&p.action==='sweep'&&p.melee?p.footwork:undefined
+    if(!response&&(!(casting||p.action==='sweep')||p.time<=0||p.time>=p.duration))return
+    // Cast clips already have a neutral windup. Only add the requested change.
+    const neutral=casting?1:0
+    const amp=control(p.amplitude)-neutral,weight=control(p.weight)-neutral
+    if(!response&&!amp&&!weight)return
     const basis=rot(model),inverse=basis.clone().invert()
     // 沿模型的前向和上向分配旋转，不依赖具体骨骼的绑定位姿。
     const turn=(bone:Object3D,yaw:number,pitch=0)=>{
       const q=new Quaternion().setFromEuler(new Euler(pitch,yaw,0,'YXZ'))
       setRotation(bone,basis.clone().multiply(q).multiply(inverse).multiply(rot(bone)))
     }
-    const transfer=(shift:ReturnType<typeof v>,yaw:number)=>{
+    const transfer=(shift:ReturnType<typeof v>,yaw:number,swing?:typeof footwork)=>{
       if(!legs[0]||!legs[1])return
       // 从本帧原姿势读取两只脚，保留原来的跨步、触地位置和足底方向。
       const feet=[legs[0],legs[1]].map(l=>({l,point:world(l.end),q:rot(l.end),pole:l.bend()}))
       const pos=model.worldToLocal(world(hip)).add(shift)
       hip.position.copy(hip.parent!.worldToLocal(model.localToWorld(pos)))
       if(yaw)turn(hip,yaw)
-      for(const {l,point,q,pole} of feet){
+      for(const [i,{l,point,q,pole}] of feet.entries()){
+        if(swing){
+          const u=i?swing.right:swing.left
+          const length=world(l.top).distanceTo(world(l.mid))+world(l.mid).distanceTo(world(l.end))
+          const forward=v(0,0,1).applyQuaternion(basis)
+          point.addScaledVector(forward,length*.72*u*(swing.stride??1))
+          point.y+=length*.22*Math.sqrt(swing.stride??1)*Math.sin(Math.PI*u)
+          pole.lerp(forward,.8*(swing.left+swing.right))
+        }
         l.solve(point,pole)
         setRotation(l.end,q)
       }
@@ -62,9 +76,17 @@ export function bindDrive(model:Group){
       for(const bone of spine)turn(bone,twist/spine.length,-leanBack/spine.length)
       return
     }
+    // Short-legged rigs use clip poses with their legs in idle. Scale the
+    // planned stride and pelvis drop to their own leg length.
+    if(footwork&&legs[0]){
+      const {left,right}=footwork,w=left+right
+      const leg=legs[0]
+      const length=(world(leg.top).distanceTo(world(leg.mid))+world(leg.mid).distanceTo(world(leg.end)))/model.getWorldScale(v()).y
+      if(w)transfer(v(.06*(left-right),-.16*w,.35*w).multiplyScalar(length*(footwork.stride??1)),0,footwork)
+    }
+    if(Math.abs(p.time-p.release)<1e-8)return
     const u=p.time/Math.max(.001,p.release)
     const a=(p.time-p.release)/Math.max(.001,p.duration-p.release)
-    const amp=control(p.amplitude),weight=control(p.weight)
     const [width,height,load]=arcs[p.melee?.kind??'sweep']
     const lead=p.hand==='left'?1:-1
     const swing=p.hand==='center'?.56:1

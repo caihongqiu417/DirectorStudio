@@ -1,0 +1,418 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_d1ac26799f2f4ec6",
+  "title": "给朋友的茶点",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "tea",
+      "name": "茶桌",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "teatable",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        -9,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "guest-1",
+      "name": "木凳",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "stool",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -1.0859999999999999,
+        0,
+        -0.17300000000000004
+      ],
+      "rotation": [
+        0,
+        -16,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "guest1",
+      "name": "木凳",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "stool",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        1.0859999999999999,
+        0,
+        0.17300000000000004
+      ],
+      "rotation": [
+        0,
+        16,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "tart",
+      "name": "覆盆子派与白瓷盘",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "pie",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.031,
+        0.8,
+        0.02
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "host",
+      "name": "蓝边珐琅杯 · 红茶",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "cup",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.417,
+        0.8,
+        0.245
+      ],
+      "rotation": [
+        0,
+        152,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "visitor",
+      "name": "蓝边珐琅杯 · 红茶",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "cup",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.453,
+        0.8,
+        -0.065
+      ],
+      "rotation": [
+        0,
+        -32,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "vessel",
+      "name": "水壶",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "jar",
+        "height": 0.265,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.33,
+        0.8,
+        -0.343
+      ],
+      "rotation": [
+        0,
+        -8,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "flowers",
+      "name": "海蓝陶壶与向日葵",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "posy",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.169,
+        0.8,
+        -0.385
+      ],
+      "rotation": [
+        0,
+        8,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "letter2",
+      "name": "写到一半的信",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "note",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.335,
+        0.8,
+        0.352
+      ],
+      "rotation": [
+        0,
+        -12,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "lampTea",
+      "name": "油灯",
+      "group": "小组 · 给朋友的茶点 #set_68c93066b25946e5",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "lanternOil",
+        "height": 0.3,
+        "solid": false,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.109,
+        0.8,
+        0.424
+      ],
+      "rotation": [
+        0,
+        23,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [
+    {
+      "id": "cup",
+      "name": "蓝边珐琅杯 · 红茶",
+      "hash": "2c33a1d0fd7379f679a53b4cca3ca62333afabf236708ba4e606eb214a8c7a94",
+      "height": 0.0928997097015381,
+      "radius": 0.06650000065565109,
+      "source": "造境 · 程序建模 / props.mjs",
+      "license": "项目原创",
+      "bounds": {
+        "width": 1.4316514199946972,
+        "depth": 1.1194868367176967,
+        "low": 0
+      },
+      "tags": []
+    },
+    {
+      "id": "pie",
+      "name": "覆盆子派与白瓷盘",
+      "hash": "cdb024edf57a77906b5c45272dd67baba906610264a63eec6542d21502b43581",
+      "height": 0.11399999967217445,
+      "radius": 0.1810000049133718,
+      "source": "造境 · 程序建模 / props.mjs",
+      "license": "项目原创",
+      "bounds": {
+        "width": 3.175438505235948,
+        "depth": 3.175438505235948,
+        "low": 0
+      },
+      "tags": []
+    },
+    {
+      "id": "note",
+      "name": "写到一半的信",
+      "hash": "160626c305f99baa90dc71aced923fc2d932bb59a8d99ebbee9f28f0bfd9f8a1",
+      "height": 0.030790168680250647,
+      "radius": 0.15000000000000005,
+      "source": "造境 · 程序建模 / props.mjs",
+      "license": "项目原创",
+      "bounds": {
+        "width": 7.794695674711329,
+        "depth": 5.846022119002307,
+        "low": 0
+      },
+      "tags": []
+    },
+    {
+      "id": "posy",
+      "name": "海蓝陶壶与向日葵",
+      "hash": "b009a024768c486b59308dbd0ba1de830d2c1b07a7d10946e088fcb2354e77e6",
+      "height": 0.4937697220593691,
+      "radius": 0.1580387652424203,
+      "source": "造境 · 程序建模 / props.mjs",
+      "license": "项目原创",
+      "bounds": {
+        "width": 0.6338987476964526,
+        "depth": 0.3321386411583864,
+        "low": 0
+      },
+      "tags": []
+    }
+  ],
+  "boards": [],
+  "cameras": []
+}

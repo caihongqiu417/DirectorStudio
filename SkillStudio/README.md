@@ -1,6 +1,8 @@
 # 星织 · 技能工坊
 
-[从空白配招、换招与重开](LOADOUT.md) · [SDK 接口](sdk/README.md) · [独立宿主示例](examples/loadout.mjs)
+[展开单招、改变步法与自由接招](STEPS.md) · [可改的落空分支](examples/23-miss-branch.skillproject) · [跨类型组合](examples/25-cross-graph.skillproject)
+
+[动作、力度与墨色的实测和复现](IMPACT.md) · [从空白配招、换招与重开](LOADOUT.md) · [SDK 接口](sdk/README.md) · [独立宿主示例](examples/loadout.mjs)
 
 从空工程创作角色动作和视觉技能。工程可重新打开，运行内核独立于引擎，不含伤害、联网或对局调度。角色、素材、试验场和创作界面位于内核之外。项目不依赖导演片场、地图或沙盒目录。
 

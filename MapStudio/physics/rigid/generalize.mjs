@@ -21,7 +21,7 @@ const roll=a=>[0,0,Math.sin(a/2),Math.cos(a/2)]
 const box=(id,position,size,mass,rotation)=>({id,position,shape:{type:'box',size},mass,rotation})
 const time=(tick,fps)=>({tick,time:tick/fps,dt:1/fps})
 
-// Use only gravity and an initial tilt. Observe independently of contact events
+// Use gravity and initial tilt and angular velocity. Observe independently of contact events
 // so missed pairs are still counted. Every object uses a different stable ID.
 function fall(make,{height,thickness,mass,heading,direction,fps,count,speed}) {
   const turn=yaw(heading), origin=[.44,0,-.31]
@@ -36,23 +36,43 @@ function fall(make,{height,thickness,mass,heading,direction,fps,count,speed}) {
     if(!k)b.angularVelocity=rotate(turn,[0,0,-direction*speed])
     bodies.push(b)
   }
-  const s=make({bodies})
-  let maxDepth=0,tickOfMax=0,fallen=0,chain=0,restDepth=0
+  // Sample a second instance at every physics step. There are no moving
+  // targets or commands here, so poses must match at every film frame.
+  const hz=120, config={bodies,hz}, stride=hz/fps
+  assert.ok(Number.isInteger(stride))
+  const s=make(config), substeps=make(config)
+  const links=bodies.slice(2).map((b,i)=>({from:bodies[i+1].id,to:b.id,impact:null}))
+  let maxDepth=0,tickOfMax=0,fallen=0,restDepth=0,substepDepth=0,stepOfMax=0
+  function depth(parts) {
+    let worst=0
+    for(const [i,a] of parts.entries())for(const b of parts.slice(i+1)) {
+      if(length(sub(a.p,b.p))<=length(size)) worst=Math.max(worst,-obbGap(a,b))
+    }
+    return worst
+  }
   try {
     for(let tick=0;tick<fps*2;tick++) {
       const frame=s.step(time(tick,fps))
-      const parts=frame.bodies.filter(b=>b.id!=='deck').map(b=>({p:b.position,q:b.rotation,r:mul(size,.5)}))
-      fallen=parts.filter(b=>Math.abs(rotate(b.q,[0,1,0])[1])<Math.SQRT1_2).length
-      let worst=0
-      for(const [i,a] of parts.entries())for(const b of parts.slice(i+1)) {
-        if(length(sub(a.p,b.p))<=length(size)) worst=Math.max(worst,-obbGap(a,b))
+      let parts,worst
+      for(let k=0;k<stride;k++) {
+        const index=tick*stride+k
+        const sample=substeps.step(time(index,hz))
+        if(k===stride-1)assert.deepEqual(sample.bodies,frame.bodies)
+        parts=sample.bodies.filter(b=>b.id!=='deck').map(b=>({p:b.position,q:b.rotation,r:mul(size,.5)}))
+        worst=depth(parts)
+        if(worst>substepDepth){substepDepth=worst;stepOfMax=index}
+        for(const contact of sample.channels.rigid.contacts) {
+          if(contact.impulse<=0)continue
+          const link=links.find(l=>(l.from===contact.a&&l.to===contact.b)||(l.from===contact.b&&l.to===contact.a))
+          if(link&&link.impact===null) link.impact=index
+        }
       }
+      fallen=parts.filter(b=>Math.abs(rotate(b.q,[0,1,0])[1])<Math.SQRT1_2).length
       if(worst>maxDepth){maxDepth=worst;tickOfMax=tick}
       restDepth=worst
-      chain=Math.max(fallen,chain)
     }
-  } finally{s.dispose()}
-  return {maxDepth,tickOfMax,restDepth,fallen,chain}
+  } finally{s.dispose();substeps.dispose()}
+  return {maxDepth,tickOfMax,restDepth,fallen,hz,substepDepth,stepOfMax,links}
 }
 for (const [height,thickness,mass,heading,direction,fps,count,speed] of [
   [.13,.018,.07,.73,1,24,6,2],
@@ -127,7 +147,8 @@ writeFileSync(resolve(dest,'families.json'),JSON.stringify(results,null,2))
 for(const {name,params,after} of results) {
   if(name==='fall'){
     assert.equal(after.fallen,params.count)
-    assert.ok(after.maxDepth<params.thickness*.1)
+    assert.ok(after.substepDepth<params.thickness*.1)
+    assert.ok(after.links.every((l,i)=>l.impact!==null&&(!i||l.impact>after.links[i-1].impact)))
   }else if(name==='platform'){
     assert.ok(after.request<1e-5)
     assert.equal(after.limits,0)

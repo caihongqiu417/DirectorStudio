@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import {createHash} from 'node:crypto'
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
-import {join} from 'node:path'
+import {join,basename} from 'node:path'
 import {Quaternion,REVISION,Vector3} from 'three'
 import {BVHLoader} from 'three/addons/loaders/BVHLoader.js'
 import {readBVH} from '../motion.mjs'
@@ -133,13 +133,14 @@ if(import.meta.main){
   if(!input || !output) throw Error('Usage: node verify.mjs FINAL_DIR OUTPUT_DIR')
   mkdirSync(output,{recursive:true})
   const sha256=value=>createHash('sha256').update(value).digest('hex')
-  for(const name of ['high','moved','jump']){
+  for(const name of ['high','moved','jump',...(process.argv.slice(4))]){
+    assert.ok(/^[a-z0-9_-]+$/i.test(name))
     const source=readFileSync(join(input,name+'.json'))
     const {actors,fps}=JSON.parse(source)
     const samples=actors.map(a=>a.joints)
     const text=exportBVH(samples,{fps})
     const report={
-      name,source:'final/'+name+'.json actors[].joints',sourceSha256:sha256(source),bvhSha256:sha256(text),
+      name,source:basename(input)+'/'+name+'.json actors[].joints',sourceSha256:sha256(source),bvhSha256:sha256(text),
       fps,frames:samples.length,lastKeySec:(samples.length-1)/fps,metersPerUnit:1,axes:'RH Y-up',node:process.version,threeRevision:REVISION,
       policy:'Hips and Spine1 from bilateral landmarks. Local swing transported without extra twist. LumbarPivot at Hips. NeckMid inferred. End Sites illustrative.',
       ...verify(text,samples,{fps})

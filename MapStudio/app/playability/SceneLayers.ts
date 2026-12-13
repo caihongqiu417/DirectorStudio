@@ -192,7 +192,10 @@ export function routeLayer(site:Compiled,pins:Pins,result:Result|undefined,mode:
     jewel.position.fromArray(at);jewel.position.y+=.65
     layer.add(jewel,ring(at,.46,.06,violet))
   }
-  if(journey&&showRoute)layer.add(strip(journey.points,.038,mode==='rear'?violet:teal,.04,true))
+  if(journey&&showRoute){
+    const alongRoads=result?.rules.traversal?.mode==='paths'
+    layer.add(strip(journey.points,alongRoads?.085:.038,mode==='rear'?violet:teal,.04,true))
+  }
   const second=mode==='share'&&result?.report.routes[3]?.journey
   if(second)layer.add(strip(second.points,.038,orange,.045,true))
   const failure=row?.directFailure

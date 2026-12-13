@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 // 从空工程开始：node tests/impact-ui.mjs。默认 CASES=edit,hit,miss。
 // 加 before 录原稿。仅 CASES=hit 或 miss 可复用已保存的工程。
 // CAMERAS=素排,全身,反面,演出 作用于所有指定录像，CAMERAS=none 只做检查。
@@ -7,7 +8,7 @@ import {join,resolve,extname} from 'node:path'
 import {execFileSync} from 'node:child_process'
 import {chromium} from 'playwright-core'
 
-const out=resolve(process.env.STUDY||'C:/Users/26349/Documents/SkillStudioDev/impact/main')
+const out=resolve(process.env.STUDY||reviewHome() + '/Documents/SkillStudioDev/impact/main')
 await mkdir(out,{recursive:true})
 process.env.TEMP=process.env.TMP=out
 const url='http://127.0.0.1:'+(process.env.SKILL_PORT||48938)+'/?review&graph'

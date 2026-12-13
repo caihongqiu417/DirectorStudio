@@ -34,6 +34,44 @@ const before={
 }
 const point=()=>new T.Vector3()
 
+test('相同步序在两类实装骨架都能跨过支撑脚，换位和回拖保持路径',async t=>{
+  for(const {id} of humanoidChoices){
+    const a=await actor(id)
+    t.after(()=>a.dispose())
+    const s=createStrike('heavy')
+    const foot=(side:string)=>a.root.worldToLocal(a.root.getObjectByName('foot_'+side)!.getWorldPosition(point()))
+    const sample=(left:number,right:number)=>{
+      a.sample({...s,time:s.release,duration:s.release+s.recovery,footwork:{left,right}})
+      return [foot('l'),foot('r')]
+    }
+    const l=sample(1,0),r=sample(0,1)
+    assert.ok(l[0].z>l[1].z+.15&&r[1].z>r[0].z+.15,id+' 前脚交替')
+    const mid=sample(0,.5)
+    assert.ok(mid[1].y>r[1].y+.045,id+' 抬脚')
+    a.root.position.set(1,.2,4)
+    a.root.rotation.y=-1.32
+    const repeat=sample(1,0)
+    assert.ok(repeat.every((v,i)=>l[i].distanceTo(v)<1e-5),id+' 重采样')
+  }
+})
+
+test('远程起手复用幅度与力道，放大动作不改出手挂点',async t=>{
+  for(const {id} of humanoidChoices){
+    const a=await actor(id)
+    t.after(()=>a.dispose())
+    for(const action of ['cast','gather'] as const){
+      const palm=(time:number,amplitude:number,weight:number)=>{
+        a.sample({action,hand:'right',release:.6,time,duration:1,power:1,amplitude,weight})
+        return a.point('right')
+      }
+      const ref=palm(.32,1,1)
+      assert.ok(ref.distanceTo(palm(.32,1.6,1))>.003,id+' '+action+' 幅度')
+      assert.ok(ref.distanceTo(palm(.32,1,1.6))>.003,id+' '+action+' 力度')
+      assert.ok(palm(.6,.4,.4).distanceTo(palm(.6,1.8,1.8))<1e-6,id+' '+action+' 挂点')
+    }
+  }
+})
+
 test('原工程默认增大五种挥击。主拍水平落点保持，支撑脚重算后掌高误差小于半毫米',async t=>{
   const a=await actor('astral')
   t.after(()=>a.dispose())

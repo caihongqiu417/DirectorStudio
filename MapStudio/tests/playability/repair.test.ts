@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { blank, compile, epsilon, horizontal, rect, rotate, Session, walk, type NewNode, type XZ } from '../../sdk/index.js'
+import { blank, buildNavigation, compile, dist, epsilon, horizontal, rect, replayWalk, rotate, Session, walk, type NewNode, type XZ } from '../../sdk/index.js'
 import { evaluatePlaySpace, suggestRepair, type PlayRules } from '../../sdk/playability/index.js'
 
 function stage(...nodes:NewNode[]){
@@ -65,6 +65,69 @@ test('斜放盒沿斜线法向按旋转后的局部净空避让，反向同样�
     assert.ok(evaluatePlaySpace(next,rule([4,3],[-4,-3])).ok)
     s.discard(draft.id)
   }
+})
+
+test('同一街段同时让开直线与实际折线，换方向、旋转和比例仍只挪到最近的一侧',()=>{
+  for(const [yaw,k] of [[0,1],[37,1.5],[90,.75]]){
+    const point=(x:number,z:number)=>rotate([x*k,z*k],yaw)
+    const points=[point(-5,0),point(-.58,-.024),point(.57,.051),point(5,0)]
+    const s=stage({id:'street',name:'路',body:{kind:'path',points,width:4*k,curve:0}},
+      {...box,position:[0,.055,0],rotation:[0,yaw,0],scale:[k,1,k]})
+    for(const [a,b] of [[points[0],points[3]],[points[3],points[0]]]){
+      const r=rule(a,b)
+      r.traversal={mode:'paths',radius:.3*k}
+      r.data.links=[]
+      const graph=(site:ReturnType<typeof compile>)=>buildNavigation(site,r.data,r.traversal)
+      assert.equal(graph(compile(s.world)).route('a','b'),null)
+      const p=s.propose(suggest(s,r))
+      assert.deepEqual(p.diff.modified,['post'])
+      const next=compile(p.world),node=next.byId.get('post')!
+      // The two extrema are inside the expanded box's longitudinal span.
+      // Displacement to the negative side is (.5 + .3 + .024) × scale,
+      // versus (.5 + .3 + .051) × scale to the positive side.
+      assert.ok(dist(horizontal(node.position),point(0,-.824))<=2*epsilon)
+      const route=graph(next).route('a','b')!
+      assert.ok(route.minWidth!>=.6*k)
+      assert.ok(replayWalk(next,route,r.traversal).maxError!<epsilon)
+      const {start,end}=evaluatePlaySpace(next,r).routes[0]
+      assert.ok(dist(horizontal(walk(next,start,end[0]-start[0],end[2]-start[2],.3*k)),b)<epsilon)
+      const edited=p.world.nodes.find(n=>n.id==='post')!
+      s.discard(p.id)
+      const [x,z]=point(0,-.824+5*epsilon/k)
+      const closer=s.propose([{op:'replace',node:{...edited,position:[x,.055,z]}}])
+      const tight=compile(closer.world)
+      assert.equal(evaluatePlaySpace(tight,r).routes[0].directFailure,null)
+      assert.equal(graph(tight).route('a','b'),null)
+      s.discard(closer.id)
+    }
+  }
+})
+
+test('圆柱让出指定的街道净宽，忽略横穿的支路和选段以外的回头弯',()=>{
+  const side:NewNode={id:'cross',name:'支路',body:{kind:'path',points:[[0,-4],[0,4]],width:1}}
+  const post:NewNode={...box,body:{kind:'shape',shape:'cylinder',width:1,depth:1,height:2},position:[0,.055,.15]}
+  const points:XZ[]=[[-5,0],[-.5,.04],[.5,.04],[5,0],[6,3],[0,3],[0,1.3]]
+  const s=stage(side,{id:'lane',name:'路',body:{kind:'path',points,width:4,curve:0}},post)
+  const r=rule()
+  r.routes[0].minWidth=1.2
+  const p=s.propose(suggest(s,r))
+  assert.ok(Math.abs(compile(p.world).byId.get('post')!.position[2]-1.14)<=2*epsilon)
+  s.discard(p.id)
+  const unrelated=stage(side,post)
+  const q=unrelated.propose(suggest(unrelated,r))
+  assert.ok(Math.abs(compile(q.world).byId.get('post')!.position[2]-1.1)<=2*epsilon)
+  unrelated.discard(q.id)
+})
+
+test('两点之间绕远的道路不扩大直走需要的位移',()=>{
+  const points:XZ[]=[[-5,0],[-3,4],[-1,.06],[1,.06],[5,0]]
+  const s=stage({id:'lane',name:'远弯',body:{kind:'path',points,width:4,curve:0}},
+    {...box,position:[0,.055,.2]})
+  const r=rule()
+  r.data.markers=[{id:'a',path:'lane',t:0},{id:'b',path:'lane',t:1}]
+  const p=s.propose(suggest(s,r))
+  assert.ok(Math.abs(compile(p.world).byId.get('post')!.position[2]-.8)<=2*epsilon)
+  s.discard(p.id)
 })
 
 test('同一条道上两个障碍不能用挪开第一个冒充修通',()=>{

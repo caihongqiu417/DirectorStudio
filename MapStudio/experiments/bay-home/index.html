@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听潮湾 · 等你来喝茶</title>
+<style>
+:root{--jade:#0a5952;--ink:#183439;--rust:#a53b26;--paper:#f8f6ee}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 system-ui,"Microsoft YaHei",sans-serif}
+main,header,footer{max-width:1320px;margin:auto;padding:0 clamp(18px,4vw,68px)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding-block:24px;font-weight:bold;letter-spacing:.09em}header span:first-letter{color:var(--rust)}
+a{color:var(--jade);text-decoration-thickness:1px;text-underline-offset:5px}
+nav{justify-content:start;gap:16px}header a,button{letter-spacing:normal;font-size:.94rem}button,.main{font:inherit;border:none;cursor:pointer;color:var(--jade);padding:7px 18px;background:#e7ebdf;border-radius:30px;text-decoration:none}
+button[aria-pressed=true],.main{background:var(--jade);color:#fff}
+h1,h2{font-family:Georgia,"Songti SC","SimSun",serif;line-height:1.22;margin:0 0 14px}h1{font-size:clamp(40px,6.2vw,87px);letter-spacing:-.03em}
+h2{font-size:clamp(29px,4vw,42px)}p{margin:10px 0 20px;max-width:56em}section{margin:40px 0 64px}
+img,video{width:100%;height:auto;display:block;border-radius:9px}figure{min-width:0;margin:0}figure a{display:block}figcaption,small,footer{font-size:.91rem;color:#4b6764}figcaption{padding-top:9px}
+.tag{color:var(--rust);font-weight:700;font-size:14px;letter-spacing:.13em;margin:0 0 8px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.lede{font-size:1.1rem}.thin{border-top:1px solid #cbd4ca;padding-top:32px}.detail{display:grid;grid-template-columns:1.55fr 1fr;gap:32px}.stack{align-self:center}
+#shots{margin:16px 0}#shots button{padding:6px 14px}.framed{box-shadow:0 8px 20px #394f4a14}
+footer{padding-bottom:50px}nav a{display:inline-block}video{background:#16323d}.row nav{gap:6px}
+@media(max-width:700px){.grid,.detail{grid-template-columns:1fr;gap:18px}section{margin-block:22px 41px}header{padding-block:16px}.lede{font-size:1rem}button,.main{padding:6px 14px}}
+</style>
+<header><span>◒　造境　/　海湾手记</span><nav><a href="#tour">漫游</a><a href="#room">进屋</a><a href="#table">摆桌</a><a href="#build">从零开始</a><a class="main" href="scene.zaojing" download>保存可编辑工程 ↓</a></nav></header>
+<main>
+<section>
+<div class="row"><h1>听潮湾</h1><nav aria-label="切换时间"><button data-light="day" aria-pressed="true">白天</button><button data-light="dusk" aria-pressed="false">傍晚</button></nav></div>
+<p class="lede">三点的船快到了。沿着水边走，找到挂彩旗、立着蓝信箱的那间小屋。茶在院子里，信还差一句。</p>
+<figure><a href="cover.jpg"><img id="hero" src="cover.jpg" width="1440" height="810" alt="由海面看向小镇、木码头和红白引航塔"></a>
+<figcaption>点击图片查看原图。切换时间也会改变下方庭院的光线，镜头和物件位置保持不变。</figcaption></figure>
+</section>
+<section id="tour" class="detail thin">
+<video controls preload="metadata" poster="gallery/day4.jpg" src="play.mp4"></video>
+<div class="stack"><div class="tag">10 秒漫游　/　实际视口</div><h2>从水边到桌边</h2>
+<p>从船灯旁走过，穿过彩旗，进屋看看书架，再回到院中。三个镜头按设计速度播放，脚下的路由工作台的行走算法逐帧检查。</p>
+<small>960 × 540　·　16 帧每秒　·　164 帧<br>CPU 软件渲染，离线缓存后播放，无声。</small>
+<nav><a href="play.mp4">打开短片</a><a href="walk.json">逐帧机位</a></nav></div>
+</section>
+<section id="room" class="thin">
+<div class="tag">01　从步道回家</div><h2>红旗升起，有信待寄</h2>
+<p>公共工作台打开工程后先看到引航塔。确认打开，再点「环境」和「视角」，选 01 看全景，选 02 到院门，选 04 进屋。选「走进去」后用 WASD 走动。</p>
+<div class="grid">
+<figure><a href="gallery/day1.jpg"><img id="yard" src="gallery/day1.jpg" alt="带彩旗与花箱的庭院"></a><figcaption>院门　·　小路接到门前最后一级台阶</figcaption></figure>
+<figure><a href="gallery/day3.jpg"><img src="gallery/day3.jpg" alt="书架、航船模型和海蓝条纹床铺"></a><figcaption>屋内　·　书桌上也有一艘船，门外有它的大船</figcaption></figure>
+</div>
+<nav id="shots" aria-label="散步方向">
+<button data-view="4" aria-pressed="true">沿水走</button><button data-view="7" aria-pressed="false">屋内回望</button><button data-view="5" aria-pressed="false">绕去屋后</button><button data-view="6" aria-pressed="false">从海岛看</button><button data-view="9" aria-pressed="false">望向灯塔</button>
+</nav>
+<figure><a href="gallery/day4.jpg"><img loading="lazy" id="walk" src="gallery/day4.jpg" alt="沿水走"></a><figcaption>保存的真实机位。室内可走，灯塔和海船供远观。岛上机位需要切换相机。</figcaption></figure>
+</section>
+<section class="thin" id="table">
+<div class="tag">02　海风下午茶</div><h2>再来一位朋友，添一只杯子</h2>
+<div class="row"><p>小桌上有覆盆子派、花壶、油灯和没写完的信。移动整组时，两只凳子和七件桌上物一起走。</p>
+<nav><button data-table="emptyTable" aria-pressed="false">摆之前</button><button data-table="detail" aria-pressed="true">摆好了</button></nav></div>
+<figure><a href="gallery/detail.jpg"><img loading="lazy" id="tea" src="gallery/detail.jpg" alt="桌上的两杯茶和点心"></a><figcaption>工程里的杯盘可单独编辑。桌上物用承托关系跟随茶桌。</figcaption></figure>
+</section>
+<section class="detail">
+<video controls preload="metadata" poster="ui-table.jpg" src="interaction.mp4"></video>
+<div class="stack"><div class="tag">界面实录　/　保留等待</div><h2>试摆，再决定</h2>
+<p>脚本点击了可操作的试摆页。看左侧水壶旁边，第三只蓝边杯在约 11 秒出现，再切回原版看两只杯子，最后确认添杯。</p>
+<p>软件渲染第一次预览较慢，固定机位下可复用刚画好的两帧。录屏保留实际等待，没有加速。</p>
+<nav><a href="ui-added.zaojing">添杯版</a><a href="ui-restored.zaojing">撤销版</a><a href="ui-harbour.zaojing">贴边铺路版</a></nav>
+</div>
+</section>
+<section class="grid">
+<figure><a href="ui-turn.jpg"><img loading="lazy" src="ui-turn.jpg" alt="小组转向预览"></a><figcaption>整组转动 30°　·　检查后放弃</figcaption></figure>
+<figure><a href="ui-edge.jpg"><img loading="lazy" src="ui-edge.jpg" alt="桌椅贴路边预览"></a><figcaption>贴近路边　·　凳子外框距路沿约 15.3 厘米</figcaption></figure>
+<figure><a href="ui-swap.jpg"><img loading="lazy" src="ui-swap.jpg" alt="把花壶换成花瓶"></a><figcaption>把向日葵换成瓷瓶　·　检查后放弃</figcaption></figure>
+<figure><a href="ui-stone.jpg"><img loading="lazy" src="ui-stone.jpg" alt="重铺门前石板路"></a><figcaption>门前碎石路改铺石板　·　确认后另存</figcaption></figure>
+<figure><a href="ui-line.jpg"><img loading="lazy" src="ui-line.jpg" alt="在小桌靠屋一侧添一条路"></a><figcaption>在草地上点两下　·　<a style="display:inline" href="ui-path.zaojing">新铺 2.03 米小路</a></figcaption></figure>
+<figure><a href="workbench.jpg"><img loading="lazy" src="workbench.jpg" alt="公共工作台确认后的引航塔"></a><figcaption>公共工作台确认后　·　<a style="display:inline" href="reopened.zaojing">另存工程</a> 与原工程数据一致</figcaption></figure>
+</section>
+<section class="thin" id="build">
+<div class="tag">03　脚本搭建　/　实际视口</div><h2>从一块空地到一座小镇</h2>
+<p>按行从左向右看。先整平岸线、接上码头，再搭房子、添街坊的物件、种花，最后摆上小桌。下面是从各阶段的 SDK 工程定机位渲染的结果。</p>
+<figure><a href="process.jpg"><img class="framed" loading="lazy" src="process.jpg" alt="六个阶段的同机位对照"></a></figure>
+<nav><a href="drafts/00-empty.zaojing">空白</a><a href="drafts/01-shore.zaojing">海岸</a><a href="drafts/02-lane.zaojing">街道</a><a href="drafts/03-house.zaojing">街坊</a><a href="drafts/04-garden.zaojing">花园</a><a href="scene.zaojing">全景工程</a><a href="drafts/dusk.zaojing">傍晚工程</a><a href="gallery/clay.jpg">白模</a></nav>
+</section>
+<section class="thin">
+<div class="tag">04　实测与边界</div><h2>能走多远</h2>
+<p>沿岸约 69 米，绕屋约 41 米，从路边进屋约 12 米，上码头约 10 米。原版和贴边铺路版都在 SDK 里按正反两个方向走过。这里检查的是默认行人的几何通行，尚未有玩家试玩数据。</p>
+<p>本次是原创三维场景，使用造境的公共渲染器与本地素材库。17 种自建静态模型随工程保存。内置模型和材质需要工作台素材库。没有神经视频增强、船只驾驶或居民模拟。</p>
+<nav><a href="workbench.jpg">公共工作台</a><a href="audit.json">路线与素材</a><a href="checks.json">编辑复测</a><a href="ui.json">点击记录</a><a href="interaction-time.json">录屏时间</a></nav>
+</section>
+</main>
+<footer>造境　/　听潮湾　·　右手坐标，长度单位为米。原工程保留 685 个独立节点与 10 个机位。</footer>
+<script>
+function change(id,path){const el=document.getElementById(id);el.src=path;el.parentElement.href=path}
+function bind(name,apply){
+ const list=document.querySelectorAll('[data-'+name+']')
+ for(const b of list)b.onclick=()=>{for(const item of list)item.setAttribute('aria-pressed',String(item===b));apply(b.dataset[name],b)}
+}
+bind('light',type=>{change('hero','gallery/'+type+'0.jpg');change('yard','gallery/'+type+'1.jpg')})
+bind('table',type=>change('tea','gallery/'+type+'.jpg'))
+bind('view',(value,button)=>{change('walk','gallery/day'+value+'.jpg');document.getElementById('walk').alt=button.textContent})
+</script>
+</html>

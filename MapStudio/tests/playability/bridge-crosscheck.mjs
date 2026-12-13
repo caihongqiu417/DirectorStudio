@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises'
@@ -14,7 +15,7 @@ import { disposeGeometry, Palette, TextureBank } from '../../renderer/kit.ts'
 import { ribbon } from '../../renderer/routes.ts'
 import { auditMesh } from '../landform/mesh.ts'
 
-const docs = 'C:/Users/26349/Documents/ZaojingReview'
+const docs = reviewHome() + '/Documents/ZaojingReview'
 const input = resolve(process.argv[2] ?? join(docs, 'landform-source-1797094006029/bridge'))
 const output = resolve(process.argv[3] ?? join(docs, 'play-scene-1212-b/bridge'))
 const hash = bytes => createHash('sha256').update(bytes).digest('hex')

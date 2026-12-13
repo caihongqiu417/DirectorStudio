@@ -1,6 +1,6 @@
 import { zip, unzip, strToU8, strFromU8 } from 'fflate'
 import { measureTops, readWorld, type World, type Asset, type Board, makeId, type View } from '../sdk/index.js'
-import { validateGLB, type Media } from '../renderer/library.js'
+import { validateGLB, type Media } from '../renderer/glb.js'
 import { Box3, Mesh, Texture, Vector3, type Group, type Material } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 
@@ -53,6 +53,12 @@ export async function saveProject(world:World,media:Media,extensions?:Extensions
   for(const [key,blob] of referenced(world,media)) files['media/'+key]=new Uint8Array(await blob.arrayBuffer())
   return archive(files)
 }
+/** Same validation for archive members and individual library files. */
+export async function checkedMedia(entry:Asset|Board,content:ArrayBuffer){
+  if(await digest(content)!==entry.hash)throw Error('附件校验失败 '+entry.name)
+  if('license' in entry)validateGLB(content)
+  return new Blob([content],{type:'license' in entry?'model/gltf-binary':'image/png'})
+}
 export async function openProject(file:File):Promise<Project>{
   const data=await file.arrayBuffer()
   if(file.name.endsWith('.json')){
@@ -67,9 +73,7 @@ export async function openProject(file:File):Promise<Project>{
     const bytes=files['media/'+entry.hash]
     if(!bytes)throw Error('缺少 '+entry.name)
     const content=Uint8Array.from(bytes).buffer
-    if(await digest(content)!==entry.hash)throw Error('附件校验失败 '+entry.name)
-    if('license' in entry)validateGLB(content)
-    media.set(entry.hash,new Blob([content],{type:'license' in entry?'model/gltf-binary':'image/png'}))
+    media.set(entry.hash,await checkedMedia(entry,content))
   }
   const extensions=projectExtensions(files)
   assemblyView(world,assemblyBytes(extensions))

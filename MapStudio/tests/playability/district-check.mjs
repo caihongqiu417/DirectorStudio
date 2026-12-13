@@ -143,6 +143,27 @@ function buildingAccess(site,data){
   })
 }
 
+// Keep the tested road in the route. Between two junctions a shorter route
+// elsewhere in the district could otherwise hide a severed hillside path.
+function roadChecks(site){
+  const roads=site.ground.decks.filter(r=>!r.route.door)
+  const markers=roads.flatMap((r,i)=>[0,.5,1].map((t,j)=>({id:'sample'+i+'_'+j,path:r.node.id,t})))
+  const graph=buildNavigation(site,{worldId:site.world.id,markers},paths)
+  return roads.map((r,i)=>{
+    function test(indices){
+      const routes=indices.slice(1).map((to,j)=>graph.route('sample'+i+'_'+indices[j],'sample'+i+'_'+to))
+      if(routes.some(path=>!path||path.segments.some(e=>e.kind==='path'&&e.source!==r.node.id)))return null
+      const points=routes.flatMap((path,index)=>path.points.slice(index?1:0))
+      const segments=routes.flatMap(path=>path.segments)
+      const heights=points.map(p=>p[1])
+      return {lengthM:routes[0].length+routes[1].length,riseM:Math.max(...heights)-Math.min(...heights),
+        minWidthM:Math.min(...routes.map(a=>a.minWidth)),maxSlopeDeg:Math.max(...routes.map(a=>a.maxSlope)),
+        replay:replayWalk(site,{points,segments},paths)}
+    }
+    return {id:r.node.id,forward:test([0,1,2]),backward:test([2,1,0])}
+  })
+}
+
 async function inspect(input,name){
   const source=await readFile(input)
   const {pins,ops}=JSON.parse(source)
@@ -171,7 +192,7 @@ async function inspect(input,name){
     }
   }
   const report={input:resolve(input),sha256:createHash('sha256').update(source).digest('hex'),pins,
-    walker,maxStrideM:maxStride,paths,rules,buildings,streets,preview,
+    walker,maxStrideM:maxStride,paths,rules,buildings,streets,preview,roadChecks:roadChecks(site),
     roads:site.ground.decks.map(r=>({id:r.node.id,name:r.node.name,lengthM:r.curve.length,widthM:r.width})),
     grid:{directFailure:row.directFailure,lengthM:row.journey?.length??null,walk:row.walk},
     terrain:profile(site.ground,site.world.terrain.span)}

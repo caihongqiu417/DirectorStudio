@@ -1,16 +1,18 @@
 import {
-  AssemblyBook,add,buildAssembly,check,compileAssembly,dot,inspectAssembly,reviseAssembly,worldPoints,
+  AssemblyBook,add,buildAssembly,check,dot,inspectAssembly,reviseAssembly,worldPoints,
   type AssemblyResult,type Recipe,
 } from '../../sdk/assembly-query.js'
 import {
-  bounds,buildNavigation,clamp,deg,dist,horizontal,makeId,mid,nodeSchema,opening,
+  bounds,buildNavigation,clamp,deg,dist,horizontal,inside,makeId,mid,nodeSchema,opening,
   patternStations,polygonArea,rect,replayWalk,rotate,v3,worldXZ,
   type Compiled,type Node,type Op,type World,type XZ,
 } from '../../sdk/index.js'
 import {fit} from './ink.js'
-import {canCover,fitEave,names,owner,roofChanges,roofOf,RoofBook,standard,type Roof} from './roof.js'
+import {canCover,fitEave,makeRoof,names,owner,roofChanges,roofOf,RoofBook,standard,type Roof} from './roof.js'
 import {bevel} from './bevel.js'
 import {courtDoors} from './court.js'
+import {indexedSite} from './floor-index.js'
+import {stairTrips} from './stair-walk.js'
 
 type Payload=AssemblyResult|Op[]
 type Manifest=ReturnType<AssemblyBook['save']>['manifest']
@@ -74,7 +76,7 @@ function house(points:XZ[],h:number){
 
 /** Generate alternatives from one connected trace, without staging them.
  * Open ends remain open unless the candidate explicitly says it closes a gap. */
-export function suggest(site:Compiled,strokes:XZ[][],pixelM=.02,h=3.2){
+function suggestChain(site:Compiled,strokes:XZ[][],pixelM:number,h:number){
   const contour=fit(strokes,pixelM),{closed,maybe}=contour
   const {points,notice}=bevel(contour.points,closed,.24)
   const options:Draft[]=[],issues:string[]=[]
@@ -116,6 +118,58 @@ export function suggest(site:Compiled,strokes:XZ[][],pixelM=.02,h=3.2){
   }else attempt('沿线搭廊',()=>build('沿线搭廊','corridor'))
   check(options.length,issues.join(' / ')||'请检查轮廓。')
   return {contour,options,issues}
+}
+
+/** Two nested rings may mean an opening or another storey. Decide by
+ * containment in the same ground frame. Never bridge the gap as a wall. */
+export function suggest(site:Compiled,strokes:XZ[][],pixelM=.02,h=3.2){
+  if(strokes.length<2||strokes.length>32||strokes.flat().length>8192)
+    return suggestChain(site,strokes,pixelM,h)
+  const rings:{strokes:XZ[][],points:XZ[],area:number}[]=[],partial:XZ[][]=[]
+  for(const stroke of strokes){
+    try{
+      const c=fit([stroke],pixelM)
+      if(c.closed){rings.push({strokes:[stroke],points:c.points,area:polygonArea(c.points)});continue}
+    }catch{/* try the connected chain */}
+    partial.push(stroke)
+  }
+  if(!rings.length)return suggestChain(site,strokes,pixelM,h)
+  if(partial.length){
+    const c=fit(partial,pixelM)
+    if(!c.closed)return suggestChain(site,strokes,pixelM,h)
+    rings.push({strokes:partial,points:c.points,area:polygonArea(c.points)})
+  }
+  rings.sort((a,b)=>b.area-a.area)
+  const [outer,...children]=rings
+  check(children.length<=12,'一次最多画 12 圈内院或上层。')
+  check(children.every(c=>c.points.every(p=>inside(p,outer.points))),'两栋房子请分开确认。画内院或上层时，内圈要围在外墙里。')
+  const base=suggestChain(site,outer.strokes,pixelM,h),options:Draft[]=[],issues=[...base.issues]
+  const inner=children.map(c=>{
+    const b=bevel(c.points,true,.24)
+    if(b.notice)issues.push(b.notice)
+    return b.points
+  })
+  for(const [title,mode] of [['留内院','hip'],['向上加盖','mass'],['平顶留院','flat']] as const){
+    try{
+      const shell=suggestChain(site,outer.strokes,pixelM,h).options.find(d=>d.roof)
+      check(shell?.roof&&!Array.isArray(shell.value),'外墙没有合适的入口。')
+      const r=shell.value.recipe,s=r.sketch
+      const holes=inner.map(loop=>loop.map(p=>rotate(add(p,horizontal(s.origin),-1),-s.yaw).map(x=>+x.toFixed(5)) as XZ))
+      const roof:Roof=mode==='mass'?{...shell.roof,kind:'flat',masses:holes.map(points=>({points,height:4.2,kind:'hip',stairs:'auto'}))}:
+        {...shell.roof,kind:mode,holes}
+      try{makeRoof(r,roof,site.world.terrain.span)}
+      catch(e){
+        if(!roof.masses||!(e instanceof Error)||!/楼梯|梯井|梯口/.test(e.message))throw e
+        for(const m of roof.masses)delete m.stairs
+        makeRoof(r,roof,site.world.terrain.span)
+        issues.push(e.message)
+      }
+      const detail=mode==='mass'?holes.length+' 块上层 · '+(roof.masses?.[0].stairs?'自动配梯':'实心白模'):holes.length+' 座内院 · '+names[mode]
+      options.push({...shell,title,detail,roof})
+    }catch(e){issues.push(title+' · '+(e as Error).message)}
+  }
+  check(options.length,issues.join(' / '))
+  return {contour:base.contour,options,issues}
 }
 
 export function wallEdge(r:Recipe,a:XZ,b:XZ){
@@ -233,7 +287,7 @@ export class Desk{
   private views=new WeakMap<World,Snapshot>()
   constructor(world:World,manifest?:unknown){
     this.book=new RoofBook(world,manifest)
-    this.views.set(this.session.world,{site:compileAssembly(this.book),manifest:this.book.save().manifest})
+    this.views.set(this.session.world,{site:indexedSite(this.book),manifest:this.book.save().manifest})
   }
   get session(){return this.book.session}
   get original(){return this.views.get(this.session.world)!}
@@ -278,8 +332,9 @@ export class Desk{
       const live=new Set(proposal.world.nodes.map(n=>n.id))
       manifest.loose=manifest.loose.filter(n=>live.has(n.id))
       const temporary=new RoofBook(proposal.world,manifest)
-      const view={site:compileAssembly(temporary),manifest:temporary.save().manifest}
+      const view={site:indexedSite(temporary),manifest:temporary.save().manifest}
       check(checkDoors(view,d.id).every(x=>x.test.pass),'门口未通过双向步行，请挪开障碍或加宽。')
+      for(const r of view.manifest.recipes)stairTrips(view.site,r)
       this.views.set(proposal.world,view)
       this.previous={id:proposal.id,value,label:d.title,view}
       return proposal

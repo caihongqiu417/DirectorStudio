@@ -19,6 +19,7 @@
     "node": ">=22.16"
   },
   "scripts": {
+    "build:studio": "node core/studio/build.mjs --showcase",
     "demo": "node demo.mjs",
     "test": "node --test --test-concurrency=2 sdk.test.mjs actors/actors.test.mjs actors/hands.test.mjs actors/audit/audit.test.mjs actors/export/export.test.mjs actors/sampling/sampling.test.mjs cloth/test.mjs cloth/couple/test.mjs cloth/self/test.mjs cloth/skin/test.mjs environment/environment.test.mjs environment/spray.test.mjs environment/transfer.test.mjs grasp/test.mjs rigid/bridge.test.mjs rigid/rigid.test.mjs scene/scene.test.mjs"
   },
@@ -28,6 +29,8 @@
     "three": "0.183.2"
   },
   "devDependencies": {
+    "@noble/hashes": "1.8.0",
+    "buffer": "6.0.3",
     "esbuild": "0.27.4",
     "playwright-core": "1.58.2"
   }

@@ -4,12 +4,13 @@ import type {Skill} from './model.js'
 export interface GraphEdge {
   from:string
   to:string
-  when:NonNullable<Skill['link']>['when']
+  /** start 从上游实际起势计时，旧版单线 link 仍使用原有五种条件。 */
+  when:'start'|NonNullable<Skill['link']>['when']
   wait:number
   passive:boolean
 }
 
-const conditions=new Set<GraphEdge['when']>(['contact','finish','release','miss','active'])
+const conditions=new Set<GraphEdge['when']>(['start','contact','finish','release','miss','active'])
 
 /** Disconnected trees and unused nodes are valid while the player is editing. */
 export function validateEdges(skills:Skill[],edges:GraphEdge[]):void{

@@ -1,0 +1,100 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_21bbf349f7a94260",
+  "title": "小读角",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "pack",
+      "name": "旅行箱",
+      "group": "小组 · 小读角 #set_8961de982dd04f66",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "bag",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.2250000000000001,
+        0,
+        -0.72
+      ],
+      "rotation": [
+        0,
+        29,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "read",
+      "name": "扶手椅",
+      "group": "小组 · 小读角 #set_8961de982dd04f66",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "armchair",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.2250000000000001,
+        0,
+        0.7200000000000001
+      ],
+      "rotation": [
+        0,
+        -137,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [],
+  "boards": [],
+  "cameras": []
+}

@@ -1,5 +1,7 @@
 import {projectSchema,type Project} from './document.js'
 import {validateEdges,type GraphEdge} from './graph.js'
+import type {Behavior} from './behavior.js'
+import type {Skill} from './model.js'
 
 type Graph=NonNullable<Project['graph']>
 
@@ -58,6 +60,20 @@ function writeGraph(p:Project,previous:Graph,skills:Project['skills'],graph:Grap
 
 export function reviseGraph(p:Project,edges:GraphEdge[],positions:Graph['positions']):Project{
   return writeGraph(p,graphOf(p),p.skills,{...p.graph,edges,positions})
+}
+
+/** 把已有入口或任意新技能接到触发条件上。创建和接线共用同一份可撤销候选。 */
+export function attachNode(p:Project,from:string,when:GraphEdge['when'],
+    node:string|{skill:Skill,behavior?:Behavior},options:Partial<Pick<GraphEdge,'wait'|'passive'>>={}):Project{
+  const before=graphOf(p)
+  const target=typeof node==='string'?p.skills.find(q=>q.id===node):node.skill
+  if(!target)throw Error('找不到要接入的技能')
+  const skills=typeof node==='string'?p.skills:[...p.skills,target]
+  const parallel=(when==='start'||when==='release')&&!target.melee
+  const edge={from,to:target.id,when,wait:options.wait??0,passive:options.passive??parallel}
+  const graph={...before,edges:[...before.edges,edge]}
+  if(typeof node!=='string'&&node.behavior)graph.behaviors={...before.behaviors,[target.id]:node.behavior}
+  return writeGraph(p,before,skills,graph)
 }
 
 /** 删除只断开相邻连线，原有下游分支各自保留。 */

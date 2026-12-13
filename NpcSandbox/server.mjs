@@ -10,7 +10,7 @@ import {generate,shutdown} from './providers/model.mjs'
 const port=Number(process.env.NPC_PORT||47972)
 const origin='http://127.0.0.1:'+port
 const neural=existsSync(new URL('./.local/voice.json',import.meta.url))
-const eclipseAI=['eclipse-ai.json','eclipse-ai.take.json'].every(name=>existsSync(new URL('./examples/'+name,import.meta.url)))
+const hasArenaSample=()=>['eclipse-ai.json','eclipse-ai.take.json'].every(name=>existsSync(new URL('./examples/'+name,import.meta.url)))
 // An installed npm package can share dependencies with its host. Resolve only
 // the two public asset roots, keeping the same URL allowlist for both layouts.
 function assetUrl(file){
@@ -66,7 +66,7 @@ const server=createServer(async(req,res)=>{
       return
     }
     if(req.method!=='GET')return end(405,{error:'请求方法不支持'})
-    if(path==='/api/status')return end(200,{busy,service:'npc-stage',remote:Boolean(process.env.NPC_BASE_URL),neural,eclipseAI})
+    if(path==='/api/status')return end(200,{busy,service:'npc-stage',remote:Boolean(process.env.NPC_BASE_URL),neural,eclipseAI:hasArenaSample()})
     if(/^\/review\/(dinner|friday|storm|afterbell|ferry|ferry-ai|eclipse|eclipse-ai)\.mp4$/.test(path)){
       const external=reels&&join(reels,path.slice(8))
       const movie=await readFile(external&&existsSync(external)?external:new URL('.'+path,import.meta.url))

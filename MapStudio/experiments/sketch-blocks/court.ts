@@ -3,8 +3,10 @@ import {add,check,dot,place,spans,type Recipe} from '../../sdk/assembly-query.js
 import {bounds,deg,dist,edgeDistance,horizontal,inside,mid,nodeSchema,patternStations,polygonArea,rotate,v3,
   type XZ,type Node,type Surface} from '../../sdk/index.js'
 import {cross,dissolve,evalAt,left,lower,signed,sub,unit,type Face,type Plane} from './pitches.js'
+import {curveCourt} from './court-curves.js'
+import type {CurveRoof} from './curve.js'
 
-type Input={kind:string,pitch:number,eave:number,surface:'slate'|'terracotta'}
+type Input={kind:string,pitch:number,eave:number,surface:'slate'|'terracotta',openCeiling?:boolean}
 
 const opposite=([x,z]:XZ):XZ=>[-x,-z]
 const loop=(ring:XZ[],outer:boolean)=>{
@@ -85,10 +87,11 @@ function divide(rings:XZ[][],kind:string){
 /** The lintel is also the exact door reference. Re-read it after moving,
  * saving or reopening instead of guessing the entrance from a bounding box. */
 export function courtDoors(nodes:readonly Node[],id:string){
+  const floor=nodes.find(n=>n.id.startsWith(id+'_roof_courtwall')&&!n.id.includes('wallframe'))?.position[1]??0
   return nodes.flatMap(n=>{
     if(!n.id.startsWith(id+'_roof_courtlintel')||n.body.kind!=='shape')return []
     return [{point:horizontal(n.position),normal:rotate([0,1],n.rotation[1]),width:n.body.width,
-      height:n.position[1]-(nodes.find(w=>w.id.startsWith(id+'_roof_courtwall'))?.position[1]??0),
+      height:n.position[1]-floor,
       run:n.body.depth/2+.5}]
   })
 }
@@ -96,7 +99,9 @@ export function courtDoors(nodes:readonly Node[],id:string){
 export function makeCourt(r:Recipe,input:Input,extent:number,holes:XZ[][]):Node[]{
   const {sketch:s,parameters:p}=r
   check(s.closed&&p.kind==='wall','请先选中一圈围好的墙。')
-  check(['hip','gable','flat'].includes(input.kind),'内院可选多坡顶、双坡顶或平顶。')
+  const curved=['dome','vault','spire','swept'].includes(input.kind)
+  check(curved||['hip','gable','flat'].includes(input.kind),'请选择屋顶形状。')
+  check(!input.openCeiling||p.levels===1,'多层建筑需要楼板，请保留吊顶。')
   check(holes.length,'请在外墙内画出院子。')
   const half=p.thickness/2,floor=s.origin[1]+p.lift
   const top=floor+p.height*p.levels+(p.roof?Math.min(.18,p.thickness*.55)*1.55:0)
@@ -118,20 +123,27 @@ export function makeCourt(r:Recipe,input:Input,extent:number,holes:XZ[][]):Node[
   for(let i=1;i<eaves.length;i++)
     check(polygonArea(eaves[i])>.15&&eaves[i].every(q=>inside(q,loops[i])),
       '出檐挡住了院子，请缩短出檐或扩大院子。')
-  const {cells,height}=divide(eaves,input.kind)
-  const slope=input.kind==='flat'?0:Math.tan(input.pitch*deg)
-  const y=(q:XZ)=>top+.27+slope*height(q)
+  const shell=curved?curveCourt(eaves,input as CurveRoof):undefined
+  const {cells,height}=shell??divide(eaves,input.kind)
+  const slope=curved?1:input.kind==='flat'?0:Math.tan(input.pitch*deg)
+  const base=top+(curved?.26:.27)
+  const y=(q:XZ)=>base+slope*height(q)
   const nodes:Node[]=[]
   const round=(v:number)=>Number(v.toFixed(8))+0
   function piece(token:string,name:string,position:XZ,low:number,yaw:number,roll:number,
     width:number,depth:number,h:number,surface:Surface,area?:XZ[]){
     check(nodes.length<2500,'屋面分件太多，请减少转折。')
-    check(!area||polygonArea(area)>=.000101,'屋面有过小的碎片，请调整出檐或移动院角。')
+    // A cut grazing a panel corner may leave an isolated millimetre-scale
+    // triangle. Keep its real footprint via the SDK's local basis scale.
+    const size=area?polygonArea(area):1
+    const scale=size<.000101?Math.max(.005,Math.sqrt(size/.001)):1
+    check(size/(scale*scale)>.0001,'屋面有过小的碎片，请调整出檐或移动院角。')
     nodes.push(nodeSchema.parse({id:r.id+'_roof_'+token,name,snap:'absolute',
+      scale:[scale,1,scale],
       position:v3(place(s,position),low).map(round),rotation:[0,round(yaw+s.yaw),round(roll)],
-      body:{kind:'shape',shape:area?'extrusion':'box',width:round(Math.max(width,.005)),
-        depth:round(Math.max(depth,.005)),height:round(h),surface,
-        ...(area?{area:area.map(q=>q.map(round))}:{})}}))
+      body:{kind:'shape',shape:area?'extrusion':'box',width:round(Math.max(width/scale,.005)),
+        depth:round(Math.max(depth/scale,.005)),height:round(h),surface,
+        ...(area?{area:area.map(q=>q.map(v=>round(v/scale)))}:{})}}))
   }
   function slab(token:string,name:string,pts:XZ[],bottom:number,h:number,surface:Surface){
     const {center,width,depth}=bounds(pts)
@@ -191,19 +203,35 @@ export function makeCourt(r:Recipe,input:Input,extent:number,holes:XZ[][]):Node[
       }
     }
   }
-  triangulate(walls).forEach((pts,i)=>slab(i?'plate'+i:'base','顶板',pts,top-.012,.15,'wood'))
+  if(input.openCeiling){
+    // A beam closes only the wall width. No hidden full-area collision
+    // proxy remains between an indoor camera and the roof's underside.
+    let index=0
+    for(const [k,front] of walls.entries()){
+      const rear=offset(loops[k],-half)
+      for(const [i,a] of front.entries()){
+        const j=(i+1)%front.length
+        slab(index?'plate'+index:'base','墙顶环梁',[a,front[j],rear[j],rear[i]],top-.012,.155,'wood')
+        index++
+      }
+    }
+  }else triangulate(walls).forEach((pts,i)=>slab(i?'plate'+i:'base','顶板',pts,top-.012,.155,'wood'))
   const ridges=new Set<string>(),key=(p:XZ)=>p.map(x=>x.toFixed(5)).join('/')
   for(const [i,{plane,ring:pts}] of cells.entries()){
     // Tilt a real slab about its local Z axis. Its upper face projects
     // exactly to the footprint, so the inner opening stays visible.
-    const n:XZ=slope?plane.n:[1,0],yaw=-Math.atan2(n[1],n[0])/deg,angle=Math.atan(slope)
-    const cos=Math.cos(angle),sin=Math.sin(angle),skin=.085
+    const grade=Math.hypot(...plane.n)
+    const n:XZ=grade>1e-10?[plane.n[0]/grade,plane.n[1]/grade]:[1,0]
+    const yaw=-Math.atan2(n[1],n[0])/deg,angle=Math.atan(slope*grade)
+    const cos=Math.cos(angle),sin=Math.sin(angle),skin=curved?.095:.085
     const local=pts.map(v=>rotate(v,-yaw)),{center,width,depth}=bounds(local)
     const c=rotate(center,yaw)
     const outline=local.map(([x,z]):XZ=>[(x-center[0])/cos,z-center[1]])
-    piece('face'+i,'屋面',add(c,n,skin*sin),top+.27+slope*evalAt(plane,c)-skin*cos,yaw,angle/deg,
+    const peak=shell?.peakIds.get(i)
+    const token=curved?'face'+input.kind+(peak===undefined?i:'_peak'+peak):'face'+i
+    piece(token,curved?'曲面屋板':'屋面',add(c,n,skin*sin),base+slope*evalAt(plane,c)-skin*cos,yaw,angle/deg,
       width/cos,depth,skin,input.surface,outline)
-    if(!slope)continue
+    if(!slope||curved)continue
     for(let j=0;j<pts.length;j++){
       const a=pts[j],b=pts[(j+1)%pts.length],m=mid(a,b)
       if(dist(a,b)<.015||eaves.some(r=>edgeDistance(m,r)<1e-5))continue

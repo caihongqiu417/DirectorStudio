@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {createHash} from 'node:crypto'
@@ -5,7 +6,7 @@ import {cpus} from 'node:os'
 import {spawnSync} from 'node:child_process'
 import {kinds,designSfx,renderSfx} from './index.ts'
 
-const out=resolve(process.argv[2]||'C:/Users/26349/Documents/SkillStudioDev/contrib/soundfx')
+const out=resolve(process.argv[2]||reviewHome() + '/Documents/SkillStudioDev/contrib/soundfx')
 const files=['A-flow','B-hold','AB','AB-matched','edit-AB','layers','hit','moved','hit-miss','events',...kinds]
 const results={node:process.version,cpu:cpus()[0].model,rate:48000,files:{},ms:{}}
 const rounded=x=>Number(x.toFixed(2))

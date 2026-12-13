@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { disposeBoundsTree } from 'three-mesh-bvh'
 import { clamp, ease, rng, lerp, localXZ, v3, worldXZ } from '../sdk/geometry.js'
+import { terrainGrid } from '../sdk/terrain-grid.js'
 import type { Compiled } from '../sdk/compiler.js'
 import type { Surface, XZ, XYZ } from '../sdk/model.js'
 import { polygon, water } from './routes.js'
@@ -9,10 +10,10 @@ import { Palette, V } from './kit.js'
 function terrainAxis(span:number,outer:boolean){
   // Spend samples on the editable ground. Outside the tile, keep the horizon
   // continuous and grow the triangle spacing geometrically.
-  const n=Math.ceil(clamp(span/.42,80,336))
-  const axis=Array.from({length:n+1},(_,i)=>span*(i/n-.5))
+  const grid=terrainGrid(span)
+  const axis=Array.from({length:grid.divisions+1},(_,i)=>grid.at(i))
   if(outer) {
-    let step=span/n
+    let step=grid.pitch
     while(axis.at(-1)!<span*2.6){
       const v=axis.at(-1)!+step
       axis.push(v);axis.unshift(-v);step*=1.072

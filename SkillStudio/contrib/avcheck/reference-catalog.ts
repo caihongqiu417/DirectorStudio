@@ -1,5 +1,6 @@
+import {homedir as reviewHome} from 'node:os'
 import {readFile} from 'node:fs/promises'
-const output='C:/Users/26349/Documents/SkillStudioDev/contrib/avcheck/quality/'
+const output=reviewHome() + '/Documents/SkillStudioDev/contrib/avcheck/quality/'
 export interface ReferenceConfig {
   grooves:{id:string;name:string;genre:string[];library:string;groove:string;aliases:string[]}[]
   studies:{id:string;tempo:number;chords:string[]}[]

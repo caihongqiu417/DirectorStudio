@@ -99,6 +99,7 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
     const u=t/release,a=(t-release)/(end-release)
     const sweep=p.action==='sweep',gather=p.action==='gather',leap=p.action==='leap'
     const phrase=p.melee&&sweep?meleePhase(p.melee,t,release,end,p.amplitude):undefined
+    const gait=phrase&&!p.pivot?p.footwork:undefined
     const both=p.hand==='center'&&!phrase,lead=p.hand==='left'?1:-1
     const turn=both&&!sweep?0:lead
     const basis=rot(model)
@@ -114,8 +115,8 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
     // 脚先换重心，随后髋、胸廓、手依次越过预备姿态。腕在离手后仍走弧线。
     const load=rise(u,.1,.48+.045*weightBias)*(1-rise(u,.54+.064*weightBias,.86))
     const drive=rise(u,.51+.067*weightBias,.94)*(1-rise(a,.13+.05*weightBias,.83))
-    const coil=rise(u,.12,.57+.061*weightBias)*(1-rise(u,.64+.05*weightBias,.97))
-    const push=rise(u,.64,1)*(1-rise(a,.18,.82))
+    const coil=rise(u,.12,.57+.061*weightBias)*(1-rise(u,(gait?.53:.64)+.05*weightBias,.97))
+    const push=rise(u,gait?.52:.64,1)*(1-rise(a,.18,.82))
     const settle=rise(a,.06,.32)*(1-rise(a,.32+.09*weightBias,.84))
     const open=phrase?.open??rise(u,.01,.51+.12*weightBias)*(1-rise(a,(leap?.17:.25)+.08*weightBias,.97))
     const extend=rise(u,(leap?.49:gather?.54:.61)+.077*weightBias,1)
@@ -130,12 +131,16 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
     const tuck=Math.sin(Math.PI*air)**2
     const step=leap?0:phrase?rise(u,.18,.72)*(1-rise(a,phrase.follow,.88)):
       rise(u,.15,.46+.03*weightBias)*(1-rise(a,.4+.03*weightBias,.86))
+    // A socket sample has no sequence. Only the travelling rig takes a timed step.
+    const strides=gait?[gait.left,gait.right]:[0,step]
     const preload=rise(u,0,.21)*(1-rise(u,.21,.47))
-    const rotation=phrase?.side??breadth
+    const rotation=phrase?.side??1
     const pelvisYaw=(.24*weight+turn*rotation*(.18*load-.26*drive))*scale
-    const torsoYaw=turn*rotation*((sweep?.48:.31)*coil-(sweep?.54:.29)*push-.09*settle)*scale
+    const torsoYaw=turn*rotation*((sweep?.48:.31)*coil-(sweep?.54:.29)*push-.09*settle
+      +(gait?.32*coil-.36*settle:0))*scale
     const tilt=leap?.25*crouch+.21*land+.08*push:phrase?
-      (.15+.15*phrase.vertical)*load+(.15-.07*phrase.vertical)*push+(.09-.11*phrase.vertical)*settle:
+      (.15+.15*phrase.vertical)*load+(.15-.07*phrase.vertical)*push+(.09-.11*phrase.vertical)*settle+
+        (gait?.12*load+.24*push+.13*settle:0):
       .13*load+.17*push+.075*settle
     const shift=v(.036*preload-.053*load+.053*drive,
       leap?-.184*crouch-.153*land-.034*weight:
@@ -145,6 +150,12 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
       shift.x*=.72+.24*phrase.side
       shift.y=scale*(-(.074+phrase.sink*.86)*load-(.058-.029*phrase.vertical)*drive-(.088-.046*phrase.vertical)*settle)
       shift.z=scale*(-(.111+.48*phrase.sink)*load+phrase.reach*drive+.117*settle)
+      if(gait){
+        const stride=gait.stride??1
+        shift.x+=.093*(gait.left-gait.right)*stride
+        shift.y-=.043*load+.031*push
+        shift.z+=(.199*gait.right+.044*gait.left)*stride-.068*load
+      }
     }
     const pivot=sweep&&p.pivot?p.pivot.weight:0
     const beat=Math.sin(p.pivot?.angle??0)
@@ -154,13 +165,19 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
     placeHip()
     setRotation(pelvis,basis.clone().multiply(twist(pelvisYaw,tilt*.32))
       .multiply(basis.clone().invert()).multiply(rot(pelvis)))
-    const feet=legs.map(l=>{
+    const feet=legs.map((l,i)=>{
       const left=l.side==='l'
       const target=l.ankle.clone()
       target.y+=(floor-l.low)*plant
       if(leap){
         target.z+=tuck*(left?.15:-.095)
         target.y+=tuck*(left?.295:.226)
+      }else if(phrase&&gait){
+        const swing=strides[i]
+        const travel=swing*(gait.stride??1)
+        target.x+=((left?1:-1)*.235-target.x)*travel
+        target.z+=((left?.54:.63)-target.z)*travel
+        target.y+=(left?.115:.145)*Math.sqrt(gait.stride??1)*Math.sin(Math.PI*swing)
       }else if(!left){
         const stride=phrase?phrase.stride+.127:.117
         target.x-=stride*.53*step*scale
@@ -194,7 +211,7 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
       const goal=model.localToWorld(feet[i].clone())
       l.solve(goal,pole.clone())
       setRotation(l.end,q)
-      const pin=(1-rise(lift,0,.055))*(i&&!leap?1-Math.sin(Math.PI*step):1)
+      const pin=(1-rise(lift,0,.055))*(1-Math.sin(Math.PI*strides[i]))
       if(l.sole&&pin>0){
         const {mesh,index,point}=l.sole
         l.end.updateWorldMatrix(true,true)

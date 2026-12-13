@@ -12,14 +12,17 @@ type Status={ready:boolean,local:boolean,provider:string,model?:string,vision?:s
   works?:{id:string,title:string,hint:string}[]|null}
 export type Tab='scene'|'library'|'board'
 export type Panel='object'|'environment'|'camera'|'traversal'
-export type Menu='new'|'export'|'add'|'help'|'board'|'generate'|'open'|'logs'|'film'|'asset'|'works'
+export type Menu='new'|'export'|'add'|'help'|'board'|'generate'|'open'|'logs'|'film'|'asset'|'works'|'favorites'|'keep'
 export const roles={style:'参考画面风格',plan:'按俯视图画地图',view:'照着这个角度修改',asset:'参考单个物件'}
 import {population} from './review.js'
+import {projectChanges} from './project-layers.js'
 import {lookup} from './image-search.js'
 import {editableRow,repick} from './row-review.js'
 import {current,switchDraft,type Round} from './drafts.js'
 import {Ideas} from './ideas.js'
 import {Building,type Hand} from './building.js'
+import {Favorites} from './sets/favorites.js'
+import {flatFloor,insideView} from './sets/room.js'
 import {PatternDraft,patternItem} from './pattern-draft.js'
 import {suggestPattern,adjustPattern,type PatternInput} from '../sdk/index.js'
 import {assemblyView,assemblyBytes,openingPreview,type Extensions} from './project-layers.js'
@@ -47,7 +50,12 @@ type Replacement={project:Project,review:Proposal}
 /** The workbench owns transient interaction state. The SDK alone owns the
  * editable document. Every input source enters review through present(). */
 export class Workspace {
+  constructor(readonly embedded=false){}
   readonly ideas=new Ideas()
+  readonly favorites=new Favorites(this,{
+    present:(create,after)=>this.present(create,after),paint:()=>this.paint(),
+    media:value=>{this.assetMedia=value},provider
+  })
   session=new Session(blank())
   media:Media=new Map()
   private extensions?:Extensions
@@ -130,7 +138,7 @@ export class Workspace {
     const p=this.preview
     if(!p||p.id!==id||this.compare||this.board||this.lens!=='orbit'||this.collapse)return
     const {modified,added,removed,fields}=p.diff
-    if(fields.length||this.pendingProject||this.beforeBoard||!added.length&&!modified.length&&!removed.length)return
+    if(fields.some(k=>k!=='assets'||!this.favorites.hand?.laid)||this.pendingProject||this.beforeBoard||!added.length&&!modified.length&&!removed.length)return
     const from=this.view.view()
     if(this.view.frameChanges(this.session.world,p.world,[...modified,...added,...removed],this.clearFrame(),true)){
       this.reviewCamera=from
@@ -142,6 +150,17 @@ export class Workspace {
     if(this.frozen||!this.returnCamera)return
     this.view.look(this.returnCamera)
     this.returnCamera=undefined;this.changed()
+  }
+  inspectRoom=()=>{
+    if(this.frozen||!this.expanded)return
+    try{
+      const from=this.view.view()
+      this.view.look(insideView(this.expanded,from.aspect))
+      this.returnCamera=from
+      this.drawer=undefined
+      this.select()
+      this.notice('点素材库里的「我的搭配」，再点屋内地板就能试摆。')
+    }catch(e){this.warn(reason(e))}
   }
   inspectChanges=()=>{
     const review=this.preview
@@ -167,6 +186,7 @@ export class Workspace {
   get files(){return this.compare?this.media:this.pendingProject?.project.media??this.assetMedia??this.media}
   private get layers(){return this.pendingProject&&!this.compare?this.pendingProject.project.extensions:this.extensions}
   get assembly(){return assemblyBytes(this.layers)}
+  get routeFile(){return this.layers?.get('navigation.json')}
   get assembled(){return !!this.assembly}
   get frozen(){return !!(this.busy||this.preview)}
   get site(){return this.view?.active?.site}
@@ -187,7 +207,8 @@ export class Workspace {
     const status=fetch('/api/status').then(r=>r.json()).then(value=>{this.status=value;this.changed()})
       .catch(()=>this.notice('暂时连不上 AI，仍可画地图、放物件。'))
     await this.run('正在打开工作台',async()=>{
-      const last=await recover().catch(e=>{this.warn(reason(e))})
+      void this.favorites.refresh().catch(()=>this.notice('暂时读不到本机收藏，仍可编辑地图。'))
+      const last=this.embedded?undefined:await recover().catch(e=>{this.warn(reason(e))})
       if(last){this.session=new Session(last.world);this.media=last.media;this.extensions=last.extensions}
       await this.paint()
       await status
@@ -219,7 +240,8 @@ export class Workspace {
   async run(label:string,fn:()=>Promise<void>|void){
     if(this.busy)return
     this.warning='';this.gradeOption=undefined;this.busy=label;this.changed()
-    try{await nextPaint();await fn()}
+    // A background studio tab can be a hidden iframe with suspended animation frames.
+    try{if(!this.embedded)await nextPaint();await fn()}
     catch(e){if(this.controller?.signal.aborted)this.notice('已取消');else this.warn(reason(e),e instanceof RoadGradeAlternative?e:undefined)}
     finally{this.busy='';this.controller=undefined;this.view?.updatePlacement();this.changed()}
   }
@@ -235,6 +257,7 @@ export class Workspace {
     this.changed()
   }
   private persist(){
+    if(this.embedded)return
     const doc=this.session.world
     const files=referenced(doc,this.media)
     const layers=this.extensions
@@ -318,6 +341,7 @@ export class Workspace {
       if(this.beforeView)this.view.look(this.beforeView)
     }
     this.ideas.finish(this.session,approved)
+    this.favorites.hand=undefined
     this.series=undefined
     if(this.build?.active)this.setTool('select')
     if(!approved&&this.reviewCamera)this.view.look(this.reviewCamera)
@@ -346,14 +370,15 @@ export class Workspace {
       const {world}=project
       const review:Proposal={id:makeId('project'),base:this.session.revision,world,mode:'edit',
         label:(file?'打开工程 · ':'新建工程 · ')+(count?'恢复 '+count+' 种模型的门洞 · ':'')+world.title,
-        diff:{added:world.nodes.map(n=>n.id),removed:this.session.world.nodes.map(n=>n.id),modified:[],fields:['title','terrain','sky']}}
+        diff:projectChanges(this.session.world,this.extensions,project)}
       this.pendingProject={project,review}
       return review
     })
   }
+  archive=()=>saveProject(this.session.world,this.media,this.extensions)
   save=()=>this.run('打包已确认的工程',async()=>{
-    const doc=this.session.world
-    download(await saveProject(doc,this.media,this.extensions),clean(doc.title)+'.zaojing')
+    const name=clean(this.session.world.title)+'.zaojing'
+    download(await this.archive(),name)
   })
   exchange=()=>this.run('编译已确认的场景与材质',async()=>{
     this.popup()
@@ -370,6 +395,7 @@ export class Workspace {
     finally{this.focus()}
   })
   setTool=(tool:Tool,hand?:Hand)=>{
+    if(!this.preview||!this.favorites.hand?.laid)this.favorites.hand=undefined
     if(!this.preview)this.series=undefined
     this.afterStroke=undefined
     this.tool=tool;this.hand=hand
@@ -388,6 +414,7 @@ export class Workspace {
   }
   setRadius=(r:number)=>{this.radius=r;this.view.radius=r;this.changed()}
   select=(id?:string,multi=false)=>{
+    if(!this.preview&&this.favorites.hand)this.setTool('select')
     if(!this.preview)this.series=undefined
     const ids=new Set(multi?this.selection.ids:[])
     if(id){if(ids.has(id))ids.delete(id);else ids.add(id)}
@@ -450,6 +477,9 @@ export class Workspace {
   private sample=(hit:Hit)=>this.build!.sample(this.site!,hit,(h,size)=>this.view.support(h,size),
     (p,ceiling)=>this.view.surfaceBelow(hit)(p,ceiling))
   private guide(hit:Hit){
+    if(this.favorites.hand&&!this.preview&&!this.busy&&!this.collapse){
+      return this.favorites.hand.guide(hit.point,!!hit.id&&!flatFloor(this.site!,hit))
+    }
     if(!this.canPlace)return
     if(this.build?.page==='pick'){
       const n=hit.id&&this.site!.byId.get(hit.id)
@@ -479,6 +509,11 @@ export class Workspace {
     b.count=count;b.hint=undefined
   })
   place=(hit:Hit)=>{
+    if(this.favorites.hand){
+      if(this.frozen||this.collapse)return
+      if(hit.id&&!flatFloor(this.site!,hit)){this.warn('请点空地或屋内地板，整组物件会一起放下。');return}
+      return this.favorites.click(hit.point,hit.id)
+    }
     const b=this.build
     if(!b||!this.canPlace)return
     if(b.page==='pick'){

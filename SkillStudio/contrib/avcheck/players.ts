@@ -1,7 +1,8 @@
+import {homedir as reviewHome} from 'node:os'
 import {createHash} from 'node:crypto'
 import {writeFile} from 'node:fs/promises'
 import {sibling} from './neighbors.js'
-const out='C:/Users/26349/Documents/SkillStudioDev/contrib/avcheck/'
+const out=reviewHome() + '/Documents/SkillStudioDev/contrib/avcheck/'
 type Axis='风格'|'情绪'|'用途'
 export interface Brief {style:string; mood:string; use:string}
 export interface Pair {axis:Axis; a:Brief; b:Brief; promptA:string; promptB:string}

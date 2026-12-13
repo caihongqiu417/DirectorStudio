@@ -1,5 +1,7 @@
 # 在街上试走
 
+此页记录第一版街景。当前独立入口将原始的 `player-example.json` 交给 [district.mjs](district.mjs) 生成街区预览。新版对照、工程与接线见[街区实测](STREET.md)。
+
 [看 10.6 秒试走](<C:/Users/26349/Documents/ZaojingReview/play-scene-1212-b/playback-Kdt9Bc/walk-cached.mp4>) · [完整操作与同机位滑动对照](<C:/Users/26349/Documents/ZaojingReview/play-scene-1212-b/walk-NXHXpK/index.html>) · [碰撞实机图](<C:/Users/26349/Documents/ZaojingReview/play-scene-1212-b/walk-NXHXpK/05-collision.png>) · [可继续编辑的已确认工程](<C:/Users/26349/Documents/ZaojingReview/play-scene-1212-b/walk-NXHXpK/cleared.zaojing>)
 
 玩家从地面点出起点和终点。人物按实际位移迈步，碰到障碍就停下。弯箭头让人物沿已测出的通路绕行。立方体切换碰撞视图，同一机位保留贴图、人物和地面，在阻挡物旁描出暖色细边，脚边短弧对应角色半径。地面两道短痕标出这一次的接触位置。省略号内可查看距离、净宽、双方资源差，以及其他试走方式。按钮支持鼠标悬停名称、键盘焦点和读屏。

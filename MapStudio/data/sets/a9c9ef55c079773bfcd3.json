@@ -1,0 +1,102 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_a303c0e43cf845b0",
+  "title": "药铺行囊",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "piece_907e69d44ecc4cf1",
+      "name": "东南药箱",
+      "group": "小组 · 药铺行囊 #set_c4de055aa7134d91",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "chest",
+        "height": 0.86,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.40000000000000036,
+        0,
+        0.625
+      ],
+      "rotation": [
+        0,
+        -62,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "piece_73b4b3f6757b4637",
+      "name": "东南木桶",
+      "group": "小组 · 药铺行囊 #set_c4de055aa7134d91",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "barrel",
+        "height": 1.05,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.40000000000000036,
+        0,
+        -0.625
+      ],
+      "rotation": [
+        0,
+        11,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [],
+  "boards": [],
+  "cameras": []
+}

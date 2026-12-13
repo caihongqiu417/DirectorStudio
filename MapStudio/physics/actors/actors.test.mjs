@@ -50,6 +50,11 @@ test('two actors, swept collision, rewind, isolate snapshots, and seek discontin
   assert.equal(hit.events[0].actorId,'x')
   assert.equal(hit.events[0].sweptOnly,true)
   assert.ok(Math.abs(hit.events[0].fraction-.4)<1e-9)
+  const [contact]=hit.channels.actors[0].sweeps
+  assert.equal(contact.sweptOnly,true)
+  assert.equal(contact.probe,'chest')
+  assert.ok(Math.abs(contact.gap+.2)<1e-8&&contact.endGap>0)
+  assert.deepEqual(hit.channels.actors[1].sweeps,[])
   assert.ok(sys.step(input(2,2)).actors[0].joints.Chest[0]>0)
   sys.restore(JSON.parse(JSON.stringify(saved)))
   saved.entries.length=0

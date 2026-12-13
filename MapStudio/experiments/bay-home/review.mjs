@@ -27,6 +27,9 @@ try{
   await page.goto(url+'bay.html?review')
   await page.waitForSelector('body[data-ready=yes]')
   const size=Number(process.env.WIDTH||960)
+  if(mode==='walk-frames'){
+    await (await import('./stroll.mjs')).stroll(out,folder,draw,size)
+  }else {
   let source='scene'
   for(const i of (process.env.SHOTS||'0,1,2,3,4,5,6,7,8,9').split(',').map(Number))
     {await draw('day'+i,source,i,size);source=null}
@@ -38,6 +41,7 @@ try{
     await draw('clay','scene',0,size,null,0,'block')
     await draw('detail','scene',2,size)
     await draw('emptyTable','drafts/04-garden',2,size)
+  }
   }
   }
 }finally{

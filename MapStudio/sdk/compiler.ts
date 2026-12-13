@@ -1,3 +1,4 @@
+import {obstacleSweep} from './walk-segment.js'
 import type { Node, World, XYZ, XZ, Prop, Scatter } from './model.js'
 import { makeId, nodeSchema } from './model.js'
 import { Ground,walker } from './land.js'
@@ -252,8 +253,18 @@ export function walk(site:Compiled,feet:XYZ,dx:number,dz:number,radius:number=wa
     if(floor-y>step||y-floor>drop||ceiling-floor<height||support<radius)return false
     const water=site.ground.waterAt(p)
     if(water!==null&&water-floor>wade)return false
-    if(site.obstacles.some(o=>o.low<floor+height&&o.high>floor&&overlaps(o,p,radius)&&
-      (site.ground.isPlatform(o.id)?!site.ground.stepEdge(o.id,p,floor,step):o.high>floor+.28)))return false
+    const from:XYZ=[x,y,z],to=v3(p,floor)
+    for(const o of site.obstacles){
+      if(o.high<=Math.min(y,floor)||o.low>=Math.max(y,floor)+height)continue
+      const platform=site.ground.isPlatform(o.id)
+      if(o.low<floor+height&&o.high>floor&&overlaps(o,p,radius)&&
+          (platform?!site.ground.stepEdge(o.id,p,floor,step):o.high>floor+.28))return false
+      // Preserve the caller's step allowance and legacy decorative trim.
+      if(o.high<=Math.min(y,floor)+(platform?step:.28))continue
+      const hit=obstacleSweep(o,from,to,height,radius)
+      // Allow leaving an invalid legacy spawn; never allow crossing the solid.
+      if(hit&&hit.t>0)return false
+    }
     if(barriers.some(r=>r.curve.nearest(p).distance<r.width/2+radius))return false
     x=p[0]; z=p[1]; y=floor
     return true

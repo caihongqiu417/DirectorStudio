@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 // Run against the real local workbench: node tests/sketch-ui.mjs [field|spin|line|import|cross]
 // All edits, including re-opening the downloaded project, use the visible UI.
 import {chromium} from 'playwright-core'
@@ -7,7 +8,7 @@ import {createHash} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {Matrix4,PerspectiveCamera,Vector3} from 'three'
 
-const root=resolve(process.env.STUDY||'C:/Users/26349/Documents/SkillStudioDev/sketch/run-'+Date.now())
+const root=resolve(process.env.STUDY||reviewHome() + '/Documents/SkillStudioDev/sketch/run-'+Date.now())
 const url='http://127.0.0.1:'+(process.env.SKILL_PORT||48937)+'/?review&graph'
 await mkdir(root,{recursive:true})
 console.log(root)

@@ -15,7 +15,7 @@ const preview=monitor(codec)
 display.style.cssText='position:fixed;inset:0;pointer-events:none'
 document.body.append(display)
 let view,revision=0
-async function setup(file,rebuild){
+async function setup(file,rebuild,inspect){
   const {world:w,media}=await load(file)
   view={...w.cameras[0].view,aspect:16/9}
   const snapshots={}
@@ -31,6 +31,7 @@ async function setup(file,rebuild){
     const end=now()
     if(!info.reset)throw Error('上一版本历史未清除')
     snapshots[name]={timing:{...info,start,draw,end,total:end-start},src:png(v.canvas),dst:png(display)}
+    if(inspect)await inspect(name,view)
   }
   if(!rebuild){
     await show(w,'opened')
@@ -229,4 +230,4 @@ async function video(){
     reader.readAsDataURL(take)
   })
 }
-window.live={device,setup,play,soak,video,frame:i=>recorded[i]}
+window.live={device,setup,pose,play,soak,video,frame:i=>recorded[i]}

@@ -1,0 +1,166 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_cc53f49078f84e6d",
+  "title": "双料仓与检修灯",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "wl_set13",
+      "name": "一级料仓",
+      "group": "小组 · 双料仓与检修灯 #set_d136de3e72bc4d5b",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "wl_silo",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -5,
+        0,
+        -1.5749999999999993
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "wl_set14",
+      "name": "二级料仓",
+      "group": "小组 · 双料仓与检修灯 #set_d136de3e72bc4d5b",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "wl_silo",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0,
+        0,
+        -1.2749999999999986
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "wl_set18",
+      "name": "检修灯",
+      "group": "小组 · 双料仓与检修灯 #set_d136de3e72bc4d5b",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "wl_lamp",
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        5,
+        0,
+        1.575000000000001
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [
+    {
+      "id": "wl_silo",
+      "name": "分级料仓",
+      "hash": "6d3d42e46a62f0a09d70b085d83164f37d4812d2b52c3abd8959823f957564ee",
+      "height": 9.689999628067017,
+      "radius": 3.2526911260231612,
+      "source": "造境 · 原创参数化建模",
+      "license": "项目自制",
+      "bounds": {
+        "width": 0.47471621064965785,
+        "depth": 0.47471621064965785,
+        "low": 0
+      },
+      "tags": [
+        "工业"
+      ]
+    },
+    {
+      "id": "wl_lamp",
+      "name": "双头灯",
+      "hash": "ff36bfaf0a81739b8cf212b71fe8c07f839b5911c12ebb2eadaadbf8b18a3b80",
+      "height": 5.655000220537186,
+      "radius": 1.193314679047073,
+      "source": "造境 · 原创参数化建模",
+      "license": "项目自制",
+      "bounds": {
+        "width": 0.4102563824519911,
+        "depth": 0.09902740593191164,
+        "low": 0
+      },
+      "tags": [
+        "工业"
+      ]
+    }
+  ],
+  "boards": [],
+  "cameras": []
+}

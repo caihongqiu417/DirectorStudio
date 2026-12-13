@@ -13,7 +13,7 @@ import zipfile
 PREFIX = "DirectorStudio-Kit/"
 TREES = ("MapStudio", "NpcSandbox", "SkillStudio", "StudioBridge", "StudioKit")
 PACKAGES = ("MapStudio", "MapStudio/physics", "NpcSandbox", "SkillStudio")
-SKIP = {".git", ".local", ".cache", "node_modules", "__pycache__", ".venv",
+SKIP = {".git", ".local", ".cache", "node_modules", "__pycache__", ".venv", "collaboration",
         ".pytest_cache", ".ruff_cache", ".vscode", ".idea", ".npmrc", ".env",
         ".ds_store", "thumbs.db", "nul"}
 # The supplied cross-module examples load TypeScript via node --import tsx.
@@ -34,6 +34,7 @@ def files(folder):
     for parent, folders, names in os.walk(folder):
         base = Path(parent)
         folders[:] = sorted(n for n in folders if n.lower() not in SKIP
+                            and not n.lower().startswith((".stage-", ".client-"))
                             and not (base / n).is_symlink() and not os.path.isjunction(base / n))
         for name in sorted(names):
             key = name.lower()
@@ -80,7 +81,9 @@ def build(root, output, node, license_file):
             paths[path.relative_to(root).as_posix()] = path
     paths["runtime/node.exe"] = node
     paths["runtime/LICENSE-Node.txt"] = license_file
-    required = {"StudioKit/launch.mjs", "StudioBridge/index.mjs", "MapStudio/dist/sdk/index.js",
+    required = {"StudioKit/launch.mjs", "StudioKit/avatars.js", "StudioKit/sdk/dist/play-runtime.js",
+                "StudioKit/DirectorStudio-Play.mp4", "StudioKit/showcase/Mountain.directorproject",
+                "StudioBridge/index.mjs", "MapStudio/dist/sdk/index.js",
                 "MapStudio/node_modules/tsx/package.json", "MapStudio/physics/core/index.mjs",
                 "MapStudio/physics/node_modules/@dimforge/rapier3d-compat/package.json",
                 "NpcSandbox/server.mjs", "SkillStudio/dist/main.js", "SkillStudio/public/runtime.wasm",
@@ -93,6 +96,7 @@ def build(root, output, node, license_file):
     try:
         with zipfile.ZipFile(staged, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=2) as z:
             z.writestr(PREFIX + "Start.cmd", START.encode("ascii"))
+            z.writestr(PREFIX + "Play.cmd", START.replace('"StudioKit\\launch.mjs"', '"StudioKit\\launch.mjs" --play %*').encode("ascii"))
             for name, path in sorted(paths.items()):
                 if path.suffix.lower() in {".mp4", ".webm", ".glb", ".png", ".jpg", ".bin", ".tgz", ".zip"}:
                     with path.open("rb") as stream:

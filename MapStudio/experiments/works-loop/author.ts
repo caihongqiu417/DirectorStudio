@@ -96,6 +96,21 @@ function addAssets(world:World,ops:Op[],kit:Kit){
   return [...result,...ops]
 }
 const same=(x:unknown,y:unknown)=>JSON.stringify(x)===JSON.stringify(y)
+// Only compare regenerated transforms with the archived recipe. The user's
+// live scene must still match its archived recipe byte-for-byte, including
+// very small intentional edits. V8's trigonometry differs by a few ulps
+// between Chrome and Node. Units are metres, degrees and scale factors.
+type Generated=ReturnType<typeof nodeSchema.parse>
+function generatedLike(a:Generated,b:Generated) {
+  for(const prop of ['position','rotation','scale'] as const){
+    const v=a[prop],w=b[prop]
+    for(let i=0;i<3;i++){
+      const allowance=32*Number.EPSILON*Math.max(1,Math.abs(v[i]),Math.abs(w[i]))
+      if(Math.abs(v[i]-w[i])>allowance)return false
+    }
+  }
+  return same(a,{...b,position:a.position,rotation:a.rotation,scale:a.scale})
+}
 export class Editor {
   readonly session:Session
   private snapshots=new WeakMap<World,Attach>()
@@ -114,13 +129,15 @@ export class Editor {
       const live=new Map(world.nodes.map(n=>[n.id,n]))
       const health=report(world,attachment.graph,rules,new Set(attachment.nodes.map(n=>n.id)))
       const expected=materialize(attachment.graph,rules,health,time,count)
-      if(!same(expected,attachment.nodes)||expected.some(n=>!same(live.get(n.id),n)))
+      if(expected.length!==attachment.nodes.length||
+        attachment.nodes.some((n,i)=>!same(live.get(n.id),n)||!generatedLike(expected[i],n)))
         throw Error('关联部件或地形已单独修改，不能覆盖。可在公共工作台继续编辑。')
       if(health.issues.length)throw Error(health.issues.join('、'))
     }
     this.snapshots.set(this.session.world,attachment)
   }
   data(w:World=this.session.world){return this.snapshots.get(w)!}
+  get routeFile(){return this.external.get('navigation.json')}
   stage(ops:Op[],label:string){
     if(this.session.preview)throw Error('请先处理当前预览')
     const p=this.session.propose(addAssets(this.session.world,ops,this.kit),label)

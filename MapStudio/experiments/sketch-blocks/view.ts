@@ -53,7 +53,8 @@ export class View{
   private size=30
   private angle=0
   private pitch=42
-  private cache?:{site:Compiled,id:string,open:boolean}
+  private cache?:{site:Compiled,id:string,open:boolean,flight:number}
+  private savedFrame?:{target:XYZ,size:number,angle:number,pitch:number,plan:boolean}
   private target=new T.Vector3()
   private plan=true
   camera:MatrixCamera=new T.PerspectiveCamera()
@@ -78,9 +79,14 @@ export class View{
     if(!this.mats.has(color))this.mats.set(color,new T.MeshLambertMaterial({color,side:T.DoubleSide}))
     return this.mats.get(color)!
   }
-  show(site:Compiled,id:string,open=false){
-    if(this.cache?.site===site&&this.cache.id===id&&this.cache.open===open)return
-    this.cache={site,id,open}
+  show(site:Compiled,id:string,open=false,flight=0){
+    if(this.cache?.site===site&&this.cache.id===id&&this.cache.open===open&&this.cache.flight===flight)return
+    if(!flight&&this.savedFrame){
+      const f=this.savedFrame
+      this.angle=f.angle;this.pitch=f.pitch;this.plan=f.plan;this.savedFrame=undefined
+      this.frame(f.target,f.size)
+    }
+    this.cache={site,id,open,flight}
     this.engine.shadowMap.needsUpdate=true
     this.pal?.dispose()
     this.objects.traverse(o=>{if(o instanceof T.Mesh)o.geometry.dispose()})
@@ -97,7 +103,8 @@ export class View{
     const obstacles=new Map(site.obstacles.map(o=>[o.id,o]))
     for(const n of site.objects){
       const b=n.body,parent=owner(n)
-      if(open&&parent===id&&!/_roof_court(wall|lintel)/.test(n.id))continue
+      if(flight&&(parent!==id||!['guard','tread','trim'].some(key=>n.id.startsWith(id+'_roof_'+key+flight+'_'))))continue
+      if(open&&parent===id&&!/_roof_(courtwall|courtlintel|upperwall|upperlintel|guard|tread|trim)/.test(n.id)&&n.name!=='楼板')continue
       let obj:T.Object3D,color=0xf8f6ee
       if(b.kind==='shape'||b.kind==='building'){
         obj=b.kind==='shape'?primitive(b,pal):building(b,pal,n.name,n.id)
@@ -109,7 +116,10 @@ export class View{
         if(parent&&b.kind==='shape'){
           const trim=n.id.slice(parent.length+6)
           const clay=b.surface==='terracotta'
-          color=trim.startsWith('face')?(clay?0xbd6141:0x506779):
+          color=trim.startsWith('tread')?(n.name==='转身平台'?0xae7048:0xd79d63):
+            trim.startsWith('guard')?0x2f5559:trim.startsWith('trim')?0x895435:trim.startsWith('upper')?0xf3ebdc:
+            trim.startsWith('lining')?0xffefd6:trim.startsWith('rib')?0xa67950:n.name==='楼板'?0xd9c4a4:
+            trim.startsWith('face')?(clay?0xbd6141:0x506779):
             trim.startsWith('seam')?(clay?0xea9269:0x889fae):
             /^(end|rim|courtwall(?!frame)|courtlin|tower)/.test(trim)?0xf7e7cf:
             b.surface==='metal'?0x2f414e:b.surface==='wood'?0x86593e:0xe4dbc7
@@ -140,10 +150,19 @@ export class View{
         m.userData.id=n.id;m.castShadow=m.receiveShadow=true
         m.material=this.material(b.kind==='building'&&m.material.userData.materialId===b.tiles?0x536d80:color)
       })
+      obj.userData.owner=parent??(n.group?.startsWith('拼造型 ')?n.group.slice(4):n.id)
       this.objects.add(obj)
     }
     this.objects.updateMatrixWorld(true)
     smoothCurve(this.objects)
+    if(flight){
+      const box=new T.Box3().setFromObject(this.objects),size=box.getSize(new T.Vector3())
+      if(!box.isEmpty()){
+        this.savedFrame??={target:xyz(this.target),size:this.size,angle:this.angle,pitch:this.pitch,plan:this.plan}
+        this.plan=false;this.angle=size.x>size.z?24:62;this.pitch=26
+        this.frame(xyz(box.getCenter(new T.Vector3())),Math.max(size.y*2.35,size.length()*1.6))
+      }
+    }
     this.draw()
   }
   draw(){
@@ -190,6 +209,29 @@ export class View{
     this.frame()
   }
   get heading(){return this.plan?0:this.angle*deg}
+  fit(id:string){
+    const visible=this.objects.children.filter(o=>o.userData.owner)
+    const chosen=visible.filter(o=>o.userData.owner===id)
+    const items=chosen.length?chosen:visible
+    const box=new T.Box3()
+    for(const o of items)box.expandByObject(o,true)
+    if(box.isEmpty())return
+    // Compute the distance needed by the actual vertices at this camera
+    // angle, keeping room for the floating toolbars at top and bottom.
+    const center=box.getCenter(new T.Vector3()),p=new T.Vector3()
+    const inv=this.camera.quaternion.clone().invert()
+    const aspect=this.w/this.h,k=this.plan?0:Math.tan(21.5*deg)*aspect
+    let span=4
+    for(const o of items)o.traverse(m=>{
+      if(!(m instanceof T.Mesh))return
+      const pos=m.geometry.attributes.position
+      for(let i=0;i<pos.count;i++){
+        p.fromBufferAttribute(pos,i).applyMatrix4(m.matrixWorld).sub(center).applyQuaternion(inv)
+        span=Math.max(span,2*(Math.max(Math.abs(p.x)/.86,Math.abs(p.y)*aspect/.70)+k*p.z))
+      }
+    })
+    this.frame(xyz(center),span)
+  }
   eye(feet:XYZ,dir:XZ,look=-.18){
     const eye=new T.Vector3(feet[0],feet[1]+1.6,feet[2])
     this.camera=new T.PerspectiveCamera(69,this.w/this.h,.025,800)

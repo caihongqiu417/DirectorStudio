@@ -1,3 +1,4 @@
+import {homedir as reviewHome} from 'node:os'
 import {chromium} from 'playwright-core'
 import {strict as assert} from 'node:assert'
 import {resolve} from 'node:path'
@@ -5,7 +6,7 @@ import {pathToFileURL} from 'node:url'
 import {readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 
-const out=resolve(process.argv[2]||'C:/Users/26349/Documents/SkillStudioDev/contrib/soundfx')
+const out=resolve(process.argv[2]||reviewHome() + '/Documents/SkillStudioDev/contrib/soundfx')
 process.env.TEMP=process.env.TMP=out
 assert.equal(resolve(tmpdir()),out)
 const browser=await chromium.launch({headless:true,channel:'chrome',args:['--disable-gpu','--disable-background-networking']})

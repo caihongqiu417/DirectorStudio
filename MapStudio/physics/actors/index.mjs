@@ -3,7 +3,9 @@ import {defaults,proxies,sides,sole} from './contacts.mjs'
 import {surfaceGaps} from './clearance.mjs'
 import {adaptHands} from './hands.mjs'
 export {analyzeTrack} from './contacts.mjs'
-export {readAcclaim,readBVH} from './motion.mjs'
+export {readAcclaim,readBVH} from './sampling/index.mjs'
+export {exportBVH} from './export/index.mjs'
+export {auditTake} from './audit/index.mjs'
 
 function index(items) {
   const out=new Map()
@@ -53,7 +55,7 @@ export function createSystem(config={}) {
           if(gap<-.001)diagnostics.push({type:'overlap',bodyId,part,gap})
         }
         for(const c of contacts)if(c.weight===1&&!c.touching)diagnostics.push({type:'unreached',...c})
-        channels.push({id,proxies:parts,contacts,soleGaps,clearances,diagnostics,avoidance:response.hits,shift:response.shift})
+        channels.push({id,proxies:parts,contacts,soleGaps,clearances,diagnostics,avoidance:response.hits,shift:response.shift,sweeps:response.sweeps})
         entries.push([id,{parts,response,touching}])
         results.push({...actor,...adaptHands(actor,j),joints:j})
       }

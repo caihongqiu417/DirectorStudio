@@ -70,6 +70,12 @@ try{
         if(i===2)await take('clay',cameras.at(-1).view,1,'block')
       }
     }else await load(stages.length)
+    if(mode==='steps'){
+      await take('wind1',cameras[0].view,1)
+      await take('wind2',cameras[0].view,2)
+      await take('tower-inside',{eye:[28,16.02,-54],target:[28,15.9,-61.5],fov:67,aspect:16/9})
+      await take('through',{eye:[0,2.02,-10.8],target:[0,2,20],fov:67,aspect:16/9})
+    }
     if(mode==='speed')log(await page.evaluate(()=>window.capture.profile()))
     if(mode==='play'){
       const {record}=await import('./movie.mjs')

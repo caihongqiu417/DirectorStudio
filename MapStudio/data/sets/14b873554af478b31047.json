@@ -1,0 +1,134 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_d29c06d0445444b3",
+  "title": "卸货行李",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "barrel",
+      "name": "封好的货桶",
+      "group": "小组 · 卸货行李 #set_4892494fe8be47af",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "barrel",
+        "height": 0.98,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.27499999999999947,
+        0,
+        -0.020000000000003126
+      ],
+      "rotation": [
+        0,
+        -35,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "case",
+      "name": "卸货箱",
+      "group": "小组 · 卸货行李 #set_4892494fe8be47af",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "crate",
+        "height": 0.61,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.08499999999999996,
+        0,
+        1.0199999999999996
+      ],
+      "rotation": [
+        0,
+        8,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "bucket",
+      "name": "空桶",
+      "group": "小组 · 卸货行李 #set_4892494fe8be47af",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "bucket",
+        "height": 0.51,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.27500000000000036,
+        0,
+        -1.0200000000000014
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [],
+  "boards": [],
+  "cameras": []
+}

@@ -1,5 +1,7 @@
 # 造境 · 512 × 288 时序预览加速
 
+**后续画质试验**　[同机位原速对照](file:///C:/Users/26349/Documents/ZaojingReview/PreviewSpeed-1213/appearance2/compare.mp4) · [逐帧审片](file:///C:/Users/26349/Documents/ZaojingReview/PreviewSpeed-1213/appearance2/index.html) · [方法、接入、复现和局限](APPEARANCE.md)。新选项保留工程天空和灯光，只传首帧，在浏览器按原尺寸试色。画质和首帧耗时另测。下文记录保持原 v4 输出的版本。
+
 **本机林道达到了 24 帧/秒。** 30 秒连续提交 720 张，720 张都在各自的 41.67 毫秒预算内返回。试色画布读回的 P50 / P95 / P99 为 11.2 / 14.6 / 16.0 毫秒，最慢 17.3 毫秒。独立浏览器视口使用 D3D11 绘图、CPU 推理，保留原材质稿、时序试色两栏。尚未替主程序启用。画质沿用原模型，铜柱发蓝、树冠发暗和回看色差仍能看到。
 
 [打开本机审片页](file:///C:/Users/26349/Documents/ZaojingReview/PreviewSpeed-1213/review.html) · [30 秒实录](file:///C:/Users/26349/Documents/ZaojingReview/PreviewSpeed-1213/preview.mp4) · [拱廊往返](file:///C:/Users/26349/Documents/ZaojingReview/PreviewSpeed-1213/arch.mp4) · [可编辑拱廊](file:///C:/Users/26349/Documents/ZaojingReview/PreviewSpeed-1213/live02/reopened.zaojing) · [时延和机位](file:///C:/Users/26349/Documents/ZaojingReview/PreviewSpeed-1213/sustained02/soak.json) · [误差和资源](file:///C:/Users/26349/Documents/ZaojingReview/PreviewSpeed-1213/verified.json)

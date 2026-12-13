@@ -49,7 +49,7 @@ export function createSystem(config={}) {
   const {surfaces=[],probes=[],gravity=9.81,fields=false,transfer,spray,flex,zones}=structuredClone(config)
   positive(gravity,'gravity')
   const grids=[...byId(surfaces).values()].map(s=>field(s,gravity))
-  byId(probes)
+  const bindings=byId(probes)
   for(const p of probes) {
     if((p.body!=null)===(p.actor!=null)) throw TypeError('choose actor or body')
     if(p.actor!=null) {
@@ -69,6 +69,17 @@ export function createSystem(config={}) {
   if(spray) layers.push(['spray',createSpray({gravity,...spray})])
   if(flex) layers.push(['flex',createFlex(flex)])
   if(zones) layers.push(['zones',createZones(zones)])
+  // Reject dangling references while the editor can still reject the candidate take.
+  const receivers=byId([...surfaces,...(transfer?.receivers??[])])
+  for(const m of transfer?.media??[]) {
+    for(const id of [...m.sources,...m.targets,...(m.wash??[])])
+      if(!receivers.has(id)) throw RangeError('unknown material surface '+id)
+  }
+  for(const m of spray?.materials??[]) if(!grids.some(g=>g.id===m.surface))
+    throw RangeError('unknown spray surface '+m.surface)
+  for(const group of [transfer?.media,flex?.elements,zones]) if(group)
+    for(const item of group) for(const id of item.probes??[])
+      if(!bindings.has(id)) throw RangeError('unknown probe '+id)
   const pairs=grids.map(g=>probes.filter(p=>!p.surfaces||p.surfaces.includes(g.id)))
   let previous=new Map(), active=new Set(), lastTick=null
 

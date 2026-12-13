@@ -1,0 +1,44 @@
+/* This sheet is only served to embedded editors. Keep authored scene and effect colors intact. */
+html[data-module]{
+  color-scheme:dark;accent-color:#f4bf79;
+  font:13px/1.5 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  --line:#30363a;--base:#181c1f;--bg:#181c1f;--alt:#212629;--dark:#111416;
+  --muted:#a3acb3;--dim:#849097;--accent:#f4bf79;--gold:#f4bf79;--mint:#f4bf79;
+  --green:#8ad9bf;--orange:#f4bf79;--blue:#e9c290;
+  --ds-text:#edf0ef;--ds-input:#121619;--ds-surface:#1b2023;
+  background:#111416;color:var(--ds-text)
+}
+html[data-module] body{font:inherit;background:#111416!important;color:var(--ds-text)!important}
+html[data-module] :is(button,textarea,select,input){font-family:inherit;border-radius:5px}
+html[data-module] :is(textarea,select,input:not([type=range],[type=checkbox],[type=radio],[type=color])){background-color:var(--ds-input);border-color:#383f43;color:#e8ebea}
+html[data-module] :is(button,textarea,select,input):focus-visible{outline:1px solid var(--accent);outline-offset:1px}
+html[data-module] button.primary,html[data-module] .btn.primary{background:#f4bf79;color:#281d10;border-color:transparent;font-weight:600}
+html[data-module] button.primary:hover:not(:disabled){background:#ffd39b;color:#281d10}
+html[data-module] button[aria-pressed=true]:not(.primary){background-color:#f4bf7917;color:var(--accent);border-color:#f4bf7940}
+html[data-module] :is(.top, .desk>header,body>header){background:var(--ds-surface);border-bottom:1px solid #30363a;box-shadow:none;padding:7px 16px;gap:9px}
+html[data-module] :is(.brand strong,body>header>b:first-child,body>header>h1){font-size:16px;font-weight:600;letter-spacing:1px;color:var(--ds-text)}
+html[data-module] :is(body>header>button,.desk>header>button){min-height:31px;padding:5px 11px;font-size:13px}
+html[data-module] ::-webkit-scrollbar{width:7px;height:7px}
+html[data-module] ::-webkit-scrollbar-thumb{background:#40494f;border-radius:4px}
+html[data-module=npc] main{padding:16px;gap:16px}
+html[data-module=npc] :is(aside,section,.shot,details,.subpanel,#menu){background:var(--ds-surface);border-color:var(--line);border-radius:8px}
+html[data-module=npc] :is(header,article) button:not(.primary){background:#242a2e;border-color:#3a4146}
+html[data-module=npc] button:hover:not(:disabled):not(.primary){border-color:var(--accent);background:#39322b;color:#f4cf9c}
+html[data-module=npc] :is(aside,article) :is(button,textarea,input,select){padding:6px 9px}
+html[data-module=npc] header>span,html[data-module=skill] .brand>span:last-child{color:var(--muted)}
+html[data-module=skill] :is(.sigil,.modeSwitch button[aria-pressed=true]){border-color:#f4bf7950;background:#f4bf7914}
+html[data-module=skill] :is(.desk>header,.panel,.editor,.graphDock,.transport,.tools,.modeSwitch,.blockDock){background-color:var(--ds-surface);border-color:var(--line)}
+html[data-module=skill] :is(.modeSwitch,.timeline,.bottom,.graphDesk .left,.rightPanel){background-color:#171b1e}
+html:is([data-module=physics],[data-module=timeline]) body{padding:0 0 16px;max-width:none}
+html:is([data-module=physics],[data-module=timeline]) header{min-height:49px;margin:0 0 12px}
+html:is([data-module=physics],[data-module=timeline]) body>:is(nav,footer,section,p,output,.bar,#status,.grid){margin-inline:16px}
+html:is([data-module=physics],[data-module=timeline]) :is(button,select,input[type=number]){min-height:31px;padding:5px 11px;background:#252b2f;color:var(--ds-text);border:1px solid #394146}
+html:is([data-module=physics],[data-module=timeline]) button:not(:disabled):hover{background:#373d40}
+html:is([data-module=physics],[data-module=timeline]) :is(header b,#status){color:var(--accent)}
+html:is([data-module=physics],[data-module=timeline]) figure{border:1px solid var(--line);border-radius:7px;background:var(--ds-surface);overflow:hidden}
+html:is([data-module=physics],[data-module=timeline]) :is(figcaption,output){padding:7px 13px}
+html:is([data-module=physics],[data-module=timeline]) output{font-size:12px}
+html:is([data-module=physics],[data-module=timeline]) canvas{border:0}
+html[data-module=physics] :is(#apply,#play){color:#f4bf79;border-color:#f4bf7950}
+html[data-module=map] .brand svg{color:var(--gold)}
+@media(max-width:1180px){html[data-module] :is(.top,.desk>header,body>header){gap:4px;padding-inline:8px}html[data-module] :is(.top .brand strong,.desk .brand span:last-child){display:none}}

@@ -4,7 +4,7 @@ import { playRulesSchema, type PlayReport, type PlayRules } from '../../sdk/play
 
 export type Pins=[XZ?,XZ?,XZ?]
 export type ViewMode='pass'|'rear'|'share'
-export type Options={radius:number,spacing:number,margin:number,maxRelative:number}
+export type Options={radius:number,spacing:number,margin:number,maxRelative:number,alongRoads?:boolean}
 export type Result={rules:PlayRules,report:PlayReport}
 
 /** Only restore a measurement created by this two-point panel. Regenerate
@@ -13,7 +13,7 @@ export type Result={rules:PlayRules,report:PlayReport}
 export function restoreProbe(world:World,source:unknown){
   const {rules,options}=z.object({rules:playRulesSchema,options:z.strictObject({
     radius:z.number().positive(),spacing:z.number().positive(),margin:z.number().positive(),
-    maxRelative:z.number().min(0).max(2),
+    maxRelative:z.number().min(0).max(2),alongRoads:z.boolean().optional(),
   })}).parse(source)
   if(rules.data.worldId!==world.id)throw Error('这份测量属于另一个工程。')
   const pins=rules.data.markers.map(m=>{
@@ -40,7 +40,8 @@ export function twoPoints(world:World,pins:Pins,opt:Options):PlayRules{
   if(c)routes.push({id:'AC',from:'A',to:'C'},{id:'BC',from:'B',to:'C'})
   return {
     data:{worldId:world.id,markers},
-    traversal:{mode:'square',radius,spacing,window:[corner(-1),corner(1)]},
+    traversal:opt.alongRoads?{mode:'paths',radius,resolution:.125}:
+      {mode:'square',radius,spacing,window:[corner(-1),corner(1)]},
     routes,resources:c?[{id:'access',left:'A',right:'B',targets:['C'],maxRelative}]:[],
   }
 }

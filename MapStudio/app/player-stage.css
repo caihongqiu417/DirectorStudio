@@ -1,0 +1,4 @@
+.app[data-playing]{display:block}
+.app[data-playing]>.viewport{height:100%;cursor:default}
+.app[data-playing]>:not(.viewport),.app[data-playing]>.viewport>:not(canvas:first-child){display:none!important}
+.app[data-playing]>.viewport>canvas:first-child{cursor:inherit}

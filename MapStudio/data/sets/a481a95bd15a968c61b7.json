@@ -1,0 +1,169 @@
+{
+  "format": "zaojing/world@1",
+  "id": "map_3472f3c8d6e84ff6",
+  "title": "山道茶歇",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 120,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "meadow",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "tea1",
+      "name": "迎客茶桌",
+      "group": "小组 · 山道茶歇 #set_bcb93e3140404e2c",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "teatable",
+        "height": 0.76,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        12,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "pot",
+      "name": "白瓷茶盅",
+      "group": "小组 · 山道茶歇 #set_bcb93e3140404e2c",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "jar",
+        "height": 0.28,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        -0.21,
+        0.8,
+        -0.04
+      ],
+      "rotation": [
+        0,
+        34,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea1",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "cup",
+      "name": "客人的茶碗",
+      "group": "小组 · 山道茶歇 #set_bcb93e3140404e2c",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "bowl",
+        "height": 0.073,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.26,
+        0.8,
+        -0.24
+      ],
+      "rotation": [
+        0,
+        13,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea1",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "cup2",
+      "name": "店主的茶碗",
+      "group": "小组 · 山道茶歇 #set_bcb93e3140404e2c",
+      "note": "",
+      "body": {
+        "kind": "prop",
+        "asset": "bowl",
+        "height": 0.073,
+        "solid": true,
+        "variant": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0.18,
+        0.8,
+        0.31
+      ],
+      "rotation": [
+        0,
+        68,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "rest": "tea1",
+      "snap": "absolute",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [],
+  "boards": [],
+  "cameras": []
+}

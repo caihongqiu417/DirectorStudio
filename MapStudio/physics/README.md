@@ -16,6 +16,10 @@ npm test
 
 复制本目录到仓库外运行时，测试输出会标出缺少导演片场 BVH 或交接工程的五个用例。完整仓库会自动读入原有素材。另设 `ACTOR_REPORTS` 可复查同版代码刚生成的动作报告。旧版报告可能与新解算结果不一致。
 
+## 打开可编辑的物理镜头
+
+完整仓库中运行 `npm run build:studio`，用 Chrome 或 Edge 打开 `dist/studio.html`。独立复制 SDK 时可用自己的镜头执行 `node core/studio/build.mjs my.take.json my-studio.html`。两种方式都把编辑器、原始镜头和求解器封装成单个离线页面。[镜头工作台](./core/studio/README.md) 说明如何试拍、确认、撤销、保存和接入同源宿主。
+
 ## 从其他项目调用
 
 在本目录执行 `npm pack`，再在接入项目运行 `npm install /path/to/director-studio-scene-physics-0.1.0.tgz`。也可以将目录直接放进项目，改为从相对路径 `./physics/index.mjs` 导入。后者应先在 physics 目录执行 `npm ci`。部署到服务时可用 `npm ci --omit=dev` 省略录制工具。
