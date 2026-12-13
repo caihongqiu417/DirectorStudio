@@ -1,0 +1,164 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>片场 · 握点对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e141a;color:#e7edf0;font:15px/1.5 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:15px 30px}header,.row,.panes{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{justify-content:space-between}
+h1{font-size:22px;margin:0 0 4px}small,.sub{color:#a8bbc8;font-size:13px}section{background:#18232d;border:1px solid #2c3946;border-radius:12px;padding:14px 18px;margin-top:12px}
+.panes{gap:2px;flex-wrap:nowrap;margin-top:14px}article{flex:1;min-width:0;background:#1a2530;border-radius:10px;overflow:hidden}article div{padding:10px 16px;font-weight:600}article span{float:right;color:#89dac8}
+canvas{display:block;width:100%}input,button,select{font:inherit;color:inherit;background:#22323f;border:1px solid #486172;padding:6px 10px;border-radius:6px}input[type=range]{flex:1;min-width:80px;accent-color:#8ad9c6}input[type=number]{width:95px}
+button{cursor:pointer}button:hover{background:#304959}button.primary{background:#80dbc0;color:#102727;font-weight:600}button:disabled{opacity:.45}
+#info{font:14px monospace;color:#b8cbd9}#msg{color:#ffcd81}#status{color:#9adfcb}footer{margin-top:13px}em{font-style:normal;color:#ffcd81}
+</style>
+<main>
+<header><div><h1 id="title"></h1><small id="meta"></small></div><div id="status"></div></header>
+<div class="panes"><article><div>工程原版<span id="left"></span></div><canvas width="540" height="356"></canvas></article>
+<article><div>覆盖层预览<span id="delta"></span></div><canvas width="540" height="356"></canvas></article></div>
+<section><div class="row"><button id="play">播放</button><button id="back">−1</button><button id="step">+1</button>
+<input type="range" id="timeline" min="0" value="0" aria-label="作品帧"><select id="rate" aria-label="倍速"><option>1×</option><option>0.5×</option></select>
+<button id="flip">反面</button><label>环绕 <input type="range" min="-180" max="180" value="0" id="orbit"></label></div>
+<div id="info" style="margin-top:6px;white-space:pre-wrap"></div></section>
+<section><div class="row"><select id="anchor" aria-label="接点"></select>局部偏移 mm
+<label>X <input type="number" step="any" value="0"></label><label>Y <input type="number" step="any" value="0"></label><label>Z <input type="number" step="any" value="0"></label>
+<button id="undo">撤销</button><button id="accept" class="primary">确认覆盖层</button><button id="save">另存 JSON</button></div>
+<div class="row" style="margin-top:9px"><span id="msg"></span><small>琥珀色为选中点，浅绿色为其他点。接点穿透显示，短线表示法线。手动偏移后请复核贴面。</small></div></section>
+<footer class="sub">两窗使用相同跟随距离和视角。显示源三角面与道具位姿，未求解演员手指。修改保留在此页，下载只包含已确认的覆盖层。</footer>
+</main>
+<script>
+'use strict'
+const d=/*PAYLOAD*/, $=id=>document.getElementById(id), edits=d.layer.edits
+const inputs=[...document.querySelectorAll('input[type=number]')], panes=[...document.querySelectorAll('canvas')].map(c=>c.getContext('2d',{alpha:false}))
+const w=540,h=356, depth=new Float32Array(w*h), img=panes[0].createImageData(w,h)
+const center=d.mesh.min.map((v,i)=>(v+d.mesh.max[i])/2)
+const spans=d.mesh.min.map((v,i)=>d.mesh.max[i]-v)
+const unit=.86*h/Math.max(...d.poses.map(f=>Math.hypot(...spans.map((k,i)=>k*f.scale[i]))))
+const fmt=v=>v.map(x=>x.toFixed(3)).join('  ')
+$('title').textContent=d.title
+$('meta').textContent=d.body+'   /   GLB '+d.hash.slice(0,12)+'   /   '+d.mesh.triangles+' 个三角面'
+$('timeline').max=d.poses.length-1
+for(const a of d.anchors) $('anchor').add(new Option(a.id,a.id))
+let saved=[], draft=structuredClone(edits), undo=[], playing=false, start=0, timer
+const anchors=e=>e.find(v=>v.id===d.body)?.anchors??[]
+const current=()=>d.anchors.find(a=>a.id===$('anchor').value)
+function editOf(a) {return anchors(draft).find(v=>v.id===a.id)??a}
+function refresh(){
+  const a=current(), b=editOf(a)
+  inputs.forEach((v,i)=>v.value=+((b.local[i]-a.local[i])*1000).toFixed(3))
+  draw()
+}
+function change(event){
+  if(inputs.some(v=>!Number.isFinite(v.valueAsNumber))) return
+  const a=current(), b=editOf(a)
+  let e=draft.find(v=>v.id===d.body)
+  if(!e){e={id:d.body};draft.push(e)}
+  e.anchors=anchors(draft).filter(v=>v.id!==a.id)
+  e.anchors.push({id:a.id,kind:a.kind,local:a.local.map((x,i)=>i===+event.target.dataset.axis?x+inputs[i].valueAsNumber/1000:b.local[i]),normal:b.normal})
+  draw()
+}
+inputs.forEach((x,i)=>{x.dataset.axis=i;x.oninput=change})
+$('anchor').onchange=refresh
+$('undo').onclick=()=>{
+  if(JSON.stringify(saved)===JSON.stringify(draft) && undo.length) saved=undo.pop()
+  draft=structuredClone(saved);refresh()
+}
+$('accept').onclick=()=>{undo.push(saved);saved=structuredClone(draft);draw()}
+$('save').onclick=()=>{
+  const link=document.createElement('a')
+  link.download='scene-edits.json'
+  link.href=URL.createObjectURL(new Blob([JSON.stringify({...d.layer,edits:saved},null,2)],{type:'application/json'}))
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+function draw(){
+  const t=d.poses[+$('timeline').value], [x,y,z,q]=t.rotation, r=+$('orbit').value*Math.PI/180, c=Math.cos(r), s=Math.sin(r)
+  const dir=([a,b,k])=>{
+    const u=2*(y*k-z*b),v=2*(z*a-x*k),f=2*(x*b-y*a)
+    const X=a+q*u+y*f-z*v,Y=b+q*v+z*u-x*f,Z=k+q*f+x*v-y*u
+    return [c*X+s*Z,-Y,c*Z-s*X]
+  }
+  function project(a,b,k){
+    const [X,Y,Z]=dir([(a-center[0])*t.scale[0],(b-center[1])*t.scale[1],(k-center[2])*t.scale[2]])
+    return [w/2+X*unit,h/2+Y*unit,Z*unit]
+  }
+  const pix=img.data
+  depth.fill(-Infinity)
+  for(let i=0;i<w*h;i++){
+    const b=(i%36===18||Math.floor(i/w)%36===16)?9:0
+    pix[4*i]=18+b;pix[4*i+1]=28+b;pix[4*i+2]=38+b;pix[4*i+3]=255
+  }
+  for(const p of d.mesh.primitives){
+    const points=[],pos=p.positions
+    for(let k=0;k<pos.length;k+=3) points.push(project(pos[k],pos[k+1],pos[k+2]))
+    for(let i=0;i<p.indices.length;i+=3) {
+      const [ax,ay,az]=points[p.indices[i]], [bx,by,bz]=points[p.indices[i+1]], [cx,cy,cz]=points[p.indices[i+2]]
+      const dx=bx-ax,dy=by-ay,dz=bz-az, ex=cx-ax,ey=cy-ay,ez=cz-az
+      const nx=dy*ez-dz*ey,ny=dz*ex-dx*ez,nz=dx*ey-dy*ex
+      if(Math.abs(nz)<1e-6) continue
+      const light=.38+.62*Math.abs((nx*.35+ny*.63-nz*.69)/Math.hypot(nx,ny,nz))
+      const maxX=Math.min(w-1,Math.ceil(Math.max(ax,bx,cx))),maxY=Math.min(h-1,Math.ceil(Math.max(ay,by,cy)))
+      for(let j=Math.max(0,Math.floor(Math.min(ay,by,cy)));j<=maxY;j++)
+        for(let k=Math.max(0,Math.floor(Math.min(ax,bx,cx)));k<=maxX;k++){
+          const u=((k-ax)*ey-(j-ay)*ex)/nz,v=((j-ay)*dx-(k-ax)*dy)/nz
+          if(u<0||v<0||u+v>1) continue
+          const z=az+u*dz+v*ez, idx=j*w+k
+          if(depth[idx]>=z) continue
+          depth[idx]=z
+          pix[idx*4]=(138+((p.material+1)*17)%60)*light;pix[idx*4+1]=201*light;pix[idx*4+2]=219*light
+        }
+    }
+  }
+  const selected=current()
+  const coords=d.poses.map(v=>v.position)
+  const low=[0,1].map(i=>Math.min(...coords.map(p=>p[i])))
+  const span=low.map((v,i)=>Math.max(...coords.map(p=>p[i]))-v)
+  const zoom=Math.min(104/Math.max(span[0],.01),54/Math.max(span[1],.01))
+  const xy=p=>[72+(p[0]-low[0]-span[0]/2)*zoom,52-(p[1]-low[1]-span[1]/2)*zoom]
+  panes.forEach((g,i)=>{
+    g.putImageData(img,0,0)
+    g.fillStyle='#192732';g.fillRect(9,7,126,83)
+    g.fillStyle='#bdced9';g.font='12px sans-serif';g.fillText('世界轨迹  X / Y',20,22)
+    g.strokeStyle='#8498a6';g.lineWidth=1.5;g.beginPath()
+    coords.forEach(p=>g.lineTo(...xy(p)));g.stroke()
+    g.beginPath();g.arc(...xy(t.position),4,0,Math.PI*2);g.fillStyle='#8deacf';g.fill()
+    for(const raw of d.anchors){
+      const a=i?editOf(raw):raw, [x,y]=project(...a.local),color=a.id===selected.id?'#ffc770':'#76f6cd'
+      g.fillStyle=color;g.lineWidth=2;g.strokeStyle='#141e26'
+      g.beginPath();g.arc(x,y,5,0,Math.PI*2);g.fill();g.stroke()
+      if(a.normal){
+        const n=dir(a.normal.map((v,k)=>v/t.scale[k])), magnitude=Math.hypot(...n)||1
+        g.strokeStyle=color;g.beginPath();g.moveTo(x,y);g.lineTo(x+n[0]*32/magnitude,y+n[1]*32/magnitude);g.stroke()
+      }
+      g.font='bold 14px sans-serif';g.strokeStyle='#111b24';g.lineWidth=3
+      const l=x<w/2?x-g.measureText(a.id).width-10:x+10
+      g.strokeText(a.id,l,y-9);g.fillText(a.id,l,y-9)
+    }
+  })
+  const mm=1000*Math.hypot(...selected.local.map((v,i)=>(v-editOf(selected).local[i])*t.scale[i]))
+  $('delta').textContent='位移 '+mm.toFixed(2)+' mm'
+  $('left').textContent=selected.id
+  const cue=d.interactions.find(c=>c.tick===t.tick)
+  $('status').textContent='帧 '+t.tick+' / '+d.poses.at(-1).tick+'    ·    '+d.fps+' fps'+(cue?'    ·    交接':'')
+  $('info').textContent='世界位置 m   '+fmt(t.position)+'     /     xyzw   '+fmt(t.rotation)+'     /     '+t.source
+  const dirty=JSON.stringify(saved)!==JSON.stringify(draft)
+  $('msg').textContent=dirty?'预览中，等待确认':saved.length?'已确认，可另存':'使用工程原版'
+  $('accept').disabled=!dirty;$('save').disabled=dirty;$('undo').disabled=!dirty&&!undo.length
+}
+function pause(){playing=false;cancelAnimationFrame(timer);$('play').textContent='播放'}
+function seek(i){$('timeline').value=i;draw()}
+function update(now){
+  if(!playing)return
+  const next=Math.floor((now-start)*d.fps*parseFloat($('rate').value)/1000)%d.poses.length
+  if(next!==+$('timeline').value)seek(next)
+  timer=requestAnimationFrame(update)
+}
+$('play').onclick=()=>{
+  if(playing)return pause()
+  playing=true;start=performance.now()-+$('timeline').value*1000/d.fps/parseFloat($('rate').value)
+  $('play').textContent='暂停';timer=requestAnimationFrame(update)
+}
+$('back').onclick=()=>{pause();seek(+$('timeline').value-1)}
+$('step').onclick=()=>{pause();seek(+$('timeline').value+1)}
+$('timeline').oninput=()=>{pause();draw()}
+$('rate').onchange=pause
+$('orbit').oninput=draw
+$('flip').onclick=()=>{const o=$('orbit');o.value=+o.value+(+o.value<=0?180:-180);draw()}
+refresh()
+</script></html>

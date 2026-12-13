@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>柔性道具排练</title>
+<style>
+*{box-sizing:border-box}body{background:#10171f;color:#e3e8ef;font:15px/1.6 system-ui,sans-serif;margin:0 auto;max-width:1540px;padding:3vw}
+h1{font-size:25px;margin:0}small,p,output{color:#afc1d1}header,nav,footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+header b{margin-right:auto;color:#77d8c8}button,select,input{color:inherit;background:#253446;border:1px solid #445569;border-radius:6px;padding:7px;font:inherit;accent-color:#71daca}
+button,select{cursor:pointer}button:hover{border-color:#80c7db}button:disabled{opacity:.45;cursor:auto}button.primary{background:#76dfcb;color:#102836;font-weight:bold}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:12px}figure{margin:0}figcaption{margin:5px 0}
+canvas{width:100%;background:#172330;display:block;border:1px solid #344151}output{font-variant-numeric:tabular-nums;display:block;min-height:5em;font-size:14px}
+input[type=range]{flex:1;min-width:200px}input[type=number]{width:90px}#status{color:#ffca92}
+</style>
+<header><h1>柔性道具排练</h1><b>CPU · 30 fps</b>
+<button id="empty">空工程</button><button id="example">载入样本预览</button>
+<button id="open">打开副本</button><input type="file" id="file" accept=".json" hidden><button id="save">保存当前工程</button></header>
+<nav>
+<select id="shot"><option value="0">拨帘与披肩</option><option value="1">牵绳绕柱</option><option value="2">布绳分层与自碰撞</option><option value="3">双人提重物</option></select>
+<select id="camera"><option value="front">固定全身</option><option value="back">反面全身</option><option value="move">运动镜头</option></select>
+<label><span id="param"></span> <input id="value" type="number" step=".001"></label>
+<label id="control" hidden><input id="enabled" type="checkbox"><span id="feature"></span></label>
+<button id="preview" class="primary">计算预览</button><button id="apply">确认预览</button><button id="cancel">放弃预览</button>
+<button id="undo">预览撤销</button><button id="redo">预览重做</button>
+</nav>
+<section>
+<figure><figcaption>当前工程</figcaption><canvas width="800" height="450" id="now"></canvas><output id="left"></output></figure>
+<figure><figcaption>待确认预览</figcaption><canvas width="800" height="450" id="then"></canvas><output id="right"></output></figure>
+</section>
+<footer>
+<button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<select id="speed"><option value="1">原速</option><option value=".5">半速</option></select>
+<input type="range" id="frame" min="0" max="161" value="0"><b id="num"></b></footer>
+<div id="status" role="status"></div>
+<p>两侧共用帧号和机位。青色为布，红色为披肩，金色为绳，亮点标示固定端。演员为原创蒙皮低模，手势由前臂推定。暂停后显示实际蒙皮到布或绳面的最小间隙。编辑只改变预览，确认后可保存 JSON 或撤销。</p>
+<script type="module">
+import { project,validate,rehearsal,surfaces,presets } from './stage.mjs'
+import { blank,preview } from './takes.mjs'
+import { skinActor } from './skin/index.mjs'
+import { draw,width,height } from './view.mjs'
+const $=id=>document.getElementById(id)
+let current=blank(), proposed=null, playing=false, busy=false
+const history=[],future=[],cache=new Map()
+let action=''
+function propose(project,mode='修改') {
+  proposed=project;action=mode
+  return refresh()
+}
+const index=()=>Number($('shot').value)
+const key=()=>presets[index()].key
+const duration=()=>Number($('frame').max)+1
+let handle
+const contexts=['now','then'].map(id=>$(id).getContext('2d',{alpha:false,willReadFrequently:true}))
+function pause() { playing=false;cancelAnimationFrame(handle);$('play').textContent='播放' }
+const mm=v=>(v*1000).toFixed(3)+' mm'
+function describe(track,k,meshes) {
+  const {shot,frames}=track, {coupling,selfCollision,items,bodies}=frames[k]
+  const label=shot[key()]+' '+presets[index()].unit
+  if (selfCollision) return [label,shot.enabled?'启用':'关闭','自碰撞穿入 '+mm(selfCollision.self.penetration),
+    '层间穿入 '+mm(selfCollision.inter.penetration),'接触对 '+selfCollision.touching].join(' · ')
+  const lines=[label]
+  if (coupling) {
+    lines.push(coupling.enabled?'挂点间隙 '+mm(coupling.maxError):'连接已断开',
+      '球心高 '+bodies[0].position[1].toFixed(3)+' m','拉力估计 '+coupling.peakForce.toFixed(2)+' N')
+  }
+  const names={panel:'帘幕',cape:'披肩',cord:'绕柱绳','cord-a':'左绳','cord-b':'右绳'}
+  for (const {id,metrics:r} of items) {
+    lines.push((names[id]??id)+' 拉伸 '+(100*r.maxStretch).toFixed(2)+'%')
+    if (!coupling) lines.push('代理穿入 '+mm(r.penetration),'子步 '+(r.hits.join(' / ')||'无'),'帧末 '+(r.touching.join(' / ')||'无'))
+    if (r.pathLength && !coupling) lines.push('绳长 '+r.pathLength.toFixed(3)+' m')
+  }
+  if (!playing && !busy) {
+    const rows=surfaces(track,k,meshes)
+    if (rows.length) lines.push('蒙皮最近 '+mm(Math.min(...rows.map(r=>r.minDistance))),
+      '相交面 '+rows.reduce((v,r)=>v+r.intersectingFaces,0))
+  }
+  return lines.join(' · ')
+}
+function paint() {
+  const k=Number($('frame').value)
+  $('num').textContent='F'+String(k).padStart(3,'0')+' / '+$('frame').max
+  for (const [i,project] of [current,proposed].entries()) {
+    const shot=project?.shots[index()], ctx=contexts[i], out=$(i?'right':'left')
+    const track=cache.get(JSON.stringify(shot))
+    if (!track) {
+      ctx.fillStyle='#172330';ctx.fillRect(0,0,width,height)
+      out.textContent=shot?'计算中':project?'空工程':'可调整数值，或载入样本、打开副本'
+      continue
+    }
+    const meshes=new Map()
+    const pixels=draw(track,k,$('camera').value,a=>{
+      const mesh=skinActor(a)
+      meshes.set(a.id,mesh)
+      return mesh
+    }), img=ctx.createImageData(width,height)
+    for (let j=0,p=0;j<pixels.length;) {
+      img.data[p++]=pixels[j++];img.data[p++]=pixels[j++];img.data[p++]=pixels[j++];img.data[p++]=255
+    }
+    ctx.putImageData(img,0,0)
+    out.textContent=describe(track,k,meshes)
+  }
+}
+function controls() {
+  for(const id of ['empty','example','open','shot','preview','apply','undo','value','save','play']) $(id).disabled=busy
+  $('apply').disabled=busy || proposed===null
+  $('redo').disabled=busy || !future.length
+  $('cancel').disabled=busy || !proposed
+  $('undo').disabled=busy || !history.length
+  $('preview').disabled=busy || !current.shots[index()]
+  $('enabled').disabled=$('value').disabled=$('preview').disabled
+}
+const wait=()=>new Promise(resolve=>setTimeout(resolve,0))
+async function refresh() {
+  pause();busy=true
+  const n=Math.max(2,current.shots.length,proposed?.shots.length??0)
+  for (const o of $('shot').options) o.disabled=Number(o.value)>=n
+  if(index()>=n) $('shot').value='0'
+  controls()
+  const option=presets[index()], selected=proposed?.shots[index()]??current.shots[index()]
+  $('param').textContent=option.label+'（'+option.unit+'）'
+  $('value').min=option.min
+  $('value').max=option.max
+  $('value').value=selected?.[key()]??''
+  $('frame').max=(selected?.frames??162)-1
+  $('control').hidden=index()<2
+  $('feature').textContent=index()===2?'自碰撞与层间碰撞':'连接道具'
+  $('enabled').checked=selected?.enabled??false
+  paint()
+  try {
+    for(const doc of [current,proposed]) {
+      const shot=doc?.shots[index()], id=JSON.stringify(shot)
+      if (!shot || cache.has(id)) continue
+      const {track,append}=rehearsal(shot)
+      for(let k=0;k<shot.frames;k++) {
+        if (k%4===0) { $('status').textContent='缓存作品帧 '+k+' / '+shot.frames;await wait() }
+        append()
+      }
+      cache.set(id,track)
+    }
+    for (const id of cache.keys()) {
+      if (![current,proposed].some(d=>d?.shots.some(s=>JSON.stringify(s)===id))) cache.delete(id)
+    }
+    $('status').textContent=proposed?action+'待确认。当前工程保持不变。':'尚无待确认的改动。'
+  } catch(e) {proposed=null;$('status').textContent=String(e)}
+  finally { busy=false; controls(); paint() }
+}
+$('play').onclick=()=>{
+  if (playing) { pause();paint();return }
+  playing=true;$('play').textContent='暂停'
+  let last=performance.now(),f=Number($('frame').value)
+  function run(t) {
+    if (!playing) return
+    f=(f+Math.max(0,t-last)*0.03*Number($('speed').value))%duration();last=t
+    if (Math.floor(f)!==Number($('frame').value)) { $('frame').value=Math.floor(f);paint() }
+    handle=requestAnimationFrame(run)
+  }
+  handle=requestAnimationFrame(run)
+}
+$('prev').onclick=()=>{pause();$('frame').value=(Number($('frame').value)+duration()-1)%duration();paint()}
+$('next').onclick=()=>{pause();$('frame').value=(Number($('frame').value)+1)%duration();paint()}
+$('frame').oninput=()=>{pause();paint()}
+$('camera').onchange=paint
+$('shot').onchange=refresh
+$('value').oninput=()=>{proposed=null;controls();paint();$('status').textContent='参数已改，请计算预览。'}
+$('enabled').oninput=$('value').oninput
+$('example').onclick=()=>propose(project(),'样本')
+$('empty').onclick=()=>propose(blank(),'清空')
+$('cancel').onclick=()=>propose(null)
+$('preview').onclick=()=>{
+  if (!$('value').value || !$('value').reportValidity()) return
+  const candidate=preview(current,{shot:index(),key:key(),value:Number($('value').value)})
+  if(index()>=2) candidate.shots[index()].enabled=$('enabled').checked
+  return propose(candidate)
+}
+$('apply').onclick=()=>{
+  if(action==='撤销') { future.push(current);history.pop() }
+  else { history.push(current);if(action==='重做') future.pop();else future.length=0 }
+  current=proposed
+  return propose(null)
+}
+$('undo').onclick=()=>propose(history.at(-1),'撤销')
+$('redo').onclick=()=>propose(future.at(-1),'重做')
+$('save').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}))
+  a.download='rehearsal.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+$('open').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if (!f) return
+  try {
+    const d=validate(JSON.parse(await f.text()))
+    await propose(d,'打开副本')
+  } catch(e) { $('status').textContent=String(e) }
+  $('file').value=''
+}
+await $('example').onclick()
+</script></html>
