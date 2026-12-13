@@ -1,0 +1,51 @@
+{
+  "story": "驿站门前，两人各持绳子一端。阿南走近松绳，秋水退一步试绳，最后停下。",
+  "cast": [
+    {
+      "id": "west",
+      "name": "阿南"
+    },
+    {
+      "id": "east",
+      "name": "秋水"
+    }
+  ],
+  "beats": [
+    {
+      "actor": "west",
+      "target": "east",
+      "action": "listen",
+      "text": ""
+    },
+    {
+      "actor": "west",
+      "target": "east",
+      "action": "approach",
+      "text": ""
+    },
+    {
+      "actor": "east",
+      "target": "west",
+      "action": "react",
+      "text": ""
+    },
+    {
+      "actor": "east",
+      "target": "west",
+      "action": "retreat",
+      "text": ""
+    },
+    {
+      "actor": "west",
+      "target": "east",
+      "action": "react",
+      "text": ""
+    },
+    {
+      "actor": "east",
+      "target": "west",
+      "action": "listen",
+      "text": ""
+    }
+  ]
+}

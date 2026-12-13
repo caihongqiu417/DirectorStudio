@@ -230,7 +230,9 @@ test('No artificial velocity at rest from the time at which the hand compensates
 test('Mount acceleration respects actuator limits and leaves a passive rail free',()=>{
   const mass=2,dt=1/24,travel=.03
   function speed(maxForce,active=true) {
-    const cfg={gravity:[0,0,0],bodies:[{...block('frame'),mode:'kinematic'},block('panel',[0,.5,0],mass)],
+    // F·dt/m is exact for the frictionless test mass only.
+    const cfg={gravity:[0,0,0],bodies:[{...block('frame'),mode:'kinematic'},
+      {...block('panel',[0,.5,0],mass),linearDamping:0}],
       joints:[{id:'rail',type:'slider',parent:'frame',child:'panel',axis:[1,0,0],limits:[-1,1],maxForce}]}
     const frames=run(cfg,2,i=>frame(i,{bodies:[{id:'frame',position:[i*travel,0,0]}],
       events:active&&!i?[{type:'rigid.drive',joint:'rail',target:0}]:[]}))

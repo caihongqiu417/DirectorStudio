@@ -1,0 +1,27 @@
+{
+  "worldId": "station",
+  "markers": [
+    {
+      "id": "east",
+      "at": [
+        1.2,
+        0
+      ]
+    },
+    {
+      "id": "west",
+      "at": [
+        -1.2,
+        0
+      ]
+    }
+  ],
+  "links": [
+    {
+      "id": "cross",
+      "from": "west",
+      "to": "east",
+      "twoWay": true
+    }
+  ]
+}

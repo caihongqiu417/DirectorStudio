@@ -1,5 +1,15 @@
 # 导演片场
 
+## 创作套件 · 造境、月桥、场景物理与星织
+
+[下载 Windows x64 便携包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-kit-20261213/DirectorStudio-Kit-win-x64.zip) · [四模块接入指南](StudioKit/README.md) · [验收影片与可编辑工程](StudioKit/showcase) · [2 分 51 秒实录](StudioKit/DirectorStudio.mp4)
+
+解压后双击 `Start.cmd`。使用源码时安装 Node.js 22.16 或更高版本，在根目录运行 `node StudioKit/launch.mjs --setup`。仅需要这套工具的开发者可按[精简检出说明](StudioKit/README.md)跳过 Unity 工程。
+
+[地图编辑器](MapStudio) · [AI NPC 沙盒](NpcSandbox) · [场景物理 SDK](MapStudio/physics) · [技能编辑器](SkillStudio) · [驿站联动示例](StudioKit/example) · [技能与场景联调](StudioBridge)
+
+## 导演片场 Windows 客户端
+
 导演片场是一个独立 Windows x64 剧情编辑器。玩家在同一个客户端摆演员和道具、排时间线、录入表情和对白、试机位与画风，输出视频、静帧或能继续修改的作品包。
 
 **对战导演台**是现在的默认界面：点「开一场对战」，再点招式卡，就能排出带连招、技能、受击、镜头和声音的双人对战，也可以用一句话让副导演起草。原来的全部功能在右上角的「精修面板」里。[三分钟上手](Tools/Guide/对战上手.md) · [接管计划与进度](Tools/Guide/方案/接管计划.md)

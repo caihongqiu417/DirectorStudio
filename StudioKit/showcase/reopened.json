@@ -1,0 +1,17 @@
+{
+  "fps": 30,
+  "shots": [
+    {
+      "type": "panel",
+      "frames": 162,
+      "sweep": 0.135,
+      "damping": 2.6
+    },
+    {
+      "type": "line",
+      "frames": 162,
+      "reach": 0.765,
+      "sag": 0.52
+    }
+  ]
+}

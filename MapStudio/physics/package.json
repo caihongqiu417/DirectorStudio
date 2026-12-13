@@ -15,7 +15,9 @@
     "./cloth": "./cloth/index.mjs",
     "./environment": "./environment/index.mjs"
   },
-  "engines": { "node": ">=22.16" },
+  "engines": {
+    "node": ">=22.16"
+  },
   "scripts": {
     "demo": "node demo.mjs",
     "test": "node --test --test-concurrency=2 sdk.test.mjs actors/actors.test.mjs actors/hands.test.mjs actors/audit/audit.test.mjs actors/export/export.test.mjs actors/sampling/sampling.test.mjs cloth/test.mjs cloth/couple/test.mjs cloth/self/test.mjs cloth/skin/test.mjs environment/environment.test.mjs environment/spray.test.mjs environment/transfer.test.mjs grasp/test.mjs rigid/bridge.test.mjs rigid/rigid.test.mjs scene/scene.test.mjs"
@@ -26,6 +28,7 @@
     "three": "0.183.2"
   },
   "devDependencies": {
+    "esbuild": "0.27.4",
     "playwright-core": "1.58.2"
   }
 }
