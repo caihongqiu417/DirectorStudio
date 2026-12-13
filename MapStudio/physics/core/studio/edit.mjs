@@ -2,6 +2,7 @@
 import {reblock} from '../placement/index.mjs'
 import {choices,choose} from '../project/model.mjs'
 import {adjustWalk} from '../grade/edit.mjs'
+import {drivePreview} from '../grade/drive/index.mjs'
 import {add,axisAngle,compose,rotate,sub} from '../../actors/math.mjs'
 const check=(ok,why)=>{if(!ok)throw Error(why)}
 const get=(list,id)=>list?.find(x=>x.id===id)
@@ -22,6 +23,10 @@ export function controls(take){
   const {rigid,cloth}=take.systems
   const performers=new Set(take.frames.flatMap(f=>f.actors?.map(a=>a.id)??[]))
   const mounted=new Set(rigid?.joints?.flatMap(j=>[j.parent,j.child])??[])
+  const walk=take.metadata?.grade?.id
+  const proxies=rigid?.proxies?.filter(p=>p.actor===walk)
+  const shoes=walk&&take.metadata.levelWalk&&['Left','Right'].every(side=>['Foot','Shin'].every(
+    joint=>proxies?.some(p=>p.joint===side+joint&&!p.shapes&&!p.shape)))
   return [
     ...(take.metadata?.controls??[]).filter(c=>Array.isArray(c.legs)).map(c=>({
       action:'height',id:c.id,label:c.label??c.id,value:take.metadata[c.key]})),
@@ -33,6 +38,8 @@ export function controls(take){
       .map(id=>({action:'actor',id,label:'走位 · '+label(take,id),grade:!!take.metadata?.grade})),
     ...(take.metadata?.grade&&take.metadata.levelWalk?take.metadata.walkChoices??[]:[]).map(({label,note,value})=>
       ({action:'actor',id:take.metadata.grade.id,grade:true,label,note,value})),
+    ...(shoes?[{action:'sole',id:walk,label:'贴坡 · 用脚掌推物',grade:true,
+      note:'保持零偏移可按原路线试拍。也可调整走位，再用脚掌和小腿推物。刚体每帧算八次，门和箱子的运动可能改变。'}]:[]),
     ...[...performers].filter(id=>links(take,id).length).map(id=>({action:'linked',id,label:'带座具走位 · '+label(take,id)}))
   ]
 }
@@ -102,6 +109,15 @@ function followActor(source,id,offset,yaw){
 }
 export function edited(source,{action,id,value,tick,yaw=0,index},diagnostic=()=>{}){
   if(source.native)return choose(source,{action,id,value,index})
+  if(action==='sole'){
+    check(controls(source).some(c=>c.action===action&&c.id===id),'当前镜头不能再绑定脚掌')
+    check(Array.isArray(value)&&value.length===3&&value.every(Number.isFinite)&&Number.isFinite(yaw),'请检查走位与转身')
+    const route=yaw||value.some(v=>v!==0)?edited(source,{action:'actor',id,value,yaw}):source
+    const hz=Math.max(8*source.fps,source.systems.rigid.hz??120)
+    const {project}=drivePreview(route,{id,hz})
+    diagnostic('请复看脚掌、小腿和道具，刚体频率 '+hz+' Hz。')
+    return project
+  }
   if(source.metadata?.grade&&action==='actor'){
     const next=adjustWalk(source,{id,value,yaw})
     delete next.metadata.walkChoices

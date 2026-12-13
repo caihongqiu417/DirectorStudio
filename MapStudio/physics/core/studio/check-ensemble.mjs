@@ -197,7 +197,10 @@ async function run(index,key){
 try{
   await page.goto(pathToFileURL(resolve(input)).href)
   await wait('preview')
-  if(tasks.includes('--rehearse')){
+  if(tasks.includes('--sole')){
+    const {verifyDrive}=await import('../grade/drive-check.mjs')
+    await verifyDrive({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
+  }else if(tasks.includes('--rehearse')){
     const {verifyRehearsal}=await import('../project/rehearse-check.mjs')
     await verifyRehearsal({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
   }else if(tasks.includes('--contact')){

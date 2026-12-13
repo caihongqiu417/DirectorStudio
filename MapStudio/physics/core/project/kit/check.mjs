@@ -14,7 +14,7 @@ const rows=new TextDecoder().decode(files['review/SHA256SUMS.txt']).trim().split
 assert.equal(rows.length,Object.keys(files).length-1)
 for(const line of rows){
   const [digest,name]=line.split('  ')
-  assert(/^[a-z0-9/-]+\.[a-z0-9]+$/.test(name))
+  assert(/^[a-z0-9/-]+(?:\.take)?\.[a-z0-9]+$/.test(name))
   const bytes=files['review/'+name]
   assert.equal(createHash('sha256').update(bytes).digest('hex'),digest)
   await mkdir(join(out,dirname(name)),{recursive:true})
@@ -28,7 +28,8 @@ await offline(out,async (page,report)=>{
   await ready()
   await page.locator('#marks button').nth(1).click()
   await ready()
-  const measured=await page.locator('nav button').count()===11
+  const count=await page.locator('nav button').count()
+  const extended=count===15,measured=count===11||extended
   const target=measured?26:29
   const at=t=>new RegExp('F '+t+' ')
   assert.match(await frame(),at(target))
@@ -76,11 +77,22 @@ await offline(out,async (page,report)=>{
       report.clips.push(clip)
     }
   }
-  assert.equal(report.clips.length,measured?23:17)
+  assert.equal(report.clips.length,extended?31:measured?23:17)
   await page.setViewportSize({width:390,height:800})
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   await page.setViewportSize({width:1436,height:945})
-  report.files=await page.locator('footer a').evaluateAll(links=>links.map(a=>a.getAttribute('href')))
+  report.files=await page.locator('footer a[href^="takes/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))
+  assert.equal(report.files.length,extended?12:9)
+  if(extended){
+    report.tracks=[]
+    for(const name of await page.locator('footer a[href^="tracks/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))){
+      const data=JSON.parse(new TextDecoder().decode(files['review/'+name]))
+      const pkg=files['review/takes/'+name.split('/')[1].replace('.json','.directorpack')]
+      assert.equal(createHash('sha256').update(pkg).digest('hex'),data.copy)
+      report.tracks.push(name)
+    }
+    assert.equal(report.tracks.length,2)
+  }
   for(const file of report.files)assert(files['review/'+file])
   await page.locator('#studio').click()
   await page.waitForSelector('#preview:enabled')
@@ -92,6 +104,7 @@ await offline(out,async (page,report)=>{
     assert.equal(await page.locator('#revision').innerText(),'V0')
     if(measured&&file.includes('walk-'))assert.match(await page.locator('#summary').innerText(),/播放器整帧实测，相交 0 帧/)
     if(measured&&file==='takes/1.directorpack')assert.match(await page.locator('#summary').innerText(),/51 段，0 段需查/)
+    if(file.endsWith('.take.json'))assert.match(await page.locator('#summary').innerText(),/演员涉水 124 帧/)
   }
   report.total=report.clips.reduce((n,c)=>n+c.count,0)
   report.dropped=report.clips.reduce((n,c)=>n+c.dropped,0)

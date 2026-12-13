@@ -8,8 +8,9 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
-const measured=process.argv.includes('--surfaces')
-const version=measured?'10':'08'
+const extended=process.argv.includes('--performance')
+const measured=extended||process.argv.includes('--surfaces')
+const version=extended?'11':measured?'10':'08'
 const out=await mkdtemp(join(core,'project/kit-'))
 console.log(out)
 const files={},playlist=[]
@@ -84,10 +85,10 @@ if(measured){
       '按相邻帧的顶点直线移动估算。右边 51 段未测到相交。松手时手指仍会突然张开。',[[19,'手与杯'],[28,'两只手'],[36,'松手']],hand,['front','back']]
   ]
   const [early,grip,compass,cup,first,second,route,drop]=groups
-  compass[4]='project/review09'
+  compass[4]=extended?cuts:'project/review09'
   cup[1]='左边接住，右边接空并避让。第 36 帧松手。第 48 帧手臂有跳动，道具接地高度仍需复核。'
   cup[2]='工作台可切换双手避让和帧间避让。手指姿态以播放器实测为准。'
-  cup[4]='project/review09'
+  cup[4]=compass[4]
   for(const [i,film] of [first,second].entries()){
     film[0]=i?'换演员摆箱':'摆箱与移开'
     film[1]='试拍时插入道具，首次受力在第 25 帧。点“移开箱子”看同一段表演，箱子沿 Z 移开 85 厘米。'
@@ -96,6 +97,11 @@ if(measured){
     film[4]=walks
   }
   groups.splice(0,groups.length,...diagnostics,first,second,compass,cup,route,drop,early,grip)
+}
+let extra=''
+if(extended){
+  const {performanceClips}=await import('./performance.mjs')
+  extra=await performanceClips({record,include,history,groups,hash})
 }
 for(const [id,[title,note,limit,marks,dir,movies]] of groups.entries()){
   const clips=[]
@@ -111,7 +117,7 @@ for(const [id,[title,note,limit,marks,dir,movies]] of groups.entries()){
   playlist.push({title,note,limit,marks,clips})
 }
 const html=await readFile(join(import.meta.dirname,'index.html'),'utf8')
-const page=html.replace('/*REEL*/',()=>JSON.stringify(playlist))
+const page=html.replace('/*REEL*/',()=>JSON.stringify(playlist)).replace('</footer>',()=>extra+'</footer>')
 files['index.html']=Buffer.from(measured?page.replace('杯子双手避让','杯子帧间避让')
   .replace('逐帧表面检查尚未覆盖帧间连续接触。','整帧数据来自播放器。帧间按直线移动估算，物理子步使用箱子实算轨迹。'):page)
 files['SHA256SUMS.txt']=Buffer.from(Object.entries(files).map(([k,v])=>hash(v)+'  '+k+'\n').join(''))

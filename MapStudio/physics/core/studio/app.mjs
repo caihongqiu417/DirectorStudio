@@ -58,7 +58,7 @@ function controlFields(){
   }
   const height=c.action==='height',impulse=c.action==='impulse'
   const units=impulse?'牛·秒':'厘米'
-  const axes=height?['高度']:['actor','linked'].includes(c.action)?['X','Y','Z','转身']:['X','Y','Z']
+  const axes=height?['高度']:['actor','linked','sole'].includes(c.action)?['X','Y','Z','转身']:['X','Y','Z']
   for(const [i,title] of axes.entries()){
     const div=document.createElement('div'),label=document.createElement('label'),input=document.createElement('input')
     input.id=label.htmlFor='v'+i
@@ -266,14 +266,14 @@ function propose(mode){
   if(mode==='edit'){
     const c=active(),values=[...el('values').querySelectorAll('input')].map(i=>i.valueAsNumber)
     const value=c.action==='release'?values[0]:c.action==='height'?values[0]/100:c.action==='impulse'?values:values.slice(0,3).map(v=>v/100)
-    if(!native&&(c.action==='height'?value===c.value:values.every(x=>x===0)))throw Error('请先修改数值。')
+    if(!native&&c.action!=='sole'&&(c.action==='height'?value===c.value:values.every(x=>x===0)))throw Error('请先修改数值。')
     const notes=[],yaw=(values[3]??0)*Math.PI/180
     pending=editor.propose(edited(editor.project,{...c,value,tick,yaw},m=>notes.push(m)))
     if(c.action==='release'&&pending.project.native.releaseSample&&pending.project.native.releaseSample.start!==value)
       notes.push('此时刻仅重算道具，手势沿用原版，需要在导演片场复核。')
     pending.note=notes.join(' ')
     pending.title=c.action==='place'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
-      ['actor','linked'].includes(c.action)?c.label:'修改预览'
+      ['actor','linked','sole'].includes(c.action)?c.label:'修改预览'
   }else{
     pending=editor[mode]()
     pending.title=mode==='undo'?'撤销预览':'重做预览'
