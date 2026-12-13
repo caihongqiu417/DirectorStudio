@@ -1,0 +1,75 @@
+// Cache only the channels displayed by this CPU review viewport.
+import {renderBodies} from '../screen/geometry.mjs'
+
+export const lanes=[
+  ['手撑','#dfb779'],['落座','#83ddc8'],['碰物','#9ac3ee'],['碰布','#908bd0'],['施力','#faf9d6'],['需复核','#e98575'],
+  ['演员涉水','#72cef5'],['物件入水','#408ed4'],['持有','#95debb'],['换手','#efe17a'],['抓空','#fc9187'],
+  ['松手','#d9b7e8'],['关节偏移','#f4af76'],['受阻','#e88675'],['撞地冲量','#69c7c5'],['坐空','#ff917b']
+]
+
+export function forViewport(source){
+  if(!source.systems?.environment)return source
+  // Request visible surface samples only for this preview.
+  return {...source,systems:{...source.systems,environment:{...source.systems.environment,fields:true}}}
+}
+function reduceFrame({tick,actors,bodies,channels,events},problems,project){
+  const figures=actors.filter(a=>{
+    if(Object.keys(a.joints??{}).length||Object.values(a.hands??{}).some(h=>h?.palm))return true
+    problems.add('缺少关节和手掌数据，未显示演员 '+a.id)
+    return false
+  }).map(({id,joints={},hands})=>({id,joints,hands}))
+  const authored=new Map(project?.systems?.rigid?.bodies?.map(b=>[b.id,b]))
+  const rendered=renderBodies(bodies.map(b=>({...authored.get(b.id),...b})),problems)
+  const hits=channels.actors?.flatMap(a=>a.contacts?.filter(c=>c.touching)??[])??[]
+  const diag=channels.actors?.flatMap(a=>a.diagnostics??[])??[]
+  const fabric=channels.cloth?.items??[]
+  const fields=channels.environment?.surfaces??[]
+  const dynamic=new Set([...rendered.filter(b=>b.mode==='dynamic').map(b=>b.id),...project?.dynamicIds??[]])
+  const proxy=new Set(channels.rigid?.proxies?.map(b=>b.id))
+  const contact=channels.rigid?.contacts?.some(c=>[c.a,c.b].some(k=>dynamic.has(k))&&[c.a,c.b].some(k=>proxy.has(k)))
+  const water=channels.environment?.contacts?.filter(c=>c.kind==='water')??[]
+  const owners=[...channels.grasp?.owners??[]]
+  const native=project?.native,approved=native?.active
+  const cue=project?.systems?.scene?.scene?.interactions?.find(c=>native&&c.id===native.link)
+  const handoff=cue?.kind==='handoff'&&tick===cue.tick
+  const inHand=tick<(approved?.start??Infinity)
+  if(native?.kind==='handoff'&&cue&&tick>=cue.start&&tick<cue.end&&inHand){
+    const hand=!approved&&tick>=cue.tick?cue.receiver:cue.giver
+    owners.push({actorId:hand.actor,side:hand.hand.toLowerCase()})
+  }
+  if(native?.kind==='wear'&&inHand&&tick>=native.wear.start&&tick<=native.wear.end)
+    owners.push({actorId:project.title??'演员',side:null})
+  const joints=channels.rigid?.joints??[]
+  const event=type=>events.some(e=>e.type===type)
+  const unsupported=project?.metadata?.seatPlan?.some(p=>tick>=p.start&&tick<=p.end&&
+    !channels.actors?.find(a=>a.id===p.id)?.contacts?.some(c=>c.kind==='seat'&&c.touching))
+  const flags=[hits.some(c=>c.kind==='hand'),hits.some(c=>c.kind==='seat'),!!contact,
+    fabric.some(c=>c.metrics.hits.length>0),event('rigid.impulse'),
+    diag.some(d=>d.type==='unreached'||d.type==='overlap')||!!channels.cloth?.limited||!!unsupported||!!channels.surfaces?.pairs,
+    water.some(c=>c.actor),water.some(c=>c.body),!!owners.length,event('grasp.transfer')||handoff&&!approved,
+    event('grasp.miss')||event('rigid.missed')||handoff&&!!approved,event('grasp.release')||event('rigid.released')||event('scene.detached'),
+    joints.some(j=>Math.abs(j.value)>(j.unit==='rad'?.005:.002)),joints.some(j=>j.blocked?.length),
+    event('scene.landed'),!!unsupported]
+  const cloth=fabric.map(({id,kind,vertices,triangles,radius})=>({id,kind,vertices,triangles,radius}))
+  const details=owners.map(o=>o.side==null?'持物中':(project?.metadata?.labels?.[o.actorId]||o.actorId)+(o.side==='right'?' 右手':' 左手'))
+  if(native&&approved&&!inHand)details.push('已松手')
+  if(channels.surfaces?.pairs)details.push('手与道具相交 '+channels.surfaces.pairs+' 对面')
+  if(unsupported)details.push('原定落座，当前没有座面支撑')
+  for(const j of joints)details.push((project?.metadata?.labels?.[j.id]||j.id)+' '+(j.unit==='rad'?
+    (j.value*180/Math.PI).toFixed(1)+'°':(j.value*100).toFixed(1)+' cm'))
+  const meshes=project?.systems?.scene?.scene?.meshes
+  const meshPoses=meshes?bodies.filter(b=>Object.hasOwn(meshes,b.geometry)).map(
+    ({id,geometry,position,rotation,scale})=>({id,geometry,position,rotation,scale})):[]
+  return {tick,actors:figures,bodies:rendered,fields,cloth,flags,details,meshPoses}
+}
+
+export function bake(timeline,report=()=>{},project){
+  const frames=[],problems=new Set(),start=performance.now()
+  try{
+    for(let i=0;i<timeline.length;i++){
+      frames.push(reduceFrame(timeline.at(i),problems,project))
+      if(i%32===0)report(i+1)
+    }
+    return {frames,fps:timeline.fps,ms:performance.now()-start,diagnostics:[...problems]}
+  }finally{timeline.dispose()}
+}

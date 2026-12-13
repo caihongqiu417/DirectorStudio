@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src file:; media-src file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>走位与接触 · 导演片场</title>
+<style>
+:root{color-scheme:dark;--ink:#edf2f6;--soft:#abb8c5;--line:#31404c;--panel:#19212a;--green:#8ce5cc;--orange:#ffc189}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 clamp(14px,3.5vw,60px) 32px;max-width:1680px;background:#10151b;color:var(--ink);font:14px/1.6 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif}
+header,nav,.row,.bar,#cues,.views{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:80px}
+h1,h2,h3,p{margin:0}
+h1{font-size:21px}h1 span{font-size:14px;color:var(--orange);margin-right:16px}
+h2{font-size:19px}h3{font-size:15px;font-weight:500}
+button,a{color:inherit;cursor:pointer;font:inherit;text-decoration:none}
+button{background:none;border:0;padding:0}
+a{color:#b8d9f6}
+a:hover,button:hover{color:var(--green)}
+:focus-visible{outline:2px solid var(--green);outline-offset:3px}
+nav a{padding:8px 14px;border-radius:7px;border:1px solid var(--line);color:var(--ink)}
+nav a:last-child{background:var(--green);color:#153530;font-weight:600}
+nav a:last-child:hover{background:#a5f2df}
+main{display:grid;align-items:start;grid-template-columns:minmax(0,1fr) clamp(284px,23vw,342px);gap:24px}
+.player,aside{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+video{display:block;width:100%;aspect-ratio:1152/516;object-fit:contain;background:#0d1219;cursor:pointer}
+.player:fullscreen{display:flex;flex-direction:column}
+:fullscreen video{flex:1;min-height:0}
+.bar{height:52px;padding:0 14px;gap:14px}
+.bar button{font-size:13px;white-space:nowrap}
+.bar #play{font-size:15px;font-weight:600;color:var(--green);min-width:32px}
+input{min-width:36px;width:0;flex:1;accent-color:var(--green);cursor:pointer;height:5px}
+#time,#rate,.timing,small{font:13px/1.4 Consolas,monospace;font-variant-numeric:tabular-nums}
+#rate{min-width:32px}
+#time{white-space:nowrap}
+article{padding:15px 3px 0}
+#cues{gap:7px;flex-wrap:wrap;margin:12px 0}
+#cues button{font-size:12px;border:1px solid #405963;color:#b8e5db;border-radius:5px;padding:3px 9px}
+#cues button:hover{background:#244339}
+p{line-height:1.75}
+#limit,.description{color:var(--soft);margin-top:5px;font-size:13px}
+aside{padding:16px 18px}
+aside .row{gap:6px}
+aside h2{font-size:16px}
+#marathon{font-size:13px;color:var(--orange);font-weight:600}
+.item{padding:15px 0 14px;border-top:1px solid var(--line)}
+.item:last-child{padding-bottom:0}
+.timing{font-size:12px;color:var(--soft)}
+aside .description{margin:5px 0 13px}
+.views{gap:8px;margin-top:10px}
+.views button{font-size:13px;flex:1;border-radius:6px;background:#252f3b;border:1px solid transparent;padding:6px 5px}
+.views button[aria-pressed=true]{color:var(--green);background:#223c38;border-color:#498275}
+.views a{font-size:12px;margin-left:5px}
+small{color:var(--soft)}
+.bench{margin-top:24px;border-top:1px solid var(--line);padding-top:20px}
+.bench .row{flex-wrap:wrap;gap:6px}
+.bench h2{font-size:17px}
+.stills{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:13px}
+.stills a{color:var(--soft);font-size:13px}
+.stills strong{font-weight:500;color:var(--ink);display:block;margin-bottom:7px}
+.stills img{display:block;width:100%;border:1px solid var(--line);border-radius:9px}
+.stills a:hover img{border-color:var(--green)}
+#alert{padding:14px;color:var(--orange)}
+@media(max-width:1020px){main{grid-template-columns:minmax(0,1fr)}aside{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 16px}aside>.row,aside>.description{grid-column:1/-1}aside>.description{margin:0}.views{flex-wrap:wrap}.views a{width:100%;margin-left:0}}
+@media(max-width:740px){body{font-size:13px}header{height:62px}h1{font-size:17px}h1 span{display:none}nav{gap:6px}nav a{font-size:12px;padding:6px 8px}
+.bar{height:44px;gap:8px;padding:0 8px}.bar button{font-size:12px}.bar #play{font-size:13px;min-width:26px}#time,#rate{font-size:11px}#rate{min-width:25px}
+aside{display:block}aside>.description{margin:6px 0 10px}.views a{width:auto}.stills{grid-template-columns:1fr}h2{font-size:16px}#cues button{padding:3px 6px}main{gap:16px}}
+</style>
+<header><h1><span>导演片场</span>走位与接触</h1>
+<nav><a href="../../index.html">全部实测</a><a href="../ensemble.html">打开工作台 ↗</a></nav></header>
+<main><section>
+<div class="player">
+<video muted playsinline preload="auto" aria-label="左侧原版，右侧修改"></video>
+<div id="alert" role="alert" hidden>片段无法打开，请检查 MP4 是否与本页放在一起。</div>
+<div class="bar">
+<button id="play" title="空格键">播放</button>
+<button id="prev" title="左方向键">前帧</button><button id="next" title="右方向键">后帧</button>
+<input type="range" min="0" value="0" aria-label="作品帧号">
+<span id="time"></span><button id="rate" title="原速或半速">1×</button><button id="full">全屏</button>
+</div></div>
+<article aria-live="polite"><div class="row"><h2></h2><a id="file" target="_blank" rel="noopener">原速片段 ↗</a></div>
+<div id="cues"></div><p id="note"></p><p id="limit"></p></article>
+</section>
+<aside><div class="row"><h2>原速审片 · 六段</h2><button id="marathon">连续播放</button></div>
+<p class="description">左侧原版，右侧修改。切换同一场戏的正反面时，保留当前帧。</p></aside></main>
+<section class="bench">
+<div class="row"><h2>落座检查 · 同一帧的两种改法</h2><a target="_blank" rel="noopener" href="bench.confirmed.take.json">带座具走位的工程 ↗</a></div>
+<p class="description">演员沿 X 轴移动 1 米。第 69 帧起原来的凳面已无法支撑身体。点图放大检查第 110 帧。</p>
+<div class="stills">
+<a href="bench-edit.png" target="_blank" rel="noopener"><strong>只移动演员　·　240 帧坐空</strong><img src="bench-edit.png" alt="第 110 帧，演员移到凳子旁边，时间线提示坐空"></a>
+<a href="bench-linked.png" target="_blank" rel="noopener"><strong>同时移动座具　·　恢复 240 帧落座</strong><img src="bench-linked.png" alt="第 110 帧，凳子跟随演员移动，恢复支撑"></a>
+</div></section>
+<script>
+const clips=/*MOVIES*/
+const $=s=>document.querySelector(s),video=$('video'),slider=$('input'),buttons=[]
+const append=(p,tag,text='',cls='')=>{const node=document.createElement(tag);node.textContent=text;node.className=cls;p.append(node);return node}
+let selected=0,chain=false,rate=1,raf=0
+const current=()=>clips[selected]
+const frame=()=>Math.min(current().count-1,Math.floor(video.currentTime*current().fps+.00001))
+function refresh(){
+  cancelAnimationFrame(raf)
+  slider.value=frame()
+  $('#time').textContent='F '+String(frame()).padStart(3,'0')+' / '+(current().count-1)
+  $('#play').textContent=video.paused?'播放':'暂停'
+  $('#marathon').textContent=chain?'停止连播':'连续播放'
+  if(!video.paused)raf=requestAnimationFrame(refresh)
+}
+function start(){video.play().catch(e=>{if(e.name!=='AbortError')$('#alert').hidden=false})}
+function toggle(){video.paused?start():video.pause()}
+function speed(x){rate=x;video.defaultPlaybackRate=video.playbackRate=x;$('#rate').textContent=x+'×'}
+function seek(n){
+  chain=false
+  video.pause()
+  video.currentTime=(Math.max(0,Math.min(current().count-1,n))+.12)/current().fps
+  refresh()
+}
+function openClip(index,play,keep=false){
+  const time=keep?video.currentTime:0
+  selected=index
+  const c=current()
+  $('#alert').hidden=true
+  $('article h2').textContent=c.title+' · '+c.angle
+  $('#note').textContent=c.note
+  $('#limit').textContent=c.limit
+  $('#file').href=c.src
+  $('#cues').replaceChildren()
+  for(const [label,n] of c.cues)append($('#cues'),'button',label+' F'+n).onclick=()=>seek(n)
+  buttons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+  slider.max=c.count-1
+  video.src=c.src
+  speed(rate)
+  if(time)video.currentTime=time
+  refresh()
+  if(play)start()
+}
+let group
+for(const [index,c] of clips.entries()){
+  if(index%2===0){
+    const item=append($('aside'),'section','','item'),head=append(item,'div','','row')
+    append(head,'h3',c.title)
+    append(head,'span',c.count+' 帧 · '+(c.count/c.fps).toFixed(2)+' 秒','timing')
+    group=append(item,'div','','views')
+  }
+  const button=append(group,'button',c.angle)
+  button.dataset.movie=c.src
+  buttons.push(button)
+  button.onclick=()=>{
+    chain=false
+    if(selected===index){toggle();return}
+    const keep=current().key===c.key&&!video.ended
+    openClip(index,!keep||!video.paused||video.currentTime===0,keep)
+  }
+  if(index%2===1){
+    const a=append(group,'a','确认版工程 ↗')
+    a.href=c.project;a.target='_blank';a.rel='noopener'
+  }
+}
+video.onerror=()=>{$('#alert').hidden=false;chain=false;refresh()}
+video.onplay=video.onpause=video.onloadeddata=video.onseeked=refresh
+video.onended=()=>{
+  if(chain&&selected+1<clips.length){openClip(selected+1,true);return}
+  chain=false;refresh()
+}
+$('#marathon').onclick=()=>{
+  if(chain){chain=false;video.pause();refresh();return}
+  chain=true;speed(1);openClip(0,true)
+}
+$('#play').onclick=video.onclick=toggle
+$('#prev').onclick=()=>seek(frame()-1)
+$('#next').onclick=()=>seek(frame()+1)
+$('#rate').onclick=()=>{chain=false;speed(rate===1 ? .5 : 1);refresh()}
+slider.oninput=()=>seek(Number(slider.value))
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('.player').requestFullscreen()
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();seek(frame()+(e.key==='ArrowLeft'?-1:1))}
+})
+openClip(0,false)
+</script>
+</html>

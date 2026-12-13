@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>剧情物理 · 双轨审片</title>
+<style>
+:root{color-scheme:dark;--ink:#e3ebed;--muted:#abbcc7;--bg:#0d151d;--edge:#31414e;--green:#7ee1c9}
+*{box-sizing:border-box}
+body{margin:0 auto;max-width:1370px;padding:clamp(16px,3vw,42px);font:15px/1.55 "Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+header,nav,aside,.controls,section{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+header{justify-content:space-between;margin-bottom:20px}
+h1{margin:2px 0;font-size:clamp(25px,3vw,35px);font-weight:560}
+small,footer{color:var(--muted);font-size:14px}
+header small{color:var(--green);letter-spacing:2px}
+button{font:inherit;cursor:pointer;color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:6px 15px;background:#1c2935}
+button:hover{border-color:#809aa9}button[aria-pressed=true]{background:#324957;border-color:#5e7784}
+#play{background:var(--green);color:var(--bg);min-width:85px}
+#review{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+article{overflow:hidden;background:#131f29;border-radius:10px;border:1px solid var(--edge)}
+article section{padding:11px 16px;justify-content:space-between}
+article canvas{display:block;width:100%;height:auto}
+b{font-weight:550;color:var(--green)}strong{font-weight:520}
+#clock{font:21px/1.2 Consolas,monospace;margin-left:auto}
+.controls{margin:20px 0 8px}
+#tracks{position:relative;margin:8px 0 14px}
+#timeline{display:block;width:100%;height:44px;cursor:crosshair;touch-action:none}
+#cursor{position:absolute;width:2px;background:#f9f0d7;pointer-events:none;top:0;bottom:0}
+#cursor::before{content:"";display:block;background:inherit;position:absolute;width:10px;height:7px;left:-4px;border-radius:1px;top:-4px}
+aside{justify-content:space-between;font-size:14px;color:var(--muted)}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;border-top:1px solid var(--edge);margin-top:18px;padding-top:14px;gap:10px}
+#legend span::before{content:'';display:inline-block;border-radius:3px;background:var(--c);height:10px;width:10px;margin-right:5px}
+#legend span{margin-right:15px;white-space:nowrap}
+#notice{font-size:14px;min-height:24px;margin-top:8px}
+@media(max-width:740px){#review{gap:4px}article section{padding:8px;gap:3px;display:grid}article small,small{font-size:12px}button{padding:5px 9px}#clock{font-size:17px}body{padding:12px}}
+</style>
+<header><div><small>导演片场　 /　 剧情物理</small><h1>表演与场景互动</h1><div id="summary">正在读取逐帧记录…</div></div>
+<nav><button id="front">正面</button><button id="back">反面</button><button id="side">侧面</button><button id="above">俯看</button><button id="cloth">显示布料</button><button id="field">显示地表</button></nav></header>
+<div id="review">
+<article><section><strong id="a"></strong><b id="astate"></b></section><canvas id="left"></canvas><section><small id="astats"></small></section></article>
+<article><section><strong id="b"></strong><b id="bstate"></b></section><canvas id="right"></canvas><section><small id="bstats"></small></section></article>
+</div>
+<div class="controls"><button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<button id="speed">半速</button><button id="loop">循环</button><button id="undo">查看撤销</button><output id="clock"></output></div>
+<div id="tracks"><canvas id="timeline" tabindex="0" role="slider" aria-label="同步帧号" aria-valuemin="0" width="1200" height="44"></canvas><i id="cursor"></i></div>
+<aside><div id="legend"></div><span>时间线显示右侧版本 · 点按或拖动定位</span></aside>
+<section id="notice"></section>
+<footer><div>演员用关节胶囊显示。布片来自逐帧三角网格，土色深浅表示形变量。</div>
+<div>空格播放或暂停　 ← → 逐帧　 ·　 地格间距 25 厘米</div></footer>
+<script>
+/*RENDER*/
+const el=id=>document.getElementById(id)
+const text=(id,content)=>{el(id).textContent=content}
+const toggle=(id,v)=>el(id).setAttribute('aria-pressed',String(v))
+async function start(){
+ const gzip='/*DATA*/'
+ const bytes=typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(gzip):Uint8Array.from(atob(gzip),b=>b.charCodeAt(0))
+ const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const {takes,fit,width,height,diagnostics}=await new Response(stream).json()
+ if(takes[2].sameAsOriginal)takes[2].frames=takes[0].frames
+ const {fps,frames}=takes[0],n=frames.length
+ const screens=['left','right'].map(id=>{
+   const c=el(id);c.width=width;c.height=height
+   return c.getContext('2d',{alpha:false})
+ })
+ const tracks=el('timeline'),ctx=tracks.getContext('2d')
+ const colors=['#6ed2b9','#eab373','#869df0','#e46e60'],names=['触座','手撑','碰布','碰球']
+ const angles=['front','back','above','side']
+ let tick=0,mode=1,cloth=true,field=true,playing=false,slow=false,loop=false,deadline=0,raf,draw
+ const first=frames.findIndex(f=>f.flags[0])
+ const fmt=v=>String(v).padStart(String(n).length,'0')
+ const status=f=>{
+   const feet=f.state.length===2?'双脚':f.state.length?f.state[0]==='Left'?'左脚':'右脚':''
+   return [feet,...names.filter((_,i)=>f.flags[i])].filter(Boolean).join(' · ')||'无标记'
+ }
+ function stats(f){
+   const mm=v=>v.toFixed(1)+' mm'
+   const ball=f.bodies.find(b=>b.shape.type==='sphere')
+   const extras=[]
+   if(f.cloth.length)extras.push('布料接触 '+f.hits.length+' 处')
+   if(f.fields.some(g=>g.kind==='soil'))extras.push('印深 '+mm(f.soil))
+   if(f.fields.some(g=>g.kind==='grass'))extras.push('草尖偏移 '+mm(f.grass))
+   if(ball)extras.push('球高 '+ball.position[1].toFixed(2)+' m')
+   return extras.join('　')||'关节代理'
+ }
+ function render(){
+   for(const [panel,i] of [0,mode].entries()){
+     const f=takes[i].frames[tick],key=panel?'b':'a'
+     screens[panel].putImageData(new ImageData(draw(f,cloth,field),width,height),0,0)
+     text(key+'state',status(f));text(key+'stats',stats(f))
+   }
+   text('clock','F '+fmt(tick)+' / '+(n-1)+'　'+(tick/fps).toFixed(2)+' s')
+   el('cursor').style.left=100*tick/(n-1||1)+'%'
+   tracks.setAttribute('aria-valuenow',String(tick))
+ }
+ function camera(i){
+   draw=raster(fit,width,height,i)
+   angles.forEach((id,j)=>toggle(id,i===j));render()
+ }
+ function redraw(){
+   const caption=(x,label)=>label+(x.seat?' · 凳高 '+Math.round(x.seat*100)+' cm':'')
+   text('a',caption(takes[0],'原版'));text('b',caption(takes[mode],mode===1?'修改':'撤销后'))
+   toggle('undo',mode===2)
+   text('undo',mode===2?'查看修改':'查看撤销')
+   colors.forEach((color,k)=>{
+     ctx.fillStyle='#233341';ctx.fillRect(0,11*k,1200,9)
+     ctx.fillStyle=color
+     takes[mode].frames.forEach((f,i)=>{if(f.flags[k])ctx.fillRect(i*1200/n,11*k,Math.ceil(1200/n),9)})
+   })
+   text('notice',(takes[2].sameAsOriginal?'已核对撤销，全部作品帧与原版一致。':'注意，撤销后仍有帧与原版不同。')+
+    (diagnostics.length?'　有 '+diagnostics.length+' 项形体不受支持。':'')+
+    (first<0?'':'　原版首次触座在第 '+first+' 帧。'))
+   render()
+ }
+ function stop(){
+   playing=false;cancelAnimationFrame(raf);text('play','播放')
+ }
+ function advance(now){
+   if(!playing)return
+   // Preserve every work frame when the compositor is late. A short stall
+   // catches up at the next refresh. A long stall must not skip a contact.
+   if(now>=deadline){
+     if(!loop&&tick===n-1){stop();return}
+     tick=(tick+1)%n
+     const period=(slow?2000:1000)/fps
+     deadline=Math.max(now,deadline+period)
+     render()
+   }
+   raf=requestAnimationFrame(advance)
+ }
+ function play(){
+   if(playing){stop();return}
+   if(tick===n-1)tick=0
+   playing=true;deadline=performance.now()+(slow?2000:1000)/fps;text('play','暂停')
+   render();raf=requestAnimationFrame(advance)
+ }
+ function seek(i){stop();tick=Math.max(0,Math.min(n-1,i));render()}
+ function locate(e){
+   const box=tracks.getBoundingClientRect()
+   seek(Math.round((e.clientX-box.left)/box.width*(n-1)))
+ }
+ tracks.onpointerdown=e=>{tracks.setPointerCapture(e.pointerId);locate(e)}
+ tracks.onpointermove=e=>{if(tracks.hasPointerCapture(e.pointerId))locate(e)}
+ tracks.setAttribute('aria-valuemax',String(n-1))
+ el('play').onclick=play
+ el('prev').onclick=()=>seek(tick-1)
+ el('next').onclick=()=>seek(tick+1)
+ el('undo').onclick=()=>{mode=mode===1?2:1;redraw()}
+ el('speed').onclick=()=>{slow=!slow;deadline=performance.now()+(slow?2000:1000)/fps;toggle('speed',slow)}
+ el('loop').onclick=()=>{loop=!loop;toggle('loop',loop)}
+ el('cloth').onclick=()=>{cloth=!cloth;toggle('cloth',cloth);render()}
+ el('field').onclick=()=>{field=!field;toggle('field',field);render()}
+ angles.forEach((id,i)=>el(id).onclick=()=>camera(i))
+ document.onkeydown=e=>{
+   if(e.code==='Space'){e.preventDefault();if(!e.repeat)play()}
+   if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();seek(tick+(e.code==='ArrowLeft'?-1:1))}
+ }
+ text('summary',[takes[0].source,fps+' 帧/秒',n+' 帧',(n/fps).toFixed(2)+' 秒','同机位同步对照'].filter(Boolean).join('　·　'))
+ for(const [i,name] of names.entries()){
+   const tag=document.createElement('span');tag.style.setProperty('--c',colors[i]);tag.textContent=name;el('legend').append(tag)
+ }
+ toggle('loop',loop);toggle('speed',slow);toggle('cloth',cloth);toggle('field',field)
+ camera(0);redraw()
+}
+start().catch(e=>{text('summary','未能展开本地数据。请使用新版 Chrome 或 Edge。');text('notice',String(e));console.error(e)})
+</script></html>

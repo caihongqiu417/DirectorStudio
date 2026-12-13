@@ -1,0 +1,83 @@
+import {readPack,patchDocument,exportCopy} from './pack.mjs'
+import {choices,choose,track} from './model.mjs'
+import {decodeMesh} from '../../scene/mesh.mjs'
+import {director} from '../../scene/director.mjs'
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+function encode(bytes){
+  let binary=''
+  for(let i=0;i<bytes.length;i+=16384)binary+=String.fromCharCode(...bytes.subarray(i,i+16384))
+  return btoa(binary)
+}
+
+export async function savePackage(project,cache){
+  const plan=project.native.active??project.native
+  return exportCopy(decode(project.native.archive),plan,track(project,cache))
+}
+
+// A plain, free-standing GLB can be sampled without an engine. Do not infer
+// hand or body poses from the stored prop placement under a live constraint.
+async function freeObject(pack,name){
+  const {doc,signature,parts}=pack
+  const prop=doc.props[0]
+  if(doc.props.length!==1||!prop.asset?.startsWith('glb:')||prop.wear?.length||doc.handoffs?.length||
+     prop.terrainFollow||prop.physics?.enabled||prop.clothBake?.frames||prop.bake?.poses?.length||
+     doc.contacts?.length||doc.actors.length||parts['Credits/ZaojingStage.txt']||doc.duration<2||doc.duration>3000)
+    throw Error('这份作品需要对应版本的演员或场景采样。原作品和当前镜头均未改变。')
+  const recorded=!!prop.motion?.length
+  const {id}=prop
+  const layout={format:'cine/scene@1',coordinates:'RH_Y_UP_METRES_XYZW',title:doc.title,
+    revision:signature,cast:[],bodies:[],meshes:{},markers:[],events:[],interactions:[],warnings:[]}
+  await director(layout,doc,null,async hash=>{
+    const file=parts['Models/'+hash+'.glb']
+    if(!file||file.length>16*1024**2)throw Error('请检查道具模型及大小')
+    const mesh=decodeMesh(file,hash)
+    if(mesh.triangles>120000)throw Error('模型超过离线预览的三角面预算')
+    for(const p of mesh.primitives){
+      p.indices=Array.from(p.indices)
+      p.positions=Array.from(p.positions)
+    }
+    return layout.meshes[hash]=mesh
+  })
+  const b=layout.bodies[0],shape=b.proxies[0]
+  b.material={friction:null,restitution:null,origin:'unspecified'}
+  b.surfaces=layout.meshes[b.geometry].primitives.map((p,i)=>({id:id+'/surface/'+i,primitive:i,role:'solid',material:p.material}))
+  shape.id=id+'/proxy/0'
+  const size=shape.size.map((x,i)=>x*b.scale[i]),offset=shape.local.map((x,i)=>x*b.scale[i])
+  if(size.some(v=>!(v>0))||!recorded&&(b.position[1]<=0||Math.max(...b.position.map(Math.abs))>29))
+    throw Error('请先把独立道具放到摄影棚地面上方，检查模型尺寸。')
+  const mass=prop.physics?.mass>0?prop.physics.mass:1
+  const colliders=[{id:'__free_floor__',ground:true,mode:'fixed',position:[0,-.13,0],shape:{type:'box',size:[62,.26,62]}},
+    {id,mode:'dynamic',mass,shapes:[{type:'box',size,offset}],friction:.58,restitution:.08}]
+  const native={signature,id,kind:'free',samples:[],file:name,archive:encode(pack.bytes),colliders,recorded}
+  return {format:'cine/take@1',fps:doc.fps,title:doc.title,frames:Array.from({length:doc.duration},()=>({actors:[]})),
+    metadata:{description:recorded?'作品内已有道具运动，按作者关键帧只读回放。':'独立道具 · 地面 Y = 0 米，盒形碰撞，质量 '+mass+' 千克。'},
+    native,systems:{scene:{scene:layout}}}
+}
+
+export async function fromPackage(bytes,name,library){
+  const pkg=await readPack(bytes)
+  const supported=library.filter(o=>o.native?.signature&&!o.native.active)
+  const original=supported.find(o=>o.native.signature===pkg.signature)
+  if(original)return {source:original}
+  // Only recognize an exported copy after matching every resource, every
+  // untouched author field and the trajectory recomputed by the current SDK.
+  for(const template of supported){
+    const n=template.native
+    if(!pkg.doc.props.some(p=>p.id===n.id))continue
+    const base=await readPack(decode(n.archive))
+    if(base.hashes.size!==pkg.hashes.size||[...base.hashes].some(([path,sum])=>
+      path!=='project.director'&&pkg.hashes.get(path)!==sum))continue
+    const obj=pkg.doc.props.find(p=>p.id===n.id)
+    if(!obj.motion?.length)continue
+    const start=obj.motion[0].frame+1
+    const control=choices(template).find(c=>c.action==='release'||n.samples[c.index]?.start===start)
+    if(!control)continue
+    const source=choose(template,{...control,value:start})
+    return {source,validate(cache){
+      if(!same(pkg.doc,patchDocument(base.doc,source.native.active,track(source,cache))))
+        throw Error('已另行修改的作品需要重新采样，本次没有替换当前镜头。')
+    }}
+  }
+  return {source:await freeObject(pkg,name)}
+}
