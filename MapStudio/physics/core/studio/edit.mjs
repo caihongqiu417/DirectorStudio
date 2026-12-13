@@ -31,6 +31,8 @@ export function controls(take){
     ...(cloth?.items??[]).filter(free).map(({id})=>({action:'cloth',id,label:'挪动 · '+label(take,id)})),
     ...[...performers].filter(id=>!take.metadata?.grade||take.metadata.levelWalk)
       .map(id=>({action:'actor',id,label:'走位 · '+label(take,id),grade:!!take.metadata?.grade})),
+    ...(take.metadata?.grade&&take.metadata.levelWalk?take.metadata.walkChoices??[]:[]).map(({label,note,value})=>
+      ({action:'actor',id:take.metadata.grade.id,grade:true,label,note,value})),
     ...[...performers].filter(id=>links(take,id).length).map(id=>({action:'linked',id,label:'带座具走位 · '+label(take,id)}))
   ]
 }
@@ -100,7 +102,11 @@ function followActor(source,id,offset,yaw){
 }
 export function edited(source,{action,id,value,tick,yaw=0,index},diagnostic=()=>{}){
   if(source.native)return choose(source,{action,id,value,index})
-  if(source.metadata?.grade&&action==='actor')return adjustWalk(source,{id,value,yaw})
+  if(source.metadata?.grade&&action==='actor'){
+    const next=adjustWalk(source,{id,value,yaw})
+    delete next.metadata.walkChoices
+    return next
+  }
   if(action==='actor'||action==='linked'){
     const input=action==='linked'?followActor(source,id,value,yaw):source
     const {project,diagnostics}=reblock(input,{id,offset:value,yaw})

@@ -65,7 +65,7 @@ function controlFields(){
     input.type='number'
     input.step=impulse?'.01':'1'
     input.disabled=(c.action==='linked'||c.grade||c.action==='place')&&i===1
-    input.value=height?Number((c.value*100).toFixed(3)):c.action==='place'?Number((c.value[i]*100).toFixed(4)):0
+    input.value=height?Number((c.value*100).toFixed(3)):Array.isArray(c.value)?Number(((c.value[i]??0)*100).toFixed(4)):0
     label.textContent=title+' '+(i===3?'度':units)
     div.append(label,input)
     panel.append(div)

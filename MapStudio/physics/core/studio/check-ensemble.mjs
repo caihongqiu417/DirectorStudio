@@ -197,7 +197,10 @@ async function run(index,key){
 try{
   await page.goto(pathToFileURL(resolve(input)).href)
   await wait('preview')
-  if(tasks.includes('--contact')){
+  if(tasks.includes('--rehearse')){
+    const {verifyRehearsal}=await import('../project/rehearse-check.mjs')
+    await verifyRehearsal({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
+  }else if(tasks.includes('--contact')){
     const {verifyContact}=await import('../project/contact/check.mjs')
     await verifyContact({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
   }else if(tasks.includes('--native')){

@@ -7,7 +7,8 @@ export function choices(take){
   const {id,kind,samples,wear}=take.native
   if(kind==='contact')return [contactControl(take.native)]
   if(kind==='handoff')return samples.map((c,index)=>({id,action:'retake',index,
-    label:'接手落空 · 退手 '+c.retreat+' 帧'+(c.pose?' · 缓出':''),note:'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
+    label:(c.approach?'持物避让 · ':'接手落空 · ')+'退手 '+c.retreat+' 帧'+(c.pose?' · 缓出':''),note:(c.approach?
+      '交接前用实测手腕姿势减少道具穿插。另查手与手接触。':'')+'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
     ' 厘米（X / Y / Z）。第 '+c.start+' 帧起由重力接管。'+(c.pose?'给方手臂用 '+c.pose.fadeOut+
       ' 帧缓出，姿势键可另改。':'此版本仅采了双手和道具，松手时手腕可能跳动。')}))
   return [{id,action:'release',label:wear?'松开手中道具':'放开道具',
@@ -31,6 +32,7 @@ export function choose(source,{action,id,index,value}){
   const plan={signature:n.signature,id,kind:n.kind,link:n.link,start}
   if(record)plan.offset=record.offset
   if(record?.pose)plan.pose=record.pose
+  if(record?.approach)plan.approach=record.approach
   n.active=plan
   take.systems.rigid={releaseBody:id,firstFree:start,hz:240,bodies:structuredClone(n.colliders)}
   if(record){

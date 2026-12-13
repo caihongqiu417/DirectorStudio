@@ -2,6 +2,7 @@
 import {unzipSync,zipSync} from 'fflate'
 import {Euler,Quaternion,Matrix4} from 'three'
 import {appendProp} from './contact/model.mjs'
+import {preview as applyApproach} from './early/candidate.mjs'
 
 const utf8=new TextEncoder(),text=new TextDecoder('utf-8',{fatal:true})
 const project='project.director',manifest='package.sha256'
@@ -150,6 +151,10 @@ export function patchDocument(doc,plan,frames){
     wear[0].end=start-1
   }else requireOK(kind==='free'&&!wear.length&&!transfers.length,'该物件仍有其他持有者')
   prop.motion=[{frame:start-1,position:prop.position,rotation:prop.rotation,scale:prop.scale,curve:'Hold'},...dropKeys(frames)]
+  if(plan.approach){
+    requireOK(kind==='handoff'&&plan.approach.length&&plan.approach.every(e=>e.cueId===link),'持物姿势与交接不匹配')
+    return applyApproach(out,plan.approach)
+  }
   return out
 }
 

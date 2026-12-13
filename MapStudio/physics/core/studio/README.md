@@ -1,5 +1,9 @@
 # 离线镜头工作台
 
+最新[七镜头工作台](../project/REHEARSE.md)支持持物避让、脚尖和箱子重叠提示、换路线及两段承重排练。
+
+## 五镜头版
+
 先打开[导演作品版](~/Documents/ZaojingReview/CinePhysics-1213/core/studio/director02.html)。可另存导演作品，查看松手后落地和贴坡联动。见[接线、操作和限制](../project/README.md)。
 
 ## 四镜头版
