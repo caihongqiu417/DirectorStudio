@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>听潮湾 · 小院试摆</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 "Microsoft Yahei",sans-serif;background:#eee9dc;color:#153842}
+main{max-width:1680px;margin:auto;padding:20px 3vw}header,nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+header{margin-bottom:14px}h1{margin:0 auto 0 0;font:700 24px/1.6 serif}small{font:13px sans-serif;color:#46716c}
+article{display:grid;grid-template-columns:1fr 276px;align-items:start;gap:18px}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#14414a;border-radius:13px;touch-action:none}
+aside{display:grid;gap:9px;padding:16px;border-radius:14px;background:#fcfbf4}b{margin-top:5px;font-size:16px}
+select{max-width:100%;min-width:0}button,select,input{border:1px solid #c4cdc3;background:#f9f7ed;color:inherit;border-radius:7px;padding:8px 11px;font:inherit;cursor:pointer}
+button:hover,button.active{background:#d7e4d2}button:disabled{opacity:.53;cursor:wait}button.primary{background:#10665e;color:white}
+footer{margin:13px 0}output{display:block;min-height:52px;margin-top:12px;padding:12px;border-left:4px solid #dc7041;background:#fffaf0}
+#confirm{margin-left:auto}#picks button{padding:7px 9px}p{font-size:13px;margin:0;color:#65817c}
+@media(max-width:920px){article{display:block}aside{margin-top:15px}}
+</style><main><header><h1>听潮湾　<small>小院试摆</small></h1><button id="load">打开副本</button><input hidden type="file" accept=".zaojing">
+<button id="save">另存工程</button><a href="/">公共工作台</a></header>
+<article><section><canvas width="1152" height="648"></canvas><footer><select id="views" aria-label="机位"></select><button id="day">白天</button><button id="dusk">傍晚</button><button id="previous">撤销</button><button id="redo">重做</button></footer>
+<output>正在准备海湾和模型…</output><footer><button id="compare">看原版</button><button id="cancel">放弃</button><button id="confirm" class="primary">确认修改</button></footer>
+<p>拖动画面绕看，滚轮推近。每次先看预览，操作满意后再确认。新打开的工程只在此页内存中编辑。</p></section>
+<aside><b>搬动一组</b><select id="groups" aria-label="选择小组"></select>
+<nav><button id="turn">转 30°</button><button id="edge">贴边摆</button><button id="move">近看</button></nav>
+<p>用箭头挪动 20 厘米，桌上用品会一起走。</p><nav id="arrows"></nav>
+<b>桌边小物</b><select id="support" aria-label="选择台面"></select>
+<nav id="picks"></nav>
+<b>庭院小路</b><select id="paths" aria-label="选择路段"></select>
+<nav><button id="pave">铺石板</button><button id="plank">换木板</button></nav>
+<b>换一件装饰</b><select id="decor" aria-label="选择装饰"></select>
+<nav><select id="change" aria-label="换成"></select><button id="swap">替换</button></nav>
+</aside></article></main><script type="module" src="./bay.js"></script></html>

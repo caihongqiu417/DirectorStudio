@@ -1,0 +1,41 @@
+import {start,base} from './driver.mjs'
+const {page,snap,browser,errors}=await start(1440,900)
+const btn=(label)=>page.getByRole('button',{name:label,exact:true})
+const ready=()=>page.locator('[data-ready=true]').waitFor({timeout:60000})
+const click=(label)=>btn(label).first().click({timeout:5000})
+const review=async()=>{
+ await page.locator('[data-review]').waitFor({timeout:30000})
+ await ready()
+}
+try{
+  await page.goto(base)
+  await ready()
+  await snap('home')
+  await click('从资产开始')
+  await page.waitForTimeout(2200)
+  await snap('shelf')
+  await click('创建')
+  await click('添加建筑')
+  const view=await page.locator('canvas').first().boundingBox()
+  await page.mouse.click(view.x+view.width*.5,view.y+view.height*.48)
+  await review()
+  await snap('draft')
+  await click('对照原版')
+  await click('返回预览')
+  await click('确认写入')
+  await ready()
+  await page.waitForTimeout(480)
+  await snap('first')
+  await click('撤销 Ctrl+Z')
+  await review();await click('放弃预览')
+  await ready()
+  await Promise.all([page.waitForEvent('download',{timeout:8000}),click('保存工程 Ctrl+S')])
+  await page.reload()
+  await ready()
+  await snap('restored')
+  console.log('errors',errors)
+} catch(e){
+  await snap('failed')
+  console.log((await page.locator('body').innerText()).slice(-500))
+  throw e
+} finally{ await browser.close() }

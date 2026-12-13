@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星织 · 配乐台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10161d;color:#eff2eb;font:15px/1.5 "Microsoft YaHei UI",system-ui,sans-serif;--jade:#84e3c6;--ink:#151e28;--line:#33404a;--muted:#aabac3;--orange:#ffbf81}
+main{max-width:1100px;margin:0 auto;padding:24px 32px 36px}
+header,.row,nav,form,.end{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:20px}header b{font-size:18px;letter-spacing:.12em}
+header svg{color:var(--jade)}.sp{flex:1}h1{font-size:36px;line-height:1.18;letter-spacing:.06em;font-family:STSong,"SimSun",serif;margin:0}
+button,select,input{font:inherit;color:inherit;background:#1e2a35;border:1px solid var(--line);border-radius:7px;min-height:36px;padding:7px 13px}
+button,select,summary,input[type=range]{cursor:pointer}
+button:hover:not(:disabled),select:hover{border-color:var(--jade);color:var(--jade)}
+button:disabled{opacity:.45;cursor:default}
+button.on,[aria-pressed="true"]{background:#213d3b;border-color:#518c7e;color:var(--jade)}
+.primary,.primary:hover:not(:disabled){background:var(--jade);border-color:var(--jade);color:#0c2527;font-weight:700}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+small,.muted,summary{color:var(--muted);font-size:13px}#desc{display:block;margin:9px 0 0}.pill{display:flex;gap:0}.pill button,.pill select{border-radius:0;margin-left:-1px}.pill>:first-child{border-radius:7px 0 0 7px}.pill>:last-child{border-radius:0 7px 7px 0}
+section{background:var(--ink);border:1px solid var(--line);border-radius:13px;padding:19px;margin-top:17px}
+#play{min-width:100px}#time{font:16px ui-monospace,monospace;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+#track{position:relative;margin-top:10px}canvas{display:block;width:100%;height:132px}#cursor{position:absolute;width:2px;left:0;top:27px;bottom:3px;background:var(--orange);pointer-events:none}#cursor:before{content:"";position:absolute;left:-4px;top:-3px;border:5px solid transparent;border-top-color:var(--orange)}
+#scrub{position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;appearance:none;background:transparent;border:0}#scrub::-webkit-slider-thumb{appearance:none;width:1px;background:transparent;height:20px}
+#scrub::-moz-range-thumb{opacity:0}
+#parts{display:flex;gap:5px;margin:3px 0 12px}#parts button{padding:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#layers{display:grid;grid-template-columns:repeat(6,1fr);gap:7px;margin-top:12px}
+#layers button{text-align:left;padding:8px 10px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+#layers span{color:var(--jade);font:12px ui-monospace,monospace}#layers small{font-size:12px;color:var(--muted)}
+#layers button.cut span,#layers button.cut{color:var(--orange)}
+#command{flex:1;min-width:220px;padding:12px 14px;background:#0f161d}form button{height:48px}
+#notice{color:var(--orange);font-size:14px}.end{margin-top:14px}.end>span{flex:1;min-width:190px}
+#suggest{margin:10px 0;display:flex;gap:6px;flex-wrap:wrap}#suggest button{font-size:13px;min-height:28px;padding:4px 9px;color:var(--muted);background:none}
+details{margin-top:14px}details p{font-size:14px;color:var(--muted)}.gap{height:14px}
+@media(max-width:700px){main{padding:14px}section{padding:13px}header b{font-size:15px}button,select{font-size:13px;padding:6px 9px}#layers{grid-template-columns:repeat(3,1fr)}h1{font-size:30px}form button{flex:1}#command{min-width:100%}.sp{flex:0}header .sp{flex:1}.mobile{width:100%}.pill{max-width:100%}#parts{overflow:auto}#parts button{min-width:66px}}
+@media(max-width:700px){header{gap:6px}header svg{width:23px}header b{letter-spacing:0;font-size:14px}header button{font-size:12px;padding:6px}nav{display:grid;grid-template-columns:auto auto 1fr;gap:8px}nav .sp{display:none}#play{min-width:0}#time{font-size:13px;justify-self:end}#seam{justify-self:end}#mode{max-width:110px}.end>span{min-width:100%}.end button{flex:auto}}
+@media(max-width:380px){header .sp{flex-basis:42%}#time{font-size:11px}#seam{padding:6px}nav{gap:4px}}
+body{background:radial-gradient(ellipse at right top,#182b35,transparent 58%),#10161d;min-height:100vh}
+#comparison{padding:14px 17px;background:#13232b;border-color:#30505c}
+#comparison b{color:#9fd8cf;margin-right:6px}
+#pair{flex:1;min-width:0;max-width:100%;text-overflow:ellipsis}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.choices button{text-align:left;display:flex;align-items:center;gap:14px;line-height:1.5;min-height:62px}
+.choices span{font-size:24px;font-weight:600;color:var(--jade)}
+.choices button[aria-pressed=true]{border:1px solid var(--jade)}
+#water,#thunder{white-space:nowrap}
+canvas{height:176px}#time{white-space:nowrap}
+.lanes{padding-top:12px;border-top:1px solid var(--line);margin:12px 0 0}
+.lanes button{font-size:14px}
+#hit,#miss{border-color:#80603e;color:var(--orange);background:#2a2726}
+#miss{color:#d8b7ed;background:#2b2430;border-color:#755b84}
+#explain{color:var(--muted);min-height:21px;margin:5px 0 2px;font-size:13px}
+#playNote{font-size:13px;color:var(--jade)}
+#playNote.busy{color:var(--orange)}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:12px 28px;margin:12px 0 2px}
+.levels label{display:grid;grid-template-columns:auto 1fr 44px;align-items:center;gap:8px;color:var(--jade);font-size:13px}
+.levels label+label{color:var(--orange)}
+.levels input{min-height:15px;width:100%;min-width:0;margin:0;padding:0;accent-color:currentColor}
+.levels output{font:13px ui-monospace,monospace;text-align:right}
+@media(max-width:700px){.levels{grid-template-columns:1fr}.levels input{min-height:24px}}
+@media(max-width:700px){.choices{grid-template-columns:1fr;gap:6px}.choices button{min-height:45px}.choices span{font-size:18px}#comparison b{font-size:13px}#comparison{padding:11px}#comparison .row{gap:6px}#pair{flex-basis:64%}.lanes{gap:6px}#solo{max-width:136px}#layers button{font-size:13px}.lanes button{font-size:13px}.lanes .sp{display:none}#mode{min-width:104px}}
+</style>
+<main>
+<header><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16Q8 16 10 5T16 16T22 27T30 16M2 16Q8 16 10 27T16 16T22 5T30 16"/></svg><b>星织 · 配乐台</b><i class="sp"></i><button id="open">打开乐谱</button><input hidden id="file" type="file" accept=".json"><button id="save">保存乐谱</button><button id="wav">导出 WAV</button></header>
+<div class="row"><div class="mobile"><h1 id="title"></h1><span class="muted" id="desc"></span></div><i class="sp"></i>
+<div class="pill"><button id="water">水上折光 · 轻盈</button><button id="thunder">山下有雷 · 沉稳</button></div></div>
+<section id="comparison">
+<div class="row"><b>同位对听</b><select id="pair" aria-label="选择对照组"></select><button id="duet">连续听前奏 · 各 5 秒</button></div>
+<div class="choices"><button id="choiceA"><span>A</span><div></div></button><button id="choiceB"><span>B</span><div></div></button></div>
+<div id="explain">点 A 或 B 从同一位置切换。点连续听前奏会依次播放两首的开头。</div>
+</section>
+<section>
+<nav><button id="play" class="primary">▶ 播放</button><button id="start" aria-label="回到开头">回到开头</button><span id="time"></span><i class="sp"></i>
+<label class="muted" for="mode">技能互动</label><select id="mode"><option value="story">按事件表</option><option value="contact">全部命中</option><option value="miss">全部落空</option><option value="flat">原曲</option></select><button id="seam">听接缝</button>
+</nav>
+<div class="row lanes"><div class="pill"><button id="full">合听</button><button id="music">只听配乐</button><button id="sfx">只听音效</button></div>
+<select id="effect" aria-label="独听音效"><option value="">全部音效</option><option value="charge">蓄势</option><option value="release">出手</option><option value="flight">飞行</option><option value="contact">命中</option><option value="miss">落空</option></select>
+<i class="sp"></i><small>从此处起招</small><button id="hit">＋ 命中</button><button id="miss">＋ 落空</button></div>
+<div class="row"><span id="playNote" role="status"></span></div>
+<div class="levels">
+<label for="levelMusic">配乐音量<input id="levelMusic" type="range" min="0" max="100" value="100"><output id="readMusic" for="levelMusic">100%</output></label>
+<label for="levelSfx">音效音量<input id="levelSfx" type="range" min="0" max="100" value="100"><output id="readSfx" for="levelSfx">100%</output></label>
+</div>
+<div id="track"><canvas id="wave" aria-hidden="true"></canvas><div id="cursor"></div><input type="range" id="scrub" min="0" max="24" step=".01" value="0" aria-label="试听位置，秒"></div>
+<div id="parts" aria-label="乐段"></div>
+<div class="row"><label for="scope">修改范围</label><select id="scope"></select><i class="sp"></i>
+<label class="muted" for="solo">音乐独听</label><select id="solo"><option value="">全部声部</option></select></div>
+<div id="layers"></div>
+</section>
+<section>
+<form><input id="command" aria-label="编曲要求" placeholder="第二段鼓减半，尾声只留主旋律和拨弦"><button class="primary">生成预览</button></form>
+<div id="suggest"><button>第二段只留主旋律和拨弦</button><button>尾声低音轻一点</button><button>命中后应答加强</button><button>再接一段</button><button>混响 30%</button></div>
+<div class="end"><span id="notice" role="status"></span><button id="ab">对比原版</button><button id="undo">撤销</button><button id="cancel">放弃</button><button class="primary" id="accept">采用</button></div>
+</section>
+<details><summary>怎么改乐谱和试听互动</summary><p>点乐段定位并限定修改范围，点声部切换静音。先听候选，再采用或放弃。保存乐谱会写入已采用的乐谱与事件。导出 WAV 使用当前试听的音轨、独听和互动选项。</p><p>开头对照用等响度原曲。点“合听”试听预设技能，已有事件的曲谱可选“按事件表”。“＋ 命中”或“＋ 落空”从当前位置预览一招，采用后写入事件表。原曲模式下起招会保留原有事件。音效选择器可只听某一类声音。空格播放或暂停，方向键可移动进度条。所有处理都在本机完成。</p></details>
+</main>
+<script>/*ENTRY*/</script>
+</html>

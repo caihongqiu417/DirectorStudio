@@ -1,0 +1,10 @@
+{
+  "format": "avcheck/fixture-score@1",
+  "gain": 0.065,
+  "notes": [
+    180,
+    225,
+    270,
+    360
+  ]
+}

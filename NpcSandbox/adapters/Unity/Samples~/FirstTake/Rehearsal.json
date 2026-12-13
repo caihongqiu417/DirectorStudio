@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "fps": 30,
+  "frames": 156,
+  "skills": ["pulse"],
+  "cast": [{"id":"a","name":"阿云"},{"id":"b","name":"文笙"}],
+  "cues": [
+    {"frame":0,"frames":48,"actor":"a","target":"b","action":"speak","text":"看，山里的萤火。","skill":"","pcm":""},
+    {"frame":48,"frames":30,"actor":"b","target":"a","action":"listen","text":"","skill":"","pcm":""},
+    {"frame":78,"frames":36,"actor":"a","target":"b","action":"skill","text":"出来吧。","skill":"pulse","pcm":""},
+    {"frame":114,"frames":42,"actor":"b","target":"a","action":"react","text":"你跟谁学的？","skill":"","pcm":""}
+  ]
+}

@@ -1,0 +1,100 @@
+{
+  "format": "skillstudio/project@1",
+  "graph": {
+    "edges": [],
+    "positions": {
+      "travel": {
+        "x": 0,
+        "y": 0
+      }
+    }
+  },
+  "skills": [
+    {
+      "id": "travel",
+      "name": "折光步",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.3,
+      "recovery": 1.8,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "return",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": true,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 3.9,
+      "count": 3,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -3.1,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.8,
+        "y": 0,
+        "z": 0.85
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ranger"
+    }
+  ],
+  "aim": {
+    "x": 0.8,
+    "y": 0,
+    "z": 0
+  },
+  "scene": "dusk",
+  "fps": 30,
+  "locks": []
+}

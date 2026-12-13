@@ -1,0 +1,120 @@
+{
+  "summary": "创建了一个海边工业区的废弃工厂，铁锈材质的仓库立在靠海的公路一侧，门外有两座水泥墩、机箱和一台发电机，边缘草丛，空气潮湿的清晨，雾笼罩海岸。",
+  "actions": [
+    {
+      "action": "land",
+      "form": "plane",
+      "span": 120,
+      "relief": 0,
+      "ground": "soil",
+      "cover": 0.2,
+      "steep": "rock",
+      "high": "soil",
+      "bearing": 0
+    },
+    {
+      "action": "coast",
+      "form": "shore",
+      "span": 120,
+      "relief": 12,
+      "level": 0,
+      "ground": "dirt",
+      "cover": 0.5
+    },
+    {
+      "action": "path",
+      "name": "road",
+      "use": "road",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          50,
+          0
+        ],
+        [
+          100,
+          0
+        ]
+      ],
+      "width": 10,
+      "surface": "paving"
+    },
+    {
+      "action": "build",
+      "name": "factory",
+      "at": [
+        50,
+        0
+      ],
+      "width": 20,
+      "depth": 15,
+      "floors": 3,
+      "frame": "ruin",
+      "roof": "spire",
+      "wall": "rust",
+      "glow": 0.5,
+      "detail": 0.8
+    },
+    {
+      "action": "place",
+      "name": "cementPile",
+      "asset": "cabinet",
+      "at": [
+        45,
+        0
+      ],
+      "height": 1
+    },
+    {
+      "action": "place",
+      "name": "cementPile2",
+      "asset": "cabinet",
+      "at": [
+        55,
+        0
+      ],
+      "height": 1
+    },
+    {
+      "action": "place",
+      "name": "machineBox",
+      "asset": "boxes",
+      "at": [
+        52,
+        0
+      ],
+      "height": 1
+    },
+    {
+      "action": "place",
+      "name": "generator",
+      "asset": "generator",
+      "at": [
+        52,
+        0
+      ],
+      "height": 1
+    },
+    {
+      "action": "scatter",
+      "name": "underbrush",
+      "assets": [
+        "underbrush"
+      ],
+      "density": 2,
+      "spacing": 1
+    },
+    {
+      "action": "sky",
+      "hour": 6,
+      "azimuth": 52,
+      "haze": 0.4,
+      "cloud": 0.3,
+      "warmth": 0,
+      "sun": 0.5
+    }
+  ]
+}

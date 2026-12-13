@@ -1,0 +1,64 @@
+{
+  "genre": "fantasy",
+  "shotCount": 9,
+  "skills": [
+    "tide-pulse",
+    "amber-arc",
+    "violet-bolt",
+    "starfall"
+  ],
+  "skillSeconds": {
+    "tide-pulse": 2.13,
+    "amber-arc": 1.83,
+    "violet-bolt": 1.9,
+    "starfall": 3.2
+  },
+  "library": [
+    {
+      "id": "starfall",
+      "name": "天霜坠",
+      "color": "#98f8ff",
+      "release": 1.05
+    }
+  ],
+  "cast": [
+    {
+      "id": "a",
+      "name": "白露",
+      "role": "冰法师，负责诱敌，追着青岚出手。",
+      "look": "azurite",
+      "team": "dawn",
+      "appearance": "scholar",
+      "voiceIndex": 0,
+      "wardBy": "c"
+    },
+    {
+      "id": "b",
+      "name": "长风",
+      "role": "守擂人，抢先绕过白露攻击流萤。",
+      "look": "cinnabar",
+      "team": "void",
+      "appearance": "pilot",
+      "voiceIndex": 1
+    },
+    {
+      "id": "c",
+      "name": "流萤",
+      "role": "给白露护阵，受到攻击会用雷光还击。",
+      "look": "harborWoman",
+      "team": "dawn",
+      "appearance": "scholar",
+      "voiceIndex": 2
+    },
+    {
+      "id": "d",
+      "name": "青岚",
+      "role": "擅长闪身的副手，故意引开白露。",
+      "look": "harborMan",
+      "team": "void",
+      "appearance": "pilot",
+      "voiceIndex": 3
+    }
+  ],
+  "story": "擂台决胜。青岚佯攻，把白露引开。长风趁机打断流萤的护阵，白露回身救人扑空，最后长风腾空击败白露。"
+}

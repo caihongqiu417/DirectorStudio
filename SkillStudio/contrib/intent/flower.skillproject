@@ -1,0 +1,182 @@
+{
+  "format": "skillstudio/project@1",
+  "graph": {
+    "edges": [
+      {
+        "when": "finish",
+        "wait": 0,
+        "passive": false,
+        "from": "opening",
+        "to": "echo"
+      }
+    ],
+    "positions": {
+      "opening": {
+        "x": 20,
+        "y": 20
+      },
+      "echo": {
+        "x": 280,
+        "y": 20
+      }
+    }
+  },
+  "skills": [
+    {
+      "id": "opening",
+      "name": "起势",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "arc",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": true,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "slow",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 3,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "echo",
+      "form": {
+        "symmetry": "radial",
+        "blade": "petal",
+        "core": "facet",
+        "count": 7,
+        "layers": 2,
+        "width": 0.39,
+        "curve": 0.38,
+        "sweep": 0.12,
+        "spin": 0.9,
+        "flutter": 0.6
+      },
+      "name": "回响",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "custom",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "arc",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": true,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 3,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -3.1,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.8,
+        "y": 0,
+        "z": 0.85
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ranger"
+    },
+    {
+      "id": 3,
+      "team": 1,
+      "pos": {
+        "x": 3.55,
+        "y": 0,
+        "z": -1.55
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ember"
+    }
+  ],
+  "aim": {
+    "x": 2.5,
+    "y": 0,
+    "z": 0
+  },
+  "scene": "dusk",
+  "fps": 30,
+  "locks": []
+}

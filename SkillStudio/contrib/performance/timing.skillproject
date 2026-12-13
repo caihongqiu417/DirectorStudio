@@ -1,0 +1,348 @@
+{
+  "format": "skillstudio/project@1",
+  "skills": [
+    {
+      "id": "take0",
+      "prop": "fan",
+      "pattern": "sweep",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 3.2,
+            "y": 1.84,
+            "z": 4.55
+          },
+          "focus": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          }
+        }
+      ],
+      "name": "回岚 · 轻盈流动",
+      "action": "sweep",
+      "hand": "right",
+      "power": 0.65,
+      "release": 0.9,
+      "recovery": 1.05,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.28,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 6,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.28,
+      "impact": true,
+      "radius": 0.25,
+      "area": 2.65,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "wind",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "take1",
+      "prop": "fan",
+      "pattern": "sweep",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 3.2,
+            "y": 1.84,
+            "z": 4.55
+          },
+          "focus": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          }
+        }
+      ],
+      "name": "回岚 · 沉稳蓄势",
+      "action": "sweep",
+      "hand": "right",
+      "power": 1.4,
+      "release": 0.9,
+      "recovery": 1.05,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.28,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 6,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.28,
+      "impact": true,
+      "radius": 0.25,
+      "area": 2.65,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "wind",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "layers0",
+      "prop": "fan",
+      "pattern": "sweep",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 3.2,
+            "y": 1.84,
+            "z": 4.55
+          },
+          "focus": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          }
+        }
+      ],
+      "link": {
+        "next": "echo",
+        "when": "release",
+        "wait": 0,
+        "passive": true
+      },
+      "name": "回岚 · 轻盈流动 · 双层",
+      "action": "sweep",
+      "hand": "right",
+      "power": 0.65,
+      "release": 0.9,
+      "recovery": 1.05,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.28,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 6,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.28,
+      "impact": true,
+      "radius": 0.25,
+      "area": 2.65,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "wind",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "layers1",
+      "prop": "fan",
+      "pattern": "sweep",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 3.2,
+            "y": 1.84,
+            "z": 4.55
+          },
+          "focus": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          }
+        }
+      ],
+      "link": {
+        "next": "echo",
+        "when": "release",
+        "wait": 0,
+        "passive": true
+      },
+      "name": "回岚 · 沉稳蓄势 · 双层",
+      "action": "sweep",
+      "hand": "right",
+      "power": 1.4,
+      "release": 0.9,
+      "recovery": 1.05,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.28,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 6,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.28,
+      "impact": true,
+      "radius": 0.25,
+      "area": 2.65,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "wind",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "echo",
+      "prop": "none",
+      "pattern": "field",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 3.2,
+            "y": 1.84,
+            "z": 4.55
+          },
+          "focus": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          }
+        }
+      ],
+      "name": "风纹回响",
+      "action": "sweep",
+      "hand": "right",
+      "power": 1.1,
+      "release": 0.25,
+      "recovery": 0.35,
+      "charge": true,
+      "body": true,
+      "shape": "ring",
+      "color": "#9ff1db",
+      "accent": "#fffcc9",
+      "size": 0.28,
+      "glow": 0.42,
+      "density": 0.36,
+      "path": "line",
+      "speed": 6,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.28,
+      "impact": true,
+      "radius": 0.25,
+      "area": 1.45,
+      "effect": "none",
+      "duration": 0.5,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "wind",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -1.19,
+        "y": 0,
+        "z": 0.25
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.19,
+        "y": 0,
+        "z": -0.25
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ranger"
+    }
+  ],
+  "aim": {
+    "x": 1.19,
+    "y": 0,
+    "z": -0.25
+  },
+  "scene": "dusk",
+  "fps": 30,
+  "locks": []
+}

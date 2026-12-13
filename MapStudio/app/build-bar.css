@@ -1,0 +1,20 @@
+.buildBar{display:grid;gap:7px;font-size:13px;padding:2px;grid-template-columns:minmax(0,1fr)}
+.review .buildBar{border-block:1px solid #ffffff14;padding-block:9px;margin-top:8px}
+.buildRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.buildRow b{color:var(--gold);font-size:14px;max-width:31%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buildRow small{font-size:12px;color:#b3c9c7}
+.buildBar .btn{height:30px;font-size:12.5px;gap:5px;padding-inline:8px}
+.buildBar .btn.square{width:30px;padding:0}
+.buildRow .seg{display:flex;background:#ffffff0b;box-shadow:none}
+.buildRow .actualScale{font-size:12px;min-width:41px;font-variant-numeric:tabular-nums}
+.buildFine{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;padding:7px;border-radius:9px;background:#ffffff08}
+.buildFine label{font-size:12px;color:#c0cbd1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.buildFine :is(input,select){width:69px;min-width:0;height:28px;padding:3px;font-size:12px;font-variant-numeric:tabular-nums}
+.buildParts>input{width:100%;padding:6px 9px}
+.buildParts>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:4px;margin-top:7px;max-height:min(210px,28vh);overflow-y:auto}
+.buildParts>div>button{border:1px solid #ffffff0a;background:#ffffff06;display:flex;flex-direction:column;align-items:center;justify-content:space-around;gap:3px;padding:4px;border-radius:8px;height:72px;font-size:12px}
+.buildParts>div>button:hover{background:var(--gold-bg);border-color:#f2c17a73}
+.buildParts button span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.buildParts .thumbnail{width:100%;height:43px}
+.buildParts img{width:100%;height:100%;object-fit:contain}
+.review:has(.buildBar),.composer:has(.buildBar){max-height:calc(100vh - 175px);overflow-y:auto}

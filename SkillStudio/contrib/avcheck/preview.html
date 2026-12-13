@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星织 · 接触音试听</title>
+<style>
+:root{color-scheme:dark;font:16px "Source Sans 3","Microsoft YaHei",sans-serif;background:#171c21;color:#f3eee6}
+main{max-width:42rem;margin:9vh auto;padding:1.5rem}h1{font-size:2rem}label{display:inline-grid;gap:.45rem;margin:0 1rem 1rem 0}button,select{font:inherit;padding:.6rem;color:inherit;background:#28333b;border:1px solid #63757c;border-radius:.35rem}button{cursor:pointer}figure{padding:1.5rem;margin:1rem 0;background:#222b31;border-radius:.5rem}i{display:inline-block;width:1rem;height:1rem;border:2px solid #8ca4a2;border-radius:50%;margin-right:.6rem;vertical-align:middle}i.hit{background:#e8ba78}a{color:#ade4dd}output{display:block;margin:1rem 0}
+</style>
+<main><h1>接触音试听</h1>
+<label>片段<select id="clip"><option value="original">原版 · 晶音</option><option value="accepted">采用 · 风声</option><option value="late">故障 · 接触音晚 90 毫秒</option><option value="masked">故障 · 同频伴奏盖住接触音</option></select></label>
+<label>作品帧率<select id="fps"><option>24</option><option selected>30</option><option>60</option></select></label>
+<button type="button" id="play" disabled>播放完整段</button>
+<figure><i id="lamp"></i><span id="stamp">演员接触指示</span></figure>
+<output id="status" role="status">请选择片段，再播放。</output>
+<a href="/accepted.skillproject" download>采用的工程</a> · <a href="/accepted.score.json" download>试听配乐参数</a>
+</main>
+<script type="module">
+const el=id=>document.getElementById(id)
+const ctx=new AudioContext()
+const cache=new Map()
+const frames=await (await fetch('/preview.json')).json()
+await Promise.all([...el('clip').options].map(async option=>{
+  const bytes=await (await fetch('/'+option.value+'.wav')).arrayBuffer()
+  cache.set(option.value,await ctx.decodeAudioData(bytes))
+}))
+el('play').disabled=false
+el('play').addEventListener('click',async()=>{
+  if(el('play').disabled)return
+  el('play').disabled=true
+  const clicked=performance.now(), fps=Number(el('fps').value), clip=el('clip').value
+  window.reviewResult=null
+  try{
+
+    await ctx.resume()
+
+    const source=ctx.createBufferSource()
+    source.buffer=cache.get(clip);source.connect(ctx.destination)
+    const start=ctx.currentTime+0.06
+    source.start(start)
+    const submitted=performance.now()
+    el('status').textContent='播放中'
+    const seen=new Set(), arrivals=[]; let firstOutputMs, maxClockDriftMs=0
+    function paint(now){
+      const stamp=ctx.getOutputTimestamp()
+      const clock=stamp.performanceTime>0?stamp.contextTime+(now-stamp.performanceTime)/1000:ctx.currentTime
+      if(firstOutputMs===undefined && clock>=start)firstOutputMs=now-(clock-start)*1000
+      const t=firstOutputMs===undefined?clock-start:(now-firstOutputMs)/1000
+      maxClockDriftMs=Math.max(maxClockDriftMs,Math.abs(t-(clock-start))*1000)
+      if(t>=source.buffer.duration){
+        source.disconnect()
+        const rendered=seen.size, expected=frames[fps].length
+        window.reviewResult={clip,fps,expected,rendered,missing:expected-rendered,elapsedMs:now-clicked,
+          maxClockDriftMs,requestToSubmitMs:submitted-clicked,scheduleLeadMs:60,arrivals,rate:ctx.sampleRate}
+        el('status').textContent='已播完 '+rendered+' / '+expected+' 个作品帧'
+        el('lamp').classList.remove('hit')
+        el('play').disabled=false
+        return
+      }
+      if(t>=0){
+        const f=Math.min(frames[fps].length-1,Math.floor(t*fps))
+        if(!seen.has(f)){arrivals.push([f,now-clicked]);seen.add(f)}
+        el('stamp').textContent='第 '+f+' 帧 · 演员接触指示'
+        el('lamp').classList.toggle('hit',!!frames[fps][f])
+      }
+      requestAnimationFrame(paint)
+    }
+    requestAnimationFrame(paint)
+  }catch(e){el('play').disabled=false;el('status').textContent=String(e)}
+})
+</script></html>

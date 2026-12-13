@@ -1,0 +1,5 @@
+{
+  "python": "C:/models/qwen-tts-env/Scripts/python.exe",
+  "model": "C:/models/Qwen3-TTS-12Hz-0.6B-CustomVoice",
+  "device": "cuda:0"
+}

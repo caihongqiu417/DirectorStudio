@@ -1,0 +1,74 @@
+{
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -1.85,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.85,
+        "y": 0,
+        "z": 0.1
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ember"
+    }
+  ],
+  "aim": {
+    "x": 1.85,
+    "y": 0,
+    "z": 0.1
+  },
+  "inputs": [
+    {
+      "frame": 21,
+      "kind": "release",
+      "name": "seed"
+    },
+    {
+      "frame": 34,
+      "name": "seed",
+      "target": 2,
+      "point": {
+        "x": 1.2897070204550138,
+        "y": 1.287608770152766,
+        "z": -0.08485609828350733
+      },
+      "kind": "collision",
+      "value": 0
+    },
+    {
+      "frame": 48,
+      "kind": "finish",
+      "name": "seed"
+    },
+    {
+      "frame": 56,
+      "kind": "key",
+      "name": "Q"
+    }
+  ]
+}

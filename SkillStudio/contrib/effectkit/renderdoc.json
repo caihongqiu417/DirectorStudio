@@ -1,0 +1,435 @@
+{
+  "source": "RenderDoc MCP, Chrome headless ANGLE D3D11 WARP, 960x540 1 sample. Y measured in the exported target (upside down with respect to the canvas). All coordinates in pixels.",
+  "frame": 12,
+  "columns": [
+    "event",
+    "primitive",
+    "flags",
+    "depth",
+    "postBlendRGBA8"
+  ],
+  "before": {
+    "file": "light12_frame201.rdc",
+    "target": {
+      "api": "D3D11",
+      "depthTarget": {
+        "format": "D24S8",
+        "height": 540,
+        "name": "ANGLE_createRenderTarget.Texture",
+        "resourceId": "ResourceId::400",
+        "width": 960
+      },
+      "pixelShader": {
+        "entryPoint": "main",
+        "resourceId": "ResourceId::22986"
+      },
+      "renderTargets": [
+        {
+          "format": "R8G8B8A8_UNORM",
+          "height": 540,
+          "name": "ANGLE_TexStorage2D_WEBGL2",
+          "resourceId": "ResourceId::397",
+          "width": 960
+        }
+      ],
+      "vertexShader": {
+        "entryPoint": "main",
+        "resourceId": "ResourceId::22985"
+      },
+      "viewports": [
+        {
+          "height": 540,
+          "maxDepth": 1,
+          "minDepth": 0,
+          "width": 960,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "pixel143_361": [
+      [
+        85,
+        0,
+        [],
+        null,
+        [
+          35,
+          48,
+          71,
+          255
+        ]
+      ],
+      [
+        105,
+        0,
+        [],
+        0.9983754754066467,
+        [
+          48,
+          63,
+          87,
+          255
+        ]
+      ],
+      [
+        115,
+        18,
+        [],
+        0.998369574546814,
+        [
+          50,
+          65,
+          89,
+          255
+        ]
+      ],
+      [
+        395,
+        2,
+        [],
+        0.9921104907989502,
+        [
+          207,
+          194,
+          161,
+          255
+        ]
+      ],
+      [
+        395,
+        7,
+        [
+          "depthTestFailed"
+        ],
+        0.998369574546814,
+        [
+          255,
+          255,
+          255,
+          255
+        ]
+      ]
+    ],
+    "pixel191_344": [
+      [
+        85,
+        0,
+        [],
+        null,
+        [
+          35,
+          48,
+          71,
+          255
+        ]
+      ],
+      [
+        105,
+        0,
+        [],
+        0.9979531764984131,
+        [
+          46,
+          60,
+          83,
+          255
+        ]
+      ],
+      [
+        224,
+        213,
+        [],
+        0.9923452138900757,
+        [
+          125,
+          86,
+          65,
+          255
+        ]
+      ],
+      [
+        224,
+        513,
+        [
+          "depthTestFailed"
+        ],
+        0.9923452138900757,
+        [
+          125,
+          86,
+          65,
+          255
+        ]
+      ],
+      [
+        240,
+        335,
+        [
+          "depthTestFailed"
+        ],
+        0.9923452138900757,
+        [
+          125,
+          86,
+          65,
+          255
+        ]
+      ],
+      [
+        240,
+        863,
+        [
+          "depthTestFailed"
+        ],
+        0.9923452138900757,
+        [
+          125,
+          86,
+          65,
+          255
+        ]
+      ],
+      [
+        492,
+        159,
+        [],
+        0.9923452138900757,
+        [
+          111,
+          125,
+          117,
+          255
+        ]
+      ],
+      [
+        500,
+        175,
+        [],
+        0.9923452138900757,
+        [
+          171,
+          206,
+          198,
+          255
+        ]
+      ]
+    ]
+  },
+  "after": {
+    "file": "fixed12_frame168.rdc",
+    "target": {
+      "api": "D3D11",
+      "depthTarget": {
+        "format": "D24S8",
+        "height": 540,
+        "name": "ANGLE_createRenderTarget.Texture",
+        "resourceId": "ResourceId::400",
+        "width": 960
+      },
+      "pixelShader": {
+        "entryPoint": "main",
+        "resourceId": "ResourceId::18294"
+      },
+      "renderTargets": [
+        {
+          "format": "R8G8B8A8_UNORM",
+          "height": 540,
+          "name": "ANGLE_TexStorage2D_WEBGL2",
+          "resourceId": "ResourceId::397",
+          "width": 960
+        }
+      ],
+      "vertexShader": {
+        "entryPoint": "main",
+        "resourceId": "ResourceId::18293"
+      },
+      "viewports": [
+        {
+          "height": 540,
+          "maxDepth": 1,
+          "minDepth": 0,
+          "width": 960,
+          "x": 0,
+          "y": 0
+        }
+      ]
+    },
+    "pixel143_361": [
+      [
+        85,
+        0,
+        [],
+        null,
+        [
+          52,
+          67,
+          92,
+          255
+        ]
+      ],
+      [
+        105,
+        0,
+        [],
+        0.9983754754066467,
+        [
+          48,
+          63,
+          87,
+          255
+        ]
+      ],
+      [
+        115,
+        18,
+        [],
+        0.998369574546814,
+        [
+          50,
+          65,
+          89,
+          255
+        ]
+      ]
+    ],
+    "pixel145_339": [
+      [
+        85,
+        0,
+        [],
+        null,
+        [
+          52,
+          67,
+          92,
+          255
+        ]
+      ],
+      [
+        105,
+        0,
+        [],
+        0.9978289604187012,
+        [
+          45,
+          59,
+          82,
+          255
+        ]
+      ],
+      [
+        403,
+        4,
+        [],
+        0.9978289604187012,
+        [
+          163,
+          154,
+          132,
+          255
+        ]
+      ]
+    ],
+    "pixel191_344": [
+      [
+        85,
+        0,
+        [],
+        null,
+        [
+          52,
+          67,
+          92,
+          255
+        ]
+      ],
+      [
+        105,
+        0,
+        [],
+        0.9979531764984131,
+        [
+          46,
+          60,
+          83,
+          255
+        ]
+      ],
+      [
+        207,
+        335,
+        [],
+        0.9925121068954468,
+        [
+          60,
+          50,
+          37,
+          255
+        ]
+      ],
+      [
+        207,
+        863,
+        [],
+        0.9925097823143005,
+        [
+          72,
+          58,
+          46,
+          255
+        ]
+      ],
+      [
+        320,
+        213,
+        [],
+        0.9923452138900757,
+        [
+          135,
+          94,
+          71,
+          255
+        ]
+      ],
+      [
+        320,
+        513,
+        [
+          "depthTestFailed"
+        ],
+        0.9923452138900757,
+        [
+          135,
+          94,
+          71,
+          255
+        ]
+      ],
+      [
+        508,
+        159,
+        [],
+        0.9923452138900757,
+        [
+          122,
+          122,
+          110,
+          255
+        ]
+      ],
+      [
+        516,
+        175,
+        [],
+        0.9923452138900757,
+        [
+          162,
+          187,
+          178,
+          255
+        ]
+      ]
+    ]
+  }
+}

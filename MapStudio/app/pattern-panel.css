@@ -1,0 +1,30 @@
+.patternPanel{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;font-size:13px}
+.review .patternPanel{border-top:1px solid #ffffff16;padding-top:9px;margin-top:8px}
+.review:has(.patternPanel),.composer:has(.patternPanel){max-height:calc(100vh - 165px);overflow-y:auto}
+.patternLine,.patternChip,.amount,.patternChip>button{display:flex;align-items:center;gap:6px}
+.patternLine{flex-wrap:wrap}
+.patternLine b{color:var(--gold)}
+.patternLine>input{flex:1;min-width:105px}
+.patternLine :is(input,select){padding:4px 8px;font-size:13px;height:31px}
+.patternLine select{width:auto}
+.patternPanel small{font-size:12px;color:#bed0d2}
+.patternPanel .patternNotice{color:#ffcf8b}
+.patternPanel .btn{font-size:12px;height:30px;padding-inline:8px}
+.patternPanel .btn.square{width:29px;padding:0}
+.patternShelf{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}
+.patternShelf>small{grid-column:1/-1}
+.patternShelf>button,.patternChip,.amount{border-radius:8px;background:#ffffff08;border:1px solid #ffffff0b}
+.patternShelf>button{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:44px auto;justify-items:center;align-items:center;gap:3px;padding:5px 2px;font-size:12px}
+.patternShelf>button:hover,.patternChip:hover{background:var(--gold-bg);border-color:#f2c17a73}
+.patternPanel .thumbnail{width:100%;height:43px}
+.patternPanel img{width:100%;height:100%;object-fit:contain}
+.patternChip,.amount{gap:1px}
+.patternChip .thumbnail{width:32px;height:28px}
+.patternChip button:first-child{padding:1px 6px;min-height:30px;font-size:13px}
+.patternChip span:last-child,.patternShelf button span:last-child{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.patternChip>button span:last-child{max-width:78px}
+.patternChip .btn.square{width:23px}
+.amount input,.amount>button:not(.btn){width:46px;padding:0;text-align:center;font-variant-numeric:tabular-nums}
+.amount input{appearance:textfield;border:0;background:#171d21}
+.amount input::-webkit-inner-spin-button{appearance:none}
+@media(max-width:850px){.patternShelf{grid-template-columns:repeat(4,minmax(0,1fr))}}

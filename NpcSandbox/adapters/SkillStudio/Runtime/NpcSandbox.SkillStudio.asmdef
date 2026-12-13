@@ -1,0 +1,5 @@
+{
+  "name": "NpcSandbox.SkillStudio",
+  "rootNamespace": "NpcSandbox.SkillStudio",
+  "references": ["NpcSandbox.Unity", "CinematicDirector.Runtime"]
+}

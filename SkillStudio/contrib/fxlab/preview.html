@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星织 · 特效试片</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1220;color:#e3ecfb;font:14px system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1080px;padding:16px;margin:auto}section{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+button,select,label{background:#1e293f;color:inherit;border:1px solid #37465c;border-radius:6px;padding:7px 11px;cursor:pointer;font:inherit}
+button:hover,select:hover,label:hover{background:#294463}button:disabled{opacity:.5;cursor:default}button#ok{color:#0b2836;background:#77e3de}
+h1{font-size:17px;font-weight:600;margin:0 auto 0 0}small,output{color:#96b3d0}input{accent-color:#57d9ce;vertical-align:middle}
+#scrub{flex:1;min-width:10em}canvas{display:block;background:#121a26;width:100%;aspect-ratio:16/9;border-radius:8px}#msg{margin-left:auto;color:#e4bf7b}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}label:focus-within{outline:solid 2px #77e3de}
+</style>
+<main>
+<section><h1>星织　<small>特效试片</small></h1>
+<button id="tide">月相潮汐</button><button id="silk">金红绫光</button>
+<select id="pattern" aria-label="释放形态"><option value="sweep">横扫</option><option value="field">脚下法阵</option><option value="flight">远程飞行</option></select>
+<button id="swap">换位</button><button id="stack">叠加地纹</button><button id="miss">换位落空</button><button id="ok">采用</button><button id="no">放弃</button>
+<label>打开<input id="open" type="file" accept=".skillproject"></label><button id="save">保存</button></section>
+<canvas></canvas>
+<section><button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<input type="range" id="scrub" min="0" step="1" value="0" aria-label="作品帧"><output id="frame"></output>
+<select id="rate" aria-label="速度"><option value="1">原速</option><option value=".5">半速</option></select>
+<select id="camera" aria-label="机位"><option value="wide">全身</option><option value="film">演出</option><option value="back">反面</option><option value="top">俯视</option></select>
+<select id="version" aria-label="版本"><option value="art">新版</option><option value="old">原版</option><option value="off">无特效</option></select>
+<label><input id="high" type="checkbox">泛光</label></section>
+<section id="parts"><select id="stage" aria-label="舞台"><option value="court">栖霞台</option><option value="dusk">暮色</option><option value="mist">晨雾</option><option value="grove">林地</option></select><output>分层</output><span id="msg" role="status">读取舞台中</span></section>
+</main><script type="module" src="./preview.js"></script></html>

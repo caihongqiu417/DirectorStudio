@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="icon" href="data:,">
+<title>造境 · 输送线工台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e171b;color:#edf1ea;font:15px/1.55 "Microsoft YaHei UI",sans-serif;--lime:#cfeb87;--grey:#98acaf;--edge:#2d3d41}
+button,label{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:inherit;padding:8px 14px;border-radius:7px;border:1px solid #394a4e;background:#1a2a2f;gap:9px;white-space:nowrap}
+button:hover:enabled,label:hover{border-color:var(--lime)}button:disabled{opacity:.38;cursor:default}button.on,.active{background:#d6ed9a;color:#152124;border-color:#d6ed9a;font-weight:650}
+header,footer,nav,.row{display:flex;gap:10px;align-items:center}header,footer{height:72px;padding:0 25px;background:#142126}
+header{border-bottom:1px solid var(--edge)}header span{font-weight:bold;font-size:18px;letter-spacing:1px}header i{color:var(--lime);font-style:normal;font-size:23px}#title{margin-left:12px;border-left:1px solid #435151;padding-left:20px;font-weight:400;font-size:15px;color:var(--grey)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 302px;min-height:510px;height:calc(100vh - 152px)}aside{padding:23px;background:#152227;border-left:1px solid var(--edge);overflow:auto}aside button{width:100%;margin:3px 0;text-align:left;justify-content:flex-start;padding:10px 13px}aside b{display:block;letter-spacing:1px;margin:0 0 10px;color:#cfdbd8}small,p{color:var(--grey);font-size:13px}p{margin:8px 0;line-height:1.8}hr{border:none;border-top:1px solid var(--edge);margin:19px 0}
+aside strong{margin-left:auto;font:600 12px Consolas;color:#99b7b5}aside button.on strong{color:#354d41}
+section{display:flex;align-items:center;justify-content:center;position:relative;background:#0e181c;overflow:hidden}section canvas,svg{width:100%;max-height:100%;aspect-ratio:16/9;touch-action:none;object-fit:contain}
+#plan{position:absolute;inset:auto;width:100%;aspect-ratio:16/9;max-height:100%;display:grid;place-items:center}#plan>*{grid-area:1/1}svg{cursor:crosshair}nav{position:absolute;top:16px;left:19px}#tag,#meter{position:absolute;right:18px;background:#102126e8;border:1px solid #455351;color:var(--lime);padding:7px 13px;border-radius:6px}#tag{top:16px}#meter{bottom:15px;left:18px;right:auto;color:#e2ede9;font-size:14px;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--edge);height:80px}#msg{color:#d4e1db;max-width:69%}#msg.error{color:#ffae82}
+#check div{display:flex;justify-content:space-between;margin:9px 0;font-size:14px;color:#9cb2b3}#check em{color:#eef3e8;font:16px Consolas}
+[hidden]{display:none!important}.push{margin-left:auto}#camera{color:#e9f2eb;background:#1b2a30;border:1px solid #4a5754;border-radius:7px;padding:10px;font:inherit}
+@media(max-height:985px){aside{padding:16px 22px}hr{margin:12px 0}aside button{padding:7px 10px}#check div{margin:5px 0}p{line-height:1.6}aside b{margin-bottom:5px}}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 237px}aside{padding:13px}#title{display:none}header,footer{padding:0 10px}button,label{padding:7px 9px}}
+</style>
+<body><header><i>▰</i><span>造境　/　输送线</span><span id="title"></span><div class="push"></div><button id="undo">撤销</button><button id="redo">重做</button><button id="load">打开工程</button><input hidden id="file" type="file" accept=".zaojing"><button id="save">保存工程</button></header>
+<main><section>
+<canvas id="scene" hidden></canvas>
+<div id="plan"><canvas id="map" width="560" height="315"></canvas><svg viewBox="0 0 1120 630" id="ink"></svg></div>
+<nav><button id="flat" class="on">布置</button><button id="look">三维</button><select id="camera" hidden></select></nav>
+<div id="tag">正在准备模型</div><div id="meter">每格 1 米</div>
+</section>
+<aside>
+<b>准备场地</b>
+<button id="terrain">铺设山谷场地</button><p>空地也能直接开工。</p>
+<hr><b>放置与连接</b>
+<button id="add0">①　焙烧车间<strong>出货 ↗</strong></button>
+<button id="add1">②　精筛工坊<strong>↘ 收货</strong></button>
+<p>选中设施，点平地放下。按住出货口的圆点，拖到收货口。横拖中段可以改线。</p>
+<button id="cut">移除输送线</button>
+<hr><b>路线检查</b>
+<div id="check"></div>
+<hr><button id="start" class="active">▶　试送 6 箱</button>
+<p>按实际距离运送。试送结束后，工程保留原来的摆放。</p>
+</aside></main>
+<footer><div id="msg">正在准备本地模型…</div><div class="push"></div><button id="compare" hidden>对照原版</button><button id="discard" hidden>放弃预览</button><button id="accept" class="active" hidden>确认写入</button></footer>
+<script type="module" src="./loop.js"></script></body></html>

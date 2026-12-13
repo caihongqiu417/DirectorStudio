@@ -1,0 +1,12 @@
+{
+  "voice": {"registerHz": 352, "attackMs": 12, "tailMs": 320, "instrument": "mallet", "gapMs": 0, "duckDb": 0, "variationCents": 0, "bedLevel": 0.14},
+  "trials": [
+    {"id":"weight","intent":"同一招换个人来演。出手压低些，慢慢提起劲，碰到的那一下照旧。","also":"声音沉住再起来，别动碰响。","goal":"weight","patch":{"registerHz":168,"attackMs":58}},
+    {"id":"flow","intent":"出手轻一些，声音往高处走，一下就起来。","also":"抬手要轻快，接到的时候还是原来的声音。","goal":"flow","patch":{"registerHz":528,"attackMs":4}},
+    {"id":"focus","intent":"碰到的那一下要听清。旁边的声儿退一下，过了再回来。","also":"只在接住的时候，把伴奏和出手声让开。","goal":"focus","patch":{"duckDb":-12}},
+    {"id":"breath","intent":"头一下出手前空一小口气，出手照原来那一拍。","also":"第一发前让耳朵歇一瞬，手别晚。","goal":"breath","patch":{"gapMs":155}},
+    {"id":"repeat","intent":"连着六下，还是同一种声音，每下稍有点不同。","also":"别像把第一下粘贴了六次，旋律也别乱跳。","goal":"repeat","patch":{"variationCents":44}},
+    {"id":"string","intent":"把出手时的敲击换成拨一下弦，音高还在原处。","also":"像手指勾了一下，别把整段升调。","goal":"string","patch":{"instrument":"pluck"}},
+    {"id":"short","intent":"只把出手后拖着的尾音收短些，碰响和垫在下面的音乐别动。","also":"出手那声早点收，落点的声音保留。","goal":"short","patch":{"tailMs":155}}
+  ]
+}

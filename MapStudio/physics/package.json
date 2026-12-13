@@ -1,0 +1,31 @@
+{
+  "name": "@director-studio/scene-physics",
+  "version": "0.1.0",
+  "description": "Scene physics, contact and editable timeline SDK for Node.js",
+  "private": true,
+  "type": "module",
+  "main": "./index.mjs",
+  "exports": {
+    ".": "./index.mjs",
+    "./core": "./core/index.mjs",
+    "./scene": "./scene/index.mjs",
+    "./actors": "./actors/index.mjs",
+    "./grasp": "./grasp/index.mjs",
+    "./rigid": "./rigid/index.mjs",
+    "./cloth": "./cloth/index.mjs",
+    "./environment": "./environment/index.mjs"
+  },
+  "engines": { "node": ">=22.16" },
+  "scripts": {
+    "demo": "node demo.mjs",
+    "test": "node --test --test-concurrency=2 sdk.test.mjs actors/actors.test.mjs actors/hands.test.mjs actors/audit/audit.test.mjs actors/export/export.test.mjs actors/sampling/sampling.test.mjs cloth/test.mjs cloth/couple/test.mjs cloth/self/test.mjs cloth/skin/test.mjs environment/environment.test.mjs environment/spray.test.mjs environment/transfer.test.mjs grasp/test.mjs rigid/bridge.test.mjs rigid/rigid.test.mjs scene/scene.test.mjs"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "0.21.0",
+    "fflate": "0.8.2",
+    "three": "0.183.2"
+  },
+  "devDependencies": {
+    "playwright-core": "1.58.2"
+  }
+}

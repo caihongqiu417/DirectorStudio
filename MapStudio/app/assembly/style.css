@@ -1,0 +1,56 @@
+:root{font:14px/1.55 "Microsoft YaHei UI",sans-serif;color:#243732;background:#f8f8f4;--green:#126557;--line:#dce2dc}
+*{box-sizing:border-box}
+body,h2,h3,p,fieldset{margin:0;padding:0;border:0}
+main{height:100dvh;display:grid;grid-template:64px minmax(0,1fr) / minmax(0,1fr) 312px}
+header,nav,.row,.camera,.actions,button,strong,.heading,label{display:flex;align-items:center;gap:8px}
+header{grid-column:1/-1;padding:0 22px;border-bottom:1px solid var(--line);background:white}
+strong{font-size:22px;letter-spacing:2px;color:var(--green)}
+strong svg{width:30px;height:30px}
+b{font-size:16px;white-space:nowrap}
+.file{flex:1;color:#60716d;border-left:1px solid #d5dcd6;padding-left:20px;margin-left:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+i{height:22px;border-left:1px solid var(--line)}
+section{position:relative;min-width:0}
+canvas{display:block;width:100%;height:100%;background:#ebeae4}
+button,select,input{font:inherit;color:inherit;cursor:pointer;accent-color:var(--green)}
+button{border:1px solid transparent;background:none;white-space:nowrap;justify-content:center;border-radius:7px;padding:7px 11px;font-weight:500;line-height:20px}
+button:not(:disabled):hover{background:#e8eee8}
+button:disabled,fieldset:disabled{opacity:.46;cursor:default}
+button[aria-pressed=true]{background:#dceee5;color:#09574a}
+button.primary{background:var(--green);color:white}
+button.primary:hover:not(:disabled){background:#104738}
+button.wide{width:100%;padding:10px}
+svg{width:16px;height:16px;stroke-width:1.8}
+nav,.camera,.notice{position:absolute;background:#fffffff5;padding:5px;box-shadow:0 3px 14px #24382a16;border:1px solid #34443e16;border-radius:12px;gap:2px}
+nav{left:18px;top:18px}
+.camera{right:18px;top:18px}
+.notice{bottom:23px;left:50%;transform:translateX(-50%);text-align:center;padding:12px 20px;min-width:275px;max-width:90%;width:max-content}
+small,p{display:block;color:#687972;font-size:12px;font-weight:400;overflow-wrap:anywhere}
+.notice small{margin-top:2px}
+.error{display:block;color:#a8401d;font-size:14px;white-space:normal;max-width:460px}
+aside{overflow:auto;border-left:1px solid var(--line);padding:20px;background:#fcfcfa}
+fieldset{min-width:0}
+.heading, label,.row{justify-content:space-between}
+.heading{margin-bottom:18px}
+h2{font-size:19px}
+h3{margin:20px 0 8px;padding-top:15px;border-top:1px solid var(--line);font-size:14px}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.types button,.actions button:not(.primary),.entry{border-color:var(--line)}
+.row,.actions{margin:10px 0;font-size:13px}
+.actions{justify-content:center}
+.notice.compare{display:grid;grid-template-columns:auto auto;column-gap:20px;align-items:center;padding:9px 15px;bottom:13px;font-size:13px}
+.notice .actions{grid-area:1 / 2 / 3 / 3;margin:0}
+.notice.compare small{grid-column:1}
+.report{background:#e5f0e8;border-radius:8px;color:#115b4e;font-size:13px;padding:12px;margin-top:18px;line-height:1.9}
+aside .actions button{flex:1;padding:6px}
+label{font-size:13px;min-height:36px}
+input[type=range]{width:calc(100% - 123px);margin:0}
+input[type=checkbox]{width:16px;height:16px}
+input[type=number],select{max-width:142px;padding:3px 7px;background:white;border:1px solid var(--line);border-radius:6px}
+.range span{width:56px}
+output{width:51px;text-align:right;color:#116556;font-variant-numeric:tabular-nums}
+details,summary{margin:8px 0;font-size:13px}
+summary{color:#62716c;cursor:pointer}
+.entry{width:100%;margin:5px 0;justify-content:start}
+.entry small{margin-left:auto}
+@media(max-width:1080px){.camera{top:78px;left:18px;right:auto}main{grid-template-columns:minmax(0,1fr) 284px}header{padding:0 10px}button{padding:6px 8px}aside{padding:15px}}
+@media(max-width:750px){main{grid-template:50px minmax(340px,54dvh) auto/100%}.file,header b,header i{display:none}header{gap:2px;justify-content:space-between}header button svg,nav button svg{display:none}button{font-size:12px;padding:5px 6px}.camera{top:60px}nav,.camera{left:10px}nav{top:10px}.notice{bottom:10px}strong{font-size:16px}aside{overflow:visible}}

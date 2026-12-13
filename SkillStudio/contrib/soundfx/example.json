@@ -1,0 +1,12 @@
+{
+  "flow": "轻盈流动，水晶，尾音 590 毫秒",
+  "hold": "沉稳，青铜，尾音 540 毫秒",
+  "edit": "只把 1.33 到 1.46 秒的命中换成木头，压低 5 分贝",
+  "cues": [
+    {"kind":"step",    "time":0,    "duration":0.27,"seed":57},
+    {"kind":"charge",  "time":0.09, "duration":0.72,"seed":1383},
+    {"kind":"release", "time":0.81, "duration":0.54,"seed":45},
+    {"kind":"flight",  "time":0.81, "duration":0.52,"seed":123},
+    {"kind":"contact", "time":1.33, "duration":0.86,"seed":782}
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "file": "review/writer-dialogue.json",
+  "model": "Qwen3.5-9B",
+  "seed": 947,
+  "ms": 75947,
+  "beats": [
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "speak",
+      "skill": "",
+      "text": "哥，这备用钥匙你收好。"
+    },
+    {
+      "actor": "b",
+      "target": "a",
+      "action": "speak",
+      "skill": "",
+      "text": "行，放我兜里。"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "speak",
+      "skill": "",
+      "text": "那以后每周你来浇花吧。"
+    },
+    {
+      "actor": "b",
+      "target": "a",
+      "action": "approach",
+      "skill": "",
+      "text": ""
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "speak",
+      "skill": "",
+      "text": "我家那盆仙人掌，没水就全蔫了。"
+    },
+    {
+      "actor": "b",
+      "target": "a",
+      "action": "speak",
+      "skill": "",
+      "text": "行，每周六来，顺便吃顿饭。"
+    }
+  ]
+}

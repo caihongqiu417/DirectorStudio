@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星织 · 混音试听</title>
+<style>
+:root{color-scheme:dark;font:16px/1.55 "Microsoft YaHei",sans-serif;background:#10151c;color:#e4ecf4;--a:#92e4ce;--b:#f5c481}
+*{box-sizing:border-box}body{max-width:850px;margin:auto;padding:6vh 5vw 40px}
+header,.row,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header,footer{justify-content:space-between}header{margin:0 0 22px}
+h1{font-weight:600;font-size:27px;letter-spacing:.06em;margin:2px 0}
+small,label,#readout,footer{font-size:14px;color:#abc0d3}small,output{font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit;accent-color:var(--a)}
+select,button,input[type=text]{padding:9px 15px;border-radius:8px;background:#1b2530;border:1px solid #364856}
+button,select,input[type=range]{cursor:pointer}button:enabled:hover{border-color:var(--a)}
+:focus-visible{outline:2px solid var(--b)}button:disabled{opacity:.38;cursor:default}
+#play,#accept:enabled{background:var(--a);color:#112523;font-weight:600}
+#seek,canvas{width:100%;display:block;margin:0}canvas{height:154px;background:#141d27;border-radius:10px}
+#seek{margin:5px 0 16px}#time{margin-left:auto;font:15px monospace}
+#markers{margin:15px 0 24px;gap:6px}#markers button{font-size:13px;color:var(--b);padding:4px 9px}
+form{margin-top:26px}#text{flex:1;min-width:220px}#subtitle{margin:7px 0;color:var(--a);font-size:14px}
+#readout{margin:16px 0;min-height:44px}footer{border-top:1px solid #314351;padding-top:15px}
+</style>
+<header><div><small>星织　/　技能工坊</small><h1>混音试听</h1></div>
+<select id="take" aria-label="试听片段"><option value="hit">轻盈 · 正面</option><option value="hold">沉稳 · 正面</option><option value="miss">轻盈 · 背面落空</option></select></header>
+<main>
+<canvas id="wave" width="1440" height="308" aria-label="立体声波形与事件位置"></canvas>
+<input id="seek" type="range" min="0" step="any" value="0" aria-label="播放位置">
+<div class="row"><button id="play">播放</button><button id="rewind">回到开头</button><output id="time"></output></div>
+<div id="markers" class="row"></div>
+<div class="row" id="parts"><label><input id="music" type="checkbox"> 音乐</label><label><input id="sfx" type="checkbox"> 音效</label><label><input id="duck" type="checkbox"> 音乐让位</label>
+<select aria-label="单独试听" id="solo"><option value="">听全部</option><option value="music">只听音乐</option><option value="sfx">只听音效</option><option value="contact">只听命中</option><option value="release">只听出手</option></select></div>
+<form id="edit" class="row"><input type="text" id="text" aria-label="用文字调音" maxlength="300"><button>预览修改</button></form>
+<div id="subtitle" role="status"></div>
+<div id="readout"></div>
+<div class="row"><button id="compare">听原版</button><button id="accept">采用</button><button id="cancel">放弃</button></div>
+</main>
+<footer style="margin-top:25px"><span>48 kHz　·　立体声　·　1 倍速</span><button id="export">保存当前 WAV</button></footer>
+<script id="takes" type="application/json">/*DATA*/</script>
+<script>/*PROGRAM*/</script>
+</html>

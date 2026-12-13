@@ -1,0 +1,443 @@
+{
+  "version": 1,
+  "fps": 30,
+  "entry": "root",
+  "nodes": [
+    {
+      "op": "parallel",
+      "id": "root"
+    },
+    {
+      "op": "parallel",
+      "id": "s/seed",
+      "label": "拾星回响"
+    },
+    {
+      "op": "cue",
+      "id": "s/seed/action",
+      "channel": "action",
+      "name": "cast",
+      "frames": 48,
+      "params": {
+        "skill": "seed",
+        "cast": 0,
+        "part": "action",
+        "passive": false,
+        "hand": "right",
+        "power": 1
+      }
+    },
+    {
+      "op": "cue",
+      "id": "s/seed/charge",
+      "channel": "vfx",
+      "name": "charge",
+      "frames": 21,
+      "params": {
+        "skill": "seed",
+        "cast": 0,
+        "part": "charge",
+        "passive": false,
+        "color": "#61e8ff"
+      }
+    },
+    {
+      "op": "delay",
+      "id": "s/seed/path/wait",
+      "frames": 21
+    },
+    {
+      "op": "cue",
+      "id": "s/seed/path",
+      "channel": "trajectory",
+      "name": "seed",
+      "frames": 56,
+      "params": {
+        "skill": "seed",
+        "cast": 0,
+        "part": "path",
+        "passive": false,
+        "path": "arc",
+        "count": 1,
+        "pattern": "flight"
+      }
+    },
+    {
+      "op": "delay",
+      "id": "s/seed/body/wait",
+      "frames": 21
+    },
+    {
+      "op": "cue",
+      "id": "s/seed/body",
+      "channel": "vfx",
+      "name": "crystal",
+      "frames": 56,
+      "params": {
+        "skill": "seed",
+        "cast": 0,
+        "part": "body",
+        "passive": false,
+        "color": "#61e8ff",
+        "size": 0.41
+      }
+    },
+    {
+      "op": "delay",
+      "id": "s/seed/trail/wait",
+      "frames": 21
+    },
+    {
+      "op": "cue",
+      "id": "s/seed/trail",
+      "channel": "vfx",
+      "name": "trail",
+      "frames": 56,
+      "params": {
+        "skill": "seed",
+        "cast": 0,
+        "part": "trail",
+        "passive": false,
+        "color": "#ffcb73",
+        "seconds": 0.22
+      }
+    },
+    {
+      "op": "delay",
+      "id": "s/seed/audio0/wait",
+      "frames": 21
+    },
+    {
+      "op": "cue",
+      "id": "s/seed/audio0",
+      "channel": "audio",
+      "name": "glass",
+      "frames": 0,
+      "params": {
+        "skill": "seed",
+        "cast": 0,
+        "part": "audio0",
+        "passive": false,
+        "volume": 0.4,
+        "shot": 0
+      }
+    },
+    {
+      "id": "listen",
+      "op": "wait",
+      "kind": "collision",
+      "name": "seed",
+      "frames": 75
+    },
+    {
+      "id": "onTouch",
+      "op": "interrupt",
+      "kind": "key",
+      "name": "X"
+    },
+    {
+      "id": "together",
+      "op": "parallel"
+    },
+    {
+      "id": "field",
+      "op": "zone",
+      "name": "涟漪",
+      "center": "aim",
+      "radius": 0.87,
+      "include": "opponents",
+      "frames": 41,
+      "every": 10
+    },
+    {
+      "id": "stamp",
+      "op": "mark",
+      "name": "星痕",
+      "frames": 36
+    },
+    {
+      "id": "raise",
+      "op": "message",
+      "name": "就绪",
+      "value": "charged"
+    },
+    {
+      "id": "echo",
+      "op": "cue",
+      "channel": "trajectory",
+      "name": "余星",
+      "frames": 45
+    },
+    {
+      "id": "gate",
+      "op": "wait",
+      "kind": "key",
+      "name": "Q",
+      "frames": 34
+    },
+    {
+      "id": "check",
+      "op": "if",
+      "name": "星痕",
+      "min": 2
+    },
+    {
+      "id": "consume",
+      "op": "detonate",
+      "name": "星痕",
+      "min": 2
+    },
+    {
+      "id": "answer",
+      "op": "parallel"
+    },
+    {
+      "id": "pull",
+      "op": "recall",
+      "name": "余星",
+      "frames": 15
+    },
+    {
+      "id": "catch",
+      "op": "cue",
+      "channel": "vfx",
+      "name": "归掌",
+      "frames": 14,
+      "subject": "caster"
+    },
+    {
+      "id": "three",
+      "op": "repeat",
+      "count": 3,
+      "interval": 4
+    },
+    {
+      "id": "call",
+      "op": "subgraph",
+      "entry": "ripple"
+    },
+    {
+      "id": "ripple",
+      "op": "cue",
+      "channel": "vfx",
+      "name": "星潮",
+      "frames": 16,
+      "params": {
+        "radius": 1.02,
+        "color": "#ffca76"
+      },
+      "pins": [
+        {
+          "key": "radius",
+          "type": "number",
+          "label": "涟漪半径",
+          "min": 0.1,
+          "max": 4,
+          "unit": "m"
+        }
+      ]
+    },
+    {
+      "id": "sound",
+      "op": "cue",
+      "channel": "audio",
+      "name": "pulse",
+      "frames": 0,
+      "params": {
+        "volume": 0.3
+      }
+    },
+    {
+      "id": "expired",
+      "op": "cue",
+      "channel": "vfx",
+      "name": "淡去",
+      "frames": 14
+    },
+    {
+      "id": "close",
+      "op": "cue",
+      "channel": "vfx",
+      "name": "收束",
+      "frames": 8
+    },
+    {
+      "id": "reply",
+      "op": "wait",
+      "kind": "message",
+      "name": "就绪",
+      "frames": 75,
+      "routes": [
+        {
+          "port": "shine",
+          "label": "点亮印记",
+          "value": "charged"
+        }
+      ]
+    },
+    {
+      "id": "spark",
+      "op": "cue",
+      "channel": "vfx",
+      "name": "初芒",
+      "frames": 16
+    }
+  ],
+  "edges": [
+    {
+      "from": "root",
+      "to": "s/seed",
+      "port": "branch"
+    },
+    {
+      "from": "s/seed",
+      "to": "s/seed/action",
+      "port": "branch"
+    },
+    {
+      "from": "s/seed",
+      "to": "s/seed/charge",
+      "port": "branch"
+    },
+    {
+      "from": "s/seed",
+      "to": "s/seed/path/wait",
+      "port": "branch"
+    },
+    {
+      "from": "s/seed/path/wait",
+      "to": "s/seed/path",
+      "port": "done"
+    },
+    {
+      "from": "s/seed",
+      "to": "s/seed/body/wait",
+      "port": "branch"
+    },
+    {
+      "from": "s/seed/body/wait",
+      "to": "s/seed/body",
+      "port": "done"
+    },
+    {
+      "from": "s/seed",
+      "to": "s/seed/trail/wait",
+      "port": "branch"
+    },
+    {
+      "from": "s/seed/trail/wait",
+      "to": "s/seed/trail",
+      "port": "done"
+    },
+    {
+      "from": "s/seed",
+      "to": "s/seed/audio0/wait",
+      "port": "branch"
+    },
+    {
+      "from": "s/seed/audio0/wait",
+      "to": "s/seed/audio0",
+      "port": "done"
+    },
+    {
+      "from": "root",
+      "port": "branch",
+      "to": "listen"
+    },
+    {
+      "from": "root",
+      "port": "branch",
+      "to": "reply"
+    },
+    {
+      "from": "listen",
+      "port": "hit",
+      "to": "onTouch"
+    },
+    {
+      "from": "onTouch",
+      "port": "body",
+      "to": "together"
+    },
+    {
+      "from": "onTouch",
+      "port": "interrupted",
+      "to": "close"
+    },
+    {
+      "from": "together",
+      "port": "branch",
+      "to": "field"
+    },
+    {
+      "from": "together",
+      "port": "branch",
+      "to": "echo"
+    },
+    {
+      "from": "together",
+      "port": "branch",
+      "to": "gate"
+    },
+    {
+      "from": "field",
+      "port": "enter",
+      "to": "raise"
+    },
+    {
+      "from": "field",
+      "port": "tick",
+      "to": "stamp"
+    },
+    {
+      "from": "reply",
+      "port": "shine",
+      "to": "spark"
+    },
+    {
+      "from": "gate",
+      "port": "hit",
+      "to": "check"
+    },
+    {
+      "from": "gate",
+      "port": "timeout",
+      "to": "expired"
+    },
+    {
+      "from": "check",
+      "port": "yes",
+      "to": "consume"
+    },
+    {
+      "from": "consume",
+      "port": "yes",
+      "to": "answer"
+    },
+    {
+      "from": "answer",
+      "port": "branch",
+      "to": "pull"
+    },
+    {
+      "from": "answer",
+      "port": "branch",
+      "to": "three"
+    },
+    {
+      "from": "answer",
+      "port": "branch",
+      "to": "sound"
+    },
+    {
+      "from": "pull",
+      "port": "found",
+      "to": "catch"
+    },
+    {
+      "from": "three",
+      "port": "each",
+      "to": "call"
+    }
+  ]
+}

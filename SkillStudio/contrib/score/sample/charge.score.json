@@ -1,0 +1,19 @@
+{
+  "version": 1, "fps": 30, "entry": "charge",
+  "nodes": [
+    {"id":"charge","op":"parallel","label":"蓄力时让我看到范围"},
+    {"id":"body","op":"cue","channel":"action","name":"gather","frames":24},
+    {"id":"preview","op":"cue","channel":"vfx","name":"circle","frames":24,"params":{"radius":2.5},"pins":[{"key":"radius","type":"number","label":"圈有多大","min":0.1,"unit":"m"}]},
+    {"id":"check","op":"zone","name":"check","frames":1,"radius":2.5,"center":"caster","include":"others","excludeImmune":true,"label":"蓄满时看看谁在圈里"},
+    {"id":"rise","op":"cue","channel":"trajectory","name":"launch","frames":12,"params":{"height":0.35,"distance":0},"pins":[{"key":"height","type":"number","label":"离地多高","min":0,"max":6,"unit":"m"}]},
+    {"id":"ring","op":"cue","channel":"vfx","name":"ripple","frames":15,"params":{"radius":2.5}}
+  ],
+  "edges": [
+    {"from":"charge","port":"branch","to":"body"},
+    {"from":"charge","port":"branch","to":"preview"},
+    {"from":"charge","port":"done","to":"check"},
+    {"from":"charge","port":"done","to":"ring"},
+    {"from":"check","port":"enter","to":"rise"}
+  ]
+}
+

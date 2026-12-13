@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; worker-src blob:; img-src data:; connect-src 'none'">
+<title>动作接触 · 导演片场</title>
+<style>/*sheet*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M3 8 27 2l2 7L5 15zm2 9h24v11H5z"/><path stroke="#102128" stroke-width="3" d="m8 7 5 6m3-9 5 7m-3 11h7"/></svg>导演片场</div>
+  <span class="crumb">动作接触</span>
+  <select id="preset" aria-label="表演样本"></select>
+  <span class="space"></span>
+  <button id="open">打开</button>
+  <input type="file" id="file" accept=".json,.bvh" hidden>
+  <button id="save">保存工程</button>
+  <button id="deliver" class="primary">导出 ↓</button>
+</header>
+<main>
+  <section class="studio">
+    <div class="tools">
+      <div class="seg" id="views"><button data-view="0" aria-pressed="true">全身</button><button data-view="1">反面</button><button data-view="2">俯视</button></div>
+      <button id="resetCam" title="恢复机位与缩放">复位</button>
+      <span class="space"></span>
+      <select id="compare" aria-label="对照方式"><option value="raw">原动捕对照</option><option value="saved">已确认版对照</option><option value="solo">单画面</option></select>
+    </div>
+    <div id="screen">
+      <div class="pane" id="before"><canvas></canvas><div class="badge" id="leftTitle"></div></div>
+      <div class="pane"><canvas></canvas><div class="badge focus" id="rightTitle"></div></div>
+      <div class="caption" id="caption"></div>
+      <div class="busy" id="busy" role="status">正在准备表演…</div>
+    </div>
+    <div class="transport">
+      <output id="time"></output>
+      <button id="prev" title="上一帧 ←" aria-label="上一帧">◀Ⅰ</button><button id="play" aria-label="播放" title="空格键">▶</button><button id="next" title="下一帧 →" aria-label="下一帧">Ⅰ▶</button>
+      <button id="loop" aria-pressed="true" title="循环播放">循环</button>
+      <select id="speed" aria-label="播放速度"><option value=".25">¼ 倍</option><option value=".5">½ 倍</option><option selected value="1">原速</option></select>
+      <span class="space"></span>
+      <button id="markIn" title="I 设置入点">入点</button><button id="markOut" title="O 设置出点">出点</button><button id="whole">全段</button>
+    </div>
+    <div id="timeline">
+      <div id="axis" class="line"><span>作品帧</span><input type="range" id="seek" min="0" step="1" value="0" aria-label="作品帧"></div>
+      <div id="lanes"></div>
+      <div id="cursorArea"><i id="leftMute"></i><i id="rightMute"></i><i id="cursor"></i></div>
+    </div>
+  </section>
+  <aside>
+    <div class="row"><h2>表演调整</h2><span class="space"></span><button id="undo">撤销</button><button id="redo">重做</button></div>
+    <label class="row switch"><span>接触约束</span><input id="enabled" type="checkbox" checked></label>
+    <div id="controls"></div>
+    <div class="commit"><button id="discard">放弃</button><button id="approve" class="primary">确认预览</button></div>
+    <div class="row"><h2>接触检查</h2><span class="space"></span><button id="issues">无异常</button></div>
+    <div class="metrics" id="metrics"></div>
+    <div class="row"><h2>支撑时段</h2><span class="space"></span><small>点击循环</small></div>
+    <div class="windows" id="windows"></div>
+    <p id="help">拖动画面环视，滚轮缩放。按空格播放，左右键逐帧。每次调整只生成预览，确认后才写入当前工程。</p>
+  </aside>
+</main>
+<footer><span id="meta"></span><span class="space"></span><span id="status" role="status"></span></footer>
+<dialog id="modal">
+  <form method="dialog"><div class="row"><h2 id="modalTitle"></h2><span class="space"></span><button aria-label="关闭">关闭</button></div>
+  <div id="modalBody"></div></form>
+</dialog>
+<div id="toast" role="alert" hidden></div>
+<script type="application/json" id="examples">/*source*/</script>
+<script>/*app*/</script>
+</body>
+</html>

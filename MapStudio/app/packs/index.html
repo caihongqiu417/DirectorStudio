@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><title>造境 · 部件工坊</title><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf0eb;color:#19312e;font:14px/1.5 "Microsoft YaHei",sans-serif}main{height:100vh;display:grid;grid-template:66px 1fr 64px / 336px 1fr;min-width:930px}
+header,footer,nav,.bar{display:flex;align-items:center;gap:8px}header,footer{grid-column:1/-1;padding:0 22px;background:#173735;color:#f4f1e9}
+strong{font-size:19px;letter-spacing:.06em}small{font-size:12px;color:#637874}button,input{font:inherit;border:1px solid #cad4ce;background:white;border-radius:6px;padding:8px 12px;color:inherit;min-width:0}
+button{cursor:pointer;font-weight:550}button:hover:not(:disabled),.active{background:#bde2d6;color:#13413c}button:disabled{opacity:.4;cursor:default}
+header button,footer button{background:#274a48;border-color:#476561}.primary{color:#173735;background:#f7c174;border-color:#f7c174}
+aside{min-height:0;display:flex;flex-direction:column;padding:15px 14px 0;gap:12px}
+section{position:relative;min-width:0;min-height:0;overflow:hidden}
+#view{display:block;width:100%;height:100%}
+nav,.hint,#edit{position:absolute;box-shadow:0 3px 14px #17373517;border-radius:9px;left:18px;top:16px;padding:5px;background:#fcfdf8ee}
+nav button{border:none;padding:7px 13px;background:transparent}
+.hint,#edit{top:auto;bottom:16px;padding:10px 14px}#edit{right:14px;left:auto}
+#edit input{width:67px;padding:6px 5px}#edit button{margin-left:5px;padding:6px}
+#shelf{display:grid;grid-template-columns:1fr 1fr;align-content:start;gap:10px;overflow:auto;padding-bottom:15px}
+#shelf button{padding:5px;text-align:left;font-size:13px}
+#shelf button:disabled{opacity:1}
+#shelf img{width:100%;display:block;border-radius:4px;margin-bottom:4px}#shelf small{display:block}
+#msg,#title,#count,#query{flex:1}#title{opacity:.85;margin-left:12px}#msg{max-height:60px;overflow:auto}#msg.error{color:#ffb7a6}
+#empty{grid-column:1/-1;padding:18px;background:#fff;border-radius:8px;line-height:2}
+</style></head><body><main>
+<header><strong>造境　/　部件工坊</strong><span id="title"></span><button id="blank">空工程</button><button id="open">打开工程</button><input type="file" hidden accept=".zaojing" id="file"><button id="save">保存工程</button></header>
+<aside>
+<div class="bar"><button class="primary" id="load">预览导入</button><select id="pack" style="flex:1;padding:9px;border:0;border-radius:6px"><option value="manifest">全部部件</option></select></div>
+<div class="bar"><input id="query" placeholder="找部件、材质或作者"><button id="reverse">看背面</button></div>
+<div class="bar"><b id="count"></b><small>宽 × 高 × 深 · 米</small></div>
+<div id="shelf"></div>
+</aside>
+<section><canvas id="view"></canvas><nav id="camera"></nav>
+<div class="hint">拖动环看　·　滚轮拉近　·　WASD 步行　·　点物件修改</div>
+<div id="edit" hidden><b id="chosen"></b>　<label>X <input id="x" type="number" step=".1"></label>
+<label>Y <input id="y" type="number" step=".1"></label>
+<label>Z <input id="z" type="number" step=".1"></label>
+<label>转角 ° <input id="yaw" type="number" step="15"></label>
+<button id="place">试放</button><button id="remove">移除</button><button id="cancel">关闭</button></div></section>
+<footer><span id="msg" role="status"></span><div class="bar" id="examples"></div><button id="compare">看原版</button><button id="discard">放弃</button><button id="approve" class="primary">确认采用</button></footer>
+</main><script type="module" src="/start.js"></script></body></html>

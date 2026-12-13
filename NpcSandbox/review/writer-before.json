@@ -1,0 +1,155 @@
+[
+  {
+    "file": "review/writer-dialogue.json",
+    "seed": 947,
+    "ms": 70093,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "哥哥，我...我这钥匙，就留你，下周见"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "你这钥匙，我记着，你该浇那盆仙人掌"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "我...我这钥匙，就留你，下周见"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "approach",
+        "skill": "",
+        "text": "怎么，你没看见我？"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "我...我这钥匙，就留你，下周见"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "你这钥匙，我记着，你该浇那盆仙人掌"
+      }
+    ],
+    "reference": "",
+    "model": "Qwen3-VL-2B-Instruct"
+  },
+  {
+    "file": "examples/moon.json",
+    "seed": 947,
+    "ms": 45867,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "listen",
+        "skill": "",
+        "text": "姐姐...信...她写过吗？"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "approach",
+        "skill": "",
+        "text": "我来取信了，桥下暗号，你听见了吗？"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "react",
+        "skill": "",
+        "text": "你...你来得正好，信里有字，我...我分不清了。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "skill",
+        "skill": "tide-pulse",
+        "text": "潮汐一来，信就...就...不能等了。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "guard",
+        "skill": "",
+        "text": "别管，我来守着，你...你走吧。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "retreat",
+        "skill": "",
+        "text": "你...你走吧，信...信里...是她写的。"
+      }
+    ],
+    "reference": "",
+    "model": "Qwen3-VL-2B-Instruct"
+  },
+  {
+    "file": "examples/reference.take.json",
+    "seed": 947,
+    "ms": 39667,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "approach",
+        "skill": "",
+        "text": "小满，你看到什么了？"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "listen",
+        "skill": "",
+        "text": "我看到……一个蓝色的魔法盾在发光。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "react",
+        "skill": "",
+        "text": "那不是普通的盾，是……我们新发现的符文。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "我们得先找到它，不然回家会更难。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "guard",
+        "skill": "",
+        "text": "我先去确认一下，你跟上。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "晚安，我先走了。"
+      }
+    ],
+    "reference": "在月色下的广场上，戴着紫色巫师帽的角色与绿衣角色相对而立。巫师角色在画面中进行着动作，似乎在向绿衣角色展示一个巨大的蓝色魔法盾。绿衣角色则保持相对静止，观察着巫师的举动。",
+    "model": "Qwen3-VL-2B-Instruct"
+  }
+]

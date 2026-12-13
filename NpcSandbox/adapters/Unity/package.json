@@ -1,0 +1,20 @@
+{
+  "name": "com.director.npc-sandbox",
+  "version": "0.1.0",
+  "displayName": "NPC Sandbox",
+  "description": "Schedule NPC dialogue, host animation and skill requests against a single audio clock.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.audio": "1.0.0",
+    "com.unity.modules.jsonserialize": "1.0.0",
+    "com.unity.modules.unitywebrequest": "1.0.0"
+  },
+  "samples": [
+    {
+      "displayName": "首次排演",
+      "description": "用本地台本或生成服务试听，查看动画与技能请求。",
+      "path": "Samples~/FirstTake"
+    }
+  ]
+}

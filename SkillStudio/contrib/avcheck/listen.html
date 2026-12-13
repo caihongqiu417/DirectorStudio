@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星织 · 听着改</title><style>
+:root{font:16px "Source Sans 3","Microsoft YaHei",sans-serif;color:#23322e;background:#f4f4eb}
+main{max-width:760px;margin:5vh auto;padding:1.2rem}h1{font-size:2.25rem;margin:.3rem 0 1.1rem}
+label{display:block;margin:.8rem 0}button,select,textarea{font:inherit;border:1px solid #839687;border-radius:5px;padding:.55rem .75rem;background:white;color:inherit}
+button{cursor:pointer;margin:0 .25rem .35rem 0}button:disabled{opacity:.45}textarea{box-sizing:border-box;width:100%;margin:.35rem 0;resize:vertical}
+.primary{background:#214e43;color:white}section{padding:1rem;margin:1rem 0;background:#fffdf7;border:1px solid #c4cdc0;border-radius:8px}
+#wave{background:#f4f4eb;border-radius:3px}small{color:#41594b}output{display:block;min-height:1.5em;margin:.6em 0}a{color:#285d4b}[hidden]{display:none!important}
+</style><main><h1>听着改</h1>
+<label>你想改什么？ <select id="lane"><option value="music">配乐</option><option value="sfx">音效</option></select></label>
+<div id="refTools"><label>从可编辑的参考伴奏开始 <select id="ref"></select></label><button id="tryRef">试听这份编配</button></div><label id="voices" hidden>挑一声 <select id="kind"><option value="contact">碰到的那一下</option><option value="step">脚步</option><option value="flight">飞过去的声音</option><option value="dash">冲出去的声音</option><option value="charge">准备时的声音</option><option value="release">脱手的那一下</option><option value="miss">擦过去的声音</option><option value="shatter">散开的碎响</option><option value="shield">挡住的那一下</option><option value="field">脚下持续的声音</option></select></label>
+<label>你希望听起来怎样？<textarea id="prompt" rows="2" placeholder="两个人在聊天，来点悠闲的爵士，别抢他们的话。"></textarea></label>
+<button id="draft" class="primary">试听一个改法</button>
+<section><div id="wave"></div><div id="regionTools" hidden>
+<label>在波形上拖选，或选 <select id="portion"><option value="all">整段</option><option value="front">开头</option><option value="middle">中间</option><option value="tail">收尾</option></select></label>
+<button id="quiet">这段轻一点</button><button id="loud">这段响一点</button><button id="short">这段收快一点</button><button id="long">这段多留一会儿</button><button id="regionPlay">只听选中的地方</button>
+</div>
+<p><button id="original">听原版</button><button id="candidate" disabled>听改后</button><button id="stop">停一下</button></p>
+<button id="accept" disabled>采用这个改法</button><button id="cancel" disabled>放弃这个改法</button></section>
+<output id="status" role="status"></output>
+<button id="save">保存可编辑配方</button><label>打开配方 <input type="file" id="open" accept=".json"></label>
+<a href="/blind">配乐盲听</a> · <a href="/checks">查看帧率与故障对照</a> · <a href="/wave-license">波形组件许可</a>
+</main><script type="module">
+import WaveSurfer from '/wave.js'
+import Regions from '/regions.js'
+const el=id=>document.getElementById(id)
+const regions=Regions.create(), ws=WaveSurfer.create({container:'#wave',height:96,waveColor:'#557767',progressColor:'#b77136',cursorColor:'#262821',plugins:[regions]})
+let original, candidate, region, pristine=true, busy=false
+const states=new Map()
+function key(){return el('lane').value+'/'+(el('lane').value==='music'?'':el('kind').value)}
+function buttons(){
+  for(const id of ['draft','original','quiet','loud','short','long','tryRef','ref','stop','save','open','lane','kind','portion','regionPlay'])el(id).disabled=busy
+  for(const id of ['candidate','cancel','accept'])el(id).disabled=busy||!candidate
+}
+async function guarded(fn){if(busy)return;busy=true;buttons();try{await fn()}catch(e){el('status').textContent=String(e)}finally{busy=false;buttons()}}
+async function call(action,base,extras={}){
+  const r=await fetch('/api/listen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lane:el('lane').value,kind:el('kind').value,action,base,...extras})})
+  const data=await r.json();if(!r.ok)throw Error(data.error);return data
+}
+function setRegion(start,end){
+  regions.clearRegions()
+  region=regions.addRegion({start,end,color:'rgba(226,171,94,.28)',drag:true,resize:true})
+}
+regions.on('region-created',r=>{
+  for(const existing of regions.getRegions())if(existing.id!==r.id)existing.remove()
+  region=r
+})
+let stopSelecting
+async function display(take,play=false,selection){
+  ws.pause();stopSelecting?.();stopSelecting=undefined;regions.clearRegions();region=undefined
+  const bytes=Uint8Array.from(atob(take.audio),c=>c.charCodeAt(0))
+  await ws.loadBlob(new Blob([bytes],{type:'audio/wav'}))
+  if(take.doc.lane==='sfx'){
+    const span=selection&&selection[0]<take.duration&&selection[1]>selection[0]?[selection[0],Math.min(take.duration,selection[1])]:[0,take.duration]
+    setRegion(span[0],span[1])
+    stopSelecting=regions.enableDragSelection({color:'rgba(226,171,94,.28)'},3)
+  }
+  if(play)await ws.play()
+}
+function selected(){return region?[region.start,region.end]:undefined}
+async function switchTo(doc){
+  const isFx=el('lane').value==='sfx'
+  el('refTools').hidden=isFx;el('voices').hidden=!isFx;el('regionTools').hidden=!isFx
+  el('prompt').placeholder=isFx?'脚步轻一点，别吵醒旁边的人。':'两个人在聊天，来点悠闲的爵士，别抢他们的话。'
+  const cached=doc?undefined:states.get(key())
+  original=cached?.original??await call('load',doc);candidate=cached?.candidate;pristine=cached?.pristine??!doc
+  el('portion').value='all';el('status').textContent=candidate?'这个改法还在试听中。':'可以先听原版。'
+  await display(candidate??original)
+}
+function remember(){states.set(key(),{original,candidate,pristine})}
+async function make(action){
+  const span=selected()
+  if(span&&span[0]===0&&candidate&&Math.abs(span[1]-candidate.duration)<0.000001)span[1]=original.duration
+  if(action==='assist')el('status').textContent='本机正在理解这句话…'
+  candidate=await call(action,['text','assist'].includes(action)&&pristine&&el('lane').value==='music'?undefined:original.doc,{text:el('prompt').value,range:span})
+  remember()
+  await display(candidate,true,span&&span[0]===0&&Math.abs(span[1]-original.duration)<0.000001?undefined:span)
+  el('status').textContent=candidate.audio===original.audio?'两次试听的声音相同。':'正在试听改后版本。'
+  if(candidate.decision&&candidate.audio!==original.audio){
+    const terms={quiet:'声音轻一些',loud:'声音响一些',short:'早点收住',long:'多留一会儿',ease:'节奏放松些',build:'节奏更紧张',back:'伴奏退到背景',front:'伴奏更突出'}
+    const changes=candidate.decision.answer.split('|').map(v=>terms[v]??references.find(r=>r.id===v+'-'+r.study)?.style).filter(Boolean)
+    if(changes.length)el('status').textContent='正在试听'+changes.join('、')+'的版本。'
+  }
+  if(candidate.unresolved?.length)el('status').textContent+=' 可以换一种说法，或直接选一个改法。'
+}
+for(const id of ['lane','kind'])el(id).onchange=()=>guarded(()=>switchTo())
+const modelAvailable=(await (await fetch('/capabilities')).json()).localModel
+for(const [id,action] of [['draft',modelAvailable?'assist':'text'],['quiet','quiet'],['short','short'],['long','long'],['loud','loud']])el(id).onclick=()=>guarded(()=>make(action))
+
+const references=await (await fetch('/catalog')).json()
+for(const item of references){const o=document.createElement('option');o.value=item.id;o.textContent=item.label;el('ref').append(o)}
+el('tryRef').onclick=()=>guarded(async()=>{
+  candidate=await call('reference',original.doc,{reference:el('ref').value})
+  remember();await display(candidate,true)
+  el('status').textContent='正在试听参考编配。采用后可以接着改。'
+})
+el('portion').onchange=()=>{const d=original.duration;const parts={all:[0,d],front:[0,d/3],middle:[d/3,2*d/3],tail:[2*d/3,d]};setRegion(...parts[el('portion').value])}
+el('regionPlay').onclick=()=>guarded(()=>region.play())
+el('original').onclick=()=>guarded(()=>display(original,true,selected()))
+el('candidate').onclick=()=>guarded(()=>display(candidate,true,selected()))
+el('stop').onclick=()=>ws.pause()
+el('accept').onclick=()=>guarded(async()=>{original=candidate;candidate=undefined;pristine=false;remember();await display(original,false,selected());el('status').textContent='已采用，可以接着改。'})
+el('cancel').onclick=()=>guarded(async()=>{candidate=undefined;remember();await display(original,false,selected());el('status').textContent='已回到原版。'})
+el('save').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(original.doc,null,2)],{type:'application/json'}));a.download='试听配方.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+el('open').onchange=()=>guarded(async()=>{const d=JSON.parse(await el('open').files[0].text());if(d.format!=='avcheck/listen@1')throw Error('请选择试听配方');el('lane').value=d.lane;el('kind').value=d.kind;await switchTo(d);remember();el('status').textContent='已打开，可以接着改。'})
+await guarded(()=>switchTo())
+</script></html>

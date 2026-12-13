@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星织 · 圈画试片</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:16px auto;padding:0 16px;max-width:1050px;background:#10161e;color:#f4f9fc;font:15px/1.5 system-ui}a{color:#7ddfc9;margin-left:auto}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:9px 0}input,button,select,.file{font:inherit;background:#23313e;color:inherit;border:1px solid #3a5264;border-radius:7px;padding:6px 9px}button,.file,select{cursor:pointer}
+button:disabled{opacity:.38}strong{font-size:20px}#ok,#try{background:#7ddfc9;color:#152630;font-weight:600}#tick,#text{flex:1;min-width:140px;accent-color:#7ddfc9}#viewport{position:relative}
+canvas{display:block;width:100%;border-radius:11px}#ink{position:absolute;inset:0;touch-action:none;cursor:crosshair}#status{color:#7ddfc9}#report{font-variant-numeric:tabular-nums}p{margin:5px 0;color:#bccbd8}
+</style>
+<div class="row"><strong>星织　圈画试片</strong><a href="/">分层工坊</a><button id="new">清空</button><label class="file">打开整套<input hidden id="open" type="file" accept=".json"></label><button id="save" disabled>保存整套</button><button id="project" disabled>技能工程</button></div>
+<div class="row"><select id="mode" aria-label="画笔"><option value="auto">按描述画</option><option value="field">画地面范围</option><option value="orbit">画旋转轨道</option><option value="select">圈选轮廓</option><option value="redraw">重画轮廓</option></select><label class="file">导入横向轮廓图<input id="image" type="file" hidden accept="image/png,image/jpeg"></label>
+<select id="view" aria-label="机位"><option value="front">固定全身</option><option value="back">反面</option><option value="high">俯视</option></select>
+<label><input id="show" type="checkbox" checked>特效</label><span id="report"></span></div>
+<div id="viewport"><canvas width="960" height="540" id="scene"></canvas><canvas width="960" height="540" id="ink" aria-label="直接圈画"></canvas></div>
+<div class="row"><button id="play">播放</button><button id="step">下一帧</button><input type="range" min="0" max="90" id="tick" value="0" aria-label="作品帧"><span id="counter"></span><button id="pick">选中光片</button></div>
+<div class="row"><input id="text" placeholder="例如先写「蓄完让里面的人飞一点」再画圈，或在角色旁画圈说「我想这么转」">
+<button id="try">预览文字</button><button id="compare">对比原版</button><button id="ok">采用</button><button id="cancel">放弃</button></div>
+<p id="status">正在加载…</p><p>画完自动预览，可接着修改。空工程可选「重画轮廓」直接画线。旋转中用「圈选轮廓」套住光片，再画更长的线或闭合轮廓。圈内按脚底圆盘与亮面相交判断。</p>
+<script type="module" src="/draw.js"></script></html>

@@ -1,0 +1,172 @@
+{
+  "format": "skillstudio/project@1",
+  "skills": [
+    {
+      "id": "dd940503-598e-4f41-a380-73382056e859",
+      "form": {
+        "symmetry": "spiral",
+        "blade": "plate",
+        "core": "empty",
+        "count": 7,
+        "layers": 3,
+        "width": 0.38571428571428573,
+        "curve": 0.1,
+        "sweep": 0.12,
+        "spin": 0.9,
+        "flutter": 0
+      },
+      "link": {
+        "next": "d7f19d66-4265-4e62-8f13-52630495e507",
+        "when": "release",
+        "wait": 0,
+        "passive": true
+      },
+      "name": "1 · 自由造型",
+      "action": "gather",
+      "hand": "center",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "custom",
+      "color": "#b285ff",
+      "accent": "#ffdb84",
+      "size": 0.533,
+      "glow": 1,
+      "density": 1,
+      "path": "orbit",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": true,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "haste",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "wind",
+      "volume": 0.45,
+      "camera": "push"
+    },
+    {
+      "id": "d7f19d66-4265-4e62-8f13-52630495e507",
+      "look": {
+        "trail": "#edffff",
+        "impact": "#ffc25c",
+        "burst": "shards"
+      },
+      "name": "2 · 棱晶",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "crystal",
+      "color": "#ff803e",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "arc",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": true,
+      "radius": 0.25,
+      "area": 3,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "ground",
+      "sort": "nearest",
+      "range": 12,
+      "count": 6,
+      "interval": 0.1,
+      "cooldown": 0.8,
+      "sound": "pulse",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -3.1,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "owl"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.8,
+        "y": 0,
+        "z": 0.85
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "knight"
+    },
+    {
+      "id": 3,
+      "team": 1,
+      "pos": {
+        "x": 3.55,
+        "y": 0,
+        "z": -1.55
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "rogue"
+    }
+  ],
+  "aim": {
+    "x": 2.5,
+    "y": 0,
+    "z": 0
+  },
+  "scene": "dusk",
+  "fps": 30,
+  "locks": []
+}

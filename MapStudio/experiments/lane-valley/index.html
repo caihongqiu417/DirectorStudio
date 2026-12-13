@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鸣金渡 · 两岸秋市｜造境</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121b1c;color:#f8efd7;font:16px/1.7 "Microsoft YaHei",sans-serif}
+main{max-width:1380px;margin:auto;padding:2vw 4vw 6vw}header,.buttons,nav{display:flex;align-items:center;gap:.65em;flex-wrap:wrap}
+header{justify-content:space-between}a{color:#f8ca88;text-underline-offset:.28em}a:hover{color:#fff}
+nav a,button{display:inline-block;font:inherit;text-decoration:none;border:1px solid #b19e784f;background:none;color:#f0e8d2;padding:.46em 1em;cursor:pointer;border-radius:5px}
+.primary,button:hover,button[aria-pressed=true]{color:#171f1f;background:#edc383}
+h1,h2{font-family:STSong,SimSun,serif;font-weight:600;margin:.35em 0;letter-spacing:.05em;line-height:1.27}
+h1{font-size:clamp(2em,4vw,3.85em)}h2{font-size:clamp(1.6em,2.2vw,2.1em)}
+p{margin:.6em 0 1em;color:#c5ccbf}small,.kicker{color:#efc587;letter-spacing:.12em}
+img,video{width:100%;height:auto;display:block;background:#0e1414}figure{margin:1.1em 0}figcaption{margin:.65em 0;color:#c6ccbd;font-size:.9em}
+section{margin-top:3.4em;padding-top:1.5em;border-top:1px solid #6b7567}
+.split,.pair{display:grid;gap:2em;grid-template-columns:1.6fr 1fr;align-items:center}.pair{grid-template-columns:1fr 1fr;gap:1.2em}
+strong{color:#ffc986}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th,td{text-align:left;border-bottom:1px solid #475148;padding:.64em .16em}th{font-weight:normal;color:#b4c7be}
+summary{cursor:pointer;color:#f3c382}summary:hover{color:white}details{padding:1em 0}
+@media(max-width:820px){main{padding:5vw}body{font-size:14px}.split,.pair{grid-template-columns:1fr;gap:.1em}button,nav a{padding:.45em .65em}}
+</style>
+<main>
+<header><div><div class="kicker">造境　 /　原创关卡　 /　01</div><h1>鸣金渡 · 两岸秋市</h1></div>
+<nav><a class="primary" href="scene.zaojing" download>保存可编辑工程 ↓</a><a href="#walk">看过桥</a><a href="#yard">去货场</a></nav></header>
+<p>红旗丹楼在西，青旗白楼在东。沿石街抢中桥，或绕到岩岗背后，循金幌找到药站，再走北边的松影桥或南边的芒花桥。</p>
+<figure><a id="full" href="cover.jpg"><img id="hero" src="cover.jpg" width="1920" height="1080" alt="白沙溪两岸桥头灯楼与药站"></a>
+<figcaption>点图看原尺寸。以下机位都来自同一份三维工程。打开造境，选择「打开工程」并确认预览，在「环境 → 视角」里可切换九个机位。</figcaption></figure>
+<div class="buttons" data-image="hero"><button data-file="cover" aria-pressed="true">沿河看</button><button data-file="scene-view0">三路全景</button><button data-file="scene-view1">北坡回望</button><button data-file="scene-view6">俯视路线</button><button data-file="scene-view7">山边斜看</button><button data-file="scene-view3">东岸</button><button data-file="scene-view4">西岸</button><button data-file="scene-view5">补给点</button></div>
+<section class="split" id="walk">
+<video poster="frames/0000.jpg" src="play.mp4" playsinline controls preload="metadata"></video>
+<div><small>01　 /　地面试走</small><h2>从丹楼到青旗</h2>
+<p>从西街出发，穿过两座桥头楼，跨过白沙溪，在东边岔口停下。用工作台同一套碰撞和步行代码，每秒跑 7 米，视点高 1.67 米，实走 42 米。</p>
+<p>脚本控制，普通三维视口逐帧缓存。960 × 540，18 帧/秒原速播放。软件渲染 109 帧约用 362 秒，未达实时。</p>
+<a href="play.mp4">单独播放</a>　<a href="play.json">每帧位置</a></div></section>
+<section><small>02　 /　封桥实验</small><h2>拆掉中桥，绕行多远？</h2>
+<div class="split"><div><figure><img id="crossing" src="scene-view0.jpg" alt="中桥通行与拆除对照"></figure>
+<div class="buttons" data-image="crossing"><button aria-pressed="true" data-file="scene-view0">三桥通行</button><button data-file="scene-closed-view0">拆中桥</button><button data-file="scene-closed-view2">近看缺口</button></div></div>
+<div><p>按道路中心走，绕行增加约 <strong>27.89 米</strong>。从任一岸出发，到己方药站约 32.55 米，到北桥或南桥中心约 57.02 米。</p>
+<table><thead><tr><th>平面比例</th><th>通行</th><th>拆桥</th><th>撤销</th></tr></thead><tbody>
+<tr><td>78%</td><td>67.20</td><td>88.96</td><td>67.20</td></tr>
+<tr><td>100%</td><td>86.15</td><td>114.04</td><td>86.15</td></tr>
+<tr><td>124%</td><td>106.82</td><td>141.40</td><td>106.82</td></tr></tbody></table>
+<p>单位为米。两边交换出发点后，比较同类目标路程。数字只表示几何成本，未做真人胜率测试。</p>
+<a href="scene-closed.zaojing" download>另存拆桥版</a>　<a href="scene-nav.json">路线标记</a></div></div>
+<details><summary>看道路净空、遮挡与离路测试</summary>
+<p>默认人形半径 0.28 米，身高 1.75 米，不涉水。主街最窄约 3.37 米，牌楼下净高 4.36 米。桥上能看通对岸正街，岩岗和灯楼会挡住看向侧路的视线。遮挡用地形和碰撞体测量，树叶的孔隙未计入。</p>
+<p>道路按曲线搜索。另一组测量允许走到路外，但方格只准上下左右移动。主图用 2 米格时，对应资源点最大距离差约 4.03 米，换 1 米格后小于 0.01 米。起点和药站在粗格的两格之间，取最近格心会偏向一侧。精格绕路约 132 米，四向格的折线路程不能与曲线路程直接比较。</p>
+<a href="roads.json">道路与逐段实走</a>　<a href="field.json">粗格</a>　<a href="fine.json">细格</a></details></section>
+<section><small>03　 /　脚本编排</small><h2>同一个机位，从空白到成景</h2>
+<p>按手工编写的场景数据，SDK 逐批预览并由测试脚本确认。树木可从散布中单独提取，建筑、道具、桥梁和道路分别可选。总计 329 个源节点。</p>
+<figure><img id="progress" src="scene-1-view0.jpg" alt="分步建造实机视口"></figure>
+<div class="buttons" data-image="progress"><button data-file="scene-0-view0">空白</button><button aria-pressed="true" data-file="scene-1-view0">地形与道路</button><button data-file="scene-2-view0">塔楼与门</button><button data-file="scene-3-view0">旗幡与药站</button><button data-file="scene-view0">林木与山石</button></div>
+<p><a href="scene-1.zaojing">从道路版续做</a>　<a href="scene-3.zaojing">从布景版续做</a>　<a href="scene-steps.json">各次修改</a></p>
+<details><summary>对比第一轮和现在的河岸</summary><div class="pair"><figure><img src="first/scene-view2.jpg" loading="lazy" alt="第一轮河岸"><figcaption>第一轮，远端河道直入陡坡。</figcaption></figure><figure><img src="cover.jpg" loading="lazy" alt="复测河岸"><figcaption>调整河谷与河弯，岸边增加浅滩石，补林带和铜环标志。远山纹理仍较单一。</figcaption></figure></div></details></section>
+<section><small>04　 /　公共工作台实测</small><h2>自己改一次桥</h2>
+<p>从空工作台打开工程并确认。在「我的物件」搜索「鸣金桥」，点眼睛隐藏桥，再点「原版」比较。返回预览，确认修改，保存副本。按 Ctrl + Z 后再次确认，桥会回来。</p>
+<div class="pair"><figure><a href="scene-ui3.jpg"><img loading="lazy" src="scene-ui3.jpg" alt="隐藏中桥预览"></a><figcaption>工作台预览，隐藏桥后保留对象编号。</figcaption></figure>
+<figure><a href="scene-ui4.jpg"><img loading="lazy" src="scene-ui4.jpg" alt="对照原版"></a><figcaption>工作台原版，越过水面的桥仍在。</figcaption></figure></div>
+<p>用浏览器自动点击真实控件。上面的拆桥实验由 SDK 删除桥对象，这里单独验证隐藏和撤销。<a href="scene-ui.json">操作记录</a>　<a href="scene-restored.zaojing">撤销后保存的工程</a></p></section>
+<section id="yard"><small>05　 /　另一种尺度</small><h2>风口货场 · 换班</h2>
+<p>同一编排和测量代码，换成南北对开的仓库，检修栈桥跨过干沟。沿两边的砖房外墙能到发电机。两座储运所间沿路约 34.10 米，拆桥后约 46.39 米。</p>
+<div class="split"><div><figure><img id="yardphoto" loading="lazy" src="yard-view0.jpg" alt="风口货场和检修栈桥"></figure>
+<div class="buttons" data-image="yardphoto"><button data-file="yard-view0" aria-pressed="true">货场</button><button data-file="yard-closed-view0">拆栈桥</button><button data-file="yard-view1">反面</button><button data-file="yard-view2">栈桥入口</button></div></div>
+<div><figure><img loading="lazy" src="yard-view3.jpg" alt="发电机和周转箱"></figure><nav><a href="yard.zaojing" download>货场工程 ↓</a><a href="yard-ui.json">界面记录</a></nav></div></div></section>
+<section><p>本地作品，使用造境内置资源。工程需用带对应资源的工作台打开。补给为可编辑地标，尚无联网、拾取、战斗或胜负规则。所有画面均为普通渲染。</p></section>
+</main>
+<script>
+for(const group of document.querySelectorAll('[data-image]')){
+  const img=document.getElementById(group.dataset.image)
+  for(const button of group.querySelectorAll('button'))button.addEventListener('click',()=>{
+    img.src=button.dataset.file+'.jpg'
+    img.alt=button.textContent
+    if(img.parentElement.tagName==='A')img.parentElement.href=img.src
+    for(const other of group.querySelectorAll('button'))other.setAttribute('aria-pressed',String(other===button))
+  })
+}
+</script></html>

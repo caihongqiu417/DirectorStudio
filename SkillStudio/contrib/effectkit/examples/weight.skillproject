@@ -1,0 +1,96 @@
+{
+  "format": "skillstudio/project@1",
+  "skills": [
+    {
+      "id": "turn-01",
+      "look": {
+        "charge": "#ffcb63",
+        "trail": "#ac83ff",
+        "impact": "#ffcb63"
+      },
+      "name": "回旋",
+      "action": "cast",
+      "hand": "right",
+      "power": 1.35,
+      "release": 1,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#ffad42",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "arc",
+      "speed": 4.6,
+      "bend": 0.15,
+      "lift": 0.32,
+      "tail": true,
+      "trail": 0.34,
+      "impact": true,
+      "radius": 0.17,
+      "area": 0.9,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": false,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 3.8,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "off",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -1.85,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.85,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ember"
+    }
+  ],
+  "aim": {
+    "x": 1.85,
+    "y": 0,
+    "z": 0
+  },
+  "scene": "court",
+  "fps": 30,
+  "locks": []
+}

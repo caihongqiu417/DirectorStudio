@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星织 · 声音试听间</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#10151c;color:#f4f5f6;font:15px/1.6 "Microsoft YaHei",sans-serif;color-scheme:dark}
+main{width:min(920px,94%);margin:5vh auto}
+header,section,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header{margin-bottom:22px}
+h1{font-size:26px;margin:0;letter-spacing:.06em}
+p{margin:0}small,.note{color:#a9bece;font-size:13px}
+.brand,output{color:#7ee1ce}
+section{padding:20px;background:#18212b;border:1px solid #2b3847;border-radius:16px;margin:14px 0}
+select,button,textarea,input{font:inherit;color:inherit;border:1px solid #3b4b5f;border-radius:9px;background:#202d3a;padding:8px 12px;accent-color:#7ce7d0}
+button,select{cursor:pointer}button:hover:not(:disabled){border-color:#7ce7d0}
+button:disabled{opacity:.43;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid #ffd48d;outline-offset:3px}
+.primary{background:#81e0cd;border-color:#81e0cd;color:#102128;font-weight:700}
+.warm{color:#ffd48d}
+.stretch{flex:1}
+#wave{width:100%;height:142px;background:#101720;border-radius:10px}
+#prompt{min-width:min(230px,100%);flex:1;background:#101720}
+.wide,details{width:100%}
+summary{cursor:pointer;color:#ccd8e5;padding:5px 0}
+#dials{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));column-gap:24px;margin-top:15px}
+#dials label{display:grid;grid-template-columns:1fr auto}
+#dials input{grid-column:span 2;width:100%;padding:5px 0}
+#data{width:100%;height:200px;resize:vertical;font:14px/1.5 Consolas,monospace}
+#seed{width:115px}#info{min-height:24px}.tag{font-size:13px;padding:5px 9px}
+@media(max-width:560px){section{padding:13px}main{margin:18px auto}h1{font-size:22px}#prompt{flex-basis:100%}.stretch{display:none}}
+</style>
+<main>
+  <header><h1><span class="brand">星织</span>　声音试听间</h1><small>本地合成　/　48 kHz　/　单声道</small></header>
+  <section>
+    <label>试听 <select id="part"><option value="">完整一招</option></select></label>
+    <span class="stretch"></span><label>变化种子 <input id="seed" type="number" min="0" max="999999" value="0"></label>
+    <button id="next">换一次</button>
+    <canvas id="wave" width="1600" height="244" aria-label="声音波形，金色表示预览"></canvas>
+    <button id="original">▶ 原声</button><button class="warm" id="preview" disabled>▶ 预览</button><button id="stop">停止</button>
+    <span class="stretch"></span><small id="position"></small>
+  </section>
+  <section>
+    <div class="row wide">
+      <input id="prompt" aria-label="描述想改的声音" placeholder="想听到怎样的声音？">
+      <button class="primary" id="design">试一下</button>
+    </div>
+    <div class="row wide" id="ideas"><span class="note">试试</span></div>
+    <small>试听菜单只控制播放。细调中选定事件后，文字和滑杆都只修改该事件。选全局可在文字里指定事件。</small>
+    <details><summary>细调材质、力度与余音</summary>
+      <div class="row">
+        <label>修改范围 <select id="scope"><option value="">全局</option></select></label>
+        <label>材质 <select id="material"></select></label>
+      </div>
+      <div id="dials"></div>
+    </details>
+    <details><summary>声音配方与模型输入</summary>
+      <p class="note">可粘贴整份配方或只改部分参数，例如 {"kind":"contact","patch":{"material":"wood","strength":0.5}}</p>
+      <textarea id="data" spellcheck="false" aria-label="声音配方 JSON"></textarea>
+      <div class="row"><button id="read">预览 JSON</button><button id="save">导出已采用配方</button></div>
+    </details>
+  </section>
+  <footer><output aria-live="polite" id="info">当前为轻盈水晶</output>
+    <div class="row"><button id="cancel" disabled>放弃</button><button class="primary" id="accept" disabled>采用预览</button></div>
+  </footer>
+  <small>关闭页面后本次调整会清空。保留声音请先采用，再导出配方。</small>
+</main>
+<script>/* bundle */</script>
+</html>

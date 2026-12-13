@@ -1,0 +1,14 @@
+{
+  "Characters": {
+    "a": "BP_ShuangLing",
+    "b": "BP_JinLuo",
+    "c": "BP_XingLi",
+    "d": "BP_XuanZhu"
+  },
+  "SkillMontages": {
+    "tide-pulse": "AM_TidePulse",
+    "amber-arc": "AM_AmberArc",
+    "violet-bolt": "AM_VioletBolt",
+    "starfall": "AM_Starfall"
+  }
+}

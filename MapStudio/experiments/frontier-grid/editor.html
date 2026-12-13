@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>岬湾 · 地图工坊</title><link rel="icon" href="data:,">
+<style>
+:root{color-scheme:dark;--gold:#ffd089;--ink:#121e27;--line:#31424b}
+*{box-sizing:border-box}body{margin:0;color:#ecf3ee;background:var(--ink);font:14px/1.5 "Microsoft YaHei UI",sans-serif;display:grid;grid-template:60px calc(100vh - 60px) / 250px minmax(0,1fr)}
+header,nav,section,.row{display:flex;align-items:center;gap:7px}
+header{grid-column:span 2;border-bottom:1px solid var(--line);padding:0 21px;gap:10px}
+header b{font:700 21px "Microsoft Yahei UI";letter-spacing:2px;color:var(--gold)}header span{color:#adbdc7;flex:1}
+aside{overflow:auto;padding:4px 17px 20px;border-right:1px solid var(--line);scrollbar-width:thin}
+main{position:relative;overflow:hidden;background:#17364b}canvas,svg{display:block;width:100%;height:100%;position:absolute;inset:0}
+svg{touch-action:none;cursor:crosshair}polygon:hover{stroke:#fff;stroke-width:2;fill:#ffffff33}
+h3{font-size:13px;color:#aac4cb;margin:15px 0 8px;font-weight:500;letter-spacing:.6px}
+button,select,input{font:inherit;color:inherit;border:1px solid #354953;background:#20323d;border-radius:6px;padding:7px 10px;cursor:pointer}
+button:enabled:hover,select:hover{border-color:#f0c490;color:#ffe1b8}button.on{background:#354849;color:var(--gold);border-color:var(--gold)}
+button:disabled,fieldset:disabled{opacity:.42;cursor:default}button.gold,button.gold:hover:enabled{font-weight:bold;color:#2e2518;background:var(--gold);border-color:transparent}
+button i{display:inline-block;width:12px;height:12px;margin-right:9px;border-radius:2px;transform:rotate(30deg)}
+fieldset{padding:0;border:0;margin:0;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:5px}.grid button{text-align:left;padding:6px 10px}
+.row>*{flex:1;min-width:0}.row+.row{margin-top:6px}.line{border-top:1px solid var(--line);margin-top:15px}
+small{font-size:12px;color:#a0b2bc;display:block;line-height:1.7;margin-top:7px}
+#stats{display:grid;grid-template-columns:1fr 1fr;margin:10px 0;font-size:12px;color:#a9c8cb;gap:10px}
+#stats b{display:block;color:#fff4da;font:600 20px/1.15 Segoe UI}input[type=range]{width:100%;accent-color:var(--gold);margin:3px 0;padding:0}
+nav,section,#hint{position:absolute;z-index:2;background:#111f29ef;padding:7px;border:1px solid #536777;border-radius:9px;box-shadow:0 4px 22px #00141f28}
+nav{top:16px;right:18px;flex-wrap:wrap}section{bottom:18px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:10px}section span{padding:0 10px;color:#ffda9e}#hint{top:18px;left:18px;pointer-events:none;padding:9px 13px;font-size:13px}
+[hidden]{display:none!important}input[type=file]{display:none}
+#manual{margin-top:12px}#message{color:#ffbf86}
+@media(max-width:1050px){body{grid-template-columns:214px minmax(0,1fr)}button,select{padding:6px 7px}#hint{top:72px}header span{font-size:0}aside{padding:4px 9px}section{flex-wrap:wrap;width:max-content;max-width:96%}}
+@media(max-height:980px){
+h3{margin:9px 0 5px}.grid{gap:4px}.grid button{padding:3px 8px}.line{margin-top:10px}
+#stats{margin:6px 0;gap:5px}#stats b{font-size:17px}#manual{font-size:11px}
+}#message:not(:empty){position:fixed;bottom:14px;left:20px;max-width:370px;z-index:99;background:#492d28;color:#ffdfad;padding:10px;border-radius:6px}
+</style></head>
+<body><header><b>岬湾</b><span>格网地图工坊</span>
+<button id="open">打开工程</button><input type="file" id="load" accept=".zaojing"><button id="empty">清空地块</button>
+<button id="layer">分层摆入</button><button id="sample">摆入群岛</button><button id="undo">撤销</button><button id="redo">重做</button><button id="save" class="gold">保存工程</button></header>
+<aside><fieldset id="tools">
+<h3>格网与比例</h3><div class="row"><button id="hex">六角</button><button id="square">方格</button><select id="size" aria-label="格心间距"><option value="4">4 米</option><option value="6">6 米</option><option value="9">9 米</option></select></div>
+<h3>画地块 · 点一下或拖动</h3><div class="grid" id="paint"></div>
+<h3>摆一片</h3><div class="grid" id="brush"></div>
+</fieldset>
+<div class="line"></div>
+<h3>测通路</h3><div class="row"><button id="reverse">换边</button><button id="overlay">显示范围</button></div>
+<small id="direction">赤城到青城</small><label>行动力　<b id="points">19</b> 点<input type="range" min="0" max="45" value="19" id="budget"></label>
+<div id="stats"></div><small id="delta"></small>
+<small id="manual">右键旋转 · 滚轮缩放 · 中键平移<br>桥和山隘横向通行。用水面拆桥，或在桥上画「青方控桥」再换边。净画面按 Esc 返回。</small>
+<small id="message"></small>
+</aside>
+<main><canvas></canvas><svg></svg>
+<nav><button id="front">全景</button><button id="top">俯看</button><button id="rear">背面</button><button id="near">近看</button><button id="clean">净画面</button></nav>
+<div id="hint">准备模型…</div>
+<section hidden><span></span><button id="compare">看原版</button><button id="cancel">放弃</button><button id="confirm" class="gold">确认修改</button></section></main>
+<script>/*script*/</script></body></html>

@@ -1,0 +1,216 @@
+{
+  "preview": "hero",
+  "genre": "fantasy",
+  "shotCount": 12,
+  "story": "悬空祭坛上，姐妹联手破阵。赤甲的烬罗堵住天门，背后是替他撑起金身的阵师玄烛。霜翎第一次反击被金光弹开。妹妹星璃遭到玄烛突袭，跌退时才看见两人之间的灵线。姐妹分头行动，姐姐诱烬罗再次出手，妹妹追击玄烛。灵线崩断，姐姐抓住空当，跃起击倒烬罗。战斗靠动作讲清，只在发现弱点和换人时说短句，其余留给身法和冲击声。",
+  "cast": [
+    {
+      "id": "a",
+      "name": "霜翎",
+      "role": "护着妹妹的姐姐，用寒潮掌，正面缠住烬罗。",
+      "look": "azurite",
+      "team": "dawn",
+      "appearance": "scholar",
+      "voiceIndex": 0
+    },
+    {
+      "id": "b",
+      "name": "烬罗",
+      "role": "赤甲守门者，依仗金身正面冲击。",
+      "look": "cinnabar",
+      "team": "void",
+      "appearance": "pilot",
+      "voiceIndex": 1,
+      "wardBy": "d"
+    },
+    {
+      "id": "c",
+      "name": "星璃",
+      "role": "妹妹，先发现灵线，再直取撑阵之人。",
+      "look": "harborWoman",
+      "team": "dawn",
+      "appearance": "scholar",
+      "voiceIndex": 2
+    },
+    {
+      "id": "d",
+      "name": "玄烛",
+      "role": "阵师，远处维持金身，紫雷压制星璃。",
+      "look": "harborMan",
+      "team": "void",
+      "appearance": "pilot",
+      "voiceIndex": 3
+    }
+  ],
+  "skills": [
+    "tide-pulse",
+    "amber-arc",
+    "violet-bolt",
+    "starfall"
+  ],
+  "skillSeconds": {
+    "tide-pulse": 2.13,
+    "amber-arc": 1.83,
+    "violet-bolt": 1.9,
+    "starfall": 3.2
+  },
+  "library": [
+    {
+      "id": "starfall",
+      "name": "天霜坠",
+      "color": "#98f8ff",
+      "release": 1.05
+    }
+  ],
+  "pins": [
+    {
+      "shot": 1,
+      "actor": "b",
+      "target": "a",
+      "action": "amber-arc",
+      "text": ""
+    },
+    {
+      "shot": 2,
+      "actor": "a",
+      "target": "b",
+      "action": "tide-pulse",
+      "text": ""
+    },
+    {
+      "shot": 3,
+      "actor": "b",
+      "target": "a",
+      "action": "approach",
+      "text": "你破不了我的金身。"
+    },
+    {
+      "shot": 4,
+      "actor": "d",
+      "target": "c",
+      "action": "violet-bolt",
+      "text": "退下！"
+    },
+    {
+      "shot": 5,
+      "actor": "c",
+      "target": "a",
+      "action": "speak",
+      "text": "姐！是后面那个人在给他撑盾！"
+    },
+    {
+      "shot": 6,
+      "actor": "a",
+      "target": "c",
+      "action": "speak",
+      "text": "我拖住赤甲。你去破阵！"
+    },
+    {
+      "shot": 7,
+      "actor": "b",
+      "target": "a",
+      "action": "amber-arc",
+      "text": ""
+    },
+    {
+      "shot": 8,
+      "actor": "c",
+      "target": "d",
+      "action": "tide-pulse",
+      "text": ""
+    },
+    {
+      "shot": 9,
+      "actor": "d",
+      "target": "c",
+      "action": "violet-bolt",
+      "text": ""
+    },
+    {
+      "shot": 10,
+      "actor": "c",
+      "target": "d",
+      "action": "tide-pulse",
+      "text": ""
+    },
+    {
+      "shot": 11,
+      "actor": "b",
+      "target": "a",
+      "action": "amber-arc",
+      "text": ""
+    },
+    {
+      "shot": 12,
+      "actor": "a",
+      "target": "b",
+      "action": "starfall",
+      "text": ""
+    }
+  ],
+  "directions": [
+    {
+      "shot": 1,
+      "result": "miss",
+      "leap": false,
+      "down": false,
+      "side": 1
+    },
+    {
+      "shot": 2,
+      "result": "block",
+      "leap": true,
+      "down": false,
+      "side": -1
+    },
+    {
+      "shot": 4,
+      "result": "hit",
+      "leap": false,
+      "down": false,
+      "side": -1
+    },
+    {
+      "shot": 7,
+      "result": "block",
+      "leap": true,
+      "down": false,
+      "side": 1
+    },
+    {
+      "shot": 8,
+      "result": "miss",
+      "leap": false,
+      "down": false,
+      "side": 1
+    },
+    {
+      "shot": 9,
+      "result": "miss",
+      "leap": false,
+      "down": false,
+      "side": -1
+    },
+    {
+      "shot": 10,
+      "result": "hit",
+      "leap": true,
+      "down": true,
+      "side": -1
+    },
+    {
+      "shot": 11,
+      "result": "miss",
+      "leap": false,
+      "down": false,
+      "side": 1
+    },
+    {
+      "shot": 12,
+      "result": "hit",
+      "leap": true,
+      "down": true,
+      "side": -1
+    }
+  ]
+}

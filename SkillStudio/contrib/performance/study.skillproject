@@ -1,0 +1,380 @@
+{
+  "format": "skillstudio/project@1",
+  "skills": [
+    {
+      "id": "eb54b385-07d3-4011-a95f-268be1b5229c",
+      "prop": "fan",
+      "pattern": "sweep",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 1.6,
+            "y": 1.65,
+            "z": 5.3
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.04,
+            "z": 0
+          }
+        },
+        {
+          "at": 0.85,
+          "eye": {
+            "x": 1,
+            "y": 2.1,
+            "z": 4.7
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.04,
+            "z": 0
+          }
+        },
+        {
+          "at": 2.25,
+          "eye": {
+            "x": -0.9,
+            "y": 1.75,
+            "z": 5.2
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.04,
+            "z": 0
+          }
+        }
+      ],
+      "name": "回岚",
+      "action": "sweep",
+      "hand": "right",
+      "power": 1.1,
+      "release": 0.85,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.28,
+      "glow": 1,
+      "density": 1,
+      "path": "arc",
+      "speed": 6,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.28,
+      "impact": true,
+      "radius": 0.25,
+      "area": 3.1,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "phrase1",
+      "prop": "staff",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 1.6,
+            "y": 1.65,
+            "z": 5.3
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.04,
+            "z": 0
+          }
+        },
+        {
+          "at": 0.8,
+          "eye": {
+            "x": 1,
+            "y": 2.1,
+            "z": 4.7
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.04,
+            "z": 0
+          }
+        },
+        {
+          "at": 2.25,
+          "eye": {
+            "x": -0.9,
+            "y": 1.75,
+            "z": 5.2
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.04,
+            "z": 0
+          }
+        }
+      ],
+      "name": "逐月",
+      "action": "cast",
+      "hand": "right",
+      "power": 1.1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.28,
+      "glow": 1,
+      "density": 1,
+      "path": "arc",
+      "speed": 6,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.28,
+      "impact": true,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 3,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "phrase2",
+      "prop": "none",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 1.6,
+            "y": 1.65,
+            "z": 5.3
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.04,
+            "z": 0
+          }
+        },
+        {
+          "at": 1.05,
+          "eye": {
+            "x": 1,
+            "y": 2.1,
+            "z": 4.7
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.04,
+            "z": 0
+          }
+        },
+        {
+          "at": 2.25,
+          "eye": {
+            "x": -0.9,
+            "y": 1.75,
+            "z": 5.2
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.04,
+            "z": 0
+          }
+        }
+      ],
+      "name": "凝露",
+      "action": "gather",
+      "hand": "center",
+      "power": 1.1,
+      "release": 1.05,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#71ffb5",
+      "accent": "#ffdb84",
+      "size": 0.28,
+      "glow": 1,
+      "density": 1,
+      "path": "arc",
+      "speed": 6,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.28,
+      "impact": true,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "phrase3",
+      "prop": "blade",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 1.6,
+            "y": 1.65,
+            "z": 5.3
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.3,
+            "z": 0
+          }
+        },
+        {
+          "at": 0.75,
+          "eye": {
+            "x": 1,
+            "y": 2.1,
+            "z": 6
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.3,
+            "z": 0
+          }
+        },
+        {
+          "at": 2.25,
+          "eye": {
+            "x": -0.9,
+            "y": 1.75,
+            "z": 5.2
+          },
+          "focus": {
+            "x": -0.22,
+            "y": 1.3,
+            "z": 0
+          }
+        }
+      ],
+      "name": "流萤",
+      "action": "leap",
+      "hand": "left",
+      "power": 1.1,
+      "release": 0.75,
+      "recovery": 1,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#ffbd72",
+      "accent": "#ffdb84",
+      "size": 0.28,
+      "glow": 1,
+      "density": 1,
+      "path": "arc",
+      "speed": 6,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.28,
+      "impact": true,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -1.33,
+        "y": 0,
+        "z": 0.32
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.33,
+        "y": 0,
+        "z": -0.32
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ranger"
+    }
+  ],
+  "aim": {
+    "x": 1.33,
+    "y": 0,
+    "z": -0.32
+  },
+  "scene": "dusk",
+  "fps": 30,
+  "locks": []
+}

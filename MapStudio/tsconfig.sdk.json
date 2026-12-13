@@ -1,0 +1,8 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"], "types": ["node"], "rootDir": "sdk", "outDir": "dist/sdk",
+    "declaration": true, "declarationMap": true, "sourceMap": true
+  },
+  "include": ["sdk"]
+}

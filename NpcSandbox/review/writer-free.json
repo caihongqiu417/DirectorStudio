@@ -1,0 +1,155 @@
+[
+  {
+    "file": "review/writer-dialogue.json",
+    "seed": 947,
+    "ms": 123461,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "哥，这备用钥匙你拿着。下周要是路过，顺便帮我浇浇那盆仙人掌。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "你才刚搬家，哪有空每周都跑一趟。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "反正你周末没事，顺手的事嘛。别总笑我连盆花都照顾不好。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "approach",
+        "skill": "",
+        "text": ""
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "其实……就是怕你以后不来我家了。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "行，每周四晚，哥给你做红烧肉，必须来吃。"
+      }
+    ],
+    "reference": "",
+    "model": "Qwen3.5-9B"
+  },
+  {
+    "file": "examples/moon.json",
+    "seed": 947,
+    "ms": 205224,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "别往前凑，这桥不是谁都能过的。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "approach",
+        "skill": "",
+        "text": "姐姐让我来的，你信不信？"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "就你这张嘴，怕是听了不该听的吧。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "skill",
+        "skill": "tide-pulse",
+        "text": ""
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "guard",
+        "skill": "",
+        "text": "那你说，三年前她在渡口折的那支柳，现在长在哪了？"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "柳还在老地方，信也在你手里，姐姐托我送回来。"
+      }
+    ],
+    "reference": "",
+    "model": "Qwen3.5-9B"
+  },
+  {
+    "file": "examples/reference.take.json",
+    "seed": 947,
+    "ms": 222887,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "这蓝色光罩够大，正好把你那点寒气全挡在外面。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "光罩挺亮，就是有点晃眼，咱们得找个没路灯的地方歇会儿。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "前面巷口有棵老槐树，树下有阴影，正好躲进去。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "行，那你先走两步探探路，我在你后面跟着。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "不用探，我刚才那招‘潮汐脉冲’把路面的碎石都震平了，绝对安全。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "别吹牛了，你上次说震平石子，结果绊倒我两次。"
+      }
+    ],
+    "reference": "在月色下的广场上，戴着紫色巫师帽的角色与绿衣角色相对而立。巫师角色在画面中进行着动作，似乎在向绿衣角色展示一个巨大的蓝色魔法盾。绿衣角色则保持相对静止，观察着巫师的举动。",
+    "model": "Qwen3.5-9B"
+  }
+]

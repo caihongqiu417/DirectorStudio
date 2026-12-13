@@ -1,0 +1,226 @@
+{
+  "format": "skillstudio/project@1",
+  "skills": [
+    {
+      "id": "f339ec92-7bf3-47df-a425-5524fda94d95",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": 4.440892098500626e-16,
+            "y": 2.45,
+            "z": 3.3500000000000005
+          },
+          "focus": {
+            "x": -3.1,
+            "y": 1.1,
+            "z": 0
+          }
+        },
+        {
+          "at": 1.2666666666666666,
+          "eye": {
+            "x": 1,
+            "y": 4.679999999999999,
+            "z": 10.7
+          },
+          "focus": {
+            "x": 0,
+            "y": 0.93,
+            "z": 0
+          }
+        },
+        {
+          "at": 2.9,
+          "eye": {
+            "x": 0,
+            "y": 14.629999999999999,
+            "z": 4.1
+          },
+          "focus": {
+            "x": 0,
+            "y": 0.93,
+            "z": 0
+          }
+        },
+        {
+          "at": 4.833333333333333,
+          "eye": {
+            "x": 1,
+            "y": 4.679999999999999,
+            "z": 10.7
+          },
+          "focus": {
+            "x": 0,
+            "y": 0.93,
+            "z": 0
+          }
+        }
+      ],
+      "look": {
+        "trail": "#ffc25c",
+        "impact": "#ff404b",
+        "burst": "spiral"
+      },
+      "form": {
+        "symmetry": "spiral",
+        "blade": "petal",
+        "core": "sphere",
+        "count": 9,
+        "layers": 3,
+        "width": 0.28,
+        "curve": 0.68,
+        "sweep": 0.4,
+        "spin": -0.71,
+        "flutter": 0.37
+      },
+      "link": {
+        "next": "9e54eefd-305b-4bb2-b85a-45b22c60a191",
+        "when": "contact",
+        "wait": 0,
+        "passive": true
+      },
+      "name": "1 · 自由造型",
+      "action": "leap",
+      "hand": "right",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "custom",
+      "color": "#4dfae1",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "home",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": true,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "root",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 3,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "push"
+    },
+    {
+      "id": "9e54eefd-305b-4bb2-b85a-45b22c60a191",
+      "name": "2 · 星环",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "ring",
+      "color": "#b285ff",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "orbit",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": true,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "haste",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -3.1,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ranger"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.8,
+        "y": 0,
+        "z": 0.85
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "knight"
+    },
+    {
+      "id": 3,
+      "team": 1,
+      "pos": {
+        "x": 3.55,
+        "y": 0,
+        "z": -1.55
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "rogue"
+    }
+  ],
+  "aim": {
+    "x": 2.5,
+    "y": 0,
+    "z": 0
+  },
+  "scene": "grove",
+  "fps": 30,
+  "locks": []
+}

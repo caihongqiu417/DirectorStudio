@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配乐盲听 · 星织</title><style>
+:root{font:17px "Source Sans 3","Microsoft YaHei",sans-serif;color:#24372f;background:#f5f4ec}
+main{max-width:680px;margin:6vh auto;padding:1.1rem}h1{font-size:2.1rem;margin:.35rem 0}section{padding:1.1rem;background:white;border:1px solid #c4ccbd;border-radius:.5rem}
+button{font:inherit;border:1px solid #819282;border-radius:.35rem;padding:.55rem .9rem;background:#fff;cursor:pointer;margin:.25rem}
+button:disabled{opacity:.45}button[aria-pressed=true]{background:#235445;color:white}audio{display:block;width:100%;margin:.8rem 0}a{color:#315e4e}#msg{min-height:1.6em}
+</style><main><a href="/">回到听着改</a><h1>配乐盲听</h1><p>两段以相同响度播放。每段先听至少三秒，可以来回比较。</p>
+<button id="begin">开始试听</button><section id="panel" hidden><small id="position"></small><h2 id="question"></h2>
+<label>版本 A<audio id="A" controls preload="auto"></audio></label><label>版本 B<audio id="B" controls preload="auto"></audio></label>
+<div id="answers"></div><button id="next" disabled>记下选择</button></section><p id="msg" role="status"></p>
+<button id="download" hidden>保存这次听辨记录</button></main>
+<script type="module">
+const el=id=>document.getElementById(id)
+let plan,index=0,picked,report
+const responses=[]
+const heard={A:0,B:0},last={A:null,B:null}
+for(const side of ['A','B']){
+  const audio=el(side),other=el(side==='A'?'B':'A')
+  audio.onplaying=()=>{other.pause();last[side]=performance.now()}
+  function collect(){
+    if(last[side]!==null){
+      const now=performance.now()
+      heard[side]+=(now-last[side])/1000
+      last[side]=now
+    }
+    refresh()
+  }
+  audio.ontimeupdate=collect
+  for(const event of ['pause','ended','waiting','seeking'])audio.addEventListener(event,()=>{collect();last[side]=null})
+  audio.addEventListener('seeked',()=>{if(!audio.paused&&audio.readyState>=3)last[side]=performance.now()})
+}
+function refresh(){el('next').disabled=!picked||heard.A<3||heard.B<3}
+for(const [id,text] of [['A','更像 A'],['B','更像 B'],['same','听起来一样'],['unsure','拿不准']]){
+  const button=document.createElement('button');button.textContent=text;button.dataset.choice=id
+  button.onclick=()=>{picked=id;for(const b of el('answers').children)b.setAttribute('aria-pressed',b===button);refresh()}
+  el('answers').append(button)
+}
+function show(){
+  const t=plan.trials[index]
+  picked=undefined
+  el('position').textContent='第 '+(index+1)+' 组，共 '+plan.trials.length+' 组'
+  el('question').textContent=t.question
+  for(const side of ['A','B']){
+    const a=el(side);a.pause();last[side]=null;heard[side]=0;a.src='/blind/audio/'+plan.session+'/'+t.token+'/'+side
+  }
+  for(const b of el('answers').children)b.setAttribute('aria-pressed','false')
+  refresh()
+}
+async function post(path,body){
+  const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+  const data=await r.json();if(!r.ok)throw Error(data.error);return data
+}
+el('begin').onclick=async()=>{try{plan=await post('/blind/start',{});el('begin').hidden=true;el('panel').hidden=false;show()}catch(e){el('msg').textContent=String(e)}}
+el('next').onclick=async()=>{
+  for(const side of ['A','B'])el(side).pause()
+  const row={token:plan.trials[index].token,choice:picked,heardA:heard.A,heardB:heard.B}
+  if(index+1<plan.trials.length){responses.push(row);index++;show();return}
+  el('next').disabled=true
+  try{
+    report=await post('/blind/score',{session:plan.session,responses:[...responses,row]})
+    el('panel').hidden=true;el('download').hidden=false
+    el('msg').textContent='已完成 '+report.trials.length+' 组。可以保存逐题记录。'
+  }catch(e){el('msg').textContent=String(e);refresh()}
+}
+el('download').onclick=()=>{
+  const a=document.createElement('a');a.download='配乐听辨-'+plan.session+'.json'
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+</script></html>

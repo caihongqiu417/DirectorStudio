@@ -1,0 +1,100 @@
+{
+  "format": "skillstudio/project@1",
+  "graph": {
+    "edges": [],
+    "positions": {
+      "seed": {
+        "x": 50,
+        "y": 120
+      }
+    }
+  },
+  "skills": [
+    {
+      "id": "seed",
+      "name": "拾星回响",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.7,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "crystal",
+      "color": "#61e8ff",
+      "accent": "#ffcb73",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "arc",
+      "speed": 6,
+      "bend": 0.3,
+      "lift": 0.45,
+      "tail": true,
+      "trail": 0.22,
+      "impact": false,
+      "radius": 0.19,
+      "area": 0,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": false,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.4,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -1.85,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.85,
+        "y": 0,
+        "z": 0.1
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ember"
+    }
+  ],
+  "aim": {
+    "x": 1.85,
+    "y": 0,
+    "z": 0.1
+  },
+  "scene": "dusk",
+  "fps": 30,
+  "locks": []
+}

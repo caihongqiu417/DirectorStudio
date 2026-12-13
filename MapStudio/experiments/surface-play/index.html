@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>造境 · 局部上色</title>
+  <link rel="stylesheet" href="/ui.css">
+</head>
+<body>
+<header>
+  <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 24 15 4l7 11 4-6 4 15H3Zm7 4h13M9 15l5 1 4-3"/></svg>
+  <b>造境</b><span class="sep"></span>局部上色
+  <span id="name"></span>
+  <input type="file" accept=".zaojing,.json" id="file" hidden>
+  <button id="open">打开工程</button>
+  <button id="save">另存工程</button>
+  <button id="export" title="单独导出已采用的笔迹，可以叠加到原场景">导出笔迹 GLB</button>
+</header>
+<main>
+  <section id="stage">
+    <canvas id="view"></canvas>
+    <svg id="guide"><path id="halo"></path><path id="circle"></path><path id="inner"></path></svg>
+    <nav>
+      <select id="focus" aria-label="查看对象"></select>
+      <button id="front">正面</button><button id="back">背面</button>
+      <button id="top">俯看</button><button id="all">全景</button>
+    </nav>
+    <div id="build" hidden>
+      <strong>从空地开始</strong>
+      <span>可以直接画地面，或先放一件物体</span>
+      <div class="row"><button id="house">搭一间小屋</button><button id="wall">立一面墙</button></div>
+    </div>
+    <div id="busy">正在准备场景…</div>
+    <footer><span id="where">在可见表面落笔</span><span>左键画 · 右键转 · 中键移 · 滚轮缩放 · Alt 点选聚焦</span></footer>
+  </section>
+  <aside>
+    <div class="row"><h2>笔刷</h2><span class="small">只画落笔这一面</span></div>
+    <div id="tools">
+      <button data-tool="age"><svg><circle cx="10" cy="13" r="7" stroke-dasharray="4 3"/><circle cx="13" cy="8" r="4"/><path d="M8 13h2m5 3h4m-1-5h2"/></svg>做旧</button>
+      <button data-tool="dye"><svg><path d="m5 13 10-10a3 3 0 0 1 4 4L9 17m-4-4 4 4q-1 4-7 4Z"/></svg>上色</button>
+      <button data-tool="trim"><svg><path d="M2 4h18M2 18h18M5 11l6-5 6 5-6 5Z"/><circle cx="11" cy="11" r="1"/></svg>花边</button>
+      <button data-tool="erase"><svg><path d="m3 13 10-10 7 7-10 10H9l-6-6Zm5-5 7 7m-4 5h10"/></svg>擦回去</button>
+    </div>
+    <div id="sample"><canvas width="500" height="96" id="ink"></canvas></div>
+    <div id="palette" class="row"><input type="color" value="#623c23" id="color" aria-label="自选颜色"></div>
+    <label>笔宽 <output id="widthValue"></output><input id="width" type="range" min="8" max="320" value="65"></label>
+    <label>边缘硬度 <output id="hardnessValue"></output><input id="hardness" type="range" min="0" max="100" value="35"></label>
+    <label>浓度 <output id="opacityValue"></output><input id="opacity" type="range" min="5" max="100" value="92"></label>
+    <div class="bottom">
+      <div class="row"><b id="state"></b><span id="count" class="small"></span></div>
+      <div class="row"><button id="undo">↶ 撤销</button><button id="redo">↷ 重做</button></div>
+      <p id="note" role="status"></p>
+      <button id="compare" class="wide">对照原版</button>
+      <div class="row"><button id="cancel">放弃</button><button id="ok">确认采用</button></div>
+    </div>
+  </aside>
+</main>
+<script type="module" src="/surface.js"></script>
+</body>
+</html>

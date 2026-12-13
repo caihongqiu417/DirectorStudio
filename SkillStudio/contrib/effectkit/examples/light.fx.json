@@ -1,0 +1,769 @@
+{
+  "format": "skillstudio/fx@1",
+  "fps": 30,
+  "seed": 729,
+  "budget": {
+    "commands": 256,
+    "points": 4096
+  },
+  "emitters": [
+    {
+      "id": "e1",
+      "kind": "arc",
+      "seed": 37,
+      "count": 3,
+      "life": 23,
+      "stagger": 0,
+      "spread": 0,
+      "tilt": 0.9599310885968813,
+      "sweep": 2.4,
+      "curves": {
+        "radius": [
+          {
+            "frame": 0,
+            "value": 0.51,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 0.0306,
+            "ease": "smooth"
+          }
+        ],
+        "height": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ],
+        "angle": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 5.026548245743669,
+            "ease": "smooth"
+          }
+        ],
+        "width": [
+          {
+            "frame": 0,
+            "value": 0.065,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 0.065,
+            "ease": "smooth"
+          }
+        ],
+        "alpha": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "linear"
+          },
+          {
+            "frame": 3,
+            "value": 0.46,
+            "ease": "smooth"
+          },
+          {
+            "frame": 20,
+            "value": 0.86,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e2",
+      "kind": "spark",
+      "seed": 37,
+      "count": 18,
+      "life": 22,
+      "stagger": 0,
+      "spread": 0.85,
+      "tilt": 0,
+      "sweep": 6.283185307179586,
+      "curves": {
+        "radius": [
+          {
+            "frame": 0,
+            "value": 0.56,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0.033600000000000005,
+            "ease": "smooth"
+          }
+        ],
+        "height": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ],
+        "angle": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0.5,
+            "ease": "smooth"
+          }
+        ],
+        "width": [
+          {
+            "frame": 0,
+            "value": 0.035,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0.035,
+            "ease": "smooth"
+          }
+        ],
+        "alpha": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "linear"
+          },
+          {
+            "frame": 3,
+            "value": 0.46,
+            "ease": "smooth"
+          },
+          {
+            "frame": 19,
+            "value": 0.86,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e3",
+      "kind": "arc",
+      "seed": 37,
+      "count": 3,
+      "life": 23,
+      "stagger": 0,
+      "spread": 0,
+      "tilt": 1.1344640137963142,
+      "sweep": 2.4,
+      "curves": {
+        "radius": [
+          {
+            "frame": 0,
+            "value": 0.21,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 0.21,
+            "ease": "smooth"
+          }
+        ],
+        "height": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ],
+        "angle": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 7.853981633974483,
+            "ease": "smooth"
+          }
+        ],
+        "width": [
+          {
+            "frame": 0,
+            "value": 0.072,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 0.072,
+            "ease": "smooth"
+          }
+        ],
+        "alpha": [
+          {
+            "frame": 0,
+            "value": 1,
+            "ease": "linear"
+          },
+          {
+            "frame": 3,
+            "value": 1,
+            "ease": "smooth"
+          },
+          {
+            "frame": 13,
+            "value": 0.86,
+            "ease": "smooth"
+          },
+          {
+            "frame": 23,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e4",
+      "kind": "shard",
+      "seed": 37,
+      "count": 6,
+      "life": 22,
+      "stagger": 0,
+      "spread": 0.85,
+      "tilt": 0,
+      "sweep": 6.283185307179586,
+      "curves": {
+        "radius": [
+          {
+            "frame": 0,
+            "value": 0.07,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0.07,
+            "ease": "smooth"
+          }
+        ],
+        "height": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0.25,
+            "ease": "smooth"
+          }
+        ],
+        "angle": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0.5,
+            "ease": "smooth"
+          }
+        ],
+        "width": [
+          {
+            "frame": 0,
+            "value": 0.045,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0.045,
+            "ease": "smooth"
+          }
+        ],
+        "alpha": [
+          {
+            "frame": 0,
+            "value": 1,
+            "ease": "linear"
+          },
+          {
+            "frame": 3,
+            "value": 1,
+            "ease": "smooth"
+          },
+          {
+            "frame": 13,
+            "value": 0.86,
+            "ease": "smooth"
+          },
+          {
+            "frame": 22,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e5",
+      "kind": "trail",
+      "seed": 37,
+      "count": 3,
+      "life": 30,
+      "stagger": 0,
+      "spread": 0,
+      "tilt": 0,
+      "sweep": 6.283185307179586,
+      "curves": {
+        "radius": [
+          {
+            "frame": 0,
+            "value": 0.11,
+            "ease": "smooth"
+          },
+          {
+            "frame": 30,
+            "value": 0.11,
+            "ease": "smooth"
+          }
+        ],
+        "height": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 30,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ],
+        "angle": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 30,
+            "value": 0.5,
+            "ease": "smooth"
+          }
+        ],
+        "width": [
+          {
+            "frame": 0,
+            "value": 0.058,
+            "ease": "smooth"
+          },
+          {
+            "frame": 30,
+            "value": 0.058,
+            "ease": "smooth"
+          }
+        ],
+        "alpha": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "linear"
+          },
+          {
+            "frame": 4,
+            "value": 1,
+            "ease": "smooth"
+          },
+          {
+            "frame": 18,
+            "value": 0.86,
+            "ease": "smooth"
+          },
+          {
+            "frame": 30,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e6",
+      "kind": "arc",
+      "seed": 37,
+      "count": 5,
+      "life": 21,
+      "stagger": 0,
+      "spread": 0,
+      "tilt": 0.9075712110370514,
+      "sweep": 1.7627825445142729,
+      "curves": {
+        "radius": [
+          {
+            "frame": 0,
+            "value": 0.062400000000000004,
+            "ease": "smooth"
+          },
+          {
+            "frame": 21,
+            "value": 0.78,
+            "ease": "smooth"
+          }
+        ],
+        "height": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 21,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ],
+        "angle": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 21,
+            "value": 2.638937829015426,
+            "ease": "smooth"
+          }
+        ],
+        "width": [
+          {
+            "frame": 0,
+            "value": 0.085,
+            "ease": "smooth"
+          },
+          {
+            "frame": 21,
+            "value": 0.085,
+            "ease": "smooth"
+          }
+        ],
+        "alpha": [
+          {
+            "frame": 0,
+            "value": 1,
+            "ease": "linear"
+          },
+          {
+            "frame": 3,
+            "value": 1,
+            "ease": "smooth"
+          },
+          {
+            "frame": 12,
+            "value": 0.86,
+            "ease": "smooth"
+          },
+          {
+            "frame": 21,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ]
+      }
+    },
+    {
+      "id": "e7",
+      "kind": "spark",
+      "seed": 37,
+      "count": 24,
+      "life": 26,
+      "stagger": 0,
+      "spread": 0.85,
+      "tilt": 0,
+      "sweep": 6.283185307179586,
+      "curves": {
+        "radius": [
+          {
+            "frame": 0,
+            "value": 0.07440000000000001,
+            "ease": "smooth"
+          },
+          {
+            "frame": 26,
+            "value": 0.93,
+            "ease": "smooth"
+          }
+        ],
+        "height": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 26,
+            "value": 0.27,
+            "ease": "smooth"
+          }
+        ],
+        "angle": [
+          {
+            "frame": 0,
+            "value": 0,
+            "ease": "smooth"
+          },
+          {
+            "frame": 26,
+            "value": 0.5,
+            "ease": "smooth"
+          }
+        ],
+        "width": [
+          {
+            "frame": 0,
+            "value": 0.035,
+            "ease": "smooth"
+          },
+          {
+            "frame": 26,
+            "value": 0.035,
+            "ease": "smooth"
+          }
+        ],
+        "alpha": [
+          {
+            "frame": 0,
+            "value": 1,
+            "ease": "linear"
+          },
+          {
+            "frame": 3,
+            "value": 1,
+            "ease": "smooth"
+          },
+          {
+            "frame": 15,
+            "value": 0.86,
+            "ease": "smooth"
+          },
+          {
+            "frame": 26,
+            "value": 0,
+            "ease": "smooth"
+          }
+        ]
+      }
+    }
+  ],
+  "layers": [
+    {
+      "id": "l1",
+      "emitter": "e1",
+      "label": "光弧",
+      "visible": true,
+      "start": 0,
+      "anchor": "hand",
+      "space": "follow",
+      "offset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "order": 1,
+      "priority": 90,
+      "material": {
+        "color": "#54eaff",
+        "edge": "#fff5c6",
+        "emission": 1,
+        "surface": "silk",
+        "blend": "alpha",
+        "depthTest": true,
+        "depthWrite": false
+      }
+    },
+    {
+      "id": "l2",
+      "emitter": "e2",
+      "label": "光点",
+      "visible": true,
+      "start": 0,
+      "anchor": "hand",
+      "space": "follow",
+      "offset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "order": 0,
+      "priority": 25,
+      "material": {
+        "color": "#ffcb63",
+        "edge": "#fff5c6",
+        "emission": 1,
+        "surface": "light",
+        "blend": "add",
+        "depthTest": true,
+        "depthWrite": false
+      }
+    },
+    {
+      "id": "l3",
+      "emitter": "e3",
+      "label": "光弧",
+      "visible": true,
+      "start": 0,
+      "anchor": "shot",
+      "space": "follow",
+      "offset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "order": 1,
+      "priority": 90,
+      "material": {
+        "color": "#4ce6ba",
+        "edge": "#fff5c6",
+        "emission": 1,
+        "surface": "silk",
+        "blend": "alpha",
+        "depthTest": true,
+        "depthWrite": false
+      }
+    },
+    {
+      "id": "l4",
+      "emitter": "e4",
+      "label": "晶片",
+      "visible": true,
+      "start": 0,
+      "anchor": "shot",
+      "space": "follow",
+      "offset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "order": 0,
+      "priority": 25,
+      "material": {
+        "color": "#ffcb63",
+        "edge": "#fff5c6",
+        "emission": 1,
+        "surface": "crystal",
+        "blend": "alpha",
+        "depthTest": true,
+        "depthWrite": false
+      }
+    },
+    {
+      "id": "l5",
+      "emitter": "e5",
+      "label": "拖尾",
+      "visible": true,
+      "start": 0,
+      "anchor": "trail",
+      "space": "follow",
+      "offset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "order": 0,
+      "priority": 60,
+      "material": {
+        "color": "#54eaff",
+        "edge": "#fff5c6",
+        "emission": 1,
+        "surface": "silk",
+        "blend": "alpha",
+        "depthTest": true,
+        "depthWrite": false
+      }
+    },
+    {
+      "id": "l6",
+      "emitter": "e6",
+      "label": "光弧",
+      "visible": true,
+      "start": 0,
+      "anchor": "contact",
+      "space": "follow",
+      "offset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "order": 1,
+      "priority": 90,
+      "material": {
+        "color": "#4ce6ba",
+        "edge": "#fff5c6",
+        "emission": 1,
+        "surface": "silk",
+        "blend": "alpha",
+        "depthTest": true,
+        "depthWrite": false
+      }
+    },
+    {
+      "id": "l7",
+      "emitter": "e7",
+      "label": "光点",
+      "visible": true,
+      "start": 0,
+      "anchor": "contact",
+      "space": "follow",
+      "offset": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "order": 0,
+      "priority": 25,
+      "material": {
+        "color": "#ffcb63",
+        "edge": "#fff5c6",
+        "emission": 1,
+        "surface": "light",
+        "blend": "add",
+        "depthTest": true,
+        "depthWrite": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+<!doctype html><html><meta charset="utf-8"><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<style>*{margin:0}canvas{display:block}</style>
+<canvas width="960" height="540"></canvas>
+<script type="module">
+import {film} from './film.mjs'
+const canvas=document.querySelector('canvas')
+const draw=await film(canvas)
+window.render=(take,frame,view,spread)=>{draw(take,frame,view,spread);return canvas.toDataURL('image/jpeg',.94).split(',')[1]}
+</script></html>

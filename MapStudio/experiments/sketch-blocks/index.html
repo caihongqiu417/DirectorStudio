@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>造境 · 草图搭建</title><link href="/style.css" rel="stylesheet">
+</head>
+<body>
+<header>
+<svg width="32" height="36" viewBox="0 0 32 36" fill="none" stroke="#10726a" stroke-width="2.6" stroke-linejoin="round"><path d="m16 2 14 8v16l-9 5V15l-14-8Zm0 32L2 26V10l14 8Zm5-19 9-5"/></svg>
+<strong>造境</strong><b>草图搭建</b><span id="doc"></span>
+<button id="undo">撤销</button><button id="redo">重做</button><i></i>
+<button id="open">打开工程</button><input hidden id="file" type="file" accept=".zaojing,.json">
+<button id="save" class="main">保存副本</button>
+</header>
+<main>
+<section id="stage">
+<canvas id="view"></canvas><canvas id="overlay"></canvas>
+<div id="tools" class="bar">
+<button id="draw">画轮廓</button><button id="pick">点选</button><button id="cut">划门洞</button><button id="raise">拖高度</button><button id="extend">接着画</button><button id="walk">走一走</button>
+</div>
+<div id="angles" class="bar"><button id="top">俯视</button><button id="tilt">斜看</button><button id="back">背面</button></div>
+<div id="help"></div>
+<div id="badge"></div>
+<div id="legend">细格 1 米　·　右键旋转　中键平移　滚轮缩放</div>
+</section>
+<aside>
+<div id="scroll">
+<div class="row"><h1 id="heading"></h1><button id="erase">退一笔</button></div>
+<p id="info"></p>
+<div id="choices"></div>
+<div id="roof" hidden>
+<div class="row"><strong>屋顶</strong><button id="peek">掀顶查看</button></div>
+<div id="types"><button id="hip">多坡</button><button id="gable">双坡</button><button id="flat">平顶</button><button id="none">无顶</button></div>
+<div id="more"><button id="dome">穹顶</button><button id="vault">拱顶</button><button id="swept">弧檐</button><button id="spire">尖顶</button><button id="terrace">露台</button></div>
+<div id="settings">
+<div class="row" id="slope"><label for="pitch" id="pitchLabel">坡度</label><input id="pitch" type="range" min="8" max="45" step="1"><output id="degrees"></output></div>
+<div class="row"><label for="eave">出檐</label><input id="eave" type="range" min="0" max="1.2" step=".02"><output id="over"></output></div>
+<div class="row"><label>屋面</label><button id="slate">青灰</button><button id="terracotta">陶红</button></div>
+</div>
+<div id="levels">
+<div class="row"><button id="court">画内院</button><button id="mass">搭上层</button></div>
+<div id="sections"></div>
+<div id="part">
+<div class="row"><label for="rise">加高</label><input id="rise" type="range" min=".6" max="40" step=".1"><output id="riseText"></output></div>
+<div class="row"><label for="cap">层顶</label><select id="cap"><option value="hip">多坡</option><option value="gable">双坡</option><option value="flat">平顶</option></select></div>
+</div>
+</div>
+</div>
+<div id="controls">
+<div class="row"><label for="height">每层高度</label><output id="meters"></output></div>
+<input id="height" type="range" min="0.5" max="12" step="0.1" value="3.2">
+</div>
+<div id="doors"></div>
+<p id="note"></p>
+<p id="error" role="alert"></p>
+</div>
+<div id="review">
+<div id="summary"></div>
+<button id="compare">看原版</button>
+<div class="row"><button id="discard">放弃</button><button id="approve" class="main">确认采用</button></div>
+</div>
+</aside>
+</main>
+<script type="module" src="/main.js"></script>
+</body>
+</html>

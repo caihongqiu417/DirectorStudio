@@ -1,0 +1,25 @@
+.zj-turn {
+  display:grid; gap:10px; padding:12px; color:var(--ink,#edf1ee); background:#191d21f7;
+  border:1px solid #ffffff23; border-radius:15px; box-shadow:0 12px 36px #1117;
+  max-height:65vh; overflow:auto; font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;
+}
+.zj-turn .zj-row,.zj-turn button,.zj-turn .zj-options {display:flex; align-items:center; gap:8px}
+.zj-turn .zj-row>span {flex:1; overflow:hidden; white-space:nowrap; text-overflow:ellipsis}
+.zj-turn strong,.zj-turn .zj-row>svg,.zj-turn [role=status] {color:#f5c37e}
+.zj-turn [role=alert] {color:#ffa994}
+.zj-turn input {min-width:0; flex:1; background:transparent; border:0; padding:6px 0; font:inherit; color:inherit}
+.zj-turn input:focus {outline:none}
+.zj-turn:focus-within {border-color:#f5c37e99}
+.zj-turn button {border:1px solid transparent; border-radius:8px; padding:6px 10px; font:inherit; color:inherit;
+  background:#ffffff0d; cursor:pointer; justify-content:center; line-height:1.5}
+.zj-turn button:hover:not(:disabled) {background:#ffffff20}
+.zj-turn button:disabled {opacity:.5; cursor:default}
+.zj-turn .zj-primary,.zj-turn .zj-primary:hover:not(:disabled) {background:#efb674; color:#241d15; font-weight:600}
+.zj-turn .zj-options {align-items:stretch; margin:8px 0; flex-wrap:wrap}
+.zj-turn .zj-options button {flex:1 1 190px; justify-content:flex-start; text-align:left; padding:10px; overflow-wrap:anywhere}
+.zj-turn .zj-options b {color:#f5c37e; font-size:16px; padding:0 6px}
+.zj-turn button[aria-pressed=true] {background:#efb67416; border-color:#efb674}
+.zj-turn .zj-review {border-bottom:1px solid #ffffff1a; padding-bottom:6px}
+.zj-turn small,.zj-turn details {color:#b4bec7; font:13px/1.65 "Microsoft YaHei UI",sans-serif; overflow-wrap:anywhere}
+.zj-turn summary {cursor:pointer; padding:3px 0}
+.zj-turn .zj-actions {justify-content:flex-end}

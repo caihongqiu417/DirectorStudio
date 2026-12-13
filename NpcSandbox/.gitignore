@@ -1,0 +1,10 @@
+node_modules/
+.local/
+review/tmp/
+review/*.mp4
+/NUL
+__pycache__/
+.env
+.env.local
+/*.tgz
+*.log

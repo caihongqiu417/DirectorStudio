@@ -1,0 +1,154 @@
+{
+  "format": "skillstudio/project@1",
+  "graph": {
+    "edges": [
+      {
+        "when": "finish",
+        "wait": 2,
+        "passive": false,
+        "from": "open",
+        "to": "later"
+      }
+    ],
+    "positions": {
+      "open": {
+        "x": 0,
+        "y": 50
+      },
+      "later": {
+        "x": 220,
+        "y": 50
+      }
+    }
+  },
+  "skills": [
+    {
+      "id": "open",
+      "pattern": "field",
+      "name": "起势",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.5,
+      "recovery": 0.5,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": true,
+      "radius": 0.25,
+      "area": 1,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0,
+      "cooldown": 0,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "later",
+      "pattern": "field",
+      "name": "等待两秒再接招",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.5,
+      "recovery": 0.5,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#54eaff",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": true,
+      "radius": 0.25,
+      "area": 1,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0,
+      "cooldown": 1,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 31,
+      "team": 0,
+      "pos": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 7,
+      "team": 1,
+      "pos": {
+        "x": 1,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ranger"
+    }
+  ],
+  "aim": {
+    "x": 6,
+    "y": 0,
+    "z": 0
+  },
+  "scene": "dusk",
+  "fps": 30,
+  "locks": []
+}

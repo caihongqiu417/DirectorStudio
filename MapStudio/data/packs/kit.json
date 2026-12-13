@@ -1,0 +1,19 @@
+{
+  "packs": [
+    {"id":"timber",  "label":"朱木水榭","pitchM":3},
+    {"id":"court",   "label":"琉彩石庭","pitchM":3},
+    {"id":"foundry", "label":"青港机修","pitchM":3}
+  ],
+  "materials": {
+    "wood":       {"metallic":0,    "repeatM":1.5},
+    "board":      {"metallic":0,    "repeatM":1.5},
+    "plaster":    {"metallic":0,    "repeatM":1.5},
+    "vermillion": {"metallic":0,    "repeatM":1.5},
+    "ashlar":     {"metallic":0,    "repeatM":1.5},
+    "roof":       {"metallic":0,    "repeatM":1.5},
+    "brickwork":  {"metallic":0,    "repeatM":1.5},
+    "tile":       {"metallic":0,    "repeatM":1.5},
+    "metal":      {"metallic":0.42, "repeatM":1.5},
+    "cement":     {"metallic":0,    "repeatM":1.5}
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "com.director.npc-skill-studio",
+  "version": "0.1.0",
+  "displayName": "NPC Sandbox · Skill Studio",
+  "description": "Use Cinematic Director's skill library and add confirmed cues to its editable timeline.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.director.npc-sandbox": "0.1.0",
+    "com.cinematic.director": "0.2.2"
+  }
+}

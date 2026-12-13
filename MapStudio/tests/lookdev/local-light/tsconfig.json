@@ -1,0 +1,5 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": { "noEmit": true },
+  "include": ["../../../app/lookdev/local-light", "../../../renderer/lookdev/local-light", "./*.ts"]
+}

@@ -1,0 +1,153 @@
+{
+  "format": "skillstudio/project@1",
+  "skills": [
+    {
+      "id": "silk-field",
+      "prop": "none",
+      "pattern": "field",
+      "cameraKeys": [
+        {
+          "at": 0,
+          "eye": {
+            "x": -1.2,
+            "y": 2.7,
+            "z": 5.7
+          },
+          "focus": {
+            "x": -0.6,
+            "y": 1,
+            "z": 0
+          }
+        },
+        {
+          "at": 0.77,
+          "eye": {
+            "x": 0.24,
+            "y": 3.3,
+            "z": 5.25
+          },
+          "focus": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          }
+        },
+        {
+          "at": 1.24,
+          "eye": {
+            "x": 2,
+            "y": 5.1,
+            "z": 5.6
+          },
+          "focus": {
+            "x": 0.16,
+            "y": 1.03,
+            "z": 0.16
+          }
+        },
+        {
+          "at": 2.7,
+          "eye": {
+            "x": 1.72,
+            "y": 3.46,
+            "z": 6.5
+          },
+          "focus": {
+            "x": 0,
+            "y": 1,
+            "z": 0
+          }
+        }
+      ],
+      "look": {
+        "charge": "#ff5317",
+        "trail": "#c41148",
+        "impact": "#ff5417",
+        "burst": "bloom"
+      },
+      "name": "金红绫光",
+      "action": "gather",
+      "hand": "center",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.87,
+      "charge": true,
+      "body": true,
+      "shape": "wing",
+      "color": "#ed172e",
+      "accent": "#ffbd38",
+      "size": 0.47,
+      "glow": 1.2,
+      "density": 1.13,
+      "path": "line",
+      "speed": 5.35,
+      "bend": 0.41,
+      "lift": 0.65,
+      "tail": true,
+      "trail": 0.55,
+      "impact": true,
+      "radius": 0.25,
+      "area": 2.32,
+      "effect": "root",
+      "duration": 1.25,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "pulse",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -0.42,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 7,
+      "team": 1,
+      "pos": {
+        "x": 1.02,
+        "y": 0,
+        "z": 0.88
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ember"
+    }
+  ],
+  "aim": {
+    "x": 1.46,
+    "y": 0,
+    "z": 0.07
+  },
+  "scene": "court",
+  "fps": 30,
+  "locks": []
+}

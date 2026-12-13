@@ -1,0 +1,14 @@
+{
+  "extends":"./tsconfig.json",
+  "compilerOptions":{
+    "declaration":true,"rootDir":".","outDir":"dist/sdk-package","types":[],"noEmitOnError":true
+  },
+  "include":[
+    "sdk/index.ts",
+    "contrib/score/index.ts",
+    "contrib/music/index.ts",
+    "contrib/soundfx/index.ts",
+    "contrib/effectkit/index.ts",
+    "contrib/mixlab/index.ts"
+  ]
+}

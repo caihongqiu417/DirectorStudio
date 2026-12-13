@@ -1,0 +1,822 @@
+{
+  "seed": 18473,
+  "rate": 16000,
+  "pairs": [
+    {
+      "axis": "风格",
+      "a": {
+        "style": "爵士",
+        "mood": "悠闲自在",
+        "use": "两个人聊天"
+      },
+      "b": {
+        "style": "蓝调",
+        "mood": "悠闲自在",
+        "use": "两个人聊天"
+      },
+      "promptA": "这段是两个人聊天，我想听爵士，感觉悠闲自在一点。",
+      "promptB": "这段是两个人聊天，我想听蓝调，感觉悠闲自在一点。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "这段是两个人聊天",
+          "我想听爵士",
+          "感觉悠闲自在一点"
+        ],
+        [
+          "这段是两个人聊天",
+          "我想听蓝调",
+          "感觉悠闲自在一点"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "情绪",
+      "a": {
+        "style": "民谣",
+        "mood": "悠闲自在",
+        "use": "两个人聊天"
+      },
+      "b": {
+        "style": "民谣",
+        "mood": "温暖",
+        "use": "两个人聊天"
+      },
+      "promptA": "来点民谣吧。两个人聊天的时候放，听起来要悠闲自在。",
+      "promptB": "来点民谣吧。两个人聊天的时候放，听起来要温暖。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "来点民谣吧",
+          "两个人聊天的时候放",
+          "听起来要悠闲自在"
+        ],
+        [
+          "来点民谣吧",
+          "两个人聊天的时候放",
+          "听起来要温暖"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "用途",
+      "a": {
+        "style": "摇滚",
+        "mood": "悠闲自在",
+        "use": "等朋友回来"
+      },
+      "b": {
+        "style": "摇滚",
+        "mood": "悠闲自在",
+        "use": "讲一段往事"
+      },
+      "promptA": "这段是等朋友回来，我想听摇滚，感觉悠闲自在一点。",
+      "promptB": "这段是讲一段往事，我想听摇滚，感觉悠闲自在一点。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "这段是等朋友回来",
+          "我想听摇滚",
+          "感觉悠闲自在一点"
+        ],
+        [
+          "这段是讲一段往事",
+          "我想听摇滚",
+          "感觉悠闲自在一点"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "风格",
+      "a": {
+        "style": "蓝调",
+        "mood": "舒缓",
+        "use": "等朋友回来"
+      },
+      "b": {
+        "style": "古典",
+        "mood": "舒缓",
+        "use": "等朋友回来"
+      },
+      "promptA": "来点蓝调吧。等朋友回来的时候放，听起来要舒缓。",
+      "promptB": "来点古典吧。等朋友回来的时候放，听起来要舒缓。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "来点蓝调吧",
+          "等朋友回来的时候放"
+        ],
+        [
+          "来点古典吧",
+          "等朋友回来的时候放"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "情绪",
+      "a": {
+        "style": "摇滚",
+        "mood": "温暖",
+        "use": "两个人聊天"
+      },
+      "b": {
+        "style": "摇滚",
+        "mood": "悠闲自在",
+        "use": "两个人聊天"
+      },
+      "promptA": "这段是两个人聊天，我想听摇滚，感觉温暖一点。",
+      "promptB": "这段是两个人聊天，我想听摇滚，感觉悠闲自在一点。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "这段是两个人聊天",
+          "我想听摇滚",
+          "感觉温暖一点"
+        ],
+        [
+          "这段是两个人聊天",
+          "我想听摇滚",
+          "感觉悠闲自在一点"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "用途",
+      "a": {
+        "style": "爵士",
+        "mood": "温暖",
+        "use": "等朋友回来"
+      },
+      "b": {
+        "style": "爵士",
+        "mood": "温暖",
+        "use": "第一次走进陌生地方"
+      },
+      "promptA": "来点爵士吧。等朋友回来的时候放，听起来要温暖。",
+      "promptB": "来点爵士吧。第一次走进陌生地方的时候放，听起来要温暖。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "来点爵士吧",
+          "等朋友回来的时候放",
+          "听起来要温暖"
+        ],
+        [
+          "来点爵士吧",
+          "第一次走进陌生地方的时候放",
+          "听起来要温暖"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "风格",
+      "a": {
+        "style": "古典",
+        "mood": "充满期待",
+        "use": "追赶逐渐远去的人"
+      },
+      "b": {
+        "style": "蓝调",
+        "mood": "充满期待",
+        "use": "追赶逐渐远去的人"
+      },
+      "promptA": "这段是追赶逐渐远去的人，我想听古典，感觉充满期待一点。",
+      "promptB": "这段是追赶逐渐远去的人，我想听蓝调，感觉充满期待一点。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "这段是追赶逐渐远去的人",
+          "我想听古典",
+          "感觉充满期待一点"
+        ],
+        [
+          "这段是追赶逐渐远去的人",
+          "我想听蓝调",
+          "感觉充满期待一点"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "情绪",
+      "a": {
+        "style": "摇滚",
+        "mood": "不安",
+        "use": "等朋友回来"
+      },
+      "b": {
+        "style": "摇滚",
+        "mood": "舒缓",
+        "use": "等朋友回来"
+      },
+      "promptA": "来点摇滚吧。等朋友回来的时候放，听起来要不安。",
+      "promptB": "来点摇滚吧。等朋友回来的时候放，听起来要舒缓。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "来点摇滚吧",
+          "等朋友回来的时候放",
+          "听起来要不安"
+        ],
+        [
+          "来点摇滚吧",
+          "等朋友回来的时候放"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "用途",
+      "a": {
+        "style": "电子乐",
+        "mood": "充满期待",
+        "use": "打到关键回合"
+      },
+      "b": {
+        "style": "电子乐",
+        "mood": "充满期待",
+        "use": "等朋友回来"
+      },
+      "promptA": "这段是打到关键回合，我想听电子乐，感觉充满期待一点。",
+      "promptB": "这段是等朋友回来，我想听电子乐，感觉充满期待一点。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "这段是打到关键回合",
+          "我想听电子乐",
+          "感觉充满期待一点"
+        ],
+        [
+          "这段是等朋友回来",
+          "我想听电子乐",
+          "感觉充满期待一点"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "风格",
+      "a": {
+        "style": "电子乐",
+        "mood": "悠闲自在",
+        "use": "两个人聊天"
+      },
+      "b": {
+        "style": "古典",
+        "mood": "悠闲自在",
+        "use": "两个人聊天"
+      },
+      "promptA": "来点电子乐吧。两个人聊天的时候放，听起来要悠闲自在。",
+      "promptB": "来点古典吧。两个人聊天的时候放，听起来要悠闲自在。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "来点电子乐吧",
+          "两个人聊天的时候放",
+          "听起来要悠闲自在"
+        ],
+        [
+          "来点古典吧",
+          "两个人聊天的时候放",
+          "听起来要悠闲自在"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "情绪",
+      "a": {
+        "style": "蓝调",
+        "mood": "充满期待",
+        "use": "打到关键回合"
+      },
+      "b": {
+        "style": "蓝调",
+        "mood": "不安",
+        "use": "打到关键回合"
+      },
+      "promptA": "这段是打到关键回合，我想听蓝调，感觉充满期待一点。",
+      "promptB": "这段是打到关键回合，我想听蓝调，感觉不安一点。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "这段是打到关键回合",
+          "我想听蓝调",
+          "感觉充满期待一点"
+        ],
+        [
+          "这段是打到关键回合",
+          "我想听蓝调",
+          "感觉不安一点"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "用途",
+      "a": {
+        "style": "蓝调",
+        "mood": "孤独",
+        "use": "等朋友回来"
+      },
+      "b": {
+        "style": "蓝调",
+        "mood": "孤独",
+        "use": "第一次走进陌生地方"
+      },
+      "promptA": "来点蓝调吧。等朋友回来的时候放，听起来要孤独。",
+      "promptB": "来点蓝调吧。第一次走进陌生地方的时候放，听起来要孤独。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "来点蓝调吧",
+          "等朋友回来的时候放",
+          "听起来要孤独"
+        ],
+        [
+          "来点蓝调吧",
+          "第一次走进陌生地方的时候放",
+          "听起来要孤独"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "风格",
+      "a": {
+        "style": "民谣",
+        "mood": "不安",
+        "use": "第一次走进陌生地方"
+      },
+      "b": {
+        "style": "古典",
+        "mood": "不安",
+        "use": "第一次走进陌生地方"
+      },
+      "promptA": "这段是第一次走进陌生地方，我想听民谣，感觉不安一点。",
+      "promptB": "这段是第一次走进陌生地方，我想听古典，感觉不安一点。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "这段是第一次走进陌生地方",
+          "我想听民谣",
+          "感觉不安一点"
+        ],
+        [
+          "这段是第一次走进陌生地方",
+          "我想听古典",
+          "感觉不安一点"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "情绪",
+      "a": {
+        "style": "摇滚",
+        "mood": "充满期待",
+        "use": "第一次走进陌生地方"
+      },
+      "b": {
+        "style": "摇滚",
+        "mood": "有点紧张",
+        "use": "第一次走进陌生地方"
+      },
+      "promptA": "来点摇滚吧。第一次走进陌生地方的时候放，听起来要充满期待。",
+      "promptB": "来点摇滚吧。第一次走进陌生地方的时候放，听起来要有点紧张。",
+      "status": "pcm-change",
+      "seconds": [
+        24,
+        30
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "17e493f55aaf0ac91307eec2373ff63a4353399e194b6861503c0c089be21784"
+      ],
+      "unresolved": [
+        [
+          "来点摇滚吧",
+          "第一次走进陌生地方的时候放",
+          "听起来要充满期待"
+        ],
+        [
+          "来点摇滚吧",
+          "第一次走进陌生地方的时候放"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "用途",
+      "a": {
+        "style": "摇滚",
+        "mood": "悠闲自在",
+        "use": "两个人聊天"
+      },
+      "b": {
+        "style": "摇滚",
+        "mood": "悠闲自在",
+        "use": "等朋友回来"
+      },
+      "promptA": "这段是两个人聊天，我想听摇滚，感觉悠闲自在一点。",
+      "promptB": "这段是等朋友回来，我想听摇滚，感觉悠闲自在一点。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "这段是两个人聊天",
+          "我想听摇滚",
+          "感觉悠闲自在一点"
+        ],
+        [
+          "这段是等朋友回来",
+          "我想听摇滚",
+          "感觉悠闲自在一点"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "风格",
+      "a": {
+        "style": "民谣",
+        "mood": "舒缓",
+        "use": "第一次走进陌生地方"
+      },
+      "b": {
+        "style": "爵士",
+        "mood": "舒缓",
+        "use": "第一次走进陌生地方"
+      },
+      "promptA": "来点民谣吧。第一次走进陌生地方的时候放，听起来要舒缓。",
+      "promptB": "来点爵士吧。第一次走进陌生地方的时候放，听起来要舒缓。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "来点民谣吧",
+          "第一次走进陌生地方的时候放"
+        ],
+        [
+          "来点爵士吧",
+          "第一次走进陌生地方的时候放"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "情绪",
+      "a": {
+        "style": "爵士",
+        "mood": "不安",
+        "use": "两个人聊天"
+      },
+      "b": {
+        "style": "爵士",
+        "mood": "开心",
+        "use": "两个人聊天"
+      },
+      "promptA": "这段是两个人聊天，我想听爵士，感觉不安一点。",
+      "promptB": "这段是两个人聊天，我想听爵士，感觉开心一点。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "这段是两个人聊天",
+          "我想听爵士",
+          "感觉不安一点"
+        ],
+        [
+          "这段是两个人聊天",
+          "我想听爵士",
+          "感觉开心一点"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    },
+    {
+      "axis": "用途",
+      "a": {
+        "style": "爵士",
+        "mood": "充满期待",
+        "use": "追赶逐渐远去的人"
+      },
+      "b": {
+        "style": "爵士",
+        "mood": "充满期待",
+        "use": "第一次走进陌生地方"
+      },
+      "promptA": "来点爵士吧。追赶逐渐远去的人的时候放，听起来要充满期待。",
+      "promptB": "来点爵士吧。第一次走进陌生地方的时候放，听起来要充满期待。",
+      "status": "fail",
+      "seconds": [
+        24,
+        24
+      ],
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "unresolved": [
+        [
+          "来点爵士吧",
+          "追赶逐渐远去的人的时候放",
+          "听起来要充满期待"
+        ],
+        [
+          "来点爵士吧",
+          "第一次走进陌生地方的时候放",
+          "听起来要充满期待"
+        ]
+      ],
+      "listening": "未做盲听风格/情绪/用途识别"
+    }
+  ],
+  "followups": [
+    {
+      "first": "两个人在聊天，来点悠闲的爵士。",
+      "prompt": "两个人说话这段，配乐小声一点，还是刚才那首。",
+      "volumeOnly": true,
+      "sameTune": true,
+      "changed": false,
+      "diffDb": 0,
+      "status": "fail",
+      "unresolved": [
+        "两个人说话这段",
+        "配乐小声一点",
+        "还是刚才那首"
+      ]
+    },
+    {
+      "first": "两个人在聊天，来点悠闲的爵士。",
+      "prompt": "别换曲子，就是他们聊天的时候音乐有点盖住声音，轻一点。",
+      "volumeOnly": true,
+      "sameTune": true,
+      "changed": true,
+      "diffDb": -3.098039200553096,
+      "status": "pass",
+      "unresolved": [
+        "就是他们聊天的时候音乐有点盖住声音"
+      ]
+    },
+    {
+      "first": "两个人在聊天，来点悠闲的爵士。",
+      "prompt": "这次想要蓝调的味道，他们还是在聊天，音乐别比刚才响。",
+      "volumeOnly": false,
+      "sameTune": true,
+      "changed": false,
+      "diffDb": 0,
+      "status": "fail",
+      "unresolved": [
+        "这次想要蓝调的味道",
+        "他们还是在聊天",
+        "音乐别比刚才响"
+      ]
+    },
+    {
+      "first": "两个人在聊天，来点悠闲的爵士。",
+      "prompt": "讲这段往事时我希望更温暖一点，别把它变成打斗的感觉。",
+      "volumeOnly": false,
+      "sameTune": true,
+      "changed": false,
+      "diffDb": 0,
+      "status": "fail",
+      "unresolved": [
+        "讲这段往事时我希望更温暖一点"
+      ]
+    }
+  ],
+  "sfx": [
+    {
+      "kind": "step",
+      "text": "脚步再轻一点，别吵醒旁边的人。",
+      "want": "quiet",
+      "protected": "contact",
+      "protectedSame": true,
+      "changeDb": -4.309699182664316,
+      "metric": "整段 RMS",
+      "status": "pass"
+    },
+    {
+      "kind": "step",
+      "text": "那几步走路的声音小一点，碰到东西时那声留着。",
+      "want": "quiet",
+      "protected": "contact",
+      "protectedSame": false,
+      "changeDb": -5.965587125984704,
+      "metric": "整段 RMS",
+      "status": "fail"
+    },
+    {
+      "kind": "flight",
+      "text": "飞过去的那声音轻一点，别盖住后面的人说话。",
+      "want": "quiet",
+      "protected": "step",
+      "protectedSame": true,
+      "changeDb": -2.897057922187592,
+      "metric": "整段 RMS",
+      "status": "pass"
+    },
+    {
+      "kind": "dash",
+      "text": "冲出去的时候响一点，方便我听出来。",
+      "want": "loud",
+      "protected": "step",
+      "protectedSame": false,
+      "changeDb": 2.964897219346189,
+      "metric": "整段 RMS",
+      "status": "fail"
+    },
+    {
+      "kind": "contact",
+      "text": "碰到的那一下响一点。脚步声我挺喜欢，留着。",
+      "want": "loud",
+      "protected": "step",
+      "protectedSame": false,
+      "changeDb": 2.739357015748441,
+      "metric": "整段 RMS",
+      "status": "fail"
+    },
+    {
+      "kind": "shield",
+      "text": "挡住的时候要听得清些，再响一点。",
+      "want": "loud",
+      "protected": "step",
+      "protectedSame": false,
+      "changeDb": 2.9232135162440724,
+      "metric": "整段 RMS",
+      "status": "fail"
+    },
+    {
+      "kind": "contact",
+      "text": "碰一下就收住，后面那串响声太长了。",
+      "want": "short",
+      "protected": "step",
+      "protectedSame": true,
+      "changeDb": 0,
+      "metric": "尾段对起音 RMS",
+      "status": "fail"
+    },
+    {
+      "kind": "release",
+      "text": "甩出去以后快点安静下来，前面那一下还挺好。",
+      "want": "short",
+      "protected": "step",
+      "protectedSame": true,
+      "changeDb": 0,
+      "metric": "尾段对起音 RMS",
+      "status": "fail"
+    },
+    {
+      "kind": "field",
+      "text": "脚下亮起来以后，声音多留一会儿。",
+      "want": "long",
+      "protected": "step",
+      "protectedSame": true,
+      "changeDb": 0,
+      "metric": "尾段对起音 RMS",
+      "status": "fail"
+    },
+    {
+      "kind": "miss",
+      "text": "擦过去以后还想听见一点尾巴。",
+      "want": "long",
+      "protected": "step",
+      "protectedSame": true,
+      "changeDb": 0,
+      "metric": "尾段对起音 RMS",
+      "status": "fail"
+    }
+  ]
+}

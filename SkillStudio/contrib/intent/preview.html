@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>星织 · 画面追改</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1000px;background:#17282d;color:#f4f2e6;font:16px "Microsoft YaHei",sans-serif;padding:20px}header,section,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}h1{font-size:24px;margin:0 auto 0 0}canvas{width:100%;background:#264042;touch-action:none;display:block;border-radius:8px}button,input,select,label.file{font:inherit;border:1px solid #638084;border-radius:5px;padding:7px 10px;background:#29434a;color:inherit}button,label.file{cursor:pointer}button:disabled{opacity:.45}#apply{background:#326654}#text{flex:1;min-width:16em}#scrub{width:175px}output,small{color:#bfdacc}label.file input{width:1px;height:1px;opacity:0}label.file:focus-within{outline:2px solid #fff}#note{min-height:24px}
+</style><header><h1>画面追改</h1><small id="protocol"></small><button id="new">新工程</button><label class="file">打开工程<input id="open" type="file" accept=".skillproject,application/json"></label><button id="save">保存工程</button></header>
+<canvas id="stage" width="900" height="410" aria-label="在角色周围画圈，或先圈住剑再画出剑尖"></canvas>
+<section><button id="play">播放</button><label>帧 <input id="scrub" type="range" min="0" max="90" value="0"></label><output id="frame"></output><select id="nodes" aria-label="当前节点"></select><button id="reverse">看背面</button><button id="fx">特效开关</button><button id="swap">交换站位</button></section>
+<section><input id="text" placeholder="你想做什么？刚才哪一点想改？"><button id="apply">预览</button><button id="accept">采用</button><button id="cancel">取消</button></section>
+<footer><label class="file">上传手绘草图<input id="image" type="file" accept="image/png,image/jpeg"></label><label><input id="aligned" type="checkbox">草图按视口尺寸画在地面上</label><button id="clear">清除笔迹</button><output id="note">可以画在场景上，也可以上传草图。</output></footer>
+<div id="paperPanel" hidden><small>可以圈出草图里这次要用的部分</small><canvas id="paper" width="450" height="205" style="width:450px;max-width:100%" aria-label="圈选草图局部"></canvas></div>
+<script type="module" src="preview.js"></script></html>

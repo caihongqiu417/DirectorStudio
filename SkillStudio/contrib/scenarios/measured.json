@@ -1,0 +1,87 @@
+{
+  "summary": {
+    "total": 14,
+    "passed": 11,
+    "failed": 3,
+    "failedIds": [
+      "thaw-between-pulses",
+      "freeze-during-windup",
+      "scrub-eligibility"
+    ]
+  },
+  "results": [
+    {
+      "id": "simultaneous",
+      "title": "同刻出手的两条被动边按保存的出边顺序播放",
+      "passed": true
+    },
+    {
+      "id": "locked-draft",
+      "title": "锁住出边顺序后改范围，取消、采用、撤销及重开",
+      "passed": true
+    },
+    {
+      "id": "frozen-caster",
+      "title": "冻结阻止主动分支，被动与解冻后的分支仍能出手",
+      "passed": true
+    },
+    {
+      "id": "thaw-between-pulses",
+      "title": "跨段连发的第二次范围判定发生在目标解冻以后",
+      "passed": false,
+      "error": "direction=1 2.00 s: |x| = 4 m, field + actor radius = 1.4 m; second pulse must miss. Observed targets: 7, 7, 7\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      32,\n      7,\n      1\n...\n      33,\n+     7,\n-     -1,\n      2\n    ]\n  ]\n\ndirection=-1 2.00 s: |x| = 4 m, field + actor radius = 1.4 m; second pulse must miss. Observed targets: 7, 7, 7\n+ actual - expected\n... Skipped lines\n\n  [\n    [\n      32,\n      7,\n      1\n...\n      33,\n+     7,\n-     -1,\n      2\n    ]\n  ]\n"
+    },
+    {
+      "id": "freeze-during-windup",
+      "title": "长起势期间另一分支冻结目标，出手时按最终站位接招",
+      "passed": false,
+      "error": "direction=1 2.00 s: target is frozen at |x| = 2 m inside 2.4 m. Snapshot x=4, contact target=-1, observed branch=miss\n+ actual - expected\n\n  [\n    'start',\n    'long',\n    'stop',\n+   'miss'\n-   'hit'\n  ]\n\ndirection=-1 2.00 s: target is frozen at |x| = 2 m inside 2.4 m. Snapshot x=-4, contact target=-1, observed branch=miss\n+ actual - expected\n\n  [\n    'start',\n    'long',\n    'stop',\n+   'miss'\n-   'hit'\n  ]\n"
+    },
+    {
+      "id": "scrub-eligibility",
+      "title": "回拖到动作间隙后检查主动占用和冷却",
+      "passed": false,
+      "error": "2.00 s is idle. Future cast begins at 3.00 s. Observed: cooldown, occupied\n+ actual - expected\n\n  [\n+   'cooldown',\n+   'occupied'\n-   undefined,\n-   undefined\n  ]\n"
+    },
+    {
+      "id": "area-branches",
+      "title": "扩大范围至半径边界，换位和免疫时重新选择支路",
+      "passed": true
+    },
+    {
+      "id": "sockets",
+      "title": "左手、右手、道具尖端逐发送入移动施法者的世界坐标",
+      "passed": true
+    },
+    {
+      "id": "graph-limit",
+      "title": "保留 16 招满图和待采用的修改，拒绝超量或成环",
+      "passed": true
+    },
+    {
+      "id": "runtime-limit",
+      "title": "满员满发核对每一接触，三种越界后复采",
+      "passed": true
+    },
+    {
+      "id": "fps-seek",
+      "title": "在 24、30、60 fps 按帧检查运动与事件，重开后整段倒采",
+      "passed": true
+    },
+    {
+      "id": "legacy-save",
+      "title": "旧版 link 真实触发，迁移为图并重开后保留事件和轨迹",
+      "passed": true
+    },
+    {
+      "id": "range-pick",
+      "title": "第二段按移动后的距离选目标，扩大选择距离再取消",
+      "passed": true
+    },
+    {
+      "id": "same-time-mark",
+      "title": "同时两次接触共用印记，达标一侧触发子分支，互换出边复测",
+      "passed": true
+    }
+  ]
+}

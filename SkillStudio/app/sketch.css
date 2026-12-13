@@ -1,0 +1,34 @@
+.stage>.studioSketch{
+  position:absolute;inset:0;z-index:0;pointer-events:none;
+  color:#93ffe3;user-select:none;container-type:inline-size;
+}
+.studioSketch>.studioSketchSurface{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  pointer-events:auto;touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent;
+}
+.studioSketchSurface>g{pointer-events:none}
+.studioSketchLive{color:#ffe6aa}
+.studioSketchTools{
+  position:absolute;top:16px;left:50%;transform:translateX(-50%);
+  display:flex;gap:10px;align-items:center;padding:3px 4px 3px 13px;
+  background:#101e2aee;border:1px solid #b7ecff2b;border-radius:12px;
+  box-shadow:0 5px 18px #04111f2e;color:#d1e8ef;font-size:13px;white-space:nowrap;
+}
+.studioSketchTools button{
+  pointer-events:auto;min-height:34px;padding:5px 10px;
+  color:#a1f7df;border-color:#96ffdd35;background:#8aebda14;
+}
+.studioSketchError{
+  position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);
+  display:flex;align-items:center;gap:6px;width:max-content;max-width:min(390px,88cqw);
+  padding:5px 6px 5px 12px;white-space:normal;background:#302633f7;color:#ffe1c0;
+  border:1px solid #ffd5b12e;border-radius:10px;
+}
+.studioSketchError button{padding:4px;min-height:28px;border:none;color:inherit;background:none}
+@container (max-width:900px){
+  .studioSketchTools{padding:3px}
+  .studioSketchTools>span{display:none}
+}
+@container (max-width:760px){
+  .studioSketchTools{top:58px}
+}

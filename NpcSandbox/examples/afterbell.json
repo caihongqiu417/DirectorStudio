@@ -1,0 +1,10 @@
+{
+  "preview":"hero",
+  "story":"山门塌了。每响一声钟，守门人就会忘掉一个亲人。这次只剩妹妹的名字。哥哥岑照让妹妹阿翎走，独自守着。两人都是成年人。妹妹不走。第一拍妹妹赶来，要带他回家。第二拍哥哥挥出金光，故意从她身旁擦过，厉声赶她走。第三拍她反而冲上去，叫他看着自己。第四拍她想用蓝光打碎他身上的咒印，哥哥抬手挡住，谁都不说话。第五拍钟响，妹妹惊慌，问他自己叫什么。第六拍哥哥已经忘了她，平静又客气地问这位姑娘来找谁。最后一句才让观众知道失忆。对白用短句，禁用旁白，别说设定，没人喊技能名。",
+  "cast":[{"id":"a","name":"阿翎","role":"妹妹。先不当回事，直到怕他认不出自己。","appearance":"scholar"},{"id":"b","name":"岑照","role":"守门的哥哥。赶走她是想让她活着，最后把她当成路人。","appearance":"pilot"}],
+  "skills":["tide-pulse","amber-arc"],
+  "skillSeconds":{"tide-pulse":2.25,"amber-arc":2.1},
+  "library":[{"id":"tide-pulse","name":"破印","release":1.12,"recovery":1.13,"color":"#4ddfff"},{"id":"amber-arc","name":"逐客","release":0.87,"recovery":1.23,"color":"#ff8d35"}],
+  "pins":[{"shot":1,"actor":"a","action":"speak"},{"shot":2,"actor":"b","action":"amber-arc"},{"shot":3,"actor":"a","action":"approach"},{"shot":4,"actor":"a","action":"tide-pulse"},{"shot":5,"actor":"a","action":"speak"},{"shot":6,"actor":"b","action":"speak"}],
+  "directions":[{"shot":2,"result":"miss"},{"shot":4,"result":"block"}]
+}

@@ -1,0 +1,59 @@
+Universal Base Characters (Standard) by Quaternius
+https://quaternius.com/packs/universalbasecharacters.html
+
+License: Creative Commons Zero (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Free to use in personal, educational and commercial projects. Credit is not required; we credit Quaternius anyway.
+
+Files in this repository: public/models/characters/man.glb and public/models/characters/woman.glb (the head,
+eyes, brows and light skin texture of the Superhero full-body characters), and public/models/wear/man/hair.glb
+and public/models/wear/woman/hair.glb (the head-bone hairstyles), assembled by tools/assemble-body.ts.
+
+
+Modular Character Outfits - Fantasy (Standard) by Quaternius
+https://quaternius.com/packs/modularcharacteroutfitsfantasy.html
+
+License: Creative Commons Zero (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Free to use in personal, educational and commercial projects. Credit is not required; we credit Quaternius anyway.
+
+Files in this repository: public/models/wear/man/peasant.glb, public/models/wear/man/ranger.glb,
+public/models/wear/woman/peasant.glb and public/models/wear/woman/ranger.glb (the Peasant and Ranger parts),
+assembled by tools/assemble-body.ts; the skeleton proportions of public/models/characters/man.glb and
+public/models/characters/woman.glb come from the Ranger outfits.
+
+
+Universal Animation Library (Standard) by Quaternius
+https://quaternius.com/packs/universalanimationlibrary.html
+
+License: Creative Commons Zero (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Free to use in personal, educational and commercial projects. Credit is not required; we credit Quaternius anyway.
+
+Files in this repository: public/models/animations/humanoid.glb (the rig and 15 of the library's clips), and the
+same clips on the universal skeleton in public/models/animations/universal/.
+
+
+Universal Animation Library 2 (Standard) by Quaternius
+https://quaternius.com/packs/universalanimationlibrary2.html
+https://quaternius.itch.io/universal-animation-library-2
+
+License: Creative Commons Zero (CC0 1.0)
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Free to use in personal, educational and commercial projects. Credit is not required; we credit Quaternius anyway.
+
+The License.txt inside the downloaded archive (UAL2_Standard.zip) reads:
+
+    License:
+    CC0 1.0 Universal (CC0 1.0)
+    Public Domain Dedication
+    https://creativecommons.org/publicdomain/zero/1.0/
+
+    Models by @Quaternius
+
+File in this repository: public/models/animations/combat.glb (22 clips cut from 21 of the library's clips and moved onto the Universal Animation Library 1 rig by tools/retarget-clips.ts), and the
+same clips on the universal skeleton in public/models/animations/universal/.

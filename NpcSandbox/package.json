@@ -1,0 +1,40 @@
+{
+  "name": "npc-stage",
+  "version": "0.1.0",
+  "description": "Offline-ready NPC take compiler, transport and independent rehearsal client",
+  "type": "module",
+  "exports": {
+    ".": "./sdk/index.mjs",
+    "./stage": "./sdk/stage.mjs",
+    "./sdk/*.mjs": "./sdk/*.mjs",
+    "./examples/*.json": "./examples/*.json"
+  },
+  "files": [
+    "sdk",
+    "providers",
+    "adapters",
+    "app",
+    "docs",
+    "review/check-install.mjs",
+    "review/check-standalone.mjs",
+    "review/*.md",
+    "server.mjs",
+    "examples",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "review": "node review/run.mjs"
+  },
+  "dependencies": {
+    "mediabunny": "1.66.7",
+    "three": "0.183.2"
+  },
+  "devDependencies": {
+    "playwright-core": "1.58.2"
+  }
+}

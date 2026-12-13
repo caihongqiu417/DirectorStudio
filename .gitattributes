@@ -22,3 +22,39 @@ Assets/StreamingAssets/LipSync/res/sphinx/acoustic-model/means filter=lfs diff=l
 Assets/StreamingAssets/LipSync/res/sphinx/acoustic-model/variances filter=lfs diff=lfs merge=lfs -text
 Tools/Guide/练习作品/旅行装Sintel-选角试镜.directorpack filter=lfs diff=lfs merge=lfs -text
 Tools/Guide/练习作品/潮台·双人战斗.directorpack filter=lfs diff=lfs merge=lfs -text
+# Keep this standalone kit usable without LFS in a sparse checkout.
+MapStudio/**/*.glb -filter -diff -merge -text
+MapStudio/**/*.jpg -filter -diff -merge -text
+MapStudio/**/*.png -filter -diff -merge -text
+MapStudio/**/*.hdr -filter -diff -merge -text
+MapStudio/**/*.bin -filter -diff -merge -text
+MapStudio/**/*.wav -filter -diff -merge -text
+MapStudio/**/*.mp4 -filter -diff -merge -text
+MapStudio/**/*.wasm -filter -diff -merge -text
+# Keep this standalone kit usable without LFS in a sparse checkout.
+NpcSandbox/**/*.glb -filter -diff -merge -text
+NpcSandbox/**/*.jpg -filter -diff -merge -text
+NpcSandbox/**/*.png -filter -diff -merge -text
+NpcSandbox/**/*.hdr -filter -diff -merge -text
+NpcSandbox/**/*.bin -filter -diff -merge -text
+NpcSandbox/**/*.wav -filter -diff -merge -text
+NpcSandbox/**/*.mp4 -filter -diff -merge -text
+NpcSandbox/**/*.wasm -filter -diff -merge -text
+# Keep this standalone kit usable without LFS in a sparse checkout.
+SkillStudio/**/*.glb -filter -diff -merge -text
+SkillStudio/**/*.jpg -filter -diff -merge -text
+SkillStudio/**/*.png -filter -diff -merge -text
+SkillStudio/**/*.hdr -filter -diff -merge -text
+SkillStudio/**/*.bin -filter -diff -merge -text
+SkillStudio/**/*.wav -filter -diff -merge -text
+SkillStudio/**/*.mp4 -filter -diff -merge -text
+SkillStudio/**/*.wasm -filter -diff -merge -text
+# Keep this standalone kit usable without LFS in a sparse checkout.
+StudioKit/**/*.glb -filter -diff -merge -text
+StudioKit/**/*.jpg -filter -diff -merge -text
+StudioKit/**/*.png -filter -diff -merge -text
+StudioKit/**/*.hdr -filter -diff -merge -text
+StudioKit/**/*.bin -filter -diff -merge -text
+StudioKit/**/*.wav -filter -diff -merge -text
+StudioKit/**/*.mp4 -filter -diff -merge -text
+StudioKit/**/*.wasm -filter -diff -merge -text

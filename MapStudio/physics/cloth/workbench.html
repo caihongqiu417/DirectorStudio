@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>柔性道具排练</title>
+<style>
+*{box-sizing:border-box}body{background:#10171f;color:#e3e8ef;font:15px/1.6 system-ui,sans-serif;margin:0 auto;max-width:1540px;padding:3vw}
+h1{font-size:25px;margin:0}small,p,output{color:#afc1d1}header,nav,footer{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:18px}
+header b{margin-right:auto;color:#77d8c8}button,select,input{color:inherit;background:#253446;border:1px solid #445569;border-radius:6px;padding:7px;font:inherit;accent-color:#71daca}
+button,select{cursor:pointer}button:hover{border-color:#80c7db}button:disabled{opacity:.45;cursor:auto}button.primary{background:#76dfcb;color:#102836;font-weight:bold}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:12px}figure{margin:0}figcaption{margin:5px 0}
+canvas{width:100%;background:#172330;display:block;border:1px solid #344151}output{font-variant-numeric:tabular-nums;display:block;min-height:5em;font-size:14px}
+input[type=range]{flex:1;min-width:200px}input[type=number]{width:90px}#status{color:#ffca92}
+</style>
+<header><h1>柔性道具排练</h1><b>CPU · 30 fps</b>
+<button id="empty">空工程</button><button id="example">载入样本预览</button>
+<button id="open">打开副本</button><input type="file" id="file" accept=".json" hidden><button id="save">保存当前工程</button></header>
+<nav>
+<select id="shot"><option value="0">拨帘与披肩</option><option value="1">牵绳绕柱</option></select>
+<select id="camera"><option value="front">固定全身</option><option value="back">反面全身</option><option value="move">运动镜头</option></select>
+<label><span id="param"></span> <input id="value" type="number" step=".001"></label>
+<button id="preview" class="primary">计算预览</button><button id="apply">确认预览</button><button id="cancel">放弃预览</button>
+<button id="undo">预览撤销</button><button id="redo">预览重做</button>
+</nav>
+<section>
+<figure><figcaption>当前工程</figcaption><canvas width="800" height="450" id="now"></canvas><output id="left"></output></figure>
+<figure><figcaption>待确认预览</figcaption><canvas width="800" height="450" id="then"></canvas><output id="right"></output></figure>
+</section>
+<footer>
+<button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<select id="speed"><option value="1">原速</option><option value=".5">半速</option></select>
+<input type="range" id="frame" min="0" max="161" value="0"><b id="num"></b></footer>
+<div id="status" role="status"></div>
+<p>两边共用帧号和机位。青色为帘幕，红色为披肩，金色为绳。亮点标示固定端。手臂和手掌使用胶囊代理。切换反面看手掌，切换运动镜头看绕柱。编辑只改变预览，确认后可保存 JSON 或撤销。</p>
+<script type="module">
+import { createSystem } from './index.mjs'
+import { blank,populate,preview,sample,settings } from './takes.mjs'
+import { draw,width,height } from './view.mjs'
+const $=id=>document.getElementById(id)
+let current=blank(), proposed=null, playing=false, busy=false
+const history=[],future=[],cache=new Map()
+let action=''
+function propose(project,mode='修改') {
+  proposed=project;action=mode
+  return refresh()
+}
+const index=()=>Number($('shot').value)
+const key=()=>index()===0?'sweep':'reach'
+const contexts=['now','then'].map(id=>$(id).getContext('2d',{alpha:false,willReadFrequently:true}))
+function pause() { playing=false; $('play').textContent='播放' }
+function paint() {
+  const k=Number($('frame').value)
+  $('num').textContent='F'+String(k).padStart(3,'0')+' / 161'
+  for (const [i,project] of [current,proposed].entries()) {
+    const shot=project?.shots[index()], ctx=contexts[i], out=$(i?'right':'left')
+    const track=cache.get(JSON.stringify(shot))
+    if (!track) {
+      ctx.fillStyle='#172330';ctx.fillRect(0,0,width,height)
+      out.textContent=shot?'计算中':project?'空工程':'可调整数值，或载入样本、打开副本'
+      continue
+    }
+    const pixels=draw(track,k,$('camera').value), img=ctx.createImageData(width,height)
+    for (let j=0,p=0;j<pixels.length;) {
+      img.data[p++]=pixels[j++];img.data[p++]=pixels[j++];img.data[p++]=pixels[j++];img.data[p++]=255
+    }
+    ctx.putImageData(img,0,0)
+    out.textContent=shot[key()]+' m  ·  '+track.frames[k].items.map(m=>{
+      const r=m.metrics
+      const extra=r.pathLength ? ' · 绳长 '+r.pathLength.toFixed(3)+' m':''
+      return m.id+' 拉伸 '+(100*r.maxStretch).toFixed(2)+'% · 穿入 '+(r.penetration*1000).toFixed(3)+
+        ' mm · 子步 '+(r.hits.join(' / ')||'无')+' · 帧末 '+(r.touching.join(' / ')||'无')+extra
+    }).join(' ｜ ')
+  }
+}
+function controls() {
+  for(const id of ['empty','example','open','shot','preview','apply','undo','value','save','play']) $(id).disabled=busy
+  $('apply').disabled=busy || proposed===null
+  $('redo').disabled=busy || !future.length
+  $('cancel').disabled=busy || !proposed
+  $('undo').disabled=busy || !history.length
+  $('preview').disabled=busy || !current.shots.length
+  $('value').disabled=$('preview').disabled
+}
+const wait=()=>new Promise(resolve=>setTimeout(resolve,0))
+async function refresh() {
+  pause();busy=true;controls()
+  $('param').textContent=index()===0?'手掌最远横坐标（米）':'牵绳最远半间距（米）'
+  $('value').min=index()===0?'0.06':'0.70'
+  $('value').max=index()===0?'0.24':'0.812'
+  $('value').value=proposed?.shots[index()]?.[key()]??current.shots[index()]?.[key()]??''
+  paint()
+  try {
+    for(const doc of [current,proposed]) {
+      const shot=doc?.shots[index()], id=JSON.stringify(shot)
+      if (!shot || cache.has(id)) continue
+      const config=settings(shot), solver=createSystem(config), frames=[]
+      for(let k=0;k<shot.frames;k++) {
+        if (k%4===0) { $('status').textContent='缓存作品帧 '+k+' / 162';await wait() }
+        const frame=sample(shot,k), o=solver.step(frame).channels.cloth
+        frames.push({frame,items:o.items.map(({id,vertices,metrics})=>({id,vertices,metrics}))})
+      }
+      cache.set(id,{shot,config,frames})
+    }
+    for (const id of cache.keys()) {
+      if (![current,proposed].some(d=>d?.shots.some(s=>JSON.stringify(s)===id))) cache.delete(id)
+    }
+    $('status').textContent=proposed?action+'待确认。当前工程保持不变。':'尚无待确认的改动。'
+  } catch(e) {proposed=null;$('status').textContent=String(e)}
+  finally { busy=false; controls(); paint() }
+}
+$('play').onclick=()=>{
+  if (playing) return pause()
+  playing=true;$('play').textContent='暂停'
+  let last=performance.now(),f=Number($('frame').value)
+  function run(t) {
+    if (!playing) return
+    f=(f+(t-last)*0.03*Number($('speed').value))%162;last=t
+    if (Math.floor(f)!==Number($('frame').value)) { $('frame').value=Math.floor(f);paint() }
+    requestAnimationFrame(run)
+  }
+  requestAnimationFrame(run)
+}
+$('prev').onclick=()=>{pause();$('frame').value=(Number($('frame').value)+161)%162;paint()}
+$('next').onclick=()=>{pause();$('frame').value=(Number($('frame').value)+1)%162;paint()}
+$('frame').oninput=()=>{pause();paint()}
+$('camera').onchange=paint
+$('shot').onchange=refresh
+$('value').oninput=()=>{proposed=null;controls();paint();$('status').textContent='参数已改，请计算预览。'}
+$('example').onclick=()=>propose(populate(blank()),'样本')
+$('empty').onclick=()=>propose(blank(),'清空')
+$('cancel').onclick=()=>propose(null)
+$('preview').onclick=()=>{
+  if (!$('value').value || !$('value').reportValidity()) return
+  return propose(preview(current,{shot:index(),key:key(),value:Number($('value').value)}))
+}
+$('apply').onclick=()=>{
+  if(action==='撤销') { future.push(current);history.pop() }
+  else { history.push(current);if(action==='重做') future.pop();else future.length=0 }
+  current=proposed
+  return propose(null)
+}
+$('undo').onclick=()=>propose(history.at(-1),'撤销')
+$('redo').onclick=()=>propose(future.at(-1),'重做')
+$('save').onclick=()=>{
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(current,null,2)],{type:'application/json'}))
+  a.download='rehearsal.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+$('open').onclick=()=>$('file').click()
+$('file').onchange=async()=>{
+  const f=$('file').files[0];if (!f) return
+  try {
+    const d=JSON.parse(await f.text()), list=d.shots
+    if (d.fps!==30 || !Array.isArray(list) || (list.length && (list.length!==2 ||
+      list[0].type!=='panel' || list[1].type!=='line' || list.some(s=>s.frames!==162) ||
+      ![list[0].sweep,list[0].damping,list[1].reach,list[1].sag].every(Number.isFinite)))) throw new Error('请选择本工作台的工程副本')
+    await propose(d,'打开副本')
+  } catch(e) { $('status').textContent=String(e) }
+  $('file').value=''
+}
+await $('example').onclick()
+</script></html>

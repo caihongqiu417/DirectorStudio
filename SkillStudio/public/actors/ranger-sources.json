@@ -1,0 +1,19 @@
+{
+  "upstream": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/3b798dd4e01ceb52b740c22d04159b9099a36f50/",
+  "sha256": {
+    "public/models/characters/man.glb": "3ba2f287c491467863dff2829a948f6577f0c2769368cf8dd94b9d6a7417c5d2",
+    "public/models/wear/man/ranger.glb": "126183b7fac5dbe6b586438e44686772e0c02a96418ccd81a3ee31236b440d23",
+    "public/models/animations/universal/Idle_Loop.glb": "1ff4edc0f6bd5955c73bb3e5cc6ef2268870b07f0dd9a05fa3c3ab7aa8b784ad",
+    "public/models/animations/universal/Walk_Loop.glb": "a32c0ba603cebc252e6fbbc7b8277573539506547ed951b5baeb261a196ef6cd",
+    "public/models/animations/universal/Jog_Fwd_Loop.glb": "e199231dac96f582b2c95e96be876042305896ef840dc1635440e16e398f5e20",
+    "public/models/animations/universal/Hit_Chest.glb": "e26347284aeed58398895f3a217ffd53c1eb6a26f5248a1e5f1fcce56ee955c2",
+    "public/models/animations/universal/Spell_Simple_Shoot.glb": "1db1c35c370463f8cb31b45d256d3c9d91c8d08d28c2674c49babf1ddfa8ad61",
+    "public/models/animations/universal/Leap.glb": "b89deb7656a70d3ddd1c3ef5df238d01c25c2bb3bc0b17fe89189db5a1e7c506",
+    "public/models/animations/universal/Sword_Sweep.glb": "4047932e45d212f0a5c0b1dbc9e516dd5b991f7a291c0c0359f93a4c282b54ab",
+    "public/models/animations/universal/Throw.glb": "681804564bf00fd7fd3748b7300ef0a859933b6c8c7e9b76e5cb13f6689f7e17",
+    "licenses/Quaternius-Universal-Base-Characters.txt": "000846b6bc443ecf4d32a1bdbff437b7ef520e82ef5c72561148f7aba0731e3b",
+    "licenses/Quaternius-Modular-Character-Outfits-Fantasy.txt": "cdcdbc4b5a09f786532c9716555487aa975b4292ecbb5fa1eee71cfa07896a65",
+    "licenses/Quaternius-Universal-Animation-Library.txt": "18515af6baf439ad593d9252a5f849f242a779b4b77b4e31e8c1e43225ce9587",
+    "licenses/Quaternius-Universal-Animation-Library-2.txt": "f51b1355d2dbe42d7e3057cd923b239014fd85b634a006cd1695c9c67c5c3ec8"
+  }
+}

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>岬湾 · 三渡之约</title>
+<style>
+*{box-sizing:border-box}body{max-width:1260px;background:#101c26;color:#e2eeef;padding:0 4vw 48px;margin:auto;font:16px/1.7 "Microsoft Yahei",sans-serif;--gold:#ffd390}header,footer{padding:30px 0 16px}header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+h1,h2{padding:0;margin:0;letter-spacing:1px}h1{font-size:clamp(22px,3vw,34px)}h2{font-size:23px;margin:34px 0 12px}a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}p,figcaption,small,footer{color:#acbfcc}p{margin:8px 0 16px}a.go{font-weight:bold;padding:11px 17px;background:var(--gold);color:#111d28;border-radius:6px;margin-left:12px}
+img,video{width:100%;display:block;border-radius:8px}figure{margin:0}figcaption{padding:7px 0 16px;font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}section{border-top:1px solid #345063;margin-top:16px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;text-align:left}th,td{border-bottom:1px solid #345063;padding:10px 5px}th{color:#b4c8d2;font-size:14px}
+.switch{color:#e2eeef;background:#203743;border:1px solid #536d7d;padding:9px 15px;border-radius:6px;font:inherit;cursor:pointer;margin:0 5px 12px 0}.switch.active{color:var(--gold);border-color:var(--gold)}
+@media(max-width:700px){body{font-size:14px}.pair{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}th,td{font-size:12px}}
+</style>
+<header><div><small>造境　/　原创策略地图　·　25 × 17 格</small><h1>岬湾 · 三渡之约</h1></div><div><a href="scene.zaojing" download>保存六角工程</a><a class="go" href="editor.html">打开格网工坊 →</a></div></header>
+<figure><a href="cover.jpg"><img src="cover.jpg" alt="隔水相望的赤城与青城，北面雪岭有山隘，另有两座桥"></a><figcaption>独立工坊全景。1,502 个三维物件，格心间距 6 米。<a href="public.jpg">看公共工作台实拍</a>　·　<a href="square.zaojing" download>方格工程</a>　·　<a href="claimed.zaojing" download>青方控桥工程</a></figcaption></figure>
+<p>打开工坊，选「摆入群岛」再确认，或用「打开工程」选同目录的 scene.zaojing。在「显示范围」中选水面，点第 13 列第 9 行的中桥。可切回原版，确认后能撤销。右键旋转，中键平移，滚轮缩放，Esc 退出净画面。</p>
+<section><h2>一座桥改变哪些选择</h2>
+<p>从赤城出发，青色区域是 19 点内能走到的格子。金线显示最省行动点的完整路线，可能走不完。点击切换同机位的实际画面。</p>
+<div id="switches"></div><a id="full" href="10-range.jpg"><img id="compare" src="10-range.jpg" alt="路线对比"></a>
+<table><thead><tr><th>中桥状态</th><th>可达格数</th><th>可采集点</th><th>最少行动点</th><th>路线长度</th></tr></thead>
+<tbody><tr><td>六角 · 通行</td><td>211</td><td>9</td><td>16</td><td>96 米</td></tr><tr><td>六角 · 断桥</td><td>169</td><td>8</td><td>22</td><td>126 米</td></tr>
+<tr><td>方格 · 通行</td><td>196</td><td>9</td><td>16</td><td>96 米</td></tr><tr><td>方格 · 断桥</td><td>149</td><td>7</td><td>25</td><td>144 米</td></tr></tbody></table>
+<p>把中桥换成「青方控桥」，赤方绕行，青方仍可直达。六角格连南桥也拆掉时，北隘路线只需 120 米，却要 23 点。再封山隘就无法穿越。<a href="detour.zaojing">试改断桥版</a></p>
+<div class="pair"><figure><a href="23-flag.jpg"><img src="23-flag.jpg"></a><figcaption>桥旗表示青方控制，改成横桥可恢复双方通行。</figcaption></figure><figure><a href="17-rear.jpg"><img src="17-rear.jpg"></a><figcaption>背面检查山隘、林带与两座桥。</figcaption></figure></div>
+</section>
+<section><h2>从空格网到两岸通车</h2>
+<div class="steps" id="steps"></div>
+<p>录屏由 Playwright 操作真实界面，先拖画和试摆，再清空、逐层放入原创素材并确认。控桥笔刷在这次录屏后加入，上方有单独复测。下方是原速操作，静止时间保留，24 帧每秒是编码帧率。</p>
+<video controls preload="metadata" poster="09-layer.jpg" src="play.mp4"></video>
+<p><a href="play.mp4">原速视频</a>　·　<a href="first-stroke.zaojing">试摆小岛</a>　·　<a href="events.json">界面记录</a>　·　<a href="claims.json">桥权复测</a>　·　<a href="roundtrip.json">公共工作台往返校验</a></p></section>
+<section><h2>继续制作</h2>
+<p>公共造境工作台能打开 .zaojing，逐件改树、屋和路段后另存。格网工坊能继续修改带格网层的文件。它按地块规则计算通路，不会从手动移动的三维模型反推路线。需在格网笔刷里改通行。</p>
+<p>另有脚本直接建造的 <a href="sdk-hex.zaojing">六角样本</a>、<a href="sdk-square.zaojing">方格样本</a> 和 <a href="metrics.json">测试数据</a>。界面版 scene.zaojing 来自工坊的实际下载。</p>
+</section>
+<footer>本地程序建模 · WebGL 2 · Chrome 软件渲染　/　策略桌面尺度，未验证人物步行碰撞、联机规则或神经视频增强。</footer>
+<script>
+const lines=[['六角 · 通行','10-range'],['六角 · 断桥','11-detour'],['方格 · 通行','15-square'],['方格 · 断桥','16-square-cut'],['青方占桥','21-claimed'],['换边出发','22-owner']]
+for(const [i,[label,key]] of lines.entries()){
+ const btn=document.createElement('button')
+ btn.className='switch'+(i?'':' active')
+ btn.textContent=label;btn.onclick=()=>{
+  document.querySelector('.active').classList.remove('active');btn.classList.add('active')
+  document.getElementById('full').href=document.getElementById('compare').src=key+'.jpg'
+ }
+ document.getElementById('switches').append(btn)
+}
+document.getElementById('steps').innerHTML=[['00-blank','空白格网'],['01-draw','拖画陆地'],['02-stamp','摆一片村落'],['03-cell','换一格秋林'],['04-layer','清空后铺两岸'],['05-layer','抬起山脊'],['06-layer','种下林带'],['07-layer','建城与采集'],['09-layer','铺路、开隘、架桥']].map(([file,title],i)=>'<figure><a href="'+file+'.jpg"><img src="'+file+'.jpg"></a><figcaption>0'+(i+1)+'　'+title+'</figcaption></figure>').join('')
+</script></html>

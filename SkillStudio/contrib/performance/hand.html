@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>画在这一帧 · 星织独立复核</title>
+<style>
+*{box-sizing:border-box}body{max-width:1060px;margin:24px auto;background:#0d1521;color:#ecf5fe;font:15px/1.6 "Microsoft YaHei",sans-serif;padding:0 18px}
+header,nav{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:12px 0}
+h1{font-size:21px;margin:0 auto 0 0}small{color:#a3b6c9}button,select,input{background:#1e3146;border:1px solid #365066;color:inherit;border-radius:7px;padding:7px 12px;font:inherit}
+input:not([type=checkbox]){flex:1;min-width:130px}button{cursor:pointer}button:hover{border-color:#77edda}button:disabled{opacity:.45}
+#try,#accept{color:#0d2422;background:#81ebce;font-weight:bold}
+main{position:relative;width:100%;aspect-ratio:16/9;background:#1b293c;border-radius:12px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%}#pad{touch-action:none;cursor:crosshair}
+#info{position:absolute;left:18px;top:16px;padding:5px 11px;border-radius:7px;background:#0f1a29cd;pointer-events:none}
+#hint{color:#f6d19e;min-height:24px}label{cursor:pointer}output{color:#7aeacb}
+</style>
+<header><h1>画在这一帧 <small> · 三维动作复核</small></h1><select id="node" aria-label="当前这招"></select><select id="marks" aria-label="找回画过的地方"></select>
+<button id="new">新的一招</button><button id="load">打开</button><input type="file" accept=".skillproject" hidden id="file"><button id="save">保存</button></header>
+<main><canvas id="view"></canvas><canvas id="pad" aria-label="画面"></canvas><div id="info">正在准备演员…</div></main>
+<nav><button id="play">播放</button><button id="prev">上一帧</button><input id="frame" aria-label="作品帧" type="range" min="0" max="90" value="0"><button id="next">下一帧</button><output id="counter"></output><button id="camera">换个角度</button><label><input type="checkbox" id="fx" checked> 显示范围</label></nav>
+<nav><input id="words" placeholder="圈出脚下的范围，或者画一圈说「我想这么转」" aria-label="想改什么"><button id="clear">擦掉笔迹</button><button id="try">预览</button><button id="cancel">取消</button><button id="accept">采用</button></nav>
+<div id="hint" role="status">围着脚下画个圈。预览转圈后，停在看清剑的一帧，圈住剑，再从手边画出新轮廓。</div>
+<script type="module" src="/hand.js"></script></html>

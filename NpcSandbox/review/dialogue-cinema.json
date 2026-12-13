@@ -1,0 +1,165 @@
+{
+  "model": "Qwen3.5-9B",
+  "draft": [
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "speak",
+      "skill": "",
+      "text": "哥，跟我回家。",
+      "result": "unknown"
+    },
+    {
+      "actor": "b",
+      "target": "a",
+      "action": "skill",
+      "skill": "amber-arc",
+      "text": "别挡路，快走！",
+      "result": "miss"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "approach",
+      "skill": "",
+      "text": "看着我！",
+      "result": "unknown"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "skill",
+      "skill": "tide-pulse",
+      "text": "",
+      "result": "block"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "speak",
+      "skill": "",
+      "text": "我……我叫阿翎？",
+      "result": "unknown"
+    },
+    {
+      "actor": "b",
+      "target": "a",
+      "action": "speak",
+      "skill": "",
+      "text": "这位姑娘，您找谁？",
+      "result": "unknown"
+    }
+  ],
+  "timing": {
+    "planMs": 309918,
+    "voiceMs": 7544
+  },
+  "readback": [
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "speak",
+      "skill": "",
+      "text": "哥，跟我回家。",
+      "result": "unknown"
+    },
+    {
+      "actor": "b",
+      "target": "a",
+      "action": "skill",
+      "skill": "amber-arc",
+      "text": "别挡路，快走！",
+      "result": "miss"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "approach",
+      "skill": "",
+      "text": "看着我！",
+      "result": "unknown"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "skill",
+      "skill": "tide-pulse",
+      "text": "",
+      "result": "block"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "speak",
+      "skill": "",
+      "text": "我……我叫阿翎？",
+      "result": "unknown"
+    },
+    {
+      "actor": "b",
+      "target": "a",
+      "action": "speak",
+      "skill": "",
+      "text": "这位姑娘，您找谁？",
+      "result": "unknown"
+    }
+  ],
+  "readbackTiming": {
+    "planMs": 330850,
+    "voiceMs": 5962
+  },
+  "second": [
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "speak",
+      "skill": "",
+      "text": "哥，跟我回家。",
+      "result": "unknown"
+    },
+    {
+      "actor": "b",
+      "target": "a",
+      "action": "skill",
+      "skill": "amber-arc",
+      "text": "别挡路，快走！",
+      "result": "miss"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "approach",
+      "skill": "",
+      "text": "看着我！",
+      "result": "unknown"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "skill",
+      "skill": "tide-pulse",
+      "text": "",
+      "result": "block"
+    },
+    {
+      "actor": "a",
+      "target": "b",
+      "action": "speak",
+      "skill": "",
+      "text": "我……我叫阿翎？",
+      "result": "unknown"
+    },
+    {
+      "actor": "b",
+      "target": "a",
+      "action": "speak",
+      "skill": "",
+      "text": "这位姑娘，您找谁？",
+      "result": "unknown"
+    }
+  ],
+  "secondTiming": {
+    "planMs": 411187,
+    "voiceMs": 6100
+  }
+}

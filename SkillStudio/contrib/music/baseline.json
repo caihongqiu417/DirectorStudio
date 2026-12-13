@@ -1,0 +1,240 @@
+{
+  "seed": 18473,
+  "rate": 16000,
+  "pairs": [
+    {
+      "axis": "风格",
+      "promptA": "这段是两个人聊天，我想听爵士，感觉悠闲自在一点。",
+      "promptB": "这段是两个人聊天，我想听蓝调，感觉悠闲自在一点。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "情绪",
+      "promptA": "来点民谣吧。两个人聊天的时候放，听起来要悠闲自在。",
+      "promptB": "来点民谣吧。两个人聊天的时候放，听起来要温暖。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "用途",
+      "promptA": "这段是等朋友回来，我想听摇滚，感觉悠闲自在一点。",
+      "promptB": "这段是讲一段往事，我想听摇滚，感觉悠闲自在一点。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "风格",
+      "promptA": "来点蓝调吧。等朋友回来的时候放，听起来要舒缓。",
+      "promptB": "来点古典吧。等朋友回来的时候放，听起来要舒缓。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "情绪",
+      "promptA": "这段是两个人聊天，我想听摇滚，感觉温暖一点。",
+      "promptB": "这段是两个人聊天，我想听摇滚，感觉悠闲自在一点。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "用途",
+      "promptA": "来点爵士吧。等朋友回来的时候放，听起来要温暖。",
+      "promptB": "来点爵士吧。第一次走进陌生地方的时候放，听起来要温暖。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "风格",
+      "promptA": "这段是追赶逐渐远去的人，我想听古典，感觉充满期待一点。",
+      "promptB": "这段是追赶逐渐远去的人，我想听蓝调，感觉充满期待一点。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "情绪",
+      "promptA": "来点摇滚吧。等朋友回来的时候放，听起来要不安。",
+      "promptB": "来点摇滚吧。等朋友回来的时候放，听起来要舒缓。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "用途",
+      "promptA": "这段是打到关键回合，我想听电子乐，感觉充满期待一点。",
+      "promptB": "这段是等朋友回来，我想听电子乐，感觉充满期待一点。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "风格",
+      "promptA": "来点电子乐吧。两个人聊天的时候放，听起来要悠闲自在。",
+      "promptB": "来点古典吧。两个人聊天的时候放，听起来要悠闲自在。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "情绪",
+      "promptA": "这段是打到关键回合，我想听蓝调，感觉充满期待一点。",
+      "promptB": "这段是打到关键回合，我想听蓝调，感觉不安一点。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "用途",
+      "promptA": "来点蓝调吧。等朋友回来的时候放，听起来要孤独。",
+      "promptB": "来点蓝调吧。第一次走进陌生地方的时候放，听起来要孤独。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "风格",
+      "promptA": "这段是第一次走进陌生地方，我想听民谣，感觉不安一点。",
+      "promptB": "这段是第一次走进陌生地方，我想听古典，感觉不安一点。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "情绪",
+      "promptA": "来点摇滚吧。第一次走进陌生地方的时候放，听起来要充满期待。",
+      "promptB": "来点摇滚吧。第一次走进陌生地方的时候放，听起来要有点紧张。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "17e493f55aaf0ac91307eec2373ff63a4353399e194b6861503c0c089be21784"
+      ],
+      "status": "pcm-change"
+    },
+    {
+      "axis": "用途",
+      "promptA": "这段是两个人聊天，我想听摇滚，感觉悠闲自在一点。",
+      "promptB": "这段是等朋友回来，我想听摇滚，感觉悠闲自在一点。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "风格",
+      "promptA": "来点民谣吧。第一次走进陌生地方的时候放，听起来要舒缓。",
+      "promptB": "来点爵士吧。第一次走进陌生地方的时候放，听起来要舒缓。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "情绪",
+      "promptA": "这段是两个人聊天，我想听爵士，感觉不安一点。",
+      "promptB": "这段是两个人聊天，我想听爵士，感觉开心一点。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    },
+    {
+      "axis": "用途",
+      "promptA": "来点爵士吧。追赶逐渐远去的人的时候放，听起来要充满期待。",
+      "promptB": "来点爵士吧。第一次走进陌生地方的时候放，听起来要充满期待。",
+      "pcm": [
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa",
+        "3b7e02ccaf4a82748e3293a12ffda1cd1538b1272a6c5b5d211399e43ed921fa"
+      ],
+      "status": "fail"
+    }
+  ],
+  "followups": [
+    {
+      "first": "两个人在聊天，来点悠闲的爵士。",
+      "prompt": "两个人说话这段，配乐小声一点，还是刚才那首。",
+      "volumeOnly": true,
+      "sameTune": true,
+      "changed": false,
+      "diffDb": 0,
+      "status": "fail",
+      "unresolved": [
+        "两个人说话这段",
+        "配乐小声一点",
+        "还是刚才那首"
+      ]
+    },
+    {
+      "first": "两个人在聊天，来点悠闲的爵士。",
+      "prompt": "别换曲子，就是他们聊天的时候音乐有点盖住声音，轻一点。",
+      "volumeOnly": true,
+      "sameTune": true,
+      "changed": true,
+      "diffDb": -3.098039200553096,
+      "status": "pass",
+      "unresolved": [
+        "就是他们聊天的时候音乐有点盖住声音"
+      ]
+    },
+    {
+      "first": "两个人在聊天，来点悠闲的爵士。",
+      "prompt": "这次想要蓝调的味道，他们还是在聊天，音乐别比刚才响。",
+      "volumeOnly": false,
+      "sameTune": true,
+      "changed": false,
+      "diffDb": 0,
+      "status": "fail",
+      "unresolved": [
+        "这次想要蓝调的味道",
+        "他们还是在聊天",
+        "音乐别比刚才响"
+      ]
+    },
+    {
+      "first": "两个人在聊天，来点悠闲的爵士。",
+      "prompt": "讲这段往事时我希望更温暖一点，别把它变成打斗的感觉。",
+      "volumeOnly": false,
+      "sameTune": true,
+      "changed": false,
+      "diffDb": 0,
+      "status": "fail",
+      "unresolved": [
+        "讲这段往事时我希望更温暖一点"
+      ]
+    }
+  ]
+}

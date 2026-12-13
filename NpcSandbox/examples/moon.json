@@ -1,0 +1,6 @@
+{
+  "story":"月夜，石桥。阿澈替姐姐守着最后一封没寄出的信，小满来取信。小满说出只有姐姐才知道的暗号。阿澈以为她偷听，施放潮汐魔法拦路。最后才发现小满是姐姐托来送回信的人。请把反转留到最后一句，不要旁白。",
+  "cast":[{"id":"a","name":"阿澈","role":"守桥的法师，嘴硬，害怕失去最后的念想"},{"id":"b","name":"小满","role":"赶路的信使，知道姐姐还活着，说话直接"}],
+  "skills":["tide-pulse","amber-arc","violet-bolt"],
+  "pins":[{"shot":2,"actor":"b","action":"approach"},{"shot":4,"actor":"a","action":"tide-pulse"},{"shot":5,"actor":"b","action":"guard"}]
+}

@@ -1,0 +1,15 @@
+.turn-demo {display:grid; width:100%; height:100%; grid-template:54px 1fr / 1fr clamp(345px,31vw,456px); background:#14171a; color:var(--ink); font-size:14px}
+.turn-demo .top {grid-area:1/1/2/-1; padding:0 20px; gap:10px; position:static; height:54px}
+.turn-demo main {position:relative; min-width:0; min-height:0}
+.turn-demo canvas {width:100%; height:100%; display:block; outline:none}
+.turn-demo aside {display:flex; flex-direction:column; min-height:0; background:var(--base); border-left:1px solid var(--line); padding:18px; gap:10px}
+.turn-demo footer,.turn-demo .turn-tools,.turn-list-title {display:flex; align-items:center; gap:10px}
+.turn-demo footer,.turn-demo .turn-tools {position:absolute; color:#dbe0e2; font-size:13px}
+.turn-demo footer {bottom:0; width:100%; padding:10px 16px; background:#14171ae0}
+.turn-demo .turn-tools {top:18px; left:18px; background:var(--paper); border:1px solid #ffffff25; border-radius:10px; gap:2px; padding:5px}
+.turn-demo button[aria-pressed=true] {color:var(--gold); background:var(--gold-bg)}
+.turn-demo aside small {font-size:13px}
+.turn-list {flex:1; min-height:0; overflow:auto; border-top:1px solid var(--line); padding-top:10px}
+.turn-list button {width:100%; height:36px; justify-content:flex-start; font-size:14px; gap:12px}
+.turn-list button:disabled {opacity:1; cursor:default}
+.turn-demo .zj-turn .zj-primary {color:#241d15}

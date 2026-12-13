@@ -1,0 +1,27 @@
+{
+  "preview":"hero",
+  "weather":"rain",
+  "shotCount":12,
+  "story":"洪水冲断了桥。阿宁以为六岁的儿子还在对岸，急着冲过去。守桥人石川拦住她。船娘桂姐刚从水里救起一个穿黄褂子、缺一颗门牙的男孩，凭长相确认正是她儿子。她把孩子交给周大夫，周大夫告诉阿宁孩子平安，正在医馆睡觉。孩子醒来后还跟周大夫吵过，石川好奇就问原因。大夫把孩子泡烂的半块糖饼扔了，船娘这才告诉阿宁，那是孩子给娘留的。结尾阿宁想在去医馆的路上买块新糖饼带去，问守桥人哪里有卖的。四个人都在场。先说清孩子平安，再讲糖饼，孩子留给娘这个细节由船娘倒数第二句才说。只演四个大人，用日常说话的口气。",
+  "cast":[
+    {"id":"a","name":"阿宁","role":"找儿子的母亲。急得顾不上自己。听见孩子平安，话才慢下来。","appearance":"scholar","look":"azurite","voiceIndex":0},
+    {"id":"b","name":"石川","role":"守桥人。拦住要过断桥的人，心直口快。","appearance":"pilot","look":"cinnabar","voiceIndex":1},
+    {"id":"c","name":"桂姐","role":"船娘。亲手救起男孩，听过他在船上说的话。","appearance":"scholar","look":"harborWoman","voiceIndex":2},
+    {"id":"d","name":"周大夫","role":"给男孩看过伤的老大夫。想让孩子的娘放心，爱开玩笑。","appearance":"pilot","look":"harborMan","voiceIndex":3}
+  ],
+  "skills":[],
+  "pins":[
+    {"shot":1,"actor":"a","target":"b","action":"approach","intent":"要过桥去找自己儿子，要求让路"},
+    {"shot":2,"actor":"b","target":"a","action":"speak","intent":"喊停，桥塌了"},
+    {"shot":3,"actor":"c","target":"a","action":"approach","intent":"向当娘的打听，男孩穿的是不是黄褂子"},
+    {"shot":4,"actor":"a","target":"c","action":"speak","intent":"确认衣服，补充儿子六岁、少颗门牙，追问下落"},
+    {"shot":5,"actor":"c","target":"d","action":"speak","intent":"说是自己从水里救了孩子，转问大夫他在哪"},
+    {"shot":6,"actor":"d","target":"a","action":"approach","intent":"宽慰母亲，孩子在医馆睡着了"},
+    {"shot":7,"actor":"a","target":"d","action":"speak","intent":"担心儿子呛了水，问伤势"},
+    {"shot":8,"actor":"d","target":"a","action":"speak","intent":"报平安，孩子刚才还有力气跟自己吵架"},
+    {"shot":9,"actor":"b","target":"d","action":"speak","intent":"好奇大夫怎么跟小孩吵起来了"},
+    {"shot":10,"actor":"d","target":"b","action":"speak","intent":"承认自己扔掉了孩子被水泡烂的半块糖饼"},
+    {"shot":11,"actor":"c","target":"a","action":"speak","intent":"告诉母亲，男孩在船上说要把半块饼留给娘吃"},
+    {"shot":12,"actor":"a","target":"b","action":"speak","intent":"向守桥人打听去医馆的路上哪里能买糖饼"}
+  ]
+}

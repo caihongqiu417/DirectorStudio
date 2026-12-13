@@ -1,0 +1,15 @@
+{
+  "story": "夜里桥边，许冬刚帮妹妹搬完家，正要告别。许岚想把备用钥匙留给哥哥，借口请他每周过来浇花。许冬记得她只有一盆仙人掌。被哥哥问住，许岚嘴硬地找补。第四拍哥哥无言走近，妹妹又说了一句，最后哥哥顺着她的意思，把每周一起吃晚饭的时间和一道家常菜定下来。谁都不点破她是怕搬远了见不到哥哥。不演实际交接。",
+  "cast": [
+    {"id":"a","name":"许岚","role":"妹妹，刚头一次搬出去独住。怕哥哥笑她想家，越心虚越爱抬杠。","appearance":"scholar"},
+    {"id":"b","name":"许冬","role":"哥哥。从小给妹妹做饭。喜欢逗她一句，看她真窘了会给她台阶下。","appearance":"pilot"}
+  ],
+  "pins": [
+    {"shot":1,"actor":"a","action":"speak"},
+    {"shot":2,"actor":"b","action":"speak"},
+    {"shot":3,"actor":"a","action":"speak"},
+    {"shot":4,"actor":"b","action":"approach"},
+    {"shot":5,"actor":"a","action":"speak"},
+    {"shot":6,"actor":"b","action":"speak"}
+  ]
+}

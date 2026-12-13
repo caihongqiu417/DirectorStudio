@@ -1,0 +1,1142 @@
+[
+  {
+    "id": "meadow",
+    "kind": "textures",
+    "name": "Leafy Grass",
+    "source": "https://polyhaven.com/a/leafy_grass",
+    "license": "CC0-1.0",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "sha256": {
+      "textures/meadow.jpg": "60d2a7dd48490b96b315d2b9ddb5e35bdac0f5979d93c085b0b06efe265f4bd2",
+      "textures/meadow-n.jpg": "adc48c6a6e27f32ce100e34f93fdc248f2ab7f17949a46f1805bcb0ad8c7f889",
+      "textures/meadow-orm.jpg": "45162b78ba3a325953da99d627a3f202e900c9e37280c7ffe87064245fa240dc"
+    }
+  },
+  {
+    "id": "soil",
+    "kind": "textures",
+    "name": "Forest Ground 04",
+    "source": "https://polyhaven.com/a/forest_ground_04",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel",
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "textures/soil.jpg": "38a523c7f5db3f90900c813618a05f49ab47bf413300df14aedf4910d59a4850",
+      "textures/soil-n.jpg": "bd5c8d92371fe235f35060d4f075524dfaa9e0691ec8e31f1f6c2b7f0910fc8f",
+      "textures/soil-orm.jpg": "6505a7eeaa6aec471b02767eb4a64f9967cac530b40a504a55a882bdab076ba2"
+    }
+  },
+  {
+    "id": "dirt",
+    "kind": "textures",
+    "name": "Stony Dirt Path",
+    "source": "https://polyhaven.com/a/stony_dirt_path",
+    "license": "CC0-1.0",
+    "authors": [
+      "eye-candy.xyz"
+    ],
+    "sha256": {
+      "textures/dirt.jpg": "2e18195407ccbdd1230fa82bfba39ac86e667db9c54c087793446c7891d50ab6",
+      "textures/dirt-n.jpg": "a5a4a3f1265cb3abc68dd07ffb0267878dbbedcdc942fac3ec3cb4302e8d6b21",
+      "textures/dirt-orm.jpg": "690477305c620afee361214a5af463a732c5637c9c85c31c2ee46abcdb924d19"
+    }
+  },
+  {
+    "id": "rock",
+    "kind": "textures",
+    "name": "Rock Face 03",
+    "source": "https://polyhaven.com/a/rock_face_03",
+    "license": "CC0-1.0",
+    "authors": [
+      "Dario Barresi",
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "textures/rock.jpg": "8d81d05f375cc3e51873d4bbd69dbf557b926e967d6dfbc1e0f8280f82006404",
+      "textures/rock-n.jpg": "cfab18422a8483c874ccc6a03ad780822f1019e10ce1ad9029703f0e90738dac",
+      "textures/rock-orm.jpg": "bf314e765788f6c1a1db1f0934cce67a52c34960b516e14d8abc69a9268f6ab1"
+    }
+  },
+  {
+    "id": "slate",
+    "kind": "textures",
+    "name": "Rock Pitted Mossy",
+    "source": "https://polyhaven.com/a/rock_pitted_mossy",
+    "license": "CC0-1.0",
+    "authors": [
+      "Dimitrios Savva",
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "textures/slate.jpg": "2515088cfbcd2afb6e5414520dbafaae102ae8d1a6f86b39e1b08e59dadcda9b",
+      "textures/slate-n.jpg": "ecb318c41adf5644a65220a5a75e98e192ad16272d02f6c71bbe4ab1748afbb1",
+      "textures/slate-orm.jpg": "8b3157f90133bb0220f0a8589550b0076cbf3d86b89acb4c729c37caad047559"
+    }
+  },
+  {
+    "id": "gravel",
+    "kind": "textures",
+    "name": "Gravel Ground 01",
+    "source": "https://polyhaven.com/a/gravel_ground_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "textures/gravel.jpg": "dd7ed0fcaacb09499a6b71fb4c79ebf2f9af0fbc82a62aeb491f8551d49b7f38",
+      "textures/gravel-n.jpg": "2a2c79d38a16a3a2953a35ad83d340a06493da00e29810205591bf01e2531a59",
+      "textures/gravel-orm.jpg": "e61ac24dce7771eb221d53cfe09cfe6612c9ebfff18cec673272af0accb0395f"
+    }
+  },
+  {
+    "id": "sand",
+    "kind": "textures",
+    "name": "Coast Sand 02",
+    "source": "https://polyhaven.com/a/coast_sand_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "textures/sand.jpg": "1153637c894e3624c4e4468a50bee98fd9c0b039068aca753fd0186696009f05",
+      "textures/sand-n.jpg": "4cc0131922ca9f0477bb3a78caa37f77e797ef3a746f7991cf46795ceacbfe0b",
+      "textures/sand-orm.jpg": "59b34ffb6774ae0987e5ff6838375b89ff651eafd515d65ef44de37d28b5a58b"
+    }
+  },
+  {
+    "id": "moss",
+    "kind": "textures",
+    "name": "Mossy Cobblestone",
+    "source": "https://polyhaven.com/a/mossy_cobblestone",
+    "license": "CC0-1.0",
+    "authors": [
+      "Sơn Nguyễn"
+    ],
+    "sha256": {
+      "textures/moss.jpg": "9a879aed29aa0598542fdf5f04e10aa4ad6027de1823804acfcbc95a0eea31a0",
+      "textures/moss-n.jpg": "3def679c5491f71590fbdb2b76a5c2437a01896b68db344d16282e724d768b80",
+      "textures/moss-orm.jpg": "76ae2c70dd7c4f3a2be2eb9bd173d888ae59436508ff1535c1951eeef9ef1ce2"
+    }
+  },
+  {
+    "id": "paving",
+    "kind": "textures",
+    "name": "Monastery Stone Floor",
+    "source": "https://polyhaven.com/a/monastery_stone_floor",
+    "license": "CC0-1.0",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "sha256": {
+      "textures/paving.jpg": "f3408284176419d3689048f4879003fd91e045026ed1e5ba70c392e239d8e2c8",
+      "textures/paving-n.jpg": "d586ad2aa8f3818c42c08bcd4231d3a829cb8a630bfe419320813cb31fd664b8",
+      "textures/paving-orm.jpg": "e38e8968f5f9701e57edb1a8831333785531b380d1969971267b0b89a0a44cbc"
+    }
+  },
+  {
+    "id": "stone",
+    "kind": "textures",
+    "name": "Japanese Stone Wall",
+    "source": "https://polyhaven.com/a/japanese_stone_wall",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rico Cilliers",
+      "Charlotte Baglioni",
+      "Dario Barresi"
+    ],
+    "sha256": {
+      "textures/stone.jpg": "8a777851c288d56b1a0107112d4f1c49c42f197183ee1f3963adf82a7cacdcc8",
+      "textures/stone-n.jpg": "d4f1e30aca4295595236113b72a164dd205495d0848a8743a1d670ba69366015",
+      "textures/stone-orm.jpg": "23d30975fa6569c54e105dc0711527cdee3ce89079ce6578fd9191d9d3478edd"
+    }
+  },
+  {
+    "id": "ashlar",
+    "kind": "textures",
+    "name": "Old Stone Wall 02",
+    "source": "https://polyhaven.com/a/old_stone_wall_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "sha256": {
+      "textures/ashlar.jpg": "ae5ae1cf100a2764599bbec7e5117b9d7d2f010f8f79b63c85356eb4d24bf36a",
+      "textures/ashlar-n.jpg": "0b5fe07b3e890ef4d8f1ee85cd7aafc924d9573b288e6f098dda9536cc70b5ef",
+      "textures/ashlar-orm.jpg": "2103a2b9efaab53bfeac502753c4d43fd8420715e00d42a751e10d885e91aa68"
+    }
+  },
+  {
+    "id": "plaster",
+    "kind": "textures",
+    "name": "White Plaster Rough 01",
+    "source": "https://polyhaven.com/a/white_plaster_rough_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "textures/plaster.jpg": "40234868e55249bd0f7d3689b2d420619125a7177be14b53a6311f9fae5e3044",
+      "textures/plaster-n.jpg": "b0d7ba0c60f1493367a1a2f7942814eb60ddd4cd8b3ebf8e9b136a2026775c15",
+      "textures/plaster-orm.jpg": "d4cf013627e50e921ae84a49f87ccd5ebc7cae0eb12f001adbc5db02f1f9682d"
+    }
+  },
+  {
+    "id": "vermillion",
+    "kind": "textures",
+    "name": "Red Plaster Weathered",
+    "source": "https://polyhaven.com/a/red_plaster_weathered",
+    "license": "CC0-1.0",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "sha256": {
+      "textures/vermillion.jpg": "cb3c27bccce24b8a8ef1f660e36ce8fa1782b85cdfe50520cc8c78e3aff930ce",
+      "textures/vermillion-n.jpg": "939159b6ccc400457e3a559b03f3a94f9b30b251446859c744511b9b925fb2d2",
+      "textures/vermillion-orm.jpg": "0003c787d130b96a6f23e4d17ce8ed6cc84cee6bf33be340b9278a7a9e19300b"
+    }
+  },
+  {
+    "id": "wood",
+    "kind": "textures",
+    "name": "Wood Planks",
+    "source": "https://polyhaven.com/a/wood_planks",
+    "license": "CC0-1.0",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "sha256": {
+      "textures/wood.jpg": "ec99a67c56dd2147c4571b56b9fdc05d8418ac9a91056a8d1db1093f646adba1",
+      "textures/wood-n.jpg": "9eec0dc0bd8ca11b02c323cbaa50b6c39501db111cb25e2e837b287186fde555",
+      "textures/wood-orm.jpg": "5754f41025b6c57c12e22ae631de17bed5ca1bac926c76ddc014814b208e5560"
+    }
+  },
+  {
+    "id": "board",
+    "kind": "textures",
+    "name": "Wood Planks Grey",
+    "source": "https://polyhaven.com/a/wood_planks_grey",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "textures/board.jpg": "a095397b40800d298657fd4d3c6688ed0f888e20b2e29dbfca2fed156f38b883",
+      "textures/board-n.jpg": "ce0a22eaaf492b8952f38cfc4bcde0b08bf21b217955eec02f758c648ce65e10",
+      "textures/board-orm.jpg": "68be497a3b9f230bcb19d728eeaca91b1610d63b2452bb52e79bbeaeb06da859"
+    }
+  },
+  {
+    "id": "roof",
+    "kind": "textures",
+    "name": "Grey Roof Tiles 02",
+    "source": "https://polyhaven.com/a/grey_roof_tiles_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "textures/roof.jpg": "a555a86f2bd50a29e2305857144ed4bdf08143d04e6a712971b3491d03baefeb",
+      "textures/roof-n.jpg": "50b5c2e6adf8e3dc3ae43998e6aa8e7e5fcaeade8899ef05dffcdf7ba36f9b25",
+      "textures/roof-orm.jpg": "1b997463fbee86f7d66ba0bf268eb1ade4dd3d704eea281ccaa9f8a66c4a227c"
+    }
+  },
+  {
+    "id": "terracotta",
+    "kind": "textures",
+    "name": "Clay Roof Tiles 02",
+    "source": "https://polyhaven.com/a/clay_roof_tiles_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "sha256": {
+      "textures/terracotta.jpg": "92bbcaab8f5a8dec81cef742d02b622f01164a8a27fbf18f26ca470601cd48f0",
+      "textures/terracotta-n.jpg": "bd72fd2847224fe009732c3cac566fa2c77e532ae6ee4c9f1d126367a259294b",
+      "textures/terracotta-orm.jpg": "49b72a1fb97fbce050e05b7b75fcafb5e9e3967e3110ee570aa94b50ecc8c9e3"
+    }
+  },
+  {
+    "id": "brick",
+    "kind": "textures",
+    "name": "Medieval Red Brick",
+    "source": "https://polyhaven.com/a/medieval_red_brick",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "textures/brick.jpg": "c7ef1f3740f120f7647889f09764d495ce90ae01849fdaaea60414192dd62613",
+      "textures/brick-n.jpg": "eca21c32bbb93198c18ae3c94460857b5d17c6d07a5883c0ac93138b5cae60ac",
+      "textures/brick-orm.jpg": "a0f8fd90b2e027c39d7416af64a992fc815b5d2f5e68b5664e2ebf6bedd34685"
+    }
+  },
+  {
+    "id": "metal",
+    "kind": "textures",
+    "name": "Metal Plate 02",
+    "source": "https://polyhaven.com/a/metal_plate_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "textures/metal.jpg": "4b8dc2b62e58317b7ee208ad3abd544b5b026583025d4055fdc3510060588959",
+      "textures/metal-n.jpg": "5851b8e4ce14027cf0e56c9773cba9eddbb636f6f97208fd645c11a6d660c1ae",
+      "textures/metal-orm.jpg": "0111cc048c4a73056f473dc357fac68c3044f63608a6f89bbb68b1e966eebe2c"
+    }
+  },
+  {
+    "id": "rust",
+    "kind": "textures",
+    "name": "Rusty Corrugated Iron",
+    "source": "https://polyhaven.com/a/rusty_corrugated_iron",
+    "license": "CC0-1.0",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "sha256": {
+      "textures/rust.jpg": "392fbaeb233b394f7de6e4a67fa1c1d95de853693b2d3c392cd5fecd282c7f26",
+      "textures/rust-n.jpg": "e2aaf436d5d877038a714485072bd64590b8317da1e93b7c8a7c9133266efdf7",
+      "textures/rust-orm.jpg": "bf9b4054e7d1bd8ccf802828ad28a4ac38ca8dc328c368a43631146bcb36a990"
+    }
+  },
+  {
+    "id": "cement",
+    "kind": "textures",
+    "name": "Concrete Wall 004",
+    "source": "https://polyhaven.com/a/concrete_wall_004",
+    "license": "CC0-1.0",
+    "authors": [
+      "Dario Barresi",
+      "Charlotte Baglioni"
+    ],
+    "sha256": {
+      "textures/cement.jpg": "fbc577cda8589cc696702ad6fdcfa6420ec868df8fc4dd11afd2eb3bc1564c30",
+      "textures/cement-n.jpg": "610d2ba675ebec27dfe7d58ed9edb5787236fb3ee2a227b2a24738f5c0e16c8e",
+      "textures/cement-orm.jpg": "e8ec94ef7ef57e89aea23bda3b3950b225f533120b69ba6240b6718f15380d7b"
+    }
+  },
+  {
+    "id": "asphalt",
+    "kind": "textures",
+    "name": "Worn Asphalt",
+    "source": "https://polyhaven.com/a/worn_asphalt",
+    "license": "CC0-1.0",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "sha256": {
+      "textures/asphalt.jpg": "246b208369a765025ac2a34f5242244bff47461717ef3c4de61fedf071f6fa01",
+      "textures/asphalt-n.jpg": "d8e8c57064643101fdf3210fd6823bfbfb724031c292a105d495f0b208d5efac",
+      "textures/asphalt-orm.jpg": "5cdb7c586626d4ea96e92d36c1215ffc32b612cca57d2eb7ff71764d8c1980f5"
+    }
+  },
+  {
+    "id": "tile",
+    "kind": "textures",
+    "name": "Marble Tiles",
+    "source": "https://polyhaven.com/a/marble_tiles",
+    "license": "CC0-1.0",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "sha256": {
+      "textures/tile.jpg": "ae480bc371e93a5d50297c8334daaf5fd5ab44447a758944a5a91dfab584e227",
+      "textures/tile-n.jpg": "d00d07748b8360c20f116bac4a042df67a07afa11d75544cd20b28e96aaca8dc",
+      "textures/tile-orm.jpg": "00e10095859ee626330e8ff9519b9db964bf5758b241538bd4fc7fdcffe0b222"
+    }
+  },
+  {
+    "id": "bark",
+    "kind": "textures",
+    "name": "Japanese Cedar Bark",
+    "source": "https://polyhaven.com/a/japanese_cedar_bark",
+    "license": "CC0-1.0",
+    "authors": [
+      "Charlotte Baglioni"
+    ],
+    "sha256": {
+      "textures/bark.jpg": "b52bd988f8c2932cfdecab3030cf3c52b547d8c9129e0299bd1790696536508d",
+      "textures/bark-n.jpg": "c1ca28abc2337050a9e757bca2b901837fc6cb1e2086a96f69887a4362afb422",
+      "textures/bark-orm.jpg": "96ba1fecc2026abc13c66f67f7b0d65a1f2854283a4a6591e02edf7aa7451403"
+    }
+  },
+  {
+    "id": "brickwork",
+    "kind": "textures",
+    "name": "Sandstone Blocks 04",
+    "source": "https://polyhaven.com/a/sandstone_blocks_04",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "textures/brickwork.jpg": "9061d367f66d4af04cd8630a46ab325691ca04ea009a81a2dcb9982e730a2fb0",
+      "textures/brickwork-n.jpg": "7d188487ef5285c5c974200e4c18130ab843af4f92f9adc45ffc4836928cff67",
+      "textures/brickwork-orm.jpg": "1ead031ca4fa71dc72323cdd278bd1afdf4cb4fd730b800469435fa5e1fcafa3"
+    }
+  },
+  {
+    "id": "concrete",
+    "kind": "textures",
+    "name": "Hangar Concrete Floor",
+    "source": "https://polyhaven.com/a/hangar_concrete_floor",
+    "license": "CC0-1.0",
+    "authors": [
+      "Dimitrios Savva"
+    ],
+    "sha256": {
+      "textures/concrete.jpg": "3aaab83eb5fce7d34be5e76e919b50cd968286984e423e3f2a3388d8e4bab8a8",
+      "textures/concrete-n.jpg": "9471c0b6362a5553dc20325be7fe23d517d435465ba0a2027cec8b4129e0afe6",
+      "textures/concrete-orm.jpg": "ddf6b133049609a402b747d825611b5ba81935308dc03e89d3dd3e62382176d0"
+    }
+  },
+  {
+    "id": "mud",
+    "kind": "textures",
+    "name": "Mud Forest",
+    "source": "https://polyhaven.com/a/mud_forest",
+    "license": "CC0-1.0",
+    "authors": [
+      "eye-candy.xyz"
+    ],
+    "sha256": {
+      "textures/mud.jpg": "d4fbd134b6c3caeda34bb07078ad665d3813f03fbeea891d1135dc3b5a1097e8",
+      "textures/mud-n.jpg": "1e45348a90875d893e3cf581e5068a75048d95b333f55d43474cafa6a40219df",
+      "textures/mud-orm.jpg": "d2fc398b9308d33bad03e7efdcd95e6188ad142600d117704a0f78cf2387ebc8"
+    }
+  },
+  {
+    "id": "lantern",
+    "kind": "models",
+    "name": "Wooden Lantern 01",
+    "source": "https://polyhaven.com/a/wooden_lantern_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "James Ray Cock"
+    ],
+    "sha256": {
+      "models/lantern.glb": "ae6bf5206781cb28b6f275eb8ed5375aac92e8bb43beef05e4ce6e06181306ff"
+    }
+  },
+  {
+    "id": "teatable",
+    "kind": "models",
+    "name": "Chinese Tea Table",
+    "source": "https://polyhaven.com/a/chinese_tea_table",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kirill Sannikov"
+    ],
+    "sha256": {
+      "models/teatable.glb": "8a5c89dd39fb5b1d738dc9e6deb9017ef8a40cb9c737619218e1f76d2f30348f"
+    }
+  },
+  {
+    "id": "stool",
+    "kind": "models",
+    "name": "Chinese Stool",
+    "source": "https://polyhaven.com/a/chinese_stool",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kirill Sannikov"
+    ],
+    "sha256": {
+      "models/stool.glb": "07584b7a9056f19a8e83bf4689af36ef6110c43d0ec5ef1575d8a394f5440298"
+    }
+  },
+  {
+    "id": "chair",
+    "kind": "models",
+    "name": "Chinese Armchair",
+    "source": "https://polyhaven.com/a/chinese_armchair",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kirill Sannikov"
+    ],
+    "sha256": {
+      "models/chair.glb": "55c64244af94300ea55458d24f6753b008eea9ce0e8804416a3efeb4e0e43f32"
+    }
+  },
+  {
+    "id": "cabinet",
+    "kind": "models",
+    "name": "Chinese Cabinet",
+    "source": "https://polyhaven.com/a/chinese_cabinet",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kirill Sannikov"
+    ],
+    "sha256": {
+      "models/cabinet.glb": "c65f456c28f9849ea631d8f5e38f976c9d15dcbd3cf04d2d4fe927ca1a4a3d42"
+    }
+  },
+  {
+    "id": "screen",
+    "kind": "models",
+    "name": "Chinese Screen Panels",
+    "source": "https://polyhaven.com/a/chinese_screen_panels",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kirill Sannikov"
+    ],
+    "sha256": {
+      "models/screen.glb": "899f317ae5e0cb06430fb62758607a8f07252f71d5f04a7cca805f1de6154baf"
+    }
+  },
+  {
+    "id": "chandelier",
+    "kind": "models",
+    "name": "Chinese Chandelier",
+    "source": "https://polyhaven.com/a/chinese_chandelier",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kirill Sannikov"
+    ],
+    "sha256": {
+      "models/chandelier.glb": "37585c744df8ef1da979248eaa5cf249bc04811977f272af2a9e1db562925e2c"
+    }
+  },
+  {
+    "id": "bowl",
+    "kind": "models",
+    "name": "Wooden Bowl 01",
+    "source": "https://polyhaven.com/a/wooden_bowl_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Oliver Harries"
+    ],
+    "sha256": {
+      "models/bowl.glb": "92fad7d01b2eb817ff5c7a6c26d35fca10a6c660003709a4a33a843c994fd41e"
+    }
+  },
+  {
+    "id": "vessel",
+    "kind": "models",
+    "name": "Ceramic Pot",
+    "source": "https://polyhaven.com/a/ceramic_pot",
+    "license": "CC0-1.0",
+    "authors": [
+      "Aron Łyczek"
+    ],
+    "sha256": {
+      "models/vessel.glb": "a9d2289372ddf3fa1149ae5bfdea24c00cd735c71c2d751cabfc17d77d4c9e62"
+    }
+  },
+  {
+    "id": "vase",
+    "kind": "models",
+    "name": "Antique Ceramic Vase 01",
+    "source": "https://polyhaven.com/a/antique_ceramic_vase_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "James Ray Cock"
+    ],
+    "sha256": {
+      "models/vase.glb": "81b5382e861674e72354dba8cb89de0635b4fbc3124f69c356b80d4f8a66125e"
+    }
+  },
+  {
+    "id": "jar",
+    "kind": "models",
+    "name": "Jug 01",
+    "source": "https://polyhaven.com/a/jug_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kuutti Siitonen"
+    ],
+    "sha256": {
+      "models/jar.glb": "64d40a0d7785fca68ba42c4409cbe5414033dde29a48aa56a54ac8d2413c88be"
+    }
+  },
+  {
+    "id": "basket",
+    "kind": "models",
+    "name": "Wicker Basket 01",
+    "source": "https://polyhaven.com/a/wicker_basket_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kuutti Siitonen"
+    ],
+    "sha256": {
+      "models/basket.glb": "c17115cc10f49b887c7a1cf6a15fb5b3a34d8588a5dd809777b41135cbc29b99"
+    }
+  },
+  {
+    "id": "chest",
+    "kind": "models",
+    "name": "Treasure Chest",
+    "source": "https://polyhaven.com/a/treasure_chest",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "models/chest.glb": "54ae854228056f22c77fd1bd8b60a8b369fec5534d97f87b27c9f91e126be619"
+    }
+  },
+  {
+    "id": "barrel",
+    "kind": "models",
+    "name": "Wine Barrel 01",
+    "source": "https://polyhaven.com/a/wine_barrel_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "James Ray Cock"
+    ],
+    "sha256": {
+      "models/barrel.glb": "c6f8962499295b7604ec682f7c9b742e68be88f887c50a9146f134e426adf24a"
+    }
+  },
+  {
+    "id": "crate",
+    "kind": "models",
+    "name": "Wooden Crate 01",
+    "source": "https://polyhaven.com/a/wooden_crate_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "James Ray Cock"
+    ],
+    "sha256": {
+      "models/crate.glb": "0a68f39e21b1b18dbcfc4ff930dcd22c68d441413729a5e84ad0779c4377811e"
+    }
+  },
+  {
+    "id": "bucket",
+    "kind": "models",
+    "name": "Wooden Bucket 02",
+    "source": "https://polyhaven.com/a/wooden_bucket_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "James Ray Cock"
+    ],
+    "sha256": {
+      "models/bucket.glb": "f2c958fd5d3e5a947a3672acc98abf8ad28e2e2f6738351aced8d776165b653a"
+    }
+  },
+  {
+    "id": "ladder",
+    "kind": "models",
+    "name": "Wooden Ladder 02",
+    "source": "https://polyhaven.com/a/wooden_ladder_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "JN_3DPRINTINGNERD"
+    ],
+    "sha256": {
+      "models/ladder.glb": "6ce4d07ec7ab7a50359a9066544fb511f31d8c75c92c3d0357b57a91cf91758e"
+    }
+  },
+  {
+    "id": "wood",
+    "kind": "models",
+    "name": "Wooden Barrels 01",
+    "source": "https://polyhaven.com/a/wooden_barrels_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "James Ray Cock"
+    ],
+    "sha256": {
+      "models/wood.glb": "5c717918b0994f40587898bfafcd6b4a4fd4099df1bf57e2f23a6b51f39a535c"
+    }
+  },
+  {
+    "id": "books",
+    "kind": "models",
+    "name": "Book Encyclopedia Set 01",
+    "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "John Malcolm"
+    ],
+    "sha256": {
+      "models/books.glb": "c0f59d491e60c9e57ff365e56e641288858efd0b0b4df0fe6d211f145801134c"
+    }
+  },
+  {
+    "id": "shelf",
+    "kind": "models",
+    "name": "Wooden Bookshelf Worn",
+    "source": "https://polyhaven.com/a/wooden_bookshelf_worn",
+    "license": "CC0-1.0",
+    "authors": [
+      "Ulan Cabanilla"
+    ],
+    "sha256": {
+      "models/shelf.glb": "19190003704fd3827b7946ac5e5d8555263dd9f7f60d54ed43dfcaee6b38cce6"
+    }
+  },
+  {
+    "id": "bag",
+    "kind": "models",
+    "name": "Vintage Suitcase",
+    "source": "https://polyhaven.com/a/vintage_suitcase",
+    "license": "CC0-1.0",
+    "authors": [
+      "Maximilian Schuster"
+    ],
+    "sha256": {
+      "models/bag.glb": "b136c45687e3c450d9746c9367bab7bc720d95059280b3c55b8bda0ddcd1c33e"
+    }
+  },
+  {
+    "id": "lanternOil",
+    "kind": "models",
+    "name": "Vintage Oil Lamp",
+    "source": "https://polyhaven.com/a/vintage_oil_lamp",
+    "license": "CC0-1.0",
+    "authors": [
+      "Monsta3D"
+    ],
+    "sha256": {
+      "models/lanternOil.glb": "12c78d4f2192c5ce98cd0ee583ec2ca5d95c9b09705c68300e3d37f64dd15913"
+    }
+  },
+  {
+    "id": "armchair",
+    "kind": "models",
+    "name": "Arm Chair 01",
+    "source": "https://polyhaven.com/a/ArmChair_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kirill Sannikov"
+    ],
+    "sha256": {
+      "models/armchair.glb": "439bc4bba7f3a25f84825b4659e9fca8a1f5dfb6b099da3737310e003b1580d4"
+    }
+  },
+  {
+    "id": "sofa",
+    "kind": "models",
+    "name": "Sofa 01",
+    "source": "https://polyhaven.com/a/Sofa_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kirill Sannikov"
+    ],
+    "sha256": {
+      "models/sofa.glb": "37b60dedbfdea966b56ae5a0477b564efa02a2138c8c28b7e94c78151d3753e3"
+    }
+  },
+  {
+    "id": "statue",
+    "kind": "models",
+    "name": "Gothic Statue",
+    "source": "https://polyhaven.com/a/gothic_statue",
+    "license": "CC0-1.0",
+    "authors": [
+      "Benny Weimer"
+    ],
+    "sha256": {
+      "models/statue.glb": "343804d063cad400f07314b6110eb2d7f50fbb99956f1a4d7203401e742c01fc"
+    }
+  },
+  {
+    "id": "skiff",
+    "kind": "models",
+    "name": "Ship Pinnace",
+    "source": "https://polyhaven.com/a/ship_pinnace",
+    "license": "CC0-1.0",
+    "authors": [
+      "James Ray Cock",
+      "Rico Cilliers",
+      "Nicolò Zubbini",
+      "Yann Kervran"
+    ],
+    "sha256": {
+      "models/skiff.glb": "342c15d0919baaa91e2b8e322dbfce0c196ae0b55b243107ba951dbf24caa670"
+    }
+  },
+  {
+    "id": "lamp",
+    "kind": "models",
+    "name": "Industrial Caged Sconce",
+    "source": "https://polyhaven.com/a/industrial_caged_sconce",
+    "license": "CC0-1.0",
+    "authors": [
+      "Ulan Cabanilla"
+    ],
+    "sha256": {
+      "models/lamp.glb": "290081de76e1c4e8857d7117b24c3ff673380576623a07d27a90ea3003142ddc"
+    }
+  },
+  {
+    "id": "desk",
+    "kind": "models",
+    "name": "Metal Office Desk",
+    "source": "https://polyhaven.com/a/metal_office_desk",
+    "license": "CC0-1.0",
+    "authors": [
+      "Ulan Cabanilla"
+    ],
+    "sha256": {
+      "models/desk.glb": "1239fd7847f516f1cdaaebb34978057348ea3e86ca10481ba37e62194c9a62cc"
+    }
+  },
+  {
+    "id": "generator",
+    "kind": "models",
+    "name": "Portable Generator",
+    "source": "https://polyhaven.com/a/portable_generator",
+    "license": "CC0-1.0",
+    "authors": [
+      "James Ray Cock"
+    ],
+    "sha256": {
+      "models/generator.glb": "6695ee2ac5a1591b86132826b2c2b4c23cfc4dd42af0e70092ee32036408d345"
+    }
+  },
+  {
+    "id": "boxes",
+    "kind": "models",
+    "name": "Industrial Plastic Container",
+    "source": "https://polyhaven.com/a/industrial_pastic_container",
+    "license": "CC0-1.0",
+    "authors": [
+      "Galo Benivegna"
+    ],
+    "sha256": {
+      "models/boxes.glb": "0e68dbf58ca6f4c7922821e4e6b9b4750719d7b02574d72933c505c297ffe1e1"
+    }
+  },
+  {
+    "id": "rack",
+    "kind": "models",
+    "name": "Worn Metal Rack",
+    "source": "https://polyhaven.com/a/worn_metal_rack",
+    "license": "CC0-1.0",
+    "authors": [
+      "Luca B"
+    ],
+    "sha256": {
+      "models/rack.glb": "5f799cc08585ea14ff00e84b417246028ed72516d5d3fa1b00e439411e72a150"
+    }
+  },
+  {
+    "id": "hydrant",
+    "kind": "models",
+    "name": "Fire Hydrant",
+    "source": "https://polyhaven.com/a/fire_hydrant",
+    "license": "CC0-1.0",
+    "authors": [
+      "Gonçalo Felício"
+    ],
+    "sha256": {
+      "models/hydrant.glb": "d3498dd853f5ba0aec505dbaba46ec28998797660c365da246376cb13fd442f6"
+    }
+  },
+  {
+    "id": "condenser",
+    "kind": "models",
+    "name": "Exterior Aircon Unit",
+    "source": "https://polyhaven.com/a/exterior_aircon_unit",
+    "license": "CC0-1.0",
+    "authors": [
+      "Monsta3D"
+    ],
+    "sha256": {
+      "models/condenser.glb": "49b5c1d1996294d592cf73e13693f951163572e2580f99bbc2bbc7beb333e381"
+    }
+  },
+  {
+    "id": "plant",
+    "kind": "models",
+    "name": "Potted Plant 01",
+    "source": "https://polyhaven.com/a/potted_plant_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "models/plant.glb": "c7777a001983f6d6c3d351553b63bed9e6bd94f04dfdc9d21565beaa363c62a4"
+    }
+  },
+  {
+    "id": "bench",
+    "kind": "models",
+    "name": "Painted Wooden Bench",
+    "source": "https://polyhaven.com/a/painted_wooden_bench",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kirill Sannikov"
+    ],
+    "sha256": {
+      "models/bench.glb": "19e426a768aa8ed99bb35b7b30ba0e1572d92775c1a4014f8b987f661b6d1050"
+    }
+  },
+  {
+    "id": "barrier",
+    "kind": "models",
+    "name": "Concrete Road Barrier",
+    "source": "https://polyhaven.com/a/concrete_road_barrier",
+    "license": "CC0-1.0",
+    "authors": [
+      "Amal Kumar"
+    ],
+    "sha256": {
+      "models/barrier.glb": "f6f0641fcb82e908b8327500e6e7fed5c9ae71034f88b8c7c27c5fa6b16d9cd2"
+    }
+  },
+  {
+    "id": "fan",
+    "kind": "models",
+    "name": "Ceiling Fan",
+    "source": "https://polyhaven.com/a/ceiling_fan",
+    "license": "CC0-1.0",
+    "authors": [
+      "Ulan Cabanilla"
+    ],
+    "sha256": {
+      "models/fan.glb": "f41bc3cffb5769a45993ee14cf9fc7f3922dba10b1441b62b02399f3418848ea"
+    }
+  },
+  {
+    "id": "sign",
+    "kind": "models",
+    "name": "Standing Chalkboard 01",
+    "source": "https://polyhaven.com/a/standing_chalkboard_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "ParzivalCG"
+    ],
+    "sha256": {
+      "models/sign.glb": "daf694e6986d192fa141676e2aaaf86e6ad8b3fff6352162d9c3c49a297cb5b1"
+    }
+  },
+  {
+    "id": "switchbox",
+    "kind": "models",
+    "name": "Power Box 01",
+    "source": "https://polyhaven.com/a/power_box_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rico Cilliers",
+      "Yann Kervran"
+    ],
+    "sha256": {
+      "models/switchbox.glb": "a93c4778a6f0a5fea9abbd8591ed7e3744e7babf2a0d0989ee565823c9393102"
+    }
+  },
+  {
+    "id": "pipes",
+    "kind": "models",
+    "name": "Modular Industrial Pipes 01",
+    "source": "https://polyhaven.com/a/modular_industrial_pipes_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Jorge Camacho"
+    ],
+    "sha256": {
+      "models/pipes.glb": "b63490fb6c4386c9d8a299203df194454a157ec64455e212eef72098f02a05b6"
+    }
+  },
+  {
+    "id": "cliff",
+    "kind": "models",
+    "name": "Rock Face 02",
+    "source": "https://polyhaven.com/a/rock_face_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "Dario Barresi",
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "models/cliff.glb": "f4ec5b33d8222c10bfe3f9ae7b909720976bbe8431c45be8db439e0c7899f438"
+    }
+  },
+  {
+    "id": "rocks",
+    "kind": "models",
+    "name": "Rock Moss Set 02",
+    "source": "https://polyhaven.com/a/rock_moss_set_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "Kless Gyzen"
+    ],
+    "sha256": {
+      "models/rocks.glb": "d863d9cd920ca2718e93d534de16fb3d02469294c50713cf7447aef94eb024b0"
+    }
+  },
+  {
+    "id": "boulder",
+    "kind": "models",
+    "name": "Namaqualand Boulder 03",
+    "source": "https://polyhaven.com/a/namaqualand_boulder_03",
+    "license": "CC0-1.0",
+    "authors": [
+      "Jenelle van Heerden",
+      "Dario Barresi"
+    ],
+    "sha256": {
+      "models/boulder.glb": "58c8d384d9204ad5e70190522ba316dcc6542419ad5c04eb4515c147c1bd0970"
+    }
+  },
+  {
+    "id": "log",
+    "kind": "models",
+    "name": "Dead Tree Trunk",
+    "source": "https://polyhaven.com/a/dead_tree_trunk",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "models/log.glb": "ddccc846326c7e0305f444a095f5cb94083fa942e7dc853503811bc465309b3c"
+    }
+  },
+  {
+    "id": "stump",
+    "kind": "models",
+    "name": "Tree Stump 01",
+    "source": "https://polyhaven.com/a/tree_stump_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel"
+    ],
+    "sha256": {
+      "models/stump.glb": "439bea5671fde923eda32d864512e893b6154ca5c78337e26623476493aeb4a5"
+    }
+  },
+  {
+    "id": "roots",
+    "kind": "models",
+    "name": "Root Cluster 01",
+    "source": "https://polyhaven.com/a/root_cluster_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Jenelle van Heerden",
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "models/roots.glb": "18b5de69eee1fba322b65a603be5c3304b375fcf65183b50782762ef647cc5da"
+    }
+  },
+  {
+    "id": "underbrush",
+    "kind": "models",
+    "name": "Shrub 03",
+    "source": "https://polyhaven.com/a/shrub_03",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "models/underbrush.glb": "a010313793f443640faa415f96c2e3492e28e93f0665439b237029723fd02ac6"
+    }
+  },
+  {
+    "id": "fern",
+    "kind": "models",
+    "name": "Fern 02",
+    "source": "https://polyhaven.com/a/fern_02",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel",
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "models/fern.glb": "cf90afe797ea7d037f9e924b96ce65a68b2cfceca030aa836dbceb66b971b9b4"
+    }
+  },
+  {
+    "id": "shrub",
+    "kind": "models",
+    "name": "Shrub Sorrel 01",
+    "source": "https://polyhaven.com/a/shrub_sorrel_01",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "models/shrub.glb": "3e5f0cf1e82be087d09f91eedbc8b06a598eab84b887e6534205e02022d47a27"
+    }
+  },
+  {
+    "id": "flower",
+    "kind": "models",
+    "name": "Flower Gazania",
+    "source": "https://polyhaven.com/a/flower_gazania",
+    "license": "CC0-1.0",
+    "authors": [
+      "James Ray Cock",
+      "Jenelle van Heerden"
+    ],
+    "sha256": {
+      "models/flower.glb": "f314cefdae61e308d6a1cfb971cacc00cffab5c423373fc13069d8988d67c680"
+    }
+  },
+  {
+    "id": "weed",
+    "kind": "models",
+    "name": "Nettle Plant",
+    "source": "https://polyhaven.com/a/nettle_plant",
+    "license": "CC0-1.0",
+    "authors": [
+      "Rob Tuytel",
+      "Rico Cilliers"
+    ],
+    "sha256": {
+      "models/weed.glb": "7acf0d957b4918ca5cc437481f1a13f14ef65381feb316b0b0abc25edb8b7a56"
+    }
+  },
+  {
+    "id": "lilac",
+    "kind": "models",
+    "name": "Flower Heliophila",
+    "source": "https://polyhaven.com/a/flower_heliophila",
+    "license": "CC0-1.0",
+    "authors": [
+      "Jenelle van Heerden"
+    ],
+    "sha256": {
+      "models/lilac.glb": "b3886ab9311287b24b4402008fcdb7585807d31f4c8dcb866e0ec95b88605dfd"
+    }
+  },
+  {
+    "id": "sunset",
+    "kind": "skies",
+    "name": "Belfast Sunset (Pure Sky)",
+    "source": "https://polyhaven.com/a/belfast_sunset_puresky",
+    "license": "CC0-1.0",
+    "authors": [
+      "Greg Zaal",
+      "Dimitrios Savva",
+      "Jarod Guest"
+    ],
+    "sha256": {
+      "skies/sunset.hdr": "273003109ca1cfb798ce6b96e09ac8440f763d0ef0c376bbe77492613540b4a3"
+    }
+  },
+  {
+    "id": "clear",
+    "kind": "skies",
+    "name": "Kloppenheim 06 (Pure Sky)",
+    "source": "https://polyhaven.com/a/kloppenheim_06_puresky",
+    "license": "CC0-1.0",
+    "authors": [
+      "Greg Zaal",
+      "Jarod Guest"
+    ],
+    "sha256": {
+      "skies/clear.hdr": "99451201586489ef3288c97bfac2a2ac232a5491c51a1faf0ec8ea39f3ccd533"
+    }
+  },
+  {
+    "id": "mist",
+    "kind": "skies",
+    "name": "Qwantani Dawn (Pure Sky)",
+    "source": "https://polyhaven.com/a/qwantani_dawn_puresky",
+    "license": "CC0-1.0",
+    "authors": [
+      "Greg Zaal",
+      "Jarod Guest"
+    ],
+    "sha256": {
+      "skies/mist.hdr": "4058e43a7c38d74ff2c85a440ac7171cf807c92c90a1dd248b83753ebe383726"
+    }
+  }
+]

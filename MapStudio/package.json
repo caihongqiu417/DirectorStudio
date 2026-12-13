@@ -1,0 +1,56 @@
+{
+  "name": "@director-studio/world-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "description": "造境 · Standalone spatial editor and engine-independent world authoring SDK",
+  "type": "module",
+  "main": "./dist/sdk/index.js",
+  "types": "./dist/sdk/index.d.ts",
+  "exports": {
+    ".": "./dist/sdk/index.js",
+    "./schema": "./dist/sdk/world.schema.json",
+    "./assembly": "./dist/sdk/assembly-query.js",
+    "./conversation": "./dist/sdk/conversation/index.js",
+    "./landform": "./dist/sdk/landform/index.js",
+    "./playability": "./dist/sdk/playability/index.js"
+  },
+  "files": [
+    "dist/sdk",
+    "adapters",
+    "docs",
+    "examples",
+    "sdk",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=22.16"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "check": "tsc --noEmit",
+    "start": "node server/start.mjs",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "verify": "npm run check && npm test && npm run build"
+  },
+  "dependencies": {
+    "@dgreenheck/ez-tree": "1.1.0",
+    "fflate": "0.8.2",
+    "lucide-react": "0.577.0",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "simplex-noise": "4.0.3",
+    "three": "0.183.2",
+    "three-mesh-bvh": "0.9.9",
+    "zod": "4.3.6"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.183.1",
+    "esbuild": "0.27.4",
+    "playwright-core": "1.58.2",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,30 @@
+SprongMotion-14M 1.0
+Copyright 2026 Seger Endendijk (segerend.nl)
+
+Licensed under the Apache License, Version 2.0: see LICENSE.
+
+Provenance
+
+Most training motions were generated using NVIDIA Kimodo (nvidia/Kimodo-SOMA-RP-v1.1),
+used under the NVIDIA Open Model License, under which NVIDIA claims no ownership rights in outputs.
+This Model is not endorsed by NVIDIA. No part of the Kimodo model (weights or code) is included in this
+Model.
+
+Other sources:
+- 100STYLE, Ian Mason, Sebastian Starke, Taku Komura. CC BY 4.0. https://zenodo.org/records/8127870
+- AddBiomechanics Dataset 1.0, Werling et al. CC BY 4.0. https://addbiomechanics.org/download_data.html
+- Mesh2Motion human animation library (Scott Petrovic and contributors, base set from the Quaternius
+  Universal Animation Library). CC0 1.0. https://github.com/Mesh2Motion/mesh2motion-app
+- KayKit Character Pack: Adventurers 1.0 and Skeletons 1.0, Kay Lousberg (www.kaylousberg.com). CC0 1.0.
+  https://github.com/KayKit-Game-Assets
+- FreeMotionPack1, J-Beardmore. CC0 1.0. https://github.com/J-Beardmore/FreeMotionPack1
+- granite-embedding-small-english-r2, IBM (text encoder initialisation). Apache-2.0.
+  https://huggingface.co/ibm-granite/granite-embedding-small-english-r2
+- Qwen3-Embedding-4B and Qwen3-8B, Qwen team (text encoder targets, caption paraphrases). Apache-2.0.
+  https://huggingface.co/Qwen
+- CLIP BPE vocabulary, Copyright (c) 2021 OpenAI. MIT. https://github.com/openai/CLIP
+
+The training data is not included and is not licensed under LICENSE.
+
+The demo video (demo.mp4), thumbnail.png, and the monkey character, its outfits and hats shown in them are the intellectual property of Seger Endendijk, all rights reserved.
+They are not licensed under the Apache-2.0 license of this repository or any other license.

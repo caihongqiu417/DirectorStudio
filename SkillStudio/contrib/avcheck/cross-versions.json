@@ -1,0 +1,13 @@
+{
+  "observedAt": "2026-12-12T17:36:29.842Z",
+  "files": {
+    "../soundfx/recipe.ts": "bb87d1bcf623c94c196818de62de1821e88884ccb6cab09c53c8c999693c83d6",
+    "../soundfx/synth.ts": "a0a32b7b9f19b737154f03c28953eaa6017385cd401cf2ee4e042f8ab39ca0d2",
+    "../music/design.ts": "307d90094b5f926c20c976d9bfd471610423609028085e4f28512e0d30789cc3",
+    "../music/scores.ts": "65f92e0321ee4f0a4c25b1abe006ce68aa49433bd472509195888f2daecb7714",
+    "../music/proposals.ts": "55c5eacca5cf6da4ea6008e42fcf60e04fcb8c024fa02a2f156f833abcdfa892",
+    "../music/render.ts": "11a89743b558fbbede7021ca34e439e145d616ad6105724da7b12ec6c8e7dbd4",
+    "../music/instruments.ts": "b13c899bf3a90ffb1d142460e4e5a788b119d6a8d994330e3f2e0f0ea16fbe37",
+    "../mixlab/wav.ts": "5b0da47797ab5bd33e84e1ce97acc9de0af85a34632e388b0723d5f5aa6dff5b"
+  }
+}

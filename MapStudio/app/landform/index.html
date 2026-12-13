@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>造境 · 山路试画</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#a4f1ca;--muted:#aac1bb;--gold:#ffca77;--line:#354b47}
+body{margin:0;background:#0e1d1c;color:#f2f4eb;font:14px/1.6 "Microsoft YaHei UI",sans-serif}
+header,footer,.row{display:flex;align-items:center;gap:8px}
+header,footer{padding:0 20px;min-height:64px;background:#122624;flex-wrap:wrap}
+header{border-bottom:1px solid var(--line)}
+footer{border-top:1px solid var(--line)}
+h1{font-size:20px;font-weight:600;letter-spacing:3px;margin:0 16px 0 0}
+h2{font-size:16px;margin:0 0 8px;font-weight:600}
+small,p,.hint{font-size:13px;color:var(--muted)}
+p{margin:6px 0}
+.grow{flex:1}
+button,input,select{font:inherit;color:inherit;border:1px solid #45615b;background:#1b3431;border-radius:7px;padding:7px 10px;min-width:0}
+button,select{cursor:pointer}
+button:hover:not(:disabled),button.selected{border-color:var(--accent);color:var(--accent);background:#20423d}
+button.main{background:var(--accent);border-color:transparent;color:#0b3529;font-weight:700}
+button.main:hover:not(:disabled){background:#ceffe4;color:#0b3529}
+button:disabled,fieldset:disabled{opacity:.46;cursor:default}
+input[type=number]{width:76px}
+input[type=checkbox]{accent-color:#77d3ab}
+fieldset{border:0;margin:0;padding:0}
+section{padding:15px 0;border-bottom:1px solid var(--line)}
+section:last-child{border:0}
+label{display:flex;align-items:center;justify-content:space-between;margin:7px 0;gap:6px}
+main{display:grid;grid-template-columns:276px minmax(420px,1fr) 336px;height:calc(100vh - 128px);min-height:610px}
+aside{background:#122624;padding:0 18px 14px;overflow:auto;scrollbar-width:thin}
+#map{align-self:center;justify-self:center;width:min(100%,100vh - 138px);aspect-ratio:1;position:relative}
+canvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#legend,#ruler{position:absolute;padding:5px 12px;font-size:12px;background:#0c2120db;border-radius:5px;pointer-events:none}
+#legend{left:12px;bottom:12px}#ruler{top:12px;left:12px}
+#list button{width:100%;text-align:left;margin-bottom:8px;padding:9px 12px;display:block}
+#list button.selected{border-color:var(--gold);color:var(--gold)}
+#list b{font-size:15px}em{color:var(--gold);font-style:normal}
+#list span{float:right;font-size:12px;color:var(--accent)}
+#list small{display:block}
+#note{font-size:14px}
+#profile{width:100%;height:120px;display:block}
+#feedback{font-size:13px;max-height:74px;overflow:auto;color:var(--gold)}
+#question,#roads,#plan,#terrain{width:100%}
+#tools button{flex:1;padding:6px 3px}
+summary{cursor:pointer;color:var(--muted)}
+details{margin-top:12px}
+#source{max-width:230px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:1050px){main{grid-template-columns:235px minmax(370px,1fr) 298px}aside{padding:0 10px}}
+</style>
+<header><h1>造境 <em>山路</em></h1><small id="source"></small><div class="grow"></div>
+<button id="top">俯视</button><button id="side">看侧面</button><button id="back">看背面</button>
+<div class="grow"></div><button id="undo">撤销</button><button id="redo">重做</button>
+<button id="open">打开工程</button><input type="file" id="file" hidden accept=".zaojing,.json">
+<button id="save">保存工程</button></header>
+<main>
+<aside><fieldset id="controls">
+<section><h2>01　地形</h2>
+<label>地貌<select id="form"><option value="plane">平地</option><option value="hills">丘陵</option><option value="valley">河谷</option><option value="ridge">山脊</option><option value="dunes">沙丘</option><option value="basin">盆地</option><option value="shore">海岸</option><option value="island">岛屿</option></select></label>
+<label>边长（米）<input id="span" type="number" min="12" max="4096" value="120"></label>
+<label>起伏（米）<input id="relief" type="number" min="0" max="500" value="0"></label>
+<button id="terrain">预览地形</button></section>
+<section><h2>02　画在地图上</h2>
+<select id="roads"></select>
+<div class="row" id="tools" style="margin-top:9px"><button id="ink">画路线</button><button id="area">圈范围</button><button id="river">画河</button></div>
+<p id="tips"></p>
+<div class="row"><button id="reset">清除笔迹</button><button id="reverse">对调起终点</button></div>
+</section>
+<section><h2>03　想怎么走</h2>
+<input id="question" placeholder="写下你更在意的事" maxlength="180">
+<label>优先考虑<select id="rank"><option value="stroke">贴近笔迹</option><option value="gentle">坡更缓</option><option value="short">路更短</option><option value="preserve">少动土</option></select></label>
+<label>路宽（米）<input type="number" min=".1" step=".1" value="2.4" id="width"></label>
+<label>坡度上限（%）<input type="number" min="0" max="100" value="15" id="grade"></label>
+<label>允许架桥<input type="checkbox" id="bridge" checked></label>
+<label>记录地面高度<input type="checkbox" id="xyz"></label>
+<button id="plan" class="main">比较路线</button>
+<p>文字只帮你选偏好，可随时改。始终保留河道、门口和锁定物。</p>
+</section></fieldset></aside>
+<div id="map"><canvas width="900" height="900"></canvas><span id="ruler"></span><span id="legend">白线　笔迹　　<span style="color:var(--accent)">薄荷绿　范围</span>　　<em>琥珀色　预览</em></span></div>
+<aside><section><h2 id="title">路线对照</h2><div id="list"></div>
+<div id="note"></div></section>
+<section id="measure" hidden><div class="row"><h2>沿路高程</h2><div class="grow"></div><small>米</small></div>
+<svg id="profile" viewBox="0 0 300 120"></svg>
+<p>灰色为原地面，金色为步行面</p>
+<div id="detail"></div>
+<div class="row"><button id="play" class="grow">从起点试走</button><button id="return">反向</button></div>
+<p id="progress"></p></section>
+<details id="trouble"><summary>查看受限位置</summary><div id="issues"></div></details>
+</aside></main>
+<footer><div id="feedback" role="status" class="grow"></div><button id="compare">查看原版</button>
+<button id="discard">放弃</button><button class="main" id="approve">确认采用</button></footer>
+<script>/*ENTRY*/</script></html>

@@ -1,0 +1,19 @@
+{
+  "report": [
+    {
+      "name": "dinner",
+      "duration": 16.81675,
+      "total": 504,
+      "dropped": 2
+    },
+    {
+      "name": "friday",
+      "duration": 17.17675,
+      "total": 515,
+      "dropped": 0
+    }
+  ],
+  "edit": "shot 3 firm",
+  "pcmUnchanged": true,
+  "reopened": true
+}

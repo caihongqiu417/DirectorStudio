@@ -1,0 +1,4818 @@
+{
+  "date": "2026-12-12",
+  "region": "中国大陆官网资料页，客户端补丁号未知",
+  "roster": "https://pvp.qq.com/web201605/js/herolist.json",
+  "rules": {
+    "移动减速": {
+      "pattern": "减速|降低.{0,4}移速|减少.{0,4}移动速度",
+      "status": "有实测",
+      "evidence": "effect=slow；目标脚底速度"
+    },
+    "标记叠层": {
+      "pattern": "叠加.{0,3}层|叠加标记|叠满",
+      "status": "有实测",
+      "evidence": "tests/runtime.test.ts 与 tests/area.test.ts 核验叠层激活、过期和 active 边"
+    },
+    "出手前蓄势": {
+      "pattern": "蓄力",
+      "status": "仅可组合",
+      "evidence": "action=gather + release；固定时长"
+    },
+    "连接与断开": {
+      "pattern": "魂链|连接.{0,4}敌人|连接.{0,4}队友|挣脱.{0,3}链",
+      "status": "缺能力",
+      "evidence": "缺跨演员持续端点与断开事件"
+    },
+    "形态切换": {
+      "pattern": "切换形态|变身|切换为.{0,4}形态",
+      "status": "缺能力",
+      "evidence": "缺运行时更换外形及动作集合"
+    },
+    "场景碰撞": {
+      "pattern": "碰到墙体|碰撞墙体|撞到墙|触碰墙体",
+      "status": "缺能力",
+      "evidence": "sample 输入缺场景障碍"
+    },
+    "定身": {
+      "pattern": "定身",
+      "status": "仅可组合",
+      "evidence": "effect=root + duration"
+    },
+    "沉默": {
+      "pattern": "沉默",
+      "status": "仅可组合",
+      "evidence": "effect=silence + duration"
+    },
+    "返程轨迹": {
+      "pattern": "飞回|折返|返回自身",
+      "status": "有实测",
+      "evidence": "tests/runtime.test.ts 核验返程二次接触"
+    },
+    "追踪飞行": {
+      "pattern": "追踪目标|追踪敌人",
+      "status": "有实测",
+      "evidence": "tests/runtime.test.ts 核验横移目标的追踪接触"
+    },
+    "强制位移": {
+      "pattern": "击退|击飞|拉回|击落|牵引",
+      "status": "缺能力",
+      "evidence": "Frame.motion 缺受击推拉轨迹"
+    },
+    "施法位移": {
+      "pattern": "冲锋|突进|瞬移|位移|向前冲",
+      "status": "缺能力",
+      "evidence": "Skill 缺自主位移终点与碰撞规则"
+    },
+    "护盾外观与破裂": {
+      "pattern": "护盾",
+      "status": "缺能力",
+      "evidence": "缺附身护盾实体及破裂事件"
+    },
+    "再次施放": {
+      "pattern": "再次释放|再次施放|第二次释放",
+      "status": "缺能力",
+      "evidence": "图边缺玩家再次输入事件"
+    },
+    "派生实体": {
+      "pattern": "傀儡|召唤物|分身",
+      "status": "缺能力",
+      "evidence": "Frame 缺运行期实体生成与回收"
+    },
+    "视野显隐": {
+      "pattern": "隐身|隐匿|获得.{0,4}视野",
+      "status": "缺能力",
+      "evidence": "缺观察者相关的可见性状态"
+    },
+    "目标间弹跳": {
+      "pattern": "弹射|弹跳",
+      "status": "缺能力",
+      "evidence": "缺下一跳的动态选取"
+    }
+  },
+  "heroes": [
+    {
+      "id": 105,
+      "hero": "廉颇",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/105.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "勇士之魂",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "爆裂冲撞",
+          "cues": {
+            "强制位移": "击飞",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "熔岩重击",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "天崩地裂",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "廉颇"
+    },
+    {
+      "id": 106,
+      "hero": "小乔",
+      "url": "https://pvp.qq.com/web201605/herodetail/106.shtml",
+      "author": "Tencent-TGideas",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "治愈微笑",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "绽放之舞",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "甜蜜恋风",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "星华缭乱",
+          "cues": {}
+        }
+      ],
+      "title": "王者荣耀小乔-王者荣耀官网网站-腾讯游戏"
+    },
+    {
+      "id": 107,
+      "hero": "赵云",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/107.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "龙鸣",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "惊雷之龙",
+          "cues": {
+            "移动减速": "减速",
+            "施法位移": "向前冲"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "破云之龙",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "天翔之龙",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "赵云"
+    },
+    {
+      "id": 108,
+      "hero": "墨子",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/108.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "兼爱非攻",
+          "cues": {
+            "标记叠层": "叠加3层",
+            "强制位移": "击退",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "和平漫步",
+          "cues": {
+            "施法位移": "突进"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "机关重炮",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "墨守成规",
+          "cues": {}
+        }
+      ],
+      "title": "墨子"
+    },
+    {
+      "id": 109,
+      "hero": "妲己",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/109.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "失心",
+          "cues": {
+            "标记叠层": "叠加3层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "灵魂冲击",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "偶像魅力",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "女王崇拜",
+          "cues": {}
+        }
+      ],
+      "title": "妲己"
+    },
+    {
+      "id": 110,
+      "hero": "嬴政",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/110.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "王者审判",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "王者惩戒",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "王者守御",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "至尊王权",
+          "cues": {
+            "施法位移": "向前冲"
+          }
+        }
+      ],
+      "title": "嬴政"
+    },
+    {
+      "id": 111,
+      "hero": "孙尚香",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/111.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "活力迸发",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "翻滚突袭",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "红莲爆弹",
+          "cues": {
+            "移动减速": "减少其90%移动速度"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "究极弩炮",
+          "cues": {
+            "出手前蓄势": "蓄力"
+          }
+        }
+      ],
+      "title": "孙尚香"
+    },
+    {
+      "id": 112,
+      "hero": "鲁班七号",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/112.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "火力压制",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "河豚手雷",
+          "cues": {
+            "移动减速": "减速",
+            "视野显隐": "获得敌人视野"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "无敌鲨嘴炮",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "空中支援",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "鲁班七号"
+    },
+    {
+      "id": 113,
+      "hero": "庄周",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/113.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "自然意志",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "化蝶",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "蝴蝶效应",
+          "cues": {
+            "标记叠层": "叠加5层"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "天人合一",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "庄周"
+    },
+    {
+      "id": 114,
+      "hero": "刘禅",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/114.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "磁力屏障",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "小霸王护盾",
+          "cues": {
+            "强制位移": "击飞",
+            "施法位移": "冲锋",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "机关魔爪",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "暴走熊猫",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "刘禅"
+    },
+    {
+      "id": 115,
+      "hero": "高渐离",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/115.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "哀歌",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "狂歌",
+          "cues": {
+            "目标间弹跳": "弹射"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "离歌",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "魔音贯耳",
+          "cues": {}
+        }
+      ],
+      "title": "高渐离"
+    },
+    {
+      "id": 116,
+      "hero": "阿轲",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/116.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "死吻",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "弧光",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "瞬华",
+          "cues": {
+            "移动减速": "减速",
+            "施法位移": "位移"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "幻舞",
+          "cues": {
+            "视野显隐": "隐身"
+          }
+        }
+      ],
+      "title": "阿轲"
+    },
+    {
+      "id": 117,
+      "hero": "钟无艳",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/117.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "石之炼金",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "狂飙突进",
+          "cues": {
+            "移动减速": "减速",
+            "施法位移": "突进"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "震慑打击",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "飓风之锤",
+          "cues": {
+            "标记叠层": "叠加4层",
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "钟无艳"
+    },
+    {
+      "id": 118,
+      "hero": "孙膑",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/118.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "时间沙漏",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "时空爆弹",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "时之波动",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "时光流逝",
+          "cues": {
+            "移动减速": "减速",
+            "沉默": "沉默"
+          }
+        }
+      ],
+      "title": "孙膑"
+    },
+    {
+      "id": 119,
+      "hero": "扁鹊",
+      "url": "https://pvp.qq.com/web201605/herodetail/119.shtml",
+      "author": "Tencent-TGideas",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "恶德医疗",
+          "cues": {
+            "标记叠层": "叠加5层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "致命灵药",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "善恶诊断",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "生命主宰",
+          "cues": {}
+        }
+      ],
+      "title": "王者荣耀扁鹊-王者荣耀官网网站-腾讯游戏"
+    },
+    {
+      "id": 167,
+      "hero": "孙悟空",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/167.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "大圣神威",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "护身咒法",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "斗战冲锋",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "如意金箍",
+          "cues": {}
+        }
+      ],
+      "title": "孙悟空"
+    },
+    {
+      "id": 549,
+      "hero": "心魔六耳",
+      "url": "https://pvp.qq.com/web201706/herodetail/549.shtml",
+      "skills": [],
+      "unknown": [
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found"
+      ]
+    },
+    {
+      "id": 120,
+      "hero": "白起",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/120.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "反击之镰",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "血之回响",
+          "cues": {
+            "出手前蓄势": "蓄力"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "死神之镰",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "拉回"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "傲慢嘲讽",
+          "cues": {}
+        }
+      ],
+      "title": "白起"
+    },
+    {
+      "id": 121,
+      "hero": "芈月",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/121.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "永生之血",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "痛苦冲击",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "幻翼仆从",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "暗影之月",
+          "cues": {}
+        }
+      ],
+      "title": "芈月"
+    },
+    {
+      "id": 123,
+      "hero": "吕布",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/123.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "饕餮血统",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "方天画斩",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "贪狼之握",
+          "cues": {
+            "移动减速": "减速",
+            "标记叠层": "叠加3层",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "魔神降世",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "吕布"
+    },
+    {
+      "id": 124,
+      "hero": "周瑜",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/124.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "引燃",
+          "cues": {
+            "移动减速": "减少其30%移动速度",
+            "标记叠层": "叠加满4层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "东风浩荡",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "流火之矢",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "烽火赤壁",
+          "cues": {}
+        }
+      ],
+      "title": "周瑜"
+    },
+    {
+      "id": 126,
+      "hero": "夏侯惇",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/126.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "噬目",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "豪气斩",
+          "cues": {
+            "移动减速": "减少其50％移动速度",
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "龙卷闪",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "不羁之刃",
+          "cues": {}
+        }
+      ],
+      "title": "夏侯惇"
+    },
+    {
+      "id": 127,
+      "hero": "甄姬",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/127.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "凝泪成冰",
+          "cues": {
+            "标记叠层": "叠加满3层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "泪如泉涌",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "叹息水流",
+          "cues": {
+            "目标间弹跳": "弹射"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "洛神降临",
+          "cues": {
+            "强制位移": "击退"
+          }
+        }
+      ],
+      "title": "甄姬"
+    },
+    {
+      "id": 128,
+      "hero": "曹操",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/128.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "争霸",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "霸道之刃",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "纵横天下",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "浴血枭雄",
+          "cues": {}
+        }
+      ],
+      "title": "曹操"
+    },
+    {
+      "id": 129,
+      "hero": "典韦",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/129.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "激怒",
+          "cues": {
+            "标记叠层": "叠加6层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "红眼",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "狂暴",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "嗜血",
+          "cues": {}
+        }
+      ],
+      "title": "典韦"
+    },
+    {
+      "id": 130,
+      "hero": "宫本武藏",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/130.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "二天一流",
+          "cues": {
+            "移动减速": "减速",
+            "施法位移": "突进"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "空明斩",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击落"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "神速",
+          "cues": {
+            "施法位移": "向前冲",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "一决生死",
+          "cues": {
+            "强制位移": "击飞",
+            "施法位移": "突进"
+          }
+        }
+      ],
+      "title": "宫本武藏"
+    },
+    {
+      "id": 131,
+      "hero": "李白",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/131.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "侠客行",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "将进酒",
+          "cues": {
+            "施法位移": "突进"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "神来之笔",
+          "cues": {
+            "移动减速": "减少90%移动速度"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "青莲剑歌",
+          "cues": {}
+        }
+      ],
+      "title": "李白"
+    },
+    {
+      "id": 132,
+      "hero": "马可波罗",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/132.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "连锁反应",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "华丽左轮",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "漫游之枪",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "狂热弹幕",
+          "cues": {}
+        }
+      ],
+      "title": "马可波罗"
+    },
+    {
+      "id": 133,
+      "hero": "狄仁杰",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/133.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "迅捷",
+          "cues": {
+            "标记叠层": "叠加5层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "六令追凶",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "逃脱",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "王朝密令",
+          "cues": {
+            "视野显隐": "获得目标视野"
+          }
+        }
+      ],
+      "title": "狄仁杰"
+    },
+    {
+      "id": 134,
+      "hero": "达摩",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/134.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "真言·心经",
+          "cues": {
+            "移动减速": "减速",
+            "标记叠层": "叠加3层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "真言·无相",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "真言·明王",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "真言·普渡",
+          "cues": {
+            "场景碰撞": "撞到墙",
+            "强制位移": "击退"
+          }
+        }
+      ],
+      "title": "达摩"
+    },
+    {
+      "id": 135,
+      "hero": "项羽",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/135.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "陷阵之志",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "无畏冲锋",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "破釜沉舟",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "霸王斩",
+          "cues": {
+            "出手前蓄势": "蓄力"
+          }
+        }
+      ],
+      "title": "项羽"
+    },
+    {
+      "id": 136,
+      "hero": "武则天",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/136.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "天命之女",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "女帝辉光",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "女帝威严",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "生杀予夺",
+          "cues": {}
+        }
+      ],
+      "title": "武则天"
+    },
+    {
+      "id": 139,
+      "hero": "老夫子",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/139.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "师道尊严",
+          "cues": {
+            "标记叠层": "叠满"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "圣人训诫",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "举一反三",
+          "cues": {
+            "移动减速": "减少其30%移动速度"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "圣人之威",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        }
+      ],
+      "title": "老夫子"
+    },
+    {
+      "id": 140,
+      "hero": "关羽",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/140.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "一骑当千",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "单刀赴会",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "青龙偃月",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "刀锋铁骑",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        }
+      ],
+      "title": "关羽"
+    },
+    {
+      "id": 141,
+      "hero": "貂蝉",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/141.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "语·花印",
+          "cues": {
+            "标记叠层": "叠加满4层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "落·红雨",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "缘·心结",
+          "cues": {
+            "施法位移": "瞬移"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "绽·风华",
+          "cues": {}
+        }
+      ],
+      "title": "貂蝉"
+    },
+    {
+      "id": 142,
+      "hero": "安琪拉",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/142.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "咒术火焰",
+          "cues": {
+            "标记叠层": "叠加10层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "火球术",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "混沌火种",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "炽热光辉",
+          "cues": {
+            "护盾外观与破裂": "护盾",
+            "再次施放": "再次释放"
+          }
+        }
+      ],
+      "title": "安琪拉"
+    },
+    {
+      "id": 144,
+      "hero": "程咬金",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/144.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "舍生忘死",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "爆裂双斧",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "激热回旋",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "正义潜能",
+          "cues": {}
+        }
+      ],
+      "title": "程咬金"
+    },
+    {
+      "id": 146,
+      "hero": "露娜",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/146.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "月光之舞",
+          "cues": {
+            "形态切换": "切换为远程形态",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "弦月斩",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "炙热剑芒",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "牵引",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "新月突击",
+          "cues": {}
+        }
+      ],
+      "title": "露娜"
+    },
+    {
+      "id": 148,
+      "hero": "姜子牙",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/148.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "封神",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "神力封印",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "打神之罚",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "天人法则",
+          "cues": {
+            "出手前蓄势": "蓄力"
+          }
+        }
+      ],
+      "title": "姜子牙"
+    },
+    {
+      "id": 149,
+      "hero": "刘邦",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/149.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "君主野望",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "霸业之盾",
+          "cues": {
+            "护盾外观与破裂": "护盾",
+            "再次施放": "再次施放"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "双重恐吓",
+          "cues": {
+            "出手前蓄势": "蓄力",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "统御战场",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "刘邦"
+    },
+    {
+      "id": 150,
+      "hero": "韩信",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/150.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "杀意之枪",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "无情冲锋",
+          "cues": {
+            "强制位移": "击飞",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "背水一战",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "国士无双",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "韩信"
+    },
+    {
+      "id": 152,
+      "hero": "王昭君",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/152.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "冰封之心",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "凋零冰晶",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "禁锢寒霜",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "凛冬已至",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "王昭君"
+    },
+    {
+      "id": 153,
+      "hero": "兰陵王",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/153.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "秘技·极意",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "秘技·分身",
+          "cues": {
+            "派生实体": "分身"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "秘技·影蚀",
+          "cues": {
+            "移动减速": "减少其90%移动速度"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "秘技·暗袭",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 5,
+          "skill": "秘技·隐匿",
+          "cues": {
+            "视野显隐": "隐身"
+          }
+        }
+      ],
+      "title": "兰陵王"
+    },
+    {
+      "id": 154,
+      "hero": "花木兰",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/154.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "长城巡守者",
+          "cues": {
+            "移动减速": "减少其90%移动速度",
+            "标记叠层": "叠加满5层",
+            "沉默": "沉默"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "空裂斩",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "旋舞之华",
+          "cues": {
+            "移动减速": "减少50%移动速度"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "绽放刀锋",
+          "cues": {}
+        }
+      ],
+      "title": "花木兰"
+    },
+    {
+      "id": 156,
+      "hero": "张良",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/156.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "言灵·咒令",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "言灵·壁垒",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "言灵·命数",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "言灵·操纵",
+          "cues": {}
+        }
+      ],
+      "title": "张良"
+    },
+    {
+      "id": 157,
+      "hero": "不知火舞",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/157.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "忍蜂",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "飞翔龙炎阵",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "花蝶扇",
+          "cues": {
+            "移动减速": "减少其90%移动速度"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "必杀·忍蜂",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "向前冲"
+          }
+        }
+      ],
+      "title": "不知火舞"
+    },
+    {
+      "id": 162,
+      "hero": "娜可露露",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/162.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "流刀舞术",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "飞鹰攻击",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "风之刃",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "飞鹰急袭",
+          "cues": {
+            "移动减速": "减少50%移动速度",
+            "再次施放": "再次释放"
+          }
+        }
+      ],
+      "title": "娜可露露"
+    },
+    {
+      "id": 163,
+      "hero": "橘右京",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/163.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "秘剑胧刀",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "燕返",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "居合",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "细雪",
+          "cues": {}
+        }
+      ],
+      "title": "橘右京"
+    },
+    {
+      "id": 166,
+      "hero": "亚瑟",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/166.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "圣光守护",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "誓约之盾",
+          "cues": {
+            "沉默": "沉默"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "回旋打击",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "圣剑裁决",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "亚瑟"
+    },
+    {
+      "id": 168,
+      "hero": "牛魔",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/168.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "强力援护",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "咆哮之斧",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "横行霸道",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击飞",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "山崩地裂",
+          "cues": {
+            "移动减速": "减速",
+            "出手前蓄势": "蓄力",
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "牛魔"
+    },
+    {
+      "id": 169,
+      "hero": "后羿",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/169.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "惩戒射击",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "多重箭矢",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "落日余晖",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "灼日之矢",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "后羿"
+    },
+    {
+      "id": 170,
+      "hero": "刘备",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/170.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "强化霰弹",
+          "cues": {
+            "标记叠层": "叠加12层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "双重射击",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "身先士卒",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "向前冲"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "以德服人",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "刘备"
+    },
+    {
+      "id": 171,
+      "hero": "张飞",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/171.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "黑暗潜能",
+          "cues": {
+            "形态切换": "变身"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "画地为牢",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "守护机关",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "狂兽血性",
+          "cues": {
+            "强制位移": "击退",
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "张飞"
+    },
+    {
+      "id": 173,
+      "hero": "李元芳",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/173.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "密探谛听",
+          "cues": {
+            "视野显隐": "获得敌方视野"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "谍影重重",
+          "cues": {
+            "标记叠层": "叠加4层"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "刃遁",
+          "cues": {
+            "移动减速": "减少50%移动速度"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "无间刃风",
+          "cues": {
+            "移动减速": "减少50%移动速度",
+            "标记叠层": "叠加暗印层"
+          }
+        }
+      ],
+      "title": "李元芳"
+    },
+    {
+      "id": 174,
+      "hero": "虞姬",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/174.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "树神护佑",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "楚歌起",
+          "cues": {
+            "出手前蓄势": "蓄力"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "大风来",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "阵前舞",
+          "cues": {}
+        }
+      ],
+      "title": "虞姬"
+    },
+    {
+      "id": 175,
+      "hero": "钟馗",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/175.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "制裁仪式",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "虚空清道者",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "湮灭之锁",
+          "cues": {
+            "标记叠层": "叠加20层"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "轮回吞噬",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "钟馗"
+    },
+    {
+      "id": 178,
+      "hero": "杨戬",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/178.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "神智侵蚀",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "逆转乾坤",
+          "cues": {
+            "施法位移": "冲锋",
+            "再次施放": "再次释放"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "虚妄破灭",
+          "cues": {
+            "移动减速": "减少50%移动速度"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "根源之目",
+          "cues": {}
+        }
+      ],
+      "title": "杨戬"
+    },
+    {
+      "id": 183,
+      "hero": "雅典娜",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/183.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "真神觉醒",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "神圣进军",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "突进",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "贯穿之枪",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "敬畏圣盾",
+          "cues": {
+            "标记叠层": "叠加5层",
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "雅典娜"
+    },
+    {
+      "id": 184,
+      "hero": "蔡文姬",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/184.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "长歌行",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "思无邪",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "胡笳乐",
+          "cues": {
+            "目标间弹跳": "弹射"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "忘忧曲",
+          "cues": {}
+        }
+      ],
+      "title": "蔡文姬"
+    },
+    {
+      "id": 186,
+      "hero": "太乙真人",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/186.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "黄金闪闪",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "意外事故",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "第三只手",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "大变活人",
+          "cues": {
+            "派生实体": "傀儡"
+          }
+        }
+      ],
+      "title": "太乙真人"
+    },
+    {
+      "id": 180,
+      "hero": "哪吒",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/180.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "炙炼火种",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "火焰三尖枪",
+          "cues": {
+            "标记叠层": "叠加5层"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "混天绫·束",
+          "cues": {
+            "再次施放": "再次释放"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "乾坤·天降",
+          "cues": {
+            "强制位移": "击退",
+            "再次施放": "再次释放",
+            "视野显隐": "获得其视野"
+          }
+        }
+      ],
+      "title": "哪吒"
+    },
+    {
+      "id": 190,
+      "hero": "诸葛亮",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/190.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "策谋之刻",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "东风破袭",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "时空穿梭",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "元气弹",
+          "cues": {
+            "出手前蓄势": "蓄力",
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "诸葛亮"
+    },
+    {
+      "id": 192,
+      "hero": "黄忠",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/192.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "炮手燃魂",
+          "cues": {
+            "标记叠层": "叠加5层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "追击潜能",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "警戒地雷",
+          "cues": {
+            "移动减速": "减速",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "重装炮台",
+          "cues": {
+            "施法位移": "位移",
+            "再次施放": "再次释放"
+          }
+        }
+      ],
+      "title": "黄忠"
+    },
+    {
+      "id": 191,
+      "hero": "大乔",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/191.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "川流不息",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "鲤跃之潮",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "宿命之海",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "绝断之桥",
+          "cues": {
+            "沉默": "沉默"
+          }
+        },
+        {
+          "slot": 5,
+          "skill": "漩涡之门",
+          "cues": {}
+        }
+      ],
+      "title": "大乔"
+    },
+    {
+      "id": 187,
+      "hero": "东皇太一",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/187.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "暗冕之噬",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "日蚀祭典",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "曜龙烛兆",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "堕神契约",
+          "cues": {}
+        }
+      ],
+      "title": "东皇太一"
+    },
+    {
+      "id": 182,
+      "hero": "干将莫邪",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/182.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "比翼同心",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "护主邪冢",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "雌雄双剑·近",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "雌雄双剑·远",
+          "cues": {}
+        },
+        {
+          "slot": 5,
+          "skill": "剑来",
+          "cues": {}
+        }
+      ],
+      "title": "干将莫邪"
+    },
+    {
+      "id": 189,
+      "hero": "鬼谷子",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/189.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "纵横兵法",
+          "cues": {
+            "移动减速": "减少50%移动速度"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "先知·神隐",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "万物有灵",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "先知·雾隐",
+          "cues": {}
+        }
+      ],
+      "title": "鬼谷子"
+    },
+    {
+      "id": 193,
+      "hero": "铠",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/193.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "修罗之魂",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "回旋之刃",
+          "cues": {
+            "移动减速": "减少其30%移动速度",
+            "目标间弹跳": "弹射"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "极刃风暴",
+          "cues": {
+            "强制位移": "击飞",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "不灭魔躯",
+          "cues": {}
+        }
+      ],
+      "title": "铠"
+    },
+    {
+      "id": 196,
+      "hero": "百里守约",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/196.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "瞄准",
+          "cues": {
+            "标记叠层": "叠加5层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "静谧之眼",
+          "cues": {
+            "视野显隐": "隐匿"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "狂风之息",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "逃脱",
+          "cues": {}
+        }
+      ],
+      "title": "百里守约"
+    },
+    {
+      "id": 195,
+      "hero": "百里玄策",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/195.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "狂热序章",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "神乎钩镰",
+          "cues": {
+            "移动减速": "减速",
+            "施法位移": "突进"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "梦魇钩锁",
+          "cues": {
+            "出手前蓄势": "蓄力",
+            "定身": "定身",
+            "再次施放": "再次释放"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "瞬镰闪",
+          "cues": {
+            "标记叠层": "叠加3层",
+            "施法位移": "突进"
+          }
+        }
+      ],
+      "title": "百里玄策"
+    },
+    {
+      "id": 194,
+      "hero": "苏烈",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/194.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "不屈铁壁",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "烽烟踏破",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "所向披靡",
+          "cues": {
+            "出手前蓄势": "蓄力",
+            "强制位移": "击退",
+            "施法位移": "向前冲"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "豪烈万军",
+          "cues": {
+            "出手前蓄势": "蓄力",
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "苏烈"
+    },
+    {
+      "id": 198,
+      "hero": "梦奇",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/198.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "食梦",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "梦境萦绕",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "梦力泡泡",
+          "cues": {
+            "移动减速": "减速",
+            "标记叠层": "叠加4层"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "梦境环游",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "梦奇"
+    },
+    {
+      "id": 179,
+      "hero": "女娲",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/179.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "寰宇神识",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "神晖：缔造",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "神晖：融聚",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "神晖：降临",
+          "cues": {
+            "移动减速": "减速",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 5,
+          "skill": "神晖：诛灭",
+          "cues": {}
+        }
+      ],
+      "title": "女娲"
+    },
+    {
+      "id": 501,
+      "hero": "明世隐",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/501.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "大吉大利",
+          "cues": {
+            "连接与断开": "连接队友"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "临卦·无忧",
+          "cues": {
+            "连接与断开": "连接队友"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "师卦·飞翼",
+          "cues": {
+            "连接与断开": "连接敌人"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "泰卦·长生",
+          "cues": {
+            "连接与断开": "连接的敌人"
+          }
+        }
+      ],
+      "title": "明世隐"
+    },
+    {
+      "id": 199,
+      "hero": "公孙离",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/199.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "晚云落",
+          "cues": {
+            "标记叠层": "叠满"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "岑中归月",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "霜叶舞",
+          "cues": {
+            "强制位移": "击落"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "孤鹜断霞",
+          "cues": {
+            "强制位移": "击退"
+          }
+        }
+      ],
+      "title": "公孙离"
+    },
+    {
+      "id": 176,
+      "hero": "杨玉环",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/176.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "惊鸿调",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "霓裳曲",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "胡旋乐",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "长恨歌",
+          "cues": {}
+        }
+      ],
+      "title": "杨玉环"
+    },
+    {
+      "id": 502,
+      "hero": "裴擒虎",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/502.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "寸劲",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "冲拳式",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "气守式",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "虎啸风生",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "裴擒虎"
+    },
+    {
+      "id": 197,
+      "hero": "弈星",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/197.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "气合",
+          "cues": {
+            "标记叠层": "叠加1层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "飞攻",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "镇神",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "万变之局",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "弈星"
+    },
+    {
+      "id": 503,
+      "hero": "狂铁",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/503.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "无畏战车",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "碎裂之刃",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "强袭风暴",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击飞",
+            "施法位移": "向前冲"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "力场压制",
+          "cues": {
+            "移动减速": "减速",
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "狂铁"
+    },
+    {
+      "id": 504,
+      "hero": "米莱狄",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/504.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "机械仆从",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "空中力量",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "强制入侵",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "浩劫磁场",
+          "cues": {}
+        }
+      ],
+      "title": "米莱狄"
+    },
+    {
+      "id": 125,
+      "hero": "元歌",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/125.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "秘术·操控",
+          "cues": {
+            "护盾外观与破裂": "护盾",
+            "派生实体": "傀儡"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "秘术·影",
+          "cues": {
+            "强制位移": "击飞",
+            "派生实体": "傀儡"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "秘术·纸雏鸾",
+          "cues": {
+            "派生实体": "傀儡"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "秘术·十字闪",
+          "cues": {
+            "移动减速": "减速",
+            "派生实体": "傀儡"
+          }
+        },
+        {
+          "slot": 5,
+          "skill": "秘术·散",
+          "cues": {
+            "施法位移": "冲锋",
+            "派生实体": "傀儡"
+          }
+        }
+      ],
+      "title": "元歌"
+    },
+    {
+      "id": 510,
+      "hero": "孙策",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/510.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "怒潮",
+          "cues": {
+            "标记叠层": "叠加10层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "劈风斩浪",
+          "cues": {
+            "强制位移": "击飞",
+            "施法位移": "向前冲"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "惊涛骇浪",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "长帆破浪",
+          "cues": {
+            "场景碰撞": "撞到墙",
+            "强制位移": "击飞",
+            "施法位移": "冲锋"
+          }
+        }
+      ],
+      "title": "孙策"
+    },
+    {
+      "id": 137,
+      "hero": "司马懿",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/137.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "静默之语",
+          "cues": {
+            "施法位移": "位移"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "幽影之咬",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "荒芜之域",
+          "cues": {
+            "沉默": "沉默"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "死神降临",
+          "cues": {
+            "出手前蓄势": "蓄力"
+          }
+        }
+      ],
+      "title": "司马懿"
+    },
+    {
+      "id": 509,
+      "hero": "盾山",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/509.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "天地化盾",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "一夫当关",
+          "cues": {
+            "移动减速": "降低50%移速",
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "万夫莫开",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "向前冲"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "不动如山",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 5,
+          "skill": "困守成规",
+          "cues": {}
+        }
+      ],
+      "title": "盾山"
+    },
+    {
+      "id": 508,
+      "hero": "伽罗",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/508.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "破魔之箭",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "渡灵之箭",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "静默之箭",
+          "cues": {
+            "移动减速": "减速",
+            "沉默": "沉默"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "纯净之域",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "伽罗"
+    },
+    {
+      "id": 312,
+      "hero": "沈梦溪",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/312.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "暴躁节奏",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "猫咪炸弹",
+          "cues": {
+            "出手前蓄势": "蓄力"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "正常操作",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "综合爆款",
+          "cues": {}
+        }
+      ],
+      "title": "沈梦溪"
+    },
+    {
+      "id": 507,
+      "hero": "李信",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/507.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "灰暗利刃",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "急速突进",
+          "cues": {
+            "移动减速": "减速",
+            "出手前蓄势": "蓄力",
+            "施法位移": "突进"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "强力斩击",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "力量觉醒·光",
+          "cues": {
+            "出手前蓄势": "蓄力",
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 5,
+          "skill": "力量觉醒·暗",
+          "cues": {
+            "形态切换": "变身"
+          }
+        }
+      ],
+      "title": "李信"
+    },
+    {
+      "id": 513,
+      "hero": "上官婉儿",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/513.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "笔阵",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "篆法·疾势",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "飞白·藏锋",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "章草·横鳞",
+          "cues": {}
+        }
+      ],
+      "title": "上官婉儿"
+    },
+    {
+      "id": 515,
+      "hero": "嫦娥",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/515.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "月盈",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "月辰",
+          "cues": {
+            "定身": "定身",
+            "返程轨迹": "返回自身"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "月璇",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "月芒",
+          "cues": {}
+        }
+      ],
+      "title": "嫦娥"
+    },
+    {
+      "id": 511,
+      "hero": "猪八戒",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/511.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "毫发无伤",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "肉弹蹦床",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "倒打一耙",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "拉回"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "圈养时刻",
+          "cues": {}
+        }
+      ],
+      "title": "猪八戒"
+    },
+    {
+      "id": 529,
+      "hero": "盘古",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/529.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "盘古斧",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "狂怒突袭",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "压制之握",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "开天辟地",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "盘古"
+    },
+    {
+      "id": 505,
+      "hero": "瑶",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/505.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "山鬼·白鹿",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "若有人兮",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "风飒木萧",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "独立兮山之上",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击落",
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "瑶"
+    },
+    {
+      "id": 506,
+      "hero": "云中君",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/506.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "云间游",
+          "cues": {
+            "标记叠层": "叠满"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "天隙鸣",
+          "cues": {
+            "标记叠层": "叠加一层"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "若英·华彩",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "风雷引",
+          "cues": {
+            "标记叠层": "叠加一层",
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "云中君"
+    },
+    {
+      "id": 522,
+      "hero": "曜",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/522.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "星辰之赐",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "裂空斩",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "逐星",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "归尘",
+          "cues": {}
+        }
+      ],
+      "title": "曜"
+    },
+    {
+      "id": 518,
+      "hero": "马超",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/518.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "魔影突袭",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "萧索之刃",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "日落孤枪",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "万刃归鞘",
+          "cues": {
+            "返程轨迹": "飞回"
+          }
+        }
+      ],
+      "title": "马超"
+    },
+    {
+      "id": 523,
+      "hero": "西施",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/523.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "少女的把戏",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "纱缚之印",
+          "cues": {
+            "强制位移": "牵引"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "幻纱之灵",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "心无旁骛",
+          "cues": {
+            "视野显隐": "获得视野"
+          }
+        }
+      ],
+      "title": "西施"
+    },
+    {
+      "id": 525,
+      "hero": "鲁班大师",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/525.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "稷下科技",
+          "cues": {
+            "标记叠层": "叠加4层",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "助推跳跃",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "助手驰援",
+          "cues": {
+            "施法位移": "位移",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "强力收纳",
+          "cues": {
+            "连接与断开": "连接的敌人"
+          }
+        }
+      ],
+      "title": "鲁班大师"
+    },
+    {
+      "id": 524,
+      "hero": "蒙犽",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/524.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "炽热浑天",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "狂轰火线",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "爆裂重炮",
+          "cues": {
+            "移动减速": "减速",
+            "目标间弹跳": "弹射"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "飞弹援袭",
+          "cues": {}
+        }
+      ],
+      "title": "蒙犽"
+    },
+    {
+      "id": 531,
+      "hero": "镜",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/531.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "铸镜",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "开锋",
+          "cues": {
+            "移动减速": "减速",
+            "施法位移": "突进"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "裂空",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "见影",
+          "cues": {
+            "定身": "定身"
+          }
+        }
+      ],
+      "title": "镜"
+    },
+    {
+      "id": 527,
+      "hero": "蒙恬",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/527.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "玄雍防线",
+          "cues": {
+            "移动减速": "减速",
+            "出手前蓄势": "蓄力"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "方阵突刺",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "以守为攻",
+          "cues": {
+            "强制位移": "击退",
+            "再次施放": "再次释放"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "玄雍众将",
+          "cues": {
+            "移动减速": "减速",
+            "再次施放": "再次释放"
+          }
+        }
+      ],
+      "title": "蒙恬"
+    },
+    {
+      "id": 533,
+      "hero": "阿古朵",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/533.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "山林奇缘",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "野蛮生长",
+          "cues": {
+            "派生实体": "召唤物"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "翻滚吧球球",
+          "cues": {
+            "目标间弹跳": "弹射"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "峡谷总动员",
+          "cues": {}
+        }
+      ],
+      "title": "阿古朵"
+    },
+    {
+      "id": 536,
+      "hero": "夏洛特",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/536.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "七星光芒剑",
+          "cues": {
+            "移动减速": "减速",
+            "标记叠层": "叠满"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "迅光三角剑",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "前进喷泉",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "破空光剑",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "夏洛特"
+    },
+    {
+      "id": 528,
+      "hero": "澜",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/528.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "狩猎",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "破浪",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "断空",
+          "cues": {
+            "施法位移": "位移"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "处决",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "澜"
+    },
+    {
+      "id": 537,
+      "hero": "司空震",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/537.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "天雷引",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "奔雷疾",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "狂雷击",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "雷霆万钧",
+          "cues": {
+            "形态切换": "变身",
+            "护盾外观与破裂": "护盾",
+            "目标间弹跳": "弹射"
+          }
+        }
+      ],
+      "title": "司空震"
+    },
+    {
+      "id": 155,
+      "hero": "艾琳",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/155.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "精灵舞步",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "叶舞·致意",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "旋舞·轻语",
+          "cues": {
+            "移动减速": "减速",
+            "标记叠层": "叠加两层"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "月桂之舞·盛放",
+          "cues": {
+            "标记叠层": "叠加一层"
+          }
+        }
+      ],
+      "title": "艾琳"
+    },
+    {
+      "id": 538,
+      "hero": "云缨",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/538.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "枪意·掠火",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "断月",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "追云",
+          "cues": {
+            "移动减速": "减速",
+            "出手前蓄势": "蓄力",
+            "施法位移": "冲锋"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "逐星",
+          "cues": {
+            "强制位移": "击飞",
+            "施法位移": "突进"
+          }
+        }
+      ],
+      "title": "云缨"
+    },
+    {
+      "id": 540,
+      "hero": "金蝉",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/540.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "锦襕宝衣",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "紧箍之咒",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "九环之杖",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "轮回之印",
+          "cues": {
+            "标记叠层": "叠加1层"
+          }
+        }
+      ],
+      "title": "金蝉"
+    },
+    {
+      "id": 542,
+      "hero": "暃",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/542.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "玉息·星眸",
+          "cues": {
+            "移动减速": "减速",
+            "视野显隐": "获得15%视野"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "逐玉·翩旋",
+          "cues": {
+            "强制位移": "击飞",
+            "目标间弹跳": "弹射"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "踏玉飞檐",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "凝玉之印",
+          "cues": {
+            "施法位移": "位移"
+          }
+        }
+      ],
+      "title": "暃"
+    },
+    {
+      "id": 534,
+      "hero": "桑启",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/534.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "萤火庇护",
+          "cues": {
+            "出手前蓄势": "蓄力"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "桑木为引",
+          "cues": {
+            "标记叠层": "叠加9层",
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "乘风启程",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "萤火微光",
+          "cues": {}
+        }
+      ],
+      "title": "桑启"
+    },
+    {
+      "id": 548,
+      "hero": "戈娅",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/548.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "漂移疾射",
+          "cues": {
+            "移动减速": "减速",
+            "出手前蓄势": "蓄力"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "弹射起步",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "逆转射击",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "黑砂爆弹",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "牵引"
+          }
+        }
+      ],
+      "title": "戈娅"
+    },
+    {
+      "id": 521,
+      "hero": "海月",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/521.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "别月",
+          "cues": {
+            "标记叠层": "叠加一层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "瞬华",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "流光",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "幻海映月",
+          "cues": {
+            "护盾外观与破裂": "护盾",
+            "再次施放": "再次释放"
+          }
+        }
+      ],
+      "title": "海月"
+    },
+    {
+      "id": 544,
+      "hero": "赵怀真",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/544.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "气随心动",
+          "cues": {
+            "出手前蓄势": "蓄力",
+            "施法位移": "位移"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "拨云见明",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "气定神凝",
+          "cues": {
+            "移动减速": "减速",
+            "出手前蓄势": "蓄力",
+            "强制位移": "击退",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "阴阳逆转",
+          "cues": {}
+        }
+      ],
+      "title": "赵怀真"
+    },
+    {
+      "id": 545,
+      "hero": "莱西奥",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/545.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "不羁“小火鹰”",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "限定版强化弹",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "传奇英雄登场",
+          "cues": {
+            "视野显隐": "隐身"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "日落海烟花秀",
+          "cues": {}
+        }
+      ],
+      "title": "莱西奥"
+    },
+    {
+      "id": 564,
+      "hero": "姬小满",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/564.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "稍微摸鱼一下",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "随变一式",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "随变二式",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "瞬移"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "稍微认真一点",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "姬小满"
+    },
+    {
+      "id": 514,
+      "hero": "亚连",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/514.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "剑啸",
+          "cues": {
+            "追踪飞行": "追踪目标"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "流星斩",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "逐月闪",
+          "cues": {
+            "施法位移": "突进"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "落日斩",
+          "cues": {
+            "护盾外观与破裂": "护盾"
+          }
+        }
+      ],
+      "title": "亚连"
+    },
+    {
+      "id": 159,
+      "hero": "朵莉亚",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/159.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "人鱼之赐",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "欢歌",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "逐浪",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "天籁",
+          "cues": {}
+        }
+      ],
+      "title": "朵莉亚"
+    },
+    {
+      "id": 563,
+      "hero": "海诺",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/563.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "命运洞察",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "命刃·追芒/旋击",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "命途行游",
+          "cues": {
+            "施法位移": "位移"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "命运回溯",
+          "cues": {}
+        }
+      ],
+      "title": "海诺"
+    },
+    {
+      "id": 519,
+      "hero": "敖隐",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/519.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "隐介藏形",
+          "cues": {
+            "标记叠层": "叠加一层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "薄日掌火",
+          "cues": {
+            "标记叠层": "叠加一层"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "擎天司雨",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "踏罡驾风",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 5,
+          "skill": "穷乎玄间",
+          "cues": {
+            "移动减速": "减速"
+          }
+        }
+      ],
+      "title": "敖隐"
+    },
+    {
+      "id": 517,
+      "hero": "大司命",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/517.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "鸣戈",
+          "cues": {
+            "连接与断开": "魂链"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "往生途",
+          "cues": {
+            "移动减速": "减速",
+            "场景碰撞": "碰到墙体"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "寂无器",
+          "cues": {
+            "移动减速": "减速",
+            "连接与断开": "魂链",
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "魂归忘忧",
+          "cues": {
+            "强制位移": "击退"
+          }
+        }
+      ],
+      "title": "大司命"
+    },
+    {
+      "id": 582,
+      "hero": "元流之子(法师)",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/582.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "万物为流",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "汇流为一",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "引流为阵",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "万妙之法",
+          "cues": {}
+        }
+      ],
+      "title": "元流之子(法师)"
+    },
+    {
+      "id": 581,
+      "hero": "元流之子(坦克)",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/581.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "万物为流",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "汇流为一",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "以身为引",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "冲锋",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "倾注一击",
+          "cues": {
+            "强制位移": "击退"
+          }
+        }
+      ],
+      "title": "元流之子(坦克)"
+    },
+    {
+      "id": 577,
+      "hero": "少司缘",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/577.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "吟行",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "两同心",
+          "cues": {
+            "施法位移": "位移",
+            "再次施放": "再次释放"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "怨离别",
+          "cues": {
+            "移动减速": "减速",
+            "定身": "定身",
+            "施法位移": "位移",
+            "再次施放": "再次施放"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "因缘际会",
+          "cues": {
+            "定身": "定身"
+          }
+        }
+      ],
+      "title": "少司缘"
+    },
+    {
+      "id": 558,
+      "hero": "影",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/558.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "羽刃回旋",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "狂热舞步",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "翎羽风暴",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "突进",
+            "再次施放": "再次释放",
+            "目标间弹跳": "弹射"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "最后的狂舞",
+          "cues": {}
+        }
+      ],
+      "title": "影"
+    },
+    {
+      "id": 177,
+      "hero": "苍",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/177.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "追猎",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "翔跃为号",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "位移"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "狼魂陷阱",
+          "cues": {
+            "标记叠层": "叠加5层",
+            "视野显隐": "隐身"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "领袖姿态",
+          "cues": {
+            "施法位移": "冲锋"
+          }
+        }
+      ],
+      "title": "苍"
+    },
+    {
+      "id": 550,
+      "hero": "空空儿",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/550.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "盗亦有道",
+          "cues": {
+            "移动减速": "减速",
+            "施法位移": "瞬移"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "瞒天",
+          "cues": {
+            "派生实体": "分身"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "过海",
+          "cues": {
+            "施法位移": "位移",
+            "派生实体": "分身"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "三洞藏仙",
+          "cues": {
+            "强制位移": "击退",
+            "派生实体": "分身"
+          }
+        }
+      ],
+      "title": "空空儿"
+    },
+    {
+      "id": 584,
+      "hero": "元流之子(射手)",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/584.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "万物为流",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "汇流为一",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "破釜之箭",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "位移",
+            "再次施放": "再次释放"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "万箭齐发",
+          "cues": {}
+        }
+      ],
+      "title": "元流之子(射手)"
+    },
+    {
+      "id": 151,
+      "hero": "孙权",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/151.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "坐断东南",
+          "cues": {
+            "标记叠层": "叠加5层"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "麾召千锋",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "疾弦骤羽",
+          "cues": {}
+        },
+        {
+          "slot": 4,
+          "skill": "麾旌破阵",
+          "cues": {}
+        }
+      ],
+      "title": "孙权"
+    },
+    {
+      "id": 172,
+      "hero": "蚩奼",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/172.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "五兵传人",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "殳倾千山",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "矛碎六合",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "兵主再临",
+          "cues": {}
+        }
+      ],
+      "title": "蚩奼"
+    },
+    {
+      "id": 585,
+      "hero": "元流之子(辅助)",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/585.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "万物为流",
+          "cues": {
+            "目标间弹跳": "弹射"
+          }
+        },
+        {
+          "slot": 2,
+          "skill": "汇流为一",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "琴音相守",
+          "cues": {
+            "强制位移": "击退",
+            "护盾外观与破裂": "护盾"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "余音绕梁",
+          "cues": {
+            "移动减速": "减速",
+            "目标间弹跳": "弹射"
+          }
+        }
+      ],
+      "title": "元流之子(辅助)"
+    },
+    {
+      "id": 188,
+      "hero": "大禹",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/188.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "九鼎齐鸣",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "随山定势",
+          "cues": {}
+        },
+        {
+          "slot": 3,
+          "skill": "辟命狩天",
+          "cues": {
+            "强制位移": "击飞"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "乾坤以同",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击飞"
+          }
+        }
+      ],
+      "title": "大禹"
+    },
+    {
+      "id": 583,
+      "hero": "元流之子(刺客)",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/583.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "万物为流",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "汇流为一",
+          "cues": {
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "爪舞流痕",
+          "cues": {
+            "施法位移": "位移"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "断生双狩",
+          "cues": {
+            "强制位移": "击退",
+            "施法位移": "突进"
+          }
+        }
+      ],
+      "title": "元流之子(刺客)"
+    },
+    {
+      "id": 547,
+      "hero": "卢雅那",
+      "url": "https://pvp.qq.com/web201706/herodetail/547.shtml",
+      "skills": [],
+      "unknown": [
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found"
+      ]
+    },
+    {
+      "id": 138,
+      "hero": "王维",
+      "url": "https://pvp.qq.com/web201605/herodetail/m/138.html",
+      "author": "Tencent-CP",
+      "skills": [
+        {
+          "slot": 1,
+          "skill": "雾我无相",
+          "cues": {}
+        },
+        {
+          "slot": 2,
+          "skill": "空山入障",
+          "cues": {
+            "移动减速": "减速"
+          }
+        },
+        {
+          "slot": 3,
+          "skill": "江流渺渺",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "击退"
+          }
+        },
+        {
+          "slot": 4,
+          "skill": "天地一念",
+          "cues": {
+            "移动减速": "减速",
+            "强制位移": "牵引",
+            "施法位移": "瞬移"
+          }
+        }
+      ],
+      "title": "王维"
+    },
+    {
+      "id": 646,
+      "hero": "刀锋宝贝",
+      "url": "https://pvp.qq.com/web201706/herodetail/646.shtml",
+      "skills": [],
+      "unknown": [
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found"
+      ]
+    },
+    {
+      "id": 632,
+      "hero": "绯泪",
+      "url": "https://pvp.qq.com/web201706/herodetail/632.shtml",
+      "skills": [],
+      "unknown": [
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found"
+      ]
+    },
+    {
+      "id": 648,
+      "hero": "星葵",
+      "url": "https://pvp.qq.com/web201706/herodetail/648.shtml",
+      "skills": [],
+      "unknown": [
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found"
+      ]
+    },
+    {
+      "id": 633,
+      "hero": "卡芬妮",
+      "url": "https://pvp.qq.com/web201706/herodetail/633.shtml",
+      "skills": [],
+      "unknown": [
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found",
+        "HTTPSConnectionPool(host='pvp.qq.com', port=443): Read timed out. (read timeout=12)"
+      ]
+    },
+    {
+      "id": 652,
+      "hero": "索文",
+      "url": "https://pvp.qq.com/web201706/herodetail/652.shtml",
+      "skills": [],
+      "unknown": [
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found"
+      ]
+    },
+    {
+      "id": 630,
+      "hero": "莉莉安",
+      "url": "https://pvp.qq.com/web201706/herodetail/630.shtml",
+      "skills": [],
+      "unknown": [
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found"
+      ]
+    },
+    {
+      "id": 649,
+      "hero": "皮皮",
+      "url": "https://pvp.qq.com/web201706/herodetail/649.shtml",
+      "skills": [],
+      "unknown": [
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found",
+        "404 Client Error: Not Found"
+      ]
+    }
+  ]
+}

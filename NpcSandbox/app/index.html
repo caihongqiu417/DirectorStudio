@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月桥 · NPC 自演片场</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/app/style.css">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<link rel="stylesheet" href="/app/theater.css"></head><body>
+<header><b>◒　月桥</b><span>NPC 自演片场</span><div class="grow"></div><span id="local"></span>
+<button id="sample">看成片</button><button id="open">打开作品</button><button id="save" disabled>保存作品</button><button id="export" disabled>导出影片</button></header>
+<main>
+<aside>
+<div class="line"><h2>这场戏怎么演</h2><button id="blank">空白设定</button></div>
+<div class="line"><select id="preset" aria-label="示例剧目" class="grow"><option value="eclipse">破阵 · 四人斗法</option><option value="eclipse-ai">夺擂 · AI 自编</option><option value="ferry">半块糖饼 · 四人编排</option><option value="ferry-ai">半块糖饼 · 本机写词</option><option value="storm">钟响之后 · 改稿</option><option value="afterbell">钟响之后 · 本机原稿</option><option value="key">备用钥匙 · AI 原稿</option><option value="friday">周五 · 三句改稿</option><option value="moon">回信 · 技能</option></select><button id="fill">填入示例</button></div>
+<div class="line"><label for="genre">题材</label><select id="genre" class="grow"><option value="fantasy">玄幻战斗</option><option value="drama">剧情对话</option></select>
+<label for="length">分镜</label><select id="length" class="grow"></select></div>
+<textarea id="story" aria-label="剧情设定" rows="4" maxlength="2000"></textarea>
+<button id="unlock" hidden>放开分镜，让 AI 重新编排</button>
+<div class="line"><h2>出场人物</h2><small class="grow" id="headcount"></small><button id="addPerson">＋ 角色</button></div>
+<div id="actors"></div>
+<div id="notes"></div>
+<details id="locks" hidden><summary id="lockTitle"></summary><div id="pins"></div></details>
+<div id="refs"></div>
+<textarea id="reference" hidden rows="3" maxlength="600" placeholder="纠正画面描述，清空后重新看图"></textarea>
+<div class="add"><button id="add">＋ 补充信息</button>
+<div id="menu" hidden><button id="addActor">角色</button><button id="note">剧情补充</button><button id="pin">指定动作</button><button id="media">图片 / 视频</button><button id="library">技能工程</button></div></div>
+<input type="file" id="skillsFile" hidden accept=".skillproject,.json">
+<p id="skillInfo" hidden></p>
+<input type="file" id="file" accept="image/*,video/*" hidden><input id="project" type="file" accept=".json,.npc" hidden>
+<div class="line"><label for="preview">风格</label><select id="preview" class="grow"><option value="hero">奇幻 · 山门</option><option value="human">写实 · 海港</option><option value="figures">旧版 · 棋偶</option></select>
+<label for="weather">天气</label><select id="weather" class="grow"><option value="sun">晴</option><option value="rain">雨</option></select></div>
+<div class="line"><label for="voice">整段配音</label><select id="voice" class="grow"><option value="system">系统声线 · 快速</option></select></div>
+<label class="line"><input type="checkbox" id="review" checked> 自动编排时复核人物关系与对白</label>
+<label><input type="checkbox" id="cache" checked> 生成整段时先缓存影片</label>
+<div class="line bottom"><button id="draft">先看台词</button><button id="make" class="primary grow">生成并开演</button><button id="cancel" hidden>取消</button></div>
+<p id="why">先备好整段配音和动作，再从头播放。视频只取画面。</p>
+<section id="continue" hidden><textarea id="next" rows="3" maxlength="1000" placeholder="接下来发生什么？保留前面的表演，沿用现有演员和声音。"></textarea>
+<button id="extend">＋ 接着演</button></section>
+</aside>
+<article>
+<section id="monitor"><canvas id="screen" width="1280" height="720"></canvas><div id="sub"></div></section>
+<div id="transport" class="line"><button id="play" disabled>播放</button><input type="range" class="grow" id="slider" max="1" value="0" min="0" step="1">
+<span id="counter">0 / 0 帧</span><select aria-label="机位" id="view"><option value="auto">成片机位</option><option value="wide">全身素排</option><option value="reverse">反面复看</option></select>
+<select aria-label="速度" id="rate"><option value="1">原速</option><option value=".5">半速</option></select>
+<button id="loop">单镜循环</button><button id="watch" disabled>缓存放映</button></div>
+<dialog id="theater"><video id="movie" controls playsinline></video><div class="line"><span>原速成片 · 30 fps</span><div class="grow"></div><button id="back">返回编辑</button></div></dialog>
+<div role="status" id="status">正在准备演员…</div>
+<details id="info" hidden><summary>画面观察和生成用时</summary><p id="observed"></p></details>
+<div class="line"><h2>逐镜修改</h2><button id="read" disabled>通读对白</button><div class="grow"></div><button id="undo" disabled>撤销</button><button id="redo" disabled>重做</button></div>
+<dialog id="script"><div class="line"><h2>分镜与对白</h2><small id="lineHint" class="grow">选择一镜，回到对应位置</small><button id="closeScript">关闭</button></div><div id="lines"></div><button class="primary" id="record" hidden>按这版配音开演</button></dialog>
+<div id="strip"></div>
+<section id="edit" hidden>
+<div class="line"><label for="attitude">表演</label>
+<select id="attitude"><option value="auto">自动</option><option value="soft">缓和</option><option value="avoid">欲言又止</option><option value="ask">追问</option><option value="firm">坚决</option><option value="still">收住手势</option></select>
+<small>选好即回看片段，沿用原配音</small>
+<label id="resultLabel" for="outcome" hidden>预演</label><select id="outcome" hidden></select>
+<label id="leapLabel" hidden><input type="checkbox" id="leap"> 腾空</label>
+<label id="downLabel" hidden title="命中后对手才会倒下"><input type="checkbox" id="down"> 命中后击倒</label>
+<label id="pauseLabel" for="pause" hidden>开口前停顿</label><select id="pause" hidden></select>
+<label id="responseLabel" for="response" hidden>对手</label><select id="response" hidden><option value="auto">自然接话</option><option value="stunned">怔住</option></select></div>
+<div class="line"><select aria-label="演员" id="who"></select><select aria-label="对手" id="target"></select><select aria-label="动作" id="act"></select>
+<select aria-label="镜头" id="camera"><option value="auto">自动运镜</option><option value="wide">全景</option><option value="pair">双人跟拍</option><option value="close">近景</option></select>
+<input id="dialog" class="grow" placeholder="留空表示无台词" maxlength="120"></div>
+<div class="line"><input class="grow" id="change" maxlength="600" placeholder="可选，让 AI 只改这句，例如“别说出真相”"><button id="retake" class="primary">只重拍这一镜</button></div>
+</section>
+</article></main>
+<script type="module" src="/app/main.mjs"></script></body></html>

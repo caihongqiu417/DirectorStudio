@@ -1,0 +1,85 @@
+*{box-sizing:border-box}
+:root{font:14px/1.55 "Microsoft YaHei UI",sans-serif;color:#1b3537;--g:#106d61;--line:#dde3df}
+body{margin:0;background:#fbfcfa}
+header,.row,.bar{display:flex;align-items:center;gap:8px}
+header{height:66px;padding:0 24px;box-shadow:0 1px 0 #132d3421;position:relative;z-index:2}
+strong{font-size:21px;letter-spacing:2px}
+b{font-size:16px;margin-left:8px}
+#doc{margin:0 auto 0 15px;color:#59716f;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+i{border-left:1px solid var(--line);height:24px;margin:0 6px}
+button{cursor:pointer;background:white;border:1px solid #d4ddda;border-radius:8px;font:inherit;font-weight:550;color:inherit;white-space:nowrap;padding:7px 14px}
+button:hover:enabled{background:#e7f3ef}
+button:disabled{opacity:.4;cursor:default}
+button.main,.bar button.on{background:var(--g);border-color:var(--g);color:white}
+button.main:hover:enabled{background:#0b574e}
+main{height:calc(100dvh - 66px);display:grid;grid-template-columns:minmax(0,1fr) 322px}
+#stage{position:relative;overflow:hidden;background:#dfe6e9}
+canvas{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none}
+#overlay{pointer-events:none}
+.bar,#help,#legend,#badge{position:absolute;box-shadow:0 2px 12px #2032381f;background:#ffffffef;border-radius:10px;padding:5px;backdrop-filter:blur(8px)}
+.bar{top:20px;gap:1px}
+.bar button{border:none;background:transparent;padding:7px 13px}
+#tools{left:20px}
+#angles{right:20px}
+#help{bottom:62px;left:50%;transform:translateX(-50%);width:max-content;max-width:92%;padding:10px 18px;color:white;background:#153439ea;pointer-events:none}
+#badge,#legend{font-size:12px;font-weight:600;bottom:16px;padding:6px 12px;pointer-events:none}
+#badge{right:20px;color:var(--g)}
+#legend{left:20px;color:#435a62}
+aside{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line)}
+#scroll{overflow:auto;padding:24px 22px;flex:1}
+.row{justify-content:space-between}
+h1{font-size:20px;margin:0;letter-spacing:1px}
+p{color:#586c6e;margin:12px 0 18px;line-height:1.8}
+#erase{padding:4px 9px;font-size:13px}
+#choices{display:grid;gap:9px}
+#choices button{display:flex;gap:12px;padding:11px;align-items:center;text-align:left;white-space:normal}
+#choices button.on{border-color:var(--g);background:#e3f2eb;box-shadow:inset 0 0 0 1px var(--g)}
+#choices svg{flex-shrink:0;background:#f0f3f0;border-radius:6px}
+small{display:block;font-size:12px;color:#5a7171;margin-top:3px;font-weight:400;line-height:1.5}
+#controls,#doors{border-top:1px solid var(--line);margin-top:20px;padding-top:17px}
+#doors:empty,p:empty{display:none}
+#doors button{width:100%;margin:5px 0;font-size:13px;color:var(--g)}
+output{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--g)}
+input[type=range]{accent-color:var(--g);width:100%;margin:12px 0 0}
+#note{font-size:12px}
+#error{padding:10px 14px;color:#9d3a1b;background:#fff0de;border-radius:7px;overflow-wrap:anywhere}
+#review{padding:18px 22px;border-top:1px solid var(--line)}
+#compare{width:100%;margin:12px 0}
+#approve{flex:1}
+#summary{font-size:13px;color:#476563}
+[hidden]{display:none!important}
+@media(max-width:1000px){main{grid-template-columns:minmax(0,1fr) 282px}.bar button{padding:6px 8px}#angles{top:76px}header{padding:0 10px}#legend{display:none}}
+
+#roof{border-top:1px solid var(--line);margin-top:15px;padding-top:12px}
+#roof strong{font-size:16px}
+#roof #types{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}
+#roof button{padding:5px 8px;font-size:13px}
+#roof button.on{background:#106d61;border-color:#106d61;color:white}
+#settings .row{gap:8px;min-height:34px}
+#settings input{margin:0;flex:1;min-width:36px}
+#settings output{min-width:64px;text-align:right;font-size:14px}
+#settings label{min-width:32px;margin-right:auto}
+#settings button:before{content:'';display:inline-block;width:12px;height:12px;background:#587282;border:1px solid #fff9;border-radius:50%;margin-right:6px;vertical-align:-2px}
+#settings #terracotta:before{background:#bc6043}
+#scroll:has(#roof:not([hidden])){padding:16px 20px}
+#scroll:has(#roof:not([hidden])) #info{margin:6px 0 11px;font-size:13px}
+#scroll:has(#roof:not([hidden])) #choices button{padding:5px 8px}
+#scroll:has(#roof:not([hidden])) #choices svg{width:48px;height:39px}
+#scroll:has(#roof:not([hidden])) #choices{gap:5px}
+#roof #more{display:flex;gap:5px;margin:-4px 0 9px}
+#more button,#levels>.row button{flex:1}
+#levels{margin-top:10px}
+#levels>.row button{background:#eaf4ee;border-color:#c0d9d0;color:#116559}
+#sections:empty{display:none}
+#sections{display:grid;gap:4px;margin:8px 0}
+#sections button:first-child{flex:1;text-align:left;white-space:normal}
+#sections .row{gap:4px}
+#roof #sections button{padding:5px 6px;font-size:12px}
+#part{background:#eef4f2;border-radius:8px;padding:8px 10px}
+#part input{min-width:0;margin:0;flex:1}
+#part label{font-size:13px}
+#part output{font-size:14px}
+#part select{padding:4px 14px;font:inherit;color:inherit;border-radius:6px;border:1px solid #c0d9d0}
+#part .row+.row{margin-top:6px}
+#roof button.on:disabled{opacity:1}
+#scroll:has(#roof:not([hidden])) #controls,#scroll:has(#roof:not([hidden])) #doors{margin-top:12px;padding-top:10px}

@@ -1,0 +1,14 @@
+{
+  "server": "C:/models/llama-server.exe",
+  "weights": "C:/models/Qwen3VL-2B-Instruct-Q4_K_M.gguf",
+  "projector": "C:/models/mmproj-Qwen3VL-2B-Instruct-Q8_0.gguf",
+  "model": "Qwen3-VL-2B-Instruct",
+  "port": 47973,
+  "gpuLayers": 0,
+  "threads": 8,
+  "writer": {
+    "model": "Qwen3.5-9B",
+    "weights": "C:/models/Qwen3.5-9B-Q4_K_M.gguf",
+    "reasoning": false
+  }
+}

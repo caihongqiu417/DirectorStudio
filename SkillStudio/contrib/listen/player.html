@@ -1,0 +1,23 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星织 · 声音听辨</title>
+<style>
+*{box-sizing:border-box}body{max-width:48rem;margin:4vh auto;padding:1rem 1.4rem;background:#faf7ef;color:#292a26;font:16px/1.55 "Microsoft YaHei",sans-serif}
+h1,h2{line-height:1.3}section{border-top:1px solid #c7c9ba;padding:1rem 0}fieldset{border:0;margin:0;padding:0}button,select,input{font:inherit}button,select{padding:.48em .8em;border:1px solid #68766b;border-radius:.3em;background:#fff;color:inherit;margin:.2em}button{cursor:pointer}button:focus-visible,select:focus-visible{outline:3px solid #ad4b23}#prompt{font-size:1.25em}small,output{display:block;color:#47564d}label{display:inline-block;margin:.25em}
+</style>
+<main><h1>声音听辨</h1>
+<section><label>听哪一题 <select id="trial"></select></label><p id="prompt"></p>
+<fieldset><legend>按同一帧段听两个版本</legend>
+<label>帧段 <select id="range"><option value="whole">整段</option><option value="release">首次出手前后</option><option value="hit">首次碰响前后</option></select></label>
+<button id="a">听 A</button><button id="b">听 B</button><button id="stop">停止</button></fieldset>
+<p>哪一版更接近这句话？</p>
+<button id="chooseA">选 A</button><button id="chooseB">选 B</button><button id="uncertain">听不出</button><output id="vote" aria-live="polite"></output>
+<button id="save">保存本轮听辨记录</button></section>
+<section><h2>改一处，再听原句</h2><label>站位 <select id="place"><option>接到</option><option>落空</option></select></label>
+<label>出手像 <select id="instrument"><option value="mallet">敲一下</option><option value="pluck">拨一下</option></select></label>
+<label>音高 <input id="pitch" type="range" min="75" max="1000" step="any"><span id="hz"></span></label>
+<label>出手尾音 <input id="tail" type="range" min="100" max="650" step="any"><span id="ms"></span></label>
+<div><button id="old">听已采用版</button><button id="preview">听候选</button><button id="accept">采用试听设置</button><button id="cancel">放弃试听设置</button></div>
+<div><button id="exportVoice">保存已采用音色</button><label>导入音色候选 <input type="file" id="importVoice" accept=".json"></label></div>
+<output id="status" aria-live="polite"></output></section></main>
+<!--BOOT-->
+</html>

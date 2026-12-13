@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>星织 · 特效试片场</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10161e;color:#edf3f9;font:14px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{margin:auto;max-width:1520px;padding:24px 3vw}header,.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:20px}h1{font-size:21px;margin:0;letter-spacing:2px}h1 i{color:#76dfcb;font-style:normal}h2{font-size:16px;margin:0 0 10px}
+p{margin:7px 0;color:#b7c8d7}button,select,textarea,input,.open{font:inherit;color:inherit;border:1px solid #344452;background:#212e3a;border-radius:7px;padding:7px 11px}
+input[type=range],input[type=checkbox]{accent-color:#75d5c2;padding:0}input[type=color]{width:50px;height:37px;padding:4px}
+button,.open,select,summary{cursor:pointer}button:hover,.open:hover{border-color:#7ed3c2}button:disabled{opacity:.38;cursor:default}
+.accent,button[aria-pressed=true]{background:#7edfcc;color:#0f2627;font-weight:600;border-color:transparent}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 322px;gap:18px}canvas{width:100%;display:block;border-radius:12px;cursor:crosshair}
+.panel{background:#17212b;border:1px solid #293744;border-radius:12px;padding:16px;margin-top:14px}
+aside.panel{margin-top:0;align-self:start}textarea{width:100%;resize:vertical;min-height:75px;background:#101821;margin:10px 0 6px}
+#layers{display:grid;gap:6px;margin:11px 0}#layers button{display:flex;gap:9px;align-items:center;text-align:left;padding:8px 11px}
+#layers span{margin-left:auto;font-size:12px}#layers i{display:block;width:13px;height:13px;border-radius:50%;border:1px solid #ffffff55}
+#tick{flex:1;min-width:90px}#counter,#stats{font-variant-numeric:tabular-nums;color:#b7c8d7;font-size:13px}
+#status{color:#9cebd9;word-break:break-word}details{margin-top:15px}#json{font:12px/1.5 monospace;min-height:220px}
+@media(max-width:930px){.grid{grid-template-columns:1fr}main{padding:12px}}
+</style>
+<main><header><h1><i>星织</i>　特效试片场</h1><a href="/draw" style="color:#7edfcc">进入圈画试片</a>
+<div class="row"><button id="new">新建</button><label class="open">打开文件<input type="file" hidden id="open" accept=".json,.skillproject"></label>
+<button id="save" disabled>保存整套</button><button id="fx" disabled>仅特效</button><button id="project" disabled>技能工程</button></div></header>
+<div class="grid"><section>
+<canvas width="960" height="540" aria-label="双人试片，点选可见特效"></canvas>
+<div class="row" style="margin:12px 0"><button id="play">播放</button><button id="prev">−1</button><button id="next">+1</button>
+<input id="tick" type="range" min="0" max="78" value="0" aria-label="作品帧"><span id="counter"></span>
+<select id="speed" aria-label="播放速度"><option value="1">原速</option><option value=".5">半速</option></select><label><input type="checkbox" id="loop">循环</label></div>
+<div class="row"><select id="view" aria-label="相机"><option value="front">固定全身</option><option value="back">反面</option><option value="high">俯视</option></select>
+<label><input type="checkbox" id="show" checked>特效</label><button id="swap">交换站位</button><button id="miss">移出范围</button><span id="stats"></span></div>
+<div class="panel"><div class="row"><h2 style="margin:0 auto 0 0">描述这段表演</h2><button id="light">载入轻盈示例</button><button id="weight">载入蓄势示例</button></div>
+<textarea id="text" aria-label="输入描述" placeholder="掌心三道青色光弧聚拢，飞行六片金色晶片，紫色拖尾，命中十二颗光点散开"></textarea>
+<div class="row"><select id="style" aria-label="动作节奏"><option value="light">轻盈出手</option><option value="weight">沉稳蓄势</option></select>
+<button class="accent" id="preview">预览修改</button><button id="compare">对比原版</button><button id="accept">采用</button><button id="cancel">放弃</button></div>
+<p id="status" role="status">正在加载试片场…</p></div>
+</section><aside class="panel"><div class="row"><h2 style="margin:0 auto 0 0">分层</h2><button id="clear">全选区</button></div>
+<p>点画面或下方图层，只改这一层。</p><div id="layers"></div>
+<div id="options" hidden>
+<div class="row"><label><input id="solo" type="checkbox">单看</label><button id="hide">隐藏</button><button id="copy">复用一层</button></div>
+<div class="row" style="margin-top:12px"><input id="color" type="color" aria-label="主色"><select id="anchor" aria-label="锚点"></select><button id="paint">预览调色与挂点</button></div>
+</div>
+<details><summary>编辑曲线与完整参数</summary><textarea id="json" spellcheck="false" aria-label="特效 JSON"></textarea><button id="apply">预览参数</button></details>
+</aside></div></main><script type="module" src="/preview.js"></script></html>

@@ -1,0 +1,292 @@
+{
+  "format": "skillstudio/project@1",
+  "graph": {
+    "edges": [
+      {
+        "when": "finish",
+        "wait": 0,
+        "passive": false,
+        "from": "b097434a-3fea-4c44-9679-ef446b9678d5",
+        "to": "31668c15-33c3-4f21-84db-7547fafaf5a1"
+      },
+      {
+        "when": "contact",
+        "wait": 0,
+        "passive": false,
+        "from": "31668c15-33c3-4f21-84db-7547fafaf5a1",
+        "to": "8fa6591d-0c4b-46e6-8641-1fe7b1291137"
+      },
+      {
+        "when": "release",
+        "wait": 0,
+        "passive": true,
+        "from": "31668c15-33c3-4f21-84db-7547fafaf5a1",
+        "to": "d8994968-b0bd-4052-8cc6-4f4842f54131"
+      }
+    ],
+    "positions": {
+      "8fa6591d-0c4b-46e6-8641-1fe7b1291137": {
+        "x": 703,
+        "y": 117.33333333333333
+      },
+      "31668c15-33c3-4f21-84db-7547fafaf5a1": {
+        "x": 373,
+        "y": 22
+      },
+      "b097434a-3fea-4c44-9679-ef446b9678d5": {
+        "x": 50,
+        "y": 24
+      },
+      "d8994968-b0bd-4052-8cc6-4f4842f54131": {
+        "x": 704.4285714285716,
+        "y": -82.66666666666666
+      }
+    },
+    "behaviors": {
+      "b097434a-3fea-4c44-9679-ef446b9678d5": {
+        "kind": "dash",
+        "duration": 0.42,
+        "distance": 3.4,
+        "height": 0
+      },
+      "8fa6591d-0c4b-46e6-8641-1fe7b1291137": {
+        "kind": "launch",
+        "duration": 0.73,
+        "distance": 0.4,
+        "height": 1.5
+      },
+      "d8994968-b0bd-4052-8cc6-4f4842f54131": {
+        "kind": "shield",
+        "duration": 2
+      }
+    }
+  },
+  "skills": [
+    {
+      "id": "b097434a-3fea-4c44-9679-ef446b9678d5",
+      "name": "突进",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "orb",
+      "color": "#81eed2",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": false,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "off",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "31668c15-33c3-4f21-84db-7547fafaf5a1",
+      "prop": "staff",
+      "pattern": "sweep",
+      "name": "流光 · 灵珠",
+      "action": "sweep",
+      "hand": "right",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "orb",
+      "color": "#b285ff",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": false,
+      "radius": 0.25,
+      "area": 2.6,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "self",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "glass",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "8fa6591d-0c4b-46e6-8641-1fe7b1291137",
+      "name": "击飞",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "orb",
+      "color": "#81eed2",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": false,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "off",
+      "volume": 0.45,
+      "camera": "still"
+    },
+    {
+      "id": "d8994968-b0bd-4052-8cc6-4f4842f54131",
+      "name": "护盾",
+      "action": "cast",
+      "hand": "right",
+      "power": 1,
+      "release": 0.8,
+      "recovery": 0.9,
+      "charge": true,
+      "body": true,
+      "shape": "orb",
+      "color": "#9fafff",
+      "accent": "#ffdb84",
+      "size": 0.41,
+      "glow": 1,
+      "density": 1,
+      "path": "line",
+      "speed": 5,
+      "bend": 0.65,
+      "lift": 0.85,
+      "tail": true,
+      "trail": 0.5,
+      "impact": false,
+      "radius": 0.25,
+      "area": 0.9,
+      "effect": "none",
+      "duration": 2,
+      "stacks": 1,
+      "mark": "",
+      "status": true,
+      "target": "enemy",
+      "sort": "nearest",
+      "range": 12,
+      "count": 1,
+      "interval": 0.175,
+      "cooldown": 0.8,
+      "sound": "off",
+      "volume": 0.45,
+      "camera": "still"
+    }
+  ],
+  "actors": [
+    {
+      "id": 1,
+      "team": 0,
+      "pos": {
+        "x": -3.1,
+        "y": 0,
+        "z": 0
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "astral"
+    },
+    {
+      "id": 2,
+      "team": 1,
+      "pos": {
+        "x": 1.8,
+        "y": 0,
+        "z": 0.85
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ranger"
+    },
+    {
+      "id": 3,
+      "team": 1,
+      "pos": {
+        "x": 3.55,
+        "y": 0,
+        "z": -1.55
+      },
+      "velocity": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "radius": 0.4,
+      "height": 1.7,
+      "immune": false,
+      "rig": "ember"
+    }
+  ],
+  "aim": {
+    "x": 2.5,
+    "y": 0,
+    "z": 0
+  },
+  "scene": "court",
+  "fps": 30,
+  "locks": []
+}

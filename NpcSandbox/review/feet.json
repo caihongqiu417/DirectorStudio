@@ -1,0 +1,533 @@
+{
+  "input": "friday.take.json",
+  "fps": 30,
+  "units": "mm, world Y=0, inclusive frames",
+  "support": "Scheduled stance. Drift = max XZ displacement since onset, tracking the same vertices within 2 mm of lowest sole at onset.",
+  "samples": "Peak and contact rows [frame, ankle Y, sole Y]. Contact includes +/-1 frame. Lift error compares vertical changes.",
+  "runs": [
+    {
+      "casting": "original",
+      "spread": 1,
+      "actor": "b",
+      "model": "Pilot_Leather",
+      "action": "approach",
+      "frame": 286,
+      "travelMm": 600,
+      "L": {
+        "importedSkin": {
+          "soleY": [
+            0.13,
+            6.471
+          ],
+          "soleDrift": 19.948,
+          "worst": 318
+        },
+        "support": [
+          {
+            "frames": [
+              285,
+              289
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          },
+          {
+            "frames": [
+              303,
+              322
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          }
+        ],
+        "maxLiftError": 0,
+        "peak": [
+          296,
+          166.041,
+          66.611
+        ],
+        "contact": [
+          [
+            302,
+            104.272,
+            4.843
+          ],
+          [
+            303,
+            99.429,
+            0
+          ],
+          [
+            304,
+            99.429,
+            0
+          ]
+        ]
+      },
+      "R": {
+        "importedSkin": {
+          "soleY": [
+            -6.783,
+            -1.099
+          ],
+          "soleDrift": 15.204,
+          "worst": 302
+        },
+        "support": [
+          {
+            "frames": [
+              285,
+              304
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          },
+          {
+            "frames": [
+              318,
+              322
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          }
+        ],
+        "maxLiftError": 0,
+        "peak": [
+          311,
+          166.231,
+          66.802
+        ],
+        "contact": [
+          [
+            317,
+            99.962,
+            0.532
+          ],
+          [
+            318,
+            99.429,
+            0
+          ],
+          [
+            319,
+            99.429,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "casting": "alternate",
+      "spread": 1,
+      "actor": "b",
+      "model": "Scholar_Leather",
+      "action": "approach",
+      "frame": 286,
+      "travelMm": 600,
+      "L": {
+        "importedSkin": {
+          "soleY": [
+            0.134,
+            4.419
+          ],
+          "soleDrift": 1.454,
+          "worst": 319
+        },
+        "support": [
+          {
+            "frames": [
+              285,
+              289
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          },
+          {
+            "frames": [
+              303,
+              322
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          }
+        ],
+        "maxLiftError": 0,
+        "peak": [
+          296,
+          137.213,
+          66.611
+        ],
+        "contact": [
+          [
+            302,
+            75.445,
+            4.843
+          ],
+          [
+            303,
+            70.602,
+            0
+          ],
+          [
+            304,
+            70.602,
+            0
+          ]
+        ]
+      },
+      "R": {
+        "importedSkin": {
+          "soleY": [
+            -8.102,
+            -1.147
+          ],
+          "soleDrift": 11.915,
+          "worst": 302
+        },
+        "support": [
+          {
+            "frames": [
+              285,
+              304
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          },
+          {
+            "frames": [
+              318,
+              322
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          }
+        ],
+        "maxLiftError": 0,
+        "peak": [
+          311,
+          137.403,
+          66.802
+        ],
+        "contact": [
+          [
+            317,
+            71.134,
+            0.532
+          ],
+          [
+            318,
+            70.602,
+            0
+          ],
+          [
+            319,
+            70.602,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "casting": "original",
+      "spread": 1.22,
+      "actor": "b",
+      "model": "Pilot_Leather",
+      "action": "approach",
+      "frame": 286,
+      "travelMm": 600,
+      "L": {
+        "importedSkin": {
+          "soleY": [
+            0.13,
+            6.471
+          ],
+          "soleDrift": 19.948,
+          "worst": 318
+        },
+        "support": [
+          {
+            "frames": [
+              285,
+              289
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          },
+          {
+            "frames": [
+              303,
+              322
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          }
+        ],
+        "maxLiftError": 0,
+        "peak": [
+          296,
+          166.041,
+          66.611
+        ],
+        "contact": [
+          [
+            302,
+            104.272,
+            4.843
+          ],
+          [
+            303,
+            99.429,
+            0
+          ],
+          [
+            304,
+            99.429,
+            0
+          ]
+        ]
+      },
+      "R": {
+        "importedSkin": {
+          "soleY": [
+            -6.783,
+            -1.099
+          ],
+          "soleDrift": 15.204,
+          "worst": 302
+        },
+        "support": [
+          {
+            "frames": [
+              285,
+              304
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          },
+          {
+            "frames": [
+              318,
+              322
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          }
+        ],
+        "maxLiftError": 0,
+        "peak": [
+          311,
+          166.231,
+          66.802
+        ],
+        "contact": [
+          [
+            317,
+            99.962,
+            0.532
+          ],
+          [
+            318,
+            99.429,
+            0
+          ],
+          [
+            319,
+            99.429,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "casting": "alternate",
+      "spread": 1.22,
+      "actor": "b",
+      "model": "Scholar_Leather",
+      "action": "approach",
+      "frame": 286,
+      "travelMm": 600,
+      "L": {
+        "importedSkin": {
+          "soleY": [
+            0.134,
+            4.419
+          ],
+          "soleDrift": 1.454,
+          "worst": 319
+        },
+        "support": [
+          {
+            "frames": [
+              285,
+              289
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          },
+          {
+            "frames": [
+              303,
+              322
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          }
+        ],
+        "maxLiftError": 0,
+        "peak": [
+          296,
+          137.213,
+          66.611
+        ],
+        "contact": [
+          [
+            302,
+            75.445,
+            4.843
+          ],
+          [
+            303,
+            70.602,
+            0
+          ],
+          [
+            304,
+            70.602,
+            0
+          ]
+        ]
+      },
+      "R": {
+        "importedSkin": {
+          "soleY": [
+            -8.102,
+            -1.147
+          ],
+          "soleDrift": 11.915,
+          "worst": 302
+        },
+        "support": [
+          {
+            "frames": [
+              285,
+              304
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          },
+          {
+            "frames": [
+              318,
+              322
+            ],
+            "soleY": [
+              0,
+              0
+            ],
+            "soleDrift": 0,
+            "ankleDrift": 0,
+            "worst": null
+          }
+        ],
+        "maxLiftError": 0,
+        "peak": [
+          311,
+          137.403,
+          66.802
+        ],
+        "contact": [
+          [
+            317,
+            71.134,
+            0.532
+          ],
+          [
+            318,
+            70.602,
+            0
+          ],
+          [
+            319,
+            70.602,
+            0
+          ]
+        ]
+      }
+    }
+  ]
+}

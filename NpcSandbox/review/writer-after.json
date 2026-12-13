@@ -1,0 +1,155 @@
+[
+  {
+    "file": "examples/moon.json",
+    "seed": 947,
+    "ms": 125039,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "谁准你靠近的？"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "approach",
+        "skill": "",
+        "text": ""
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "别装傻，我听得见你在后面嘀咕。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "skill",
+        "skill": "tide-pulse",
+        "text": ""
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "guard",
+        "skill": "",
+        "text": "姐姐说，只有活着的人才会记得这桥下的石头是圆的。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "……把信给她。"
+      }
+    ],
+    "reference": "",
+    "model": "Qwen3.5-9B"
+  },
+  {
+    "file": "examples/reference.take.json",
+    "seed": 947,
+    "ms": 94923,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "看，这盾能挡夜风，咱们顺着它亮的那边走，回家？"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "listen",
+        "skill": "",
+        "text": ""
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "行，那咱别绕了，直接回。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "成，走吧。"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "那晚安。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "晚安。"
+      }
+    ],
+    "reference": "在月色下的广场上，戴着紫色巫师帽的角色与绿衣角色相对而立。巫师角色在画面中进行着动作，似乎在向绿衣角色展示一个巨大的蓝色魔法盾。绿衣角色则保持相对静止，观察着巫师的举动。",
+    "model": "Qwen3.5-9B"
+  },
+  {
+    "file": "review/writer-dialogue.json",
+    "seed": 947,
+    "ms": 80009,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "哥，这备用钥匙你拿着，以后每周过来浇浇我那盆仙人掌，省得它渴着。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "就一盆仙人掌？你哪来这么多备用钥匙，该不会是怕我来了没人给你做饭吧？"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "才不是呢，我是怕你大老远跑过来，还得自己找水找土，太麻烦你了。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "approach",
+        "skill": "",
+        "text": ""
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "那……既然你下周有空，要不顺便过来吃个晚饭？"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "行，那就吃你拿手的红烧肉，记得给我多放点糖。"
+      }
+    ],
+    "reference": "",
+    "model": "Qwen3.5-9B"
+  }
+]

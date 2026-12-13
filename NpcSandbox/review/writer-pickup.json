@@ -1,0 +1,53 @@
+[
+  {
+    "file": "review/writer-dialogue.json",
+    "seed": 947,
+    "ms": 92475,
+    "beats": [
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "哥，这备用钥匙你收好，每周过来浇浇花吧。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "就那盆仙人掌？"
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "它皮厚，死不了。"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "approach",
+        "skill": "",
+        "text": ""
+      },
+      {
+        "actor": "a",
+        "target": "b",
+        "action": "speak",
+        "skill": "",
+        "text": "那……你哪天来都行？"
+      },
+      {
+        "actor": "b",
+        "target": "a",
+        "action": "speak",
+        "skill": "",
+        "text": "每周五吧，来你家做红烧肉。"
+      }
+    ],
+    "reference": "",
+    "model": "Qwen3.5-9B"
+  }
+]

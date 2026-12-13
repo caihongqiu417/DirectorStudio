@@ -1,0 +1,114 @@
+{
+  "upstream": "https://raw.githubusercontent.com/marginsystems/the-lost-storm/3b798dd4e01ceb52b740c22d04159b9099a36f50/",
+  "paths": {
+    "body.glb": "public/models/characters/man.glb",
+    "characters-woman.glb": "public/models/characters/woman.glb",
+    "ranger.glb": "public/models/wear/man/ranger.glb",
+    "w-ranger.glb": "public/models/wear/woman/ranger.glb",
+    "wear-man-hair.glb": "public/models/wear/man/hair.glb",
+    "wear-woman-hair.glb": "public/models/wear/woman/hair.glb",
+    "Idle_Loop.glb": "public/models/animations/universal/Idle_Loop.glb",
+    "Walk_Loop.glb": "public/models/animations/universal/Walk_Loop.glb",
+    "Jog_Fwd_Loop.glb": "public/models/animations/universal/Jog_Fwd_Loop.glb",
+    "Hit_Chest.glb": "public/models/animations/universal/Hit_Chest.glb",
+    "Spell_Simple_Shoot.glb": "public/models/animations/universal/Spell_Simple_Shoot.glb",
+    "Leap.glb": "public/models/animations/universal/Leap.glb",
+    "Sword_Sweep.glb": "public/models/animations/universal/Sword_Sweep.glb",
+    "Throw.glb": "public/models/animations/universal/Throw.glb",
+    "Universal-Base-Characters.txt": "licenses/Quaternius-Universal-Base-Characters.txt",
+    "Modular-Character-Outfits-Fantasy.txt": "licenses/Quaternius-Modular-Character-Outfits-Fantasy.txt",
+    "Universal-Animation-Library.txt": "licenses/Quaternius-Universal-Animation-Library.txt",
+    "Universal-Animation-Library-2.txt": "licenses/Quaternius-Universal-Animation-Library-2.txt"
+  },
+  "styles": [
+    {
+      "id": "astral",
+      "body": "characters-woman",
+      "cloth": "w-ranger",
+      "hair": "wear-woman-hair",
+      "hairMesh": "Hair_Woman_Long",
+      "dye": [
+        0.69,
+        0.96,
+        1,
+        1
+      ],
+      "hairColor": [
+        0.27,
+        0.31,
+        0.57,
+        1
+      ]
+    },
+    {
+      "id": "ember",
+      "body": "body",
+      "cloth": "ranger",
+      "hair": "wear-man-hair",
+      "hairMesh": "Hair_Knot",
+      "dye": [
+        1,
+        0.68,
+        0.47,
+        1
+      ],
+      "hairColor": [
+        0.31,
+        0.108,
+        0.078,
+        1
+      ]
+    }
+  ],
+  "outfits": [
+    "Ranger_Pauldron",
+    "Ranger_Arms",
+    "Ranger_Bracers",
+    "Ranger_Body",
+    "Ranger_Belt_1",
+    "Ranger_Belt_2",
+    "Ranger_Feet",
+    "Ranger_Legs"
+  ],
+  "takes": [
+    "Idle_Loop",
+    "Walk_Loop",
+    "Jog_Fwd_Loop",
+    "Hit_Chest",
+    "Spell_Simple_Shoot",
+    "Leap",
+    "Sword_Sweep",
+    "Throw"
+  ],
+  "outputs": {
+    "astral.glb": "50cdca16ed520ff8c730396fe4580f179d32e9403a34b5c8429114088a9e0b7b",
+    "ember.glb": "234a7ba2bd7bef8b45e232d62cda3e55fe5a1e7396a9692f24439f0b402b3994"
+  },
+  "notices": [
+    "licenses/Quaternius-Universal-Base-Characters.txt",
+    "licenses/Quaternius-Modular-Character-Outfits-Fantasy.txt",
+    "licenses/Quaternius-Universal-Animation-Library.txt",
+    "licenses/Quaternius-Universal-Animation-Library-2.txt"
+  ],
+  "license": "CC0-1.0",
+  "sha256": {
+    "public/models/characters/man.glb": "3ba2f287c491467863dff2829a948f6577f0c2769368cf8dd94b9d6a7417c5d2",
+    "public/models/characters/woman.glb": "1419f3235e2d186a13874fda726f57d8b3f3d3f425a4b68696ee4620c52d08d7",
+    "public/models/wear/man/ranger.glb": "126183b7fac5dbe6b586438e44686772e0c02a96418ccd81a3ee31236b440d23",
+    "public/models/wear/woman/ranger.glb": "9961bcdf6e2cf3f7aa80c536998706008c86d3b551f748f05df7f62e8b78bd54",
+    "public/models/wear/man/hair.glb": "c06b555bbc7f9e53b56d4cca252a52c34a97687f78fe07c236793d4461e58ade",
+    "public/models/wear/woman/hair.glb": "4b110e173054856cb1cce7aeecfe6ec9aaaa67477ddafac16a0de9591095bea4",
+    "public/models/animations/universal/Idle_Loop.glb": "1ff4edc0f6bd5955c73bb3e5cc6ef2268870b07f0dd9a05fa3c3ab7aa8b784ad",
+    "public/models/animations/universal/Walk_Loop.glb": "a32c0ba603cebc252e6fbbc7b8277573539506547ed951b5baeb261a196ef6cd",
+    "public/models/animations/universal/Jog_Fwd_Loop.glb": "e199231dac96f582b2c95e96be876042305896ef840dc1635440e16e398f5e20",
+    "public/models/animations/universal/Hit_Chest.glb": "e26347284aeed58398895f3a217ffd53c1eb6a26f5248a1e5f1fcce56ee955c2",
+    "public/models/animations/universal/Spell_Simple_Shoot.glb": "1db1c35c370463f8cb31b45d256d3c9d91c8d08d28c2674c49babf1ddfa8ad61",
+    "public/models/animations/universal/Leap.glb": "b89deb7656a70d3ddd1c3ef5df238d01c25c2bb3bc0b17fe89189db5a1e7c506",
+    "public/models/animations/universal/Sword_Sweep.glb": "4047932e45d212f0a5c0b1dbc9e516dd5b991f7a291c0c0359f93a4c282b54ab",
+    "public/models/animations/universal/Throw.glb": "681804564bf00fd7fd3748b7300ef0a859933b6c8c7e9b76e5cb13f6689f7e17",
+    "licenses/Quaternius-Universal-Base-Characters.txt": "000846b6bc443ecf4d32a1bdbff437b7ef520e82ef5c72561148f7aba0731e3b",
+    "licenses/Quaternius-Modular-Character-Outfits-Fantasy.txt": "cdcdbc4b5a09f786532c9716555487aa975b4292ecbb5fa1eee71cfa07896a65",
+    "licenses/Quaternius-Universal-Animation-Library.txt": "18515af6baf439ad593d9252a5f849f242a779b4b77b4e31e8c1e43225ce9587",
+    "licenses/Quaternius-Universal-Animation-Library-2.txt": "f51b1355d2dbe42d7e3057cd923b239014fd85b634a006cd1695c9c67c5c3ec8"
+  }
+}

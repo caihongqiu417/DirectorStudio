@@ -1,0 +1,13 @@
+{
+    "FileVersion": 3,
+    "Version": 1,
+    "VersionName": "0.1.0",
+    "FriendlyName": "NPC Stage",
+    "Description": "Play prepared NPC scenes and route cues to your game.",
+    "Category": "Gameplay",
+    "EnabledByDefault": true,
+    "CanContainContent": false,
+    "Modules": [
+        { "Name": "NpcStage", "Type": "Runtime", "LoadingPhase": "Default" }
+    ]
+}
