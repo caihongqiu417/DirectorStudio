@@ -8,6 +8,12 @@
 
 [地图编辑器](MapStudio) · [AI NPC 沙盒](NpcSandbox) · [场景物理 SDK](MapStudio/physics) · [技能编辑器](SkillStudio) · [驿站联动示例](StudioKit/example) · [技能与场景联调](StudioBridge)
 
+## Unity 2022.3.62f3c1
+
+[下载四模块 Unity 示例](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-kit-20261213/DirectorStudio-Unity-2022.3.62f3c1.zip) · [示例源码与验证方法](StudioKit/UnityProject/README.md)
+
+在 Windows x64 上用 Unity Hub 添加 `StudioKit/UnityProject`，选择 **Tools → Director Studio → Run Station**。示例接入地图简化几何、NPC 节拍与原声、已缓存的物理轨迹和技能原生首槽采样。它可独立打开。完整的导演片场客户端则打开仓库根目录，需事先用 Git LFS 取回素材。
+
 ## 导演片场 Windows 客户端
 
 导演片场是一个独立 Windows x64 剧情编辑器。玩家在同一个客户端摆演员和道具、排时间线、录入表情和对白、试机位与画风，输出视频、静帧或能继续修改的作品包。
@@ -78,7 +84,7 @@
 
 换完布景或演员动作，可选中道具，点「测量道具在镜头里的可见度」。工具把同帧的道具独照和片场深度逐像素比较，标出画内被遮挡的区域。用《渡口的罗盘》第 82 帧可以检查收手后还能看到多少盘面。测试入口见[道具可见度](Tools/Verification/Visibility)。
 
-宿主采用 Unity 6000.2.6f2。时间线、模型映射、取景、模块拼装、可塑地形、路径规划和编辑界面均在 Player 中运行。最终画质使用项目的 GPU 路径追踪和线性 HDR 去噪，静帧与动画读取同一份场景状态。开发时在项目根目录运行 `./Tools/Build.ps1`，程序写入 `Build/Windows`。素材与原生二进制使用 Git LFS，首次检出需取回实际内容。
+当前主工程以 Unity 2022.3.62f3c1 验证，旧版录像与部分适配记录来自 Unity 6000.2.6f2。时间线、模型映射、取景、模块拼装、可塑地形、路径规划和编辑界面均在 Player 中运行。最终画质使用项目的 GPU 路径追踪和线性 HDR 去噪，静帧与动画读取同一份场景状态。开发时在项目根目录运行 `./Tools/Build.ps1 -Editor "路径/2022.3.62f3c1/Editor/Unity.exe"`，程序写入 `Build/Windows`。素材与原生二进制使用 Git LFS，首次检出需取回实际内容。
 
 从客户端入口复测一次路径、布料或表情后，可对照 [路线验证](Native/Route)、[表面接点](Tools/Verification/InstanceSockets)、[关节驱动修形](Tools/Verification/JointShapes) 和 [冷缓存作品包往返](Tools/Verification/WorkPackage)。随包资源的来源与许可存放在 [Licenses](Assets/StreamingAssets/Licenses)。光照、材质和成片效果取决于素材实际具有的贴图、骨骼、形态键及镜头布置。
 

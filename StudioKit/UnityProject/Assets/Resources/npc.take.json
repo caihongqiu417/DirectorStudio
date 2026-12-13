@@ -1,0 +1,82 @@
+{
+  "version": 1,
+  "fps": 30,
+  "frames": 176,
+  "cast": [
+    {
+      "id": "west",
+      "name": "阿南",
+      "role": ""
+    },
+    {
+      "id": "east",
+      "name": "秋水",
+      "role": ""
+    }
+  ],
+  "cues": [
+    {
+      "frame": 0,
+      "frames": 26,
+      "actor": "west",
+      "target": "east",
+      "action": "listen",
+      "text": "",
+      "skill": "",
+      "pcm": ""
+    },
+    {
+      "frame": 26,
+      "frames": 36,
+      "actor": "west",
+      "target": "east",
+      "action": "approach",
+      "text": "",
+      "skill": "",
+      "pcm": ""
+    },
+    {
+      "frame": 62,
+      "frames": 26,
+      "actor": "east",
+      "target": "west",
+      "action": "react",
+      "text": "",
+      "skill": "",
+      "pcm": ""
+    },
+    {
+      "frame": 88,
+      "frames": 36,
+      "actor": "east",
+      "target": "west",
+      "action": "retreat",
+      "text": "",
+      "skill": "",
+      "pcm": ""
+    },
+    {
+      "frame": 124,
+      "frames": 26,
+      "actor": "west",
+      "target": "east",
+      "action": "react",
+      "text": "",
+      "skill": "",
+      "pcm": ""
+    },
+    {
+      "frame": 150,
+      "frames": 26,
+      "actor": "east",
+      "target": "west",
+      "action": "listen",
+      "text": "",
+      "skill": "",
+      "pcm": ""
+    }
+  ],
+  "skills": [],
+  "skillSeconds": {},
+  "shotCount": 6
+}

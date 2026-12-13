@@ -1,0 +1,124 @@
+{
+  "format": "zaojing/world@1",
+  "id": "station",
+  "title": "驿站前的结绳排练",
+  "story": "",
+  "seed": 347,
+  "terrain": {
+    "profile": "weathered",
+    "gradeEntries": true,
+    "span": 32,
+    "form": "plane",
+    "relief": 0,
+    "frequency": 1,
+    "bearing": 0,
+    "water": null,
+    "ground": "soil",
+    "steep": "rock",
+    "high": "soil",
+    "cover": 0
+  },
+  "sky": {
+    "hour": 16.7,
+    "azimuth": 52,
+    "haze": 0.28,
+    "cloud": 0.25,
+    "wind": 0.3,
+    "wet": 0,
+    "exposure": 0,
+    "warmth": 0,
+    "season": "summer",
+    "sun": 1
+  },
+  "nodes": [
+    {
+      "id": "yard",
+      "name": "院前石路",
+      "group": "",
+      "note": "",
+      "body": {
+        "kind": "path",
+        "points": [
+          [
+            -7,
+            0
+          ],
+          [
+            7,
+            0
+          ]
+        ],
+        "width": 3,
+        "use": "road",
+        "surface": "stone",
+        "height": 0,
+        "curve": 0.65,
+        "border": true
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0,
+        0,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    },
+    {
+      "id": "station",
+      "name": "驿站",
+      "group": "",
+      "note": "",
+      "body": {
+        "kind": "building",
+        "entry": "front",
+        "width": 6,
+        "depth": 4,
+        "floors": 1,
+        "floorHeight": 3.1,
+        "roof": "swept",
+        "frame": "timber",
+        "porch": 0.35,
+        "wall": "plaster",
+        "trim": "wood",
+        "tiles": "roof",
+        "glow": 0.6,
+        "detail": 0.6,
+        "stepped": 0
+      },
+      "locked": false,
+      "visible": true,
+      "position": [
+        0,
+        0,
+        -5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "snap": "surface",
+      "tint": "#ffffff"
+    }
+  ],
+  "assets": [],
+  "boards": [],
+  "cameras": []
+}

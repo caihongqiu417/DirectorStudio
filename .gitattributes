@@ -58,3 +58,4 @@ StudioKit/**/*.bin -filter -diff -merge -text
 StudioKit/**/*.wav -filter -diff -merge -text
 StudioKit/**/*.mp4 -filter -diff -merge -text
 StudioKit/**/*.wasm -filter -diff -merge -text
+StudioKit/UnityProject/Assets/Plugins/x86_64/SkillRuntime.dll -filter -diff -merge -text
