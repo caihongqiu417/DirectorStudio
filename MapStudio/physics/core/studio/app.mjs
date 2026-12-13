@@ -116,12 +116,12 @@ function buildLanes(){
     c.fillRect(0,y,lanes.width,18)
     c.fillStyle=colors[i]
     for(const f of shown.frames)if(f.flags[i])c.fillRect(Math.floor(f.tick*w),y,Math.ceil(w),18)
-    const starts=shown.frames.filter(f=>f.flags[i]&&!shown.frames[f.tick-1]?.flags[i]).map(f=>f.tick)
+    const starts=shown.frames.filter(f=>f.flags[i]&&(i>=16||!shown.frames[f.tick-1]?.flags[i])).map(f=>f.tick)
     const b=document.createElement('button')
     b.textContent=labels[i]
     b.dataset.lane=String(i)
     b.style.color=colors[i]
-    const before=origin.frames.filter(f=>f.flags[i]&&!origin.frames[f.tick-1]?.flags[i]).map(f=>f.tick)
+    const before=origin.frames.filter(f=>f.flags[i]&&(i>=16||!origin.frames[f.tick-1]?.flags[i])).map(f=>f.tick)
     const markers=starts.length?starts:before
     b.disabled=!markers.length
     b.title=markers.length?(starts.length?'跳到下一次':'原版曾发生')+' · F'+markers.join('、F'):'没有记录'
@@ -135,8 +135,13 @@ function buildLanes(){
   const count=(cache,i)=>cache.frames.filter(f=>f.flags[i]).length
   const messages=indices.map(i=>{
     const now=count(shown,i),before=count(origin,i)
-    return labels[i]+' '+now+' 帧'+(before!==now?'（原 '+before+'）':'')
+    return labels[i]+' '+now+(i>=16?' 段':' 帧')+(before!==now?'（原 '+before+'）':'')
   })
+  if(shown.intervals){
+    const {total,issues}=shown.intervals
+    messages.push('帧间线性检查 '+total+' 段，'+issues+' 段需查')
+  }else if(options.some(o=>o.action==='retake'))
+    messages.push('帧间未检查')
   el('summary').textContent=messages.join('　')+(shown.diagnostics.length?'　'+shown.diagnostics.slice(0,3).join('，'):'')
 }
 function paint(){
@@ -239,11 +244,12 @@ function solve(project,opened=false,index=-1,validate){
       refresh()
       const warning=result.frames.filter(f=>f.flags[5]).length
       const missing=result.frames.find(f=>f.flags[15])
-      const advice=missing?'第 '+missing.tick+' 帧没有座面支撑。'+
+      const intervals=result.intervals?.issues
+      const advice=intervals?'有 '+intervals+' 段需要检查，请点帧间标记。':missing?'第 '+missing.tick+' 帧没有座面支撑。'+
         (options.some(o=>o.action==='linked')?'放弃后可选“带座具走位”。':'请调整走位。'):
         warning?warning+' 帧需复核，请检查接触。':'请检查右侧预览。'
       status('计算用时 '+fmt(result.ms)+'。'+advice+(pending.note||''))
-      if(missing)el('status').className='warn'
+      if(missing||intervals)el('status').className='warn'
     }catch(e){cancel(e.message,true)}
   }
   worker.postMessage(project)

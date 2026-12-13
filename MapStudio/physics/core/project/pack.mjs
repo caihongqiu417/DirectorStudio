@@ -4,6 +4,7 @@ import {Euler,Quaternion,Matrix4} from 'three'
 import {appendProp} from './contact/model.mjs'
 import {preview as applyApproach} from './early/candidate.mjs'
 import {receiverPreview} from './early/receiver.mjs'
+import {sweepPreview} from './sweep/pose.mjs'
 
 const utf8=new TextEncoder(),text=new TextDecoder('utf-8',{fatal:true})
 const project='project.director',manifest='package.sha256'
@@ -153,7 +154,7 @@ export function patchDocument(doc,plan,frames){
   }else requireOK(kind==='free'&&!wear.length&&!transfers.length,'该物件仍有其他持有者')
   prop.motion=[{frame:start-1,position:prop.position,rotation:prop.rotation,scale:prop.scale,curve:'Hold'},...dropKeys(frames)]
   let updated=out
-  for(const [changes,apply] of [[plan.approach,applyApproach],[plan.withdraw,receiverPreview]]){
+  for(const [changes,apply] of [[plan.approach,applyApproach],[plan.withdraw,receiverPreview],[plan.crossing,sweepPreview]]){
     if(!changes)continue
     requireOK(kind==='handoff'&&changes.length&&changes.every(e=>e.cueId===link),'手部姿势与交接不匹配')
     updated=apply(updated,changes)

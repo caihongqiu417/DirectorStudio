@@ -7,7 +7,8 @@ export function choices(take){
   const {id,kind,samples,wear}=take.native
   if(kind==='contact')return [contactControl(take.native)]
   if(kind==='handoff')return samples.map((c,index)=>({id,action:'retake',index,
-    label:(c.withdraw?'双手避让 · ':c.approach?'持物避让 · ':'接手落空 · ')+'退手 '+c.retreat+' 帧'+(c.pose?' · 缓出':''),note:c.withdraw?
+    label:(c.crossing?'帧间避让 · ':c.withdraw?'双手避让 · ':c.approach?'持物避让 · ':'接手落空 · ')+'退手 '+c.retreat+' 帧'+(c.pose?' · 缓出':''),note:c.crossing?
+      '接收手在靠近和收回时分别让开。另存后可单独编辑这两段手腕姿势。请对照“双手避让”检查腕弯和松手。':c.withdraw?
       '交接前调握持，退手时接方手腕让开。另存后仍可编辑姿势键。请复核手腕转动和松开时机。':(c.approach?
       '交接前用实测手腕姿势减少道具穿插。另查手与手接触。':'')+'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
     ' 厘米（X / Y / Z）。第 '+c.start+' 帧起由重力接管。'+(c.pose?'给方手臂用 '+c.pose.fadeOut+
@@ -35,6 +36,9 @@ export function choose(source,{action,id,index,value}){
   if(record?.pose)plan.pose=record.pose
   if(record?.approach)plan.approach=record.approach
   if(record?.withdraw)plan.withdraw=record.withdraw
+  if(record?.crossing)plan.crossing=record.crossing
+  if(record?.sweep)n.review=record.sweep
+  else delete n.review
   n.active=plan
   take.systems.rigid={releaseBody:id,firstFree:start,hz:240,bodies:structuredClone(n.colliders)}
   if(record){

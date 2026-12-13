@@ -1,6 +1,5 @@
 // Host supplies bytes and approved edits. No filenames in a plan are followed.
 import {zipSync} from 'fflate'
-import {readPack,bytesOf,sha} from '../pack.mjs'
 
 const check=(ok,why)=>{if(!ok)throw new Error(why)}
 export function preview(doc,edits) {
@@ -29,6 +28,7 @@ export function preview(doc,edits) {
 
 // Call on explicit acceptance only. The original byte buffer is the undo snapshot.
 export async function newCopy(original,plan) {
+  const {readPack,bytesOf,sha}=await import('../pack.mjs')
   const input=await readPack(original)
   check(input.signature===plan.source,'采样后原作品发生变化')
   const output=preview(input.doc,plan.edits)
@@ -44,6 +44,7 @@ export async function newCopy(original,plan) {
   return bytes
 }
 export async function undoCopy(current,original,{source,copy}){
+  const {sha}=await import('../pack.mjs')
   check(await sha(current)===copy&&await sha(original)===source,'撤销前请先保留后续改编')
   return new Uint8Array(original)
 }

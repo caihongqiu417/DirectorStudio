@@ -76,7 +76,7 @@ export async function fromPackage(bytes,name,library){
     const matching=choices(template).filter(c=>c.action!=='retake'||n.samples[c.index]?.start===start)
     const corrections=c=>{
       const sample=n.samples?.[c.index]
-      return [...sample?.approach??[],...sample?.withdraw??[]]
+      return [...sample?.approach??[],...sample?.withdraw??[],...sample?.crossing??[]]
     }
     const control=matching.filter(c=>corrections(c).every(hasKey))
       .sort((a,b)=>corrections(b).length-corrections(a).length)[0]

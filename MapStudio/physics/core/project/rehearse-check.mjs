@@ -33,9 +33,25 @@ export async function verifyRehearsal({page,at,click,wait,seek,pixels,snap,stats
       await snap(i+'-before')
       await click('discard')
     }
+    if(row.crossing){
+      await at('choice').selectOption(String(row.crossing.prior))
+      await click('preview');await wait('approve')
+      const text=await at('summary').innerText()
+      assert(text.includes('需复核 0 帧'))
+      assert(text.includes(new Set(row.crossing.issues.map(r=>r.tick)).size+' 段需查'))
+      await seek(0)
+      for(const {tick,lane} of row.crossing.issues){
+        await page.locator('[data-lane="'+lane+'"]').click()
+        assert((await at('detail').innerText()).includes('第 '+tick+'→'+(tick+1)+' 帧'))
+        await snap(i+'-interval-'+tick)
+      }
+      await click('discard')
+      assert(!(await at('summary').innerText()).includes('帧间线性检查'))
+    }
     await at('choice').selectOption(String(choice))
     await click('preview');await wait('approve')
     const summary=await at('summary').innerText()
+    if(row.linear)assert(summary.includes('帧间线性检查 '+row.linear.total+' 段，0 段需查'))
     assert(summary.includes('需复核 '+flags.length+' 帧'))
     await seek(row.prior?source.native.samples[row.priorChoice].frames.findIndex(f=>f.channels?.surfaces?.handPairs>0):flags[0]??6)
     if(flags.length)assert.match(await at('detail').innerText(),/两手相交/)
@@ -57,6 +73,7 @@ export async function verifyRehearsal({page,at,click,wait,seek,pixels,snap,stats
     await wait('preview')
     await seek(48);assert(await pixels())
     assert((await at('summary').innerText()).includes('需复核 '+flags.length+' 帧'))
+    if(row.linear)assert((await at('summary').innerText()).includes('帧间线性检查 '+row.linear.total+' 段，0 段需查'))
     stats.clips.push({i,summary,copy,undo:true,reopened:true})
     console.log(i,summary)
   }
