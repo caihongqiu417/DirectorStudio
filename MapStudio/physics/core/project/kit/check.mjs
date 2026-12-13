@@ -1,0 +1,94 @@
+import {unzipSync} from 'fflate'
+import {readFile,writeFile,mkdtemp,mkdir} from 'node:fs/promises'
+import {createHash} from 'node:crypto'
+import {dirname,resolve,join} from 'node:path'
+import {pathToFileURL} from 'node:url'
+import assert from 'node:assert/strict'
+import {offline} from '../desk/play.mjs'
+
+const root=resolve(process.argv[2])
+const out=await mkdtemp(join(root,'test-'))
+console.log(out)
+const files=unzipSync(await readFile(join(root,'review.zip')))
+const rows=new TextDecoder().decode(files['review/SHA256SUMS.txt']).trim().split('\n')
+assert.equal(rows.length,Object.keys(files).length-1)
+for(const line of rows){
+  const [digest,name]=line.split('  ')
+  assert(/^[a-z0-9/-]+\.[a-z0-9]+$/.test(name))
+  const bytes=files['review/'+name]
+  assert.equal(createHash('sha256').update(bytes).digest('hex'),digest)
+  await mkdir(join(out,dirname(name)),{recursive:true})
+  await writeFile(join(out,name),bytes,{flag:'wx'})
+}
+await offline(out,async (page,report)=>{
+  await page.goto(pathToFileURL(join(out,'index.html')).href)
+  const ready=()=>page.waitForFunction(()=>{const v=document.querySelector('video');return v.readyState>=2&&!v.seeking})
+  const frame=()=>page.locator('output').innerText()
+  const button=label=>page.getByRole('button',{name:label,exact:true})
+  await ready()
+  await page.locator('#marks button').nth(1).click()
+  await ready()
+  assert.match(await frame(),/F 29 /)
+  await page.screenshot({path:join(out,'preview.png'),fullPage:true})
+  await button('反面').click()
+  await ready()
+  assert.match(await frame(),/F 29 /)
+  await button('前帧').click()
+  await ready()
+  assert.match(await frame(),/F 28 /)
+  await page.keyboard.press('ArrowRight')
+  await ready()
+  assert.match(await frame(),/F 29 /)
+  await button('半速').click()
+  assert.equal(await page.locator('video').evaluate(v=>v.playbackRate),.5)
+  await button('半速').click()
+  report.clips=[]
+  for(const group of await page.locator('nav button').all()){
+    await group.click()
+    const length=await page.locator('#angles button').count()
+    for(let i=0;i<length;i++){
+      await page.locator('#angles button').nth(i).click()
+      await ready()
+      const clip=await page.evaluate(async()=>{
+        const v=document.querySelector('video')
+        // Reload to discard any frames decoded by the prior seek or angle
+        // switch. A quality counter also counts decoded seek targets.
+        await new Promise((ok,no)=>{
+          v.addEventListener('canplay',ok,{once:true})
+          v.addEventListener('error',()=>no(Error('解码失败')),{once:true})
+          v.load()
+        })
+        const start=performance.now()
+        await v.play()
+        await new Promise((ok,no)=>{
+          v.addEventListener('ended',ok,{once:true})
+          setTimeout(()=>no(Error('播放未结束')),15000)
+        })
+        const q=v.getVideoPlaybackQuality()
+        return {movie:v.getAttribute('src'),elapsed:(performance.now()-start)/1000,duration:v.duration,rate:v.playbackRate,
+          dropped:q.droppedVideoFrames,decoded:q.totalVideoFrames,count:Math.round(v.duration*24),ended:v.ended}
+      })
+      assert(clip.ended&&clip.elapsed>clip.duration-.15&&clip.rate===1)
+      assert.equal(clip.decoded,clip.count)
+      report.clips.push(clip)
+    }
+  }
+  assert.equal(report.clips.length,17)
+  await page.setViewportSize({width:390,height:800})
+  assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
+  await page.setViewportSize({width:1436,height:945})
+  report.files=await page.locator('footer a').evaluateAll(links=>links.map(a=>a.getAttribute('href')))
+  for(const file of report.files)assert(files['review/'+file])
+  await page.locator('#studio').click()
+  await page.waitForSelector('#preview:enabled')
+  assert.equal(await page.locator('#library option').count(),7)
+  for(const file of report.files){
+    await page.locator('#open').setInputFiles(join(out,file))
+    await page.waitForFunction(()=>document.querySelector('#status.bad')||document.querySelector('#preview:enabled'))
+    assert.equal(await page.locator('#status.bad').count(),0,await page.locator('#status').innerText())
+    assert.equal(await page.locator('#revision').innerText(),'V0')
+  }
+  report.total=report.clips.reduce((n,c)=>n+c.count,0)
+  report.dropped=report.clips.reduce((n,c)=>n+c.dropped,0)
+  console.log(report.clips.length,report.files.length,report.total,report.dropped)
+})

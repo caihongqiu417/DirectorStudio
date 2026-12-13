@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src file:">
+<title>导演片场 · 动作复核</title>
+<style>
+*{box-sizing:border-box}body{background:#0d1117;color:#eef2f7;margin:auto;max-width:1536px;padding:0 3vw 30px;font:15px/1.6 'Microsoft YaHei',sans-serif}
+:root{--mint:#91e8d3;--stroke:#2c3642;--muted:#a8b6c5}header,.bar,.row{display:flex;align-items:center;gap:12px}header{justify-content:space-between;min-height:84px}h1{font-size:23px}h1 span{color:var(--mint);font-size:15px;margin-right:18px}
+button,a{font:inherit;background:#1b2430;border:1px solid var(--stroke);color:inherit;border-radius:7px;padding:7px 13px;text-decoration:none;cursor:pointer}
+button:hover,a:hover{border-color:var(--mint)}button:focus-visible,a:focus-visible{outline:2px solid var(--mint)}
+header a,#start{background:var(--mint);color:#10261f;font-weight:bold}
+main{display:grid;grid-template-columns:minmax(0,1fr) 288px;gap:20px}
+.player,aside,footer{background:#141b24;border-radius:14px;border:1px solid var(--stroke);overflow:hidden}
+video{background:#070c10;width:100%;aspect-ratio:1.84;max-height:62vh;object-fit:contain;display:block;cursor:pointer}
+.bar{padding:12px;gap:7px;font-size:14px}.bar button{padding:6px 10px}
+input{flex:1 1 auto;min-width:40px;accent-color:var(--mint)}output,small{font:14px Consolas,monospace;color:var(--muted)}
+aside{padding:15px;align-self:start}aside div{padding:2px 8px 12px;color:var(--muted);font-size:14px}
+aside button{font-size:15px;background:transparent;text-align:left;width:100%;padding:13px 8px;display:flex;align-items:center;gap:12px;border-color:transparent;border-radius:6px}
+aside button:not(:first-child){border-top-color:var(--stroke)}
+button[aria-pressed=true]{background:#1c3937;border-color:#375751;color:var(--mint)}
+h2{font-size:21px;margin:0 auto 0 0}.row{margin-top:17px;flex-wrap:wrap;gap:8px}
+.row button{padding:4px 12px;font-size:14px}p{margin:12px 0 5px}#marks button{color:#f6c280}
+#limit,aside p,footer p{color:var(--muted);font-size:14px}aside p{padding:9px 8px 2px}
+footer{margin-top:22px;padding:15px 20px}footer a{font-size:14px;padding:5px 10px}
+footer .row{margin-top:9px}.warn{color:#ffc785}
+@media(max-width:940px){main{grid-template-columns:1fr}aside button{width:49%;display:inline-flex}video{max-height:55vh}h1{font-size:19px}}
+@media(max-width:580px){header{min-height:68px}h1 span{display:none}aside button{font-size:13px;gap:4px;padding:9px 0}.bar{flex-wrap:wrap}.bar input{order:1;min-width:100%}h2{width:100%}output{margin-left:auto}}
+</style>
+<header><h1><span>导演片场</span>动作复核</h1><a id="studio" href="studio.html">打开七镜头工作台 ↗</a></header>
+<main><section>
+<div class="player">
+<video muted playsinline preload="auto" aria-label="原版与试拍对照"></video>
+<div class="bar">
+<button id="start">播放</button><button id="back">前帧</button><button id="next">后帧</button>
+<input type="range" min="0" value="0" aria-label="画面帧号">
+<output></output><button id="slow" aria-pressed="false">半速</button><button id="full">全屏</button></div></div>
+<div class="row" id="angles"><h2></h2></div>
+<div class="row" id="marks"></div><p id="note"></p><p id="limit"></p>
+<p class="warn" hidden>视频无法打开，请先完整解压。</p>
+</section><aside><div>审片顺序　·　24 帧 / 秒</div><nav></nav>
+<p>空格播放或暂停，左右方向键逐帧。换机位保留当前进度。检查色用来区分两位演员。</p></aside></main>
+<footer>
+<strong>可编辑的导演作品</strong>
+<div class="row">
+<a href="takes/0.directorpack" download>罗盘避让</a><a href="takes/1.directorpack" download>杯子双手避让</a>
+<a href="takes/2.directorpack" download>单人放杯</a><a href="takes/walk-0-on.directorpack" download>第一次推箱</a>
+<a href="takes/walk-0-off.directorpack" download>移开箱子</a><a href="takes/walk-1-on.directorpack" download>换演员推箱</a>
+<a href="takes/walk-1-off.directorpack" download>换演员移开箱子</a>
+<a href="takes/0-original.directorpack" download>罗盘原作</a><a href="takes/1-original.directorpack" download>杯子原作</a>
+</div>
+<p>用导演片场打开副本。工作台内可重新选方案，先看预览再确认，撤销也会先预览。坡地走位保存在试拍记录里。逐帧表面检查尚未覆盖帧间连续接触。</p>
+</footer>
+<script>
+const reel=/*REEL*/
+const $=q=>document.querySelector(q), v=$('video'), slider=$('input')
+let group,index,clip
+function button(el,name,run,active){
+  const b=document.createElement('button');b.textContent=name;b.onclick=run
+  if(active!==undefined)b.setAttribute('aria-pressed',active)
+  el.append(b);return b
+}
+function frame(){return Math.min(clip.length-1,Math.floor(v.currentTime*24+.0001))}
+function clock(){
+  const n=frame()
+  slider.value=n
+  $('output').textContent='F '+n+' / '+(clip.length-1)
+  $('#start').textContent=v.paused?'播放':'暂停'
+}
+function paint(){clock();if(!v.paused)requestAnimationFrame(paint)}
+function seek(n){v.pause();v.currentTime=(Math.max(0,Math.min(n,clip.length-1))+.05)/24;clock()}
+function toggle(){if(v.paused)v.play().catch(()=>$('.warn').hidden=false);else v.pause()}
+function select(i,k){
+  const keep=index===i,n=keep?frame():0,playing=keep&&!v.paused
+  v.pause();index=i;group=reel[i];clip=group.clips[k]
+  $('.warn').hidden=true
+  v.src=clip.file
+  v.playbackRate=$('#slow').getAttribute('aria-pressed')==='true'?.5:1
+  if(n)v.currentTime=(n+.05)/24
+  slider.max=clip.length-1
+  document.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+  $('#angles').replaceChildren($('h2'));$('h2').textContent=group.title
+  group.clips.forEach((c,j)=>button($('#angles'),c.label,()=>select(i,j),j===k))
+  $('#marks').replaceChildren()
+  group.marks.forEach(([f,text])=>button($('#marks'),'F'+f+'　'+text,()=>seek(f)))
+  $('#note').textContent=group.note;$('#limit').textContent=group.limit
+  clock();if(playing)toggle()
+}
+reel.forEach(({title},i)=>button($('nav'),String(i+1).padStart(2,'0')+'　'+title,()=>select(i,0)))
+v.onerror=()=>$('.warn').hidden=false
+v.onplay=paint;v.onpause=v.onended=v.onseeked=v.onloadedmetadata=clock
+$('#start').onclick=v.onclick=toggle
+$('#back').onclick=()=>seek(frame()-1);$('#next').onclick=()=>seek(frame()+1)
+slider.oninput=()=>seek(Number(slider.value))
+$('#slow').onclick=()=>{v.playbackRate=v.playbackRate===1?.5:1;$('#slow').setAttribute('aria-pressed',v.playbackRate!==1)}
+$('#full').onclick=()=>v.requestFullscreen()
+document.onkeydown=e=>{
+  if(e.key===' ')toggle()
+  else if(['ArrowRight','ArrowLeft'].includes(e.key))seek(frame()+(e.key==='ArrowRight'?1:-1))
+  else return
+  e.preventDefault()
+}
+select(0,0)
+</script>
+</html>

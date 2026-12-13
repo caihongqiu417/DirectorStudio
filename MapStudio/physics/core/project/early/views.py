@@ -1,6 +1,6 @@
 """Render the unchanged paired camera from the captured triangles on CPU."""
 from experiment import HERE,UNITY,local,load,write,folder,sys,command
-from metrics import surface,integer,pairs,narrow,np
+from metrics import surface,integer,pairs,narrow,np,identity,gap
 import struct
 
 
@@ -26,6 +26,35 @@ def intersection_marks(file,frames):
     return marks
 
 
+def hand_marks(file,frames,partner):
+    marks,distances,materials={},{},{}
+    with file.open("rb") as f:
+        for item in frames:
+            t=item["row"]["tick"]
+            assert integer(f)==t
+            hands={identity(h):surface(f) for h in item["row"]["hands"]}
+            surface(f)
+            left,right=(hands[k] for k in partner)
+            stat=gap(left,right,.01)
+            distances[t]=stat["gapMm"]
+            count=sum(item["handPairs"].values())
+            assert stat["pairs"]==count
+            if not count:continue
+            points=[]
+            a,b=left[0],right[0]
+            material={}
+            for i,j in pairs(a,b,1e-8):
+                _,hit=narrow(a[i],b[j])
+                points.extend(a[i[hit]].mean(1).tolist())
+                for u,v in zip(i[hit],j[hit]):
+                    name=left[1][u]+" | "+right[1][v]
+                    material[name]=material.get(name,0)+1
+            assert len(points)==count
+            marks[t]=points
+            materials[t]=material
+    return marks,distances,materials
+
+
 if __name__=="__main__":
     motion=local(sys.argv[1]);audit=local(sys.argv[2])
     validation=local(load(motion/"source.json")["validation"])
@@ -44,10 +73,15 @@ if __name__=="__main__":
     command([dot,UNITY/"DotNetSdkRoslyn/csc.dll","-noconfig","@render.rsp"],out,out/"compile.log")
     write(out/"Raster.runtimeconfig.json",dict(runtimeOptions=dict(tfm="net6.0",
           framework=dict(name="Microsoft.NETCore.App",version=sdk.name))))
-    write(out/"input.json",dict(motion=motion.name,audit=audit.name))
-    for index in ("0","1"):
-        analysis=load(audit/(index+".json"))
-        base=analysis["before"]["frames"]
+    withdrawal=sorted(audit.glob("early*.json"))
+    write(out/"input.json",dict(motion=motion.name,audit=audit.name,withdraw=bool(withdrawal)))
+    for record in withdrawal or [audit/"0.json",audit/"1.json"]:
+        analysis=load(record)
+        index=record.stem.removeprefix("early")
+        base=analysis["before"] if withdrawal else analysis["before"]["frames"]
+        if withdrawal:
+            partners={pair for frame in base for pair,count in frame["handPairs"].items() if count}
+            pair,=partners
         path=out/(index+".center")
         center=[list(row["row"]["position"].values()) for row in base]
         with path.open("xb") as stream:
@@ -55,6 +89,12 @@ if __name__=="__main__":
         for mode in ("before","after"):
             label=index+"-"+mode
             file=validation/("early"+label+".bin")
-            write(out/(label+".markers.json"),intersection_marks(file,analysis[mode]["frames"]))
+            if withdrawal:
+                marks,gaps,materials=hand_marks(file,analysis[mode],pair.split("|"))
+                write(out/(label+".gaps.json"),gaps)
+                write(out/(label+".materials.json"),materials)
+            else:
+                marks=intersection_marks(file,analysis[mode]["frames"])
+            write(out/(label+".markers.json"),marks)
             command([dot,"Raster.dll",path,file,out/(label+".rgb")],out,out/(label+".log"))
             print(label,flush=True)

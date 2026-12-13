@@ -23,12 +23,23 @@ export async function verifyRehearsal({page,at,click,wait,seek,pixels,snap,stats
       await at('library').selectOption(String(i))
       await wait('preview')
     }
+    if(row.prior){
+      await at('choice').selectOption(String(row.priorChoice))
+      await click('preview');await wait('approve')
+      const issue=source.native.samples[row.priorChoice].frames.findIndex(f=>f.channels?.surfaces?.handPairs>0)
+      assert(issue>=0)
+      await seek(issue)
+      assert.match(await at('detail').innerText(),/两手相交/)
+      await snap(i+'-before')
+      await click('discard')
+    }
     await at('choice').selectOption(String(choice))
     await click('preview');await wait('approve')
     const summary=await at('summary').innerText()
     assert(summary.includes('需复核 '+flags.length+' 帧'))
-    await seek(flags[0]??6)
+    await seek(row.prior?source.native.samples[row.priorChoice].frames.findIndex(f=>f.channels?.surfaces?.handPairs>0):flags[0]??6)
     if(flags.length)assert.match(await at('detail').innerText(),/两手相交/)
+    if(row.prior)assert.doesNotMatch(await at('detail').innerText(),/两手相交/)
     await snap(i+'-hand')
     if(movie){
       await shoot(i+'-front',source,0)

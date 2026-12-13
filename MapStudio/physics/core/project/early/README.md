@@ -10,9 +10,21 @@
 | 杯和递出者右手套 | F6–7 | 24 → 0 | 0.256 毫米 |
 | 杯和接收者左手露出的皮肤 | F20 | 16 → 0 | 0.389 毫米 |
 
-整段四手对道具均未再检出相交。**杯子 F29 两人的手之间仍有 143 对相交**，调整前后相同。按手腕子树占权重至少一半的顶点筛出手部，检查每个作品帧，未检查连续扫掠、袖口及全身。相交对数不能表示穿透深度。
+整段四手对道具均未再检出相交。仅调整握持时，杯子 F29 两手之间仍有 143 对相交。另有下方可选的收手修正。按手腕子树占权重至少一半的顶点筛出手部，检查每个作品帧，未检查连续扫掠、袖口及全身。相交对数不能表示穿透深度。
 
-## 实测边界
+## 另选收手避让
+
+[正向原速](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/film-mtwwcs_9/front.mp4) · [反向原速](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/film-mtwwcs_9/back.mp4) · [局部半速](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/film-mtwwcs_9/slow.mp4) · [可编辑杯子副本](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/latecopy-c_2yyw8b/early1.directorpack) · [完整实测](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/lateaudit-ru_dvink/early1.json) · [逐帧计数](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/latecheck-9jgnkcop/surface-check.json)
+
+两列都已处理握持穿插。右列另给接收手加一条可删的标准缓动姿势。先根据交接后实际相交最重的位置试手腕、前臂和上臂的三个局部轴，再在整段退手时间检查 12 个角度和权重组合。可写入的候选只允许改接收手腕。本次在本地 Y 轴用 −5°、权重 0.5、缓入 4 帧、停 1 帧、缓出 5 帧。F25 和 F34 权重为零。只有 F26–33 的接收手发生变化。
+
+在私有 CPU Player 重新打开工程，逐帧记录四手、六组手间组合和道具。F29 递出方露出的手指与接收手皮肤相交由 143 对降至 0，最近间隙 0.512 毫米。接收方掌垫距握点 132.46 → 132.79 毫米，保持落空。52 帧均未测到手与手或手与道具相交。其余三手、持有者及道具位姿完全相同。F24 和 F35 至末帧的手臂读数保持原值，F35 起蒙皮顶点重开差最大 0.000731 毫米。倒序复采与正放一致。
+
+仍需注意 F30 原动作有较快腕转。全段接收方最大单帧世界腕转 40.28° → 40.37°，相对前臂转角峰值 27.84° → 28.09°，最大弯腕 54.87° → 54.95°。两版逐帧对照，肘、腕、掌垫的最大位置差分别为 0.32、1.18 和 0.92 毫米。
+
+从 [修正计划](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/latecopy-c_2yyw8b/early1.plan.json) 读取 `{source,copy,edits:[{actor,side,cueId,key}]}`。宿主校验输入包散列等于 `source` 后调用 `receiverPreview(doc, plan.edits)`，输入为已完成握持修正的文档。该函数只返回深拷贝，拒绝交接成功、改错演员、改手臂、越界和重复姿势。回退时恢复输入包。独立验证包的压缩器与工作台不同，因此重打包后应复核文档、附件和实际回读结果，用各自的文件散列做撤销保护。
+
+## 握持修正的实测边界
 
 [罗盘逐帧数据](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/audit-f1euzx4m/0.json) 和 [杯子逐帧数据](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/audit-f1euzx4m/1.json) 同时记录四手、六个手间组合、掌垫到原握点、肘弯、腕弯、世界腕转和相对前臂的转角。罗盘 F6 掌垫距 26.36 → 23.85 毫米，杯 F6 为 26.36 → 25.54 毫米。递出手前段肘几乎伸直，标定掌垫仍离原握点较远，实际最近接触处位于手套其他位置。
 
@@ -45,3 +57,17 @@ node --single-threaded --test --test-isolation=none "$p/candidate.test.mjs"
 ```
 
 四项 Node 测试已通过，覆盖两件工程的预览、写出、逐字节撤销、重复应用、错误演员、越过交接帧的姿势和失效的撤销请求。新建候选目录可通过 `EARLY_CANDIDATE` 指定。用于工作台的四组骨架见 [replay-e8dp_dkn](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/replay-e8dp_dkn)，文件名为 `0-before.json`、`0-after.json` 等，按 SDK 右手世界米存储。
+
+另选收手修正时，继续运行下面一组。所有生成目录换用本轮新名称。测试新副本时用 `LATE_COPY` 和 `LATE_CHECK` 指定对应目录名。两份测试共七项通过。另有 [两版收手骨架](~/Documents/ZaojingReview/CinePhysics-1213/core/project/early/replay-s27dq7lk) 可供导入。
+
+```powershell
+python -B -X utf8 "$p/separate.py" candidate-cy3h7ynk audit-f1euzx4m
+python -B -X utf8 "$p/withdraw.py" separate-vmi9_p70
+python -B -X utf8 "$p/late_copy.py" withdraw-1wwt8jos
+python -B -X utf8 "$p/late_audit.py" latecheck-9jgnkcop
+python -B -X utf8 "$p/surface_check.py" latecheck-9jgnkcop lateaudit-ru_dvink
+python -B -X utf8 "$p/replay.py" latecheck-9jgnkcop
+python -B -X utf8 "$p/views.py" replay-s27dq7lk lateaudit-ru_dvink
+python -B -X utf8 "$p/film.py" views-xfrqpate
+node --single-threaded --test --test-isolation=none "$p/candidate.test.mjs" "$p/receiver.test.mjs"
+```

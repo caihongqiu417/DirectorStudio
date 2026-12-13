@@ -74,8 +74,12 @@ export async function fromPackage(bytes,name,library){
     const start=obj.motion[0].frame+1
     const hasKey=e=>pkg.doc.actors.some(a=>a.id===e.actor&&a.poses?.some(p=>p.id===e.key.id))
     const matching=choices(template).filter(c=>c.action!=='retake'||n.samples[c.index]?.start===start)
-    const control=matching.find(c=>n.samples?.[c.index]?.approach?.every(hasKey))??
-      matching.find(c=>!n.samples?.[c.index]?.approach)
+    const corrections=c=>{
+      const sample=n.samples?.[c.index]
+      return [...sample?.approach??[],...sample?.withdraw??[]]
+    }
+    const control=matching.filter(c=>corrections(c).every(hasKey))
+      .sort((a,b)=>corrections(b).length-corrections(a).length)[0]
     if(!control)continue
     const source=choose(template,{...control,value:n.kind==='contact'?recoverOffset(n,obj):start})
     return {source,validate(cache){

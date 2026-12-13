@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>走位与松手 · 导演片场</title>
+<style>
+:root{color-scheme:dark;--fg:#ecf2f6;--soft:#a9b9c7;--line:#303e4e;--green:#8ce4cf;--gold:#febe86;--card:#18202a}
+*{box-sizing:border-box}
+body{background:#0f151c;color:var(--fg);font:14px/1.68 "Microsoft YaHei UI","PingFang SC",sans-serif;margin:auto;padding:0 clamp(14px,3.4vw,58px) 36px;max-width:1680px}
+header,nav,.row,.bar,.line,.jump,footer{display:flex;align-items:center;gap:12px}
+header,.row,.line{justify-content:space-between}
+header{height:80px}
+h1,h2,h3,p{margin:0}
+h1{font-size:21px}h1 span{font-size:14px;color:var(--gold);margin-right:16px}
+h2{font-size:18px}h3{font-size:14px}
+a,button{font:inherit;color:inherit;cursor:pointer;text-decoration:none}
+button{border:0;background:transparent;padding:0}
+a{color:#bbd7ed}
+a:hover,button:hover{color:var(--green)}
+:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+nav a{border-radius:7px;border:1px solid var(--line);padding:7px 14px}
+nav .primary{background:var(--green);color:#112d2b;font-weight:bold}
+.primary:hover{background:#aff4e2}
+main{display:grid;grid-template-columns:minmax(0,1fr) clamp(310px,25vw,365px);align-items:start;gap:22px}
+.player,aside{border:1px solid var(--line);border-radius:11px;overflow:hidden;background:var(--card)}
+.player:fullscreen{display:flex;flex-direction:column}
+video{width:100%;aspect-ratio:1.75;display:block;object-fit:contain;background:#0a111b;cursor:pointer}
+:fullscreen video{flex:1;min-height:0}
+.bar{padding:0 14px;height:52px;white-space:nowrap;gap:13px}
+#play{color:var(--green);font-weight:bold}
+input{width:0;min-width:34px;flex:1;accent-color:var(--green);height:5px;cursor:pointer}
+small,#clock{font:12px/1.5 Consolas,monospace;color:var(--soft);white-space:nowrap}
+#clock{font-size:13px;color:var(--fg)}
+aside{padding:16px 18px}
+aside .row{margin-bottom:5px}
+aside h2{font-size:16px}
+#all{color:var(--gold);font-size:13px}
+.group{padding:12px 0;border-bottom:1px solid var(--line)}
+.group:last-child{border:0;padding-bottom:0}
+.group strong{display:block;color:var(--soft);font-size:12px;letter-spacing:1px;font-weight:400;margin-bottom:5px}
+.line{gap:6px;padding:4px 0}
+.line span{flex:1}
+.line button{font-size:13px;padding:4px 10px;background:#252f3b;border:1px solid transparent;border-radius:5px}
+.line button[aria-pressed=true]{color:var(--green);background:#203c39;border-color:#468477}
+.note{padding-top:10px;color:var(--soft);font-size:13px}
+.warn{margin:12px 0;padding:11px 13px;border:1px solid #604337;background:#302622;color:#ffd5b3;border-radius:7px;font-size:13px}
+article{padding:15px 2px 0}
+article p{margin-top:8px}
+.jump{flex-wrap:wrap;gap:7px;margin-top:11px}
+.jump button{padding:3px 9px;border:1px solid #3a565b;color:#afdfd6;font-size:12px;border-radius:5px}
+.jump button:hover{background:#1f353c}
+.files{margin-top:22px;border-top:1px solid var(--line);padding-top:17px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px;margin:11px 0}
+.cards div{padding:11px 15px;border:1px solid var(--line);border-radius:9px;background:var(--card)}
+.cards a{font-size:13px;margin-right:14px}
+.cards h3{margin-bottom:5px}
+footer{gap:16px;flex-wrap:wrap;margin-top:18px;font-size:12px}
+#error{color:#ffd3b0;padding:8px}
+@media(min-width:1071px) and (max-height:850px){header{height:63px}video{max-height:62vh}.group{padding:9px 0}}
+@media(max-width:1070px){main{grid-template-columns:minmax(0,1fr)}.cards{gap:7px}.cards a{display:block}}
+@media(max-width:630px){header{height:60px}h1{font-size:17px}h1 span{display:none}nav{gap:6px}nav a{padding:6px 8px;font-size:12px}
+body{font-size:13px}h2{font-size:16px}.bar{font-size:12px;height:45px;padding-inline:8px;gap:7px}#clock{font-size:11px}
+.cards{grid-template-columns:1fr}.cards a{display:inline-block}.row{flex-wrap:wrap;gap:6px}main{gap:12px}}
+</style>
+<header><h1><span>导演片场</span>走位与松手</h1><nav><a href="#projects">作品包</a><a class="primary" id="studio" href="director02.html">打开工作台 ↗</a></nav></header>
+<main>
+<section>
+<div class="player"><video muted playsinline preload="auto" aria-label="本地对照片"></video>
+<div class="bar"><button id="play">播放</button><button id="prev">前帧</button><button id="next">后帧</button><input type="range" min="0" value="0" aria-label="视频帧号"><span id="clock"></span><button id="speed">1×</button><button id="full">全屏</button></div>
+<div id="error" hidden>视频无法打开。请完整解压后用桌面版 Chrome 或 Edge 打开本页。</div></div>
+<article><div class="row"><h2></h2><a id="direct" target="_blank" rel="noopener">单独播放 ↗</a></div>
+<div class="jump"></div><p id="note"></p><p class="note" id="limit"></p></article>
+</section>
+<aside><div class="row"><h2>审片清单</h2><button id="all">连播十段</button></div>
+<small>24 fps　/　约 29 秒</small>
+<div class="group"><strong>01　实测手部蒙皮</strong><div class="line" id="skin"><span>罗盘与杯子</span></div><div class="line" id="half"><span>松手近景</span></div></div>
+<div class="group"><strong>02　工作台关节示意</strong><div class="line" id="set0"><span>罗盘交接</span></div><div class="line" id="set1"><span>青釉杯交接</span></div><div class="line" id="set2"><span>单人放杯</span></div></div>
+<div class="group"><strong>03　场景物理示意</strong><div class="line" id="live"><span>浅滩走位</span></div></div>
+<div class="warn">早段仍有穿插。缓出版本中，罗盘第 3 至 8 帧、杯子第 6 至 7 帧和第 20 帧，手与道具仍有相交。</div>
+<p class="note">点帧号定位，空格播放或暂停，左右键逐帧。切换同一段的正反机位会保留进度。画面用于动作复核。</p>
+</aside>
+</main>
+<section id="projects" class="files">
+<div class="row"><h2>可编辑作品包</h2><a href="director02.html">进入工作台 ↗</a></div>
+<p class="note">在工作台点“打开作品或镜头”，选择 projects 文件夹中的作品。先计算预览，确认后再另存导演作品。撤销版与原版文件一致。</p>
+<div class="cards"></div>
+</section>
+<footer><a href="result.json">导出与撤销记录</a><a href="intersections.json">四手相交帧</a><a href="shore.json">浅滩接触区间</a><a href="README.md">使用说明</a><a href="SHA256SUMS.txt">文件校验值</a></footer>
+<script>
+const catalog=/*CATALOG*/
+const $=q=>document.querySelector(q),video=$('video'),slider=$('input'),buttons=[]
+const make=(p,tag,t='')=>{const el=document.createElement(tag);el.textContent=t;p.append(el);return el}
+const info={
+skin:['每个道具各 52 帧。左栏接住，中栏直接松手，右栏松手后缓出六帧。先看罗盘，再看青釉杯。','上排全身是采样骨架示意。手部使用 Unity 的实际蒙皮与道具三角面，经 CPU 重绘。右栏两段在第 35 至 42 帧未检出手与道具相交。相交对数不能表示穿入深度。', [['罗盘 F3',3],['罗盘 F36',36],['杯 F6',58],['杯 F20',72],['杯 F36',88]]],
+half:['两段分别截取作品第 31 至 43 帧。每帧显示两次，播放器保持 1× 就是半速。','近景跟随递出者。右栏为已与导出副本核对过的六帧缓出。尚未连续检查帧间、手与手、衣袖和躯干之间的相交。',[['罗盘 F36',10],['杯 F36',36]]],
+pair:['左侧原版接住，右侧接收者换位后抓空。第 36 帧松手，第 48 帧落地。','演员以关节和简化体表示。检查手套和手指请切到第一组蒙皮对照。',[['换手 F24',24],['松手 F36',36],['落地 F48',48]]],
+single:['原版全程持杯，右侧将松手时刻设在第 15 帧。','本段使用关节示意，未包含单人持杯的逐帧蒙皮近景。',[['持杯 F14',14],['松手 F15',15],['落地 F25',25]]],
+live:['同一步态沿 Z 轴横移 75 厘米，错开挡板和布帘，改为撞到箱子。','本段展示场景物理反馈。水面使用高度场，演员是简化体。',[['挡板 F13',13],['挂布 F25',25],['箱子 F31',31],['收势 F123',123]]]
+}
+let index=0,chain=false,speed=1,raf
+const clip=()=>catalog[index]
+const tick=()=>Math.min(clip().frames-1,Math.floor(video.currentTime*clip().fps+.00001))
+function refresh(){
+  cancelAnimationFrame(raf)
+  const i=tick()
+  slider.value=i
+  const tag=clip().key==='half'?31+Math.floor((i%26)/2):clip().key==='skin'?i%52:i
+  $('#clock').textContent='F '+String(tag).padStart(3,'0')+' / '+String(['half','skin'].includes(clip().key)?51:clip().frames-1).padStart(2,'0')
+  $('#play').textContent=video.paused?'播放':'暂停'
+  $('#all').textContent=chain?'停止连播':'连播十段'
+  if(!video.paused)raf=requestAnimationFrame(refresh)
+}
+function start(){video.play().catch(e=>{if(e.name!=='AbortError')$('#error').hidden=false})}
+function toggle(){video.paused?start():video.pause()}
+function seek(n){
+  video.pause();chain=false
+  video.currentTime=(Math.max(0,Math.min(clip().frames-1,n))+.1)/clip().fps
+  refresh()
+}
+function rate(n){speed=n;video.defaultPlaybackRate=video.playbackRate=n;$('#speed').textContent=n+'×'}
+function select(i,play,keep=false){
+  const time=keep?video.currentTime:0
+  index=i
+  const c=clip(),[note,limit,marks]=info[c.key]||info[c.key==='2'?'single':'pair']
+  $('article h2').textContent=c.title+' · '+c.angle
+  $('#direct').href=c.src;$('#note').textContent=note;$('#limit').textContent=limit
+  $('.jump').replaceChildren()
+  for(const [name,f] of marks)make($('.jump'),'button',name).onclick=()=>seek(f)
+  buttons.forEach((b,n)=>b.setAttribute('aria-pressed',i===n))
+  slider.max=c.frames-1
+  $('#error').hidden=true
+  video.src=c.src;rate(speed)
+  if(time)video.currentTime=time
+  refresh()
+  if(play)start()
+}
+catalog.forEach((c,i)=>{
+  const b=make($('#'+(isNaN(+c.key)?c.key:'set'+c.key)),'button',c.angle)
+  buttons.push(b)
+  b.dataset.movie=c.src
+  b.onclick=()=>{
+    chain=false
+    if(index===i){toggle();return}
+    const keep=c.key===clip().key&&!video.ended
+    if(!keep)rate(1)
+    select(i,!keep||!video.paused||!video.currentTime,keep)
+  }
+})
+for(const [i,name] of ['罗盘交接','青釉杯交接','单人放杯'].entries()){
+  const card=make($('.cards'),'div')
+  make(card,'h3',i+'　'+name)
+  for(const [kind,label] of [['copy','修改版'],['undo','撤销版']]){
+    const link=make(card,'a',label+' ↓')
+    link.download=i+'-'+kind+'.directorpack'
+    link.href='projects/'+link.download
+  }
+}
+video.onerror=()=>{chain=false;$('#error').hidden=false;refresh()}
+video.onplay=video.onpause=video.onseeked=video.onloadeddata=refresh
+video.onended=()=>{if(chain&&index<catalog.length-1)select(index+1,true);else{chain=false;refresh()}}
+$('#all').onclick=()=>{if(chain){video.pause();chain=false;refresh()}else{chain=true;rate(1);select(0,true)}}
+$('#play').onclick=video.onclick=toggle
+const step=n=>seek(tick()+n*(clip().key==='half'?2:1))
+$('#prev').onclick=()=>step(-1)
+$('#next').onclick=()=>step(1)
+slider.oninput=()=>seek(+slider.value)
+$('#speed').onclick=()=>{chain=false;rate(speed===1 ? .5 : 1);refresh()}
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():$('.player').requestFullscreen()
+document.addEventListener('keydown',e=>{
+  if(e.ctrlKey||e.metaKey||e.altKey)return
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();step(e.key==='ArrowRight'?1:-1)}
+})
+select(0,false)
+</script>
+</html>

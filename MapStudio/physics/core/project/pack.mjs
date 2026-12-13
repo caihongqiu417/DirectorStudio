@@ -3,6 +3,7 @@ import {unzipSync,zipSync} from 'fflate'
 import {Euler,Quaternion,Matrix4} from 'three'
 import {appendProp} from './contact/model.mjs'
 import {preview as applyApproach} from './early/candidate.mjs'
+import {receiverPreview} from './early/receiver.mjs'
 
 const utf8=new TextEncoder(),text=new TextDecoder('utf-8',{fatal:true})
 const project='project.director',manifest='package.sha256'
@@ -151,11 +152,13 @@ export function patchDocument(doc,plan,frames){
     wear[0].end=start-1
   }else requireOK(kind==='free'&&!wear.length&&!transfers.length,'该物件仍有其他持有者')
   prop.motion=[{frame:start-1,position:prop.position,rotation:prop.rotation,scale:prop.scale,curve:'Hold'},...dropKeys(frames)]
-  if(plan.approach){
-    requireOK(kind==='handoff'&&plan.approach.length&&plan.approach.every(e=>e.cueId===link),'持物姿势与交接不匹配')
-    return applyApproach(out,plan.approach)
+  let updated=out
+  for(const [changes,apply] of [[plan.approach,applyApproach],[plan.withdraw,receiverPreview]]){
+    if(!changes)continue
+    requireOK(kind==='handoff'&&changes.length&&changes.every(e=>e.cueId===link),'手部姿势与交接不匹配')
+    updated=apply(updated,changes)
   }
-  return out
+  return updated
 }
 
 // Source and confirmation stay in the host. Do not accept an archive path or
