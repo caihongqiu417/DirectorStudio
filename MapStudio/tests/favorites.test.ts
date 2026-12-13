@@ -1,11 +1,32 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFile} from 'node:fs/promises'
-import {Session,blank,type Provider,type View} from '../sdk/index.js'
+import {Session,blank,compile,landing,worldXZ,horizontal,v3,type Contact,type Provider,type View,type XZ} from '../sdk/index.js'
 import {readCard,stage,recommendSets} from '../sdk/minisets/index.js'
 import {checkedMedia,digest} from '../app/files.js'
 import {matchingSets,starters} from '../app/sets/shelf.js'
 import {nudge,SetPlacement} from '../app/sets/placement.js'
+import {insideView,flatFloor,isInside} from '../app/sets/room.js'
+
+test('从门里看随房屋转向和缩放，只有门内的可走首层地板接受点选',()=>{
+  for(const yaw of [0,39,180,271]){
+    const site=compile(new Session({...blank(),nodes:[{id:'room',name:'屋子',position:[13,0,-7],
+      scale:[1.3,.8,.9],rotation:[0,yaw,0],body:{kind:'building',width:8,depth:6,entry:'front'}}]}).world)
+    const house=site.byId.get('room')!,view=insideView(house,16/9)
+    assert.ok(isInside(house,horizontal(view.eye))&&isInside(house,horizontal(view.target)))
+    assert.ok(view.eye[1]>view.target[1])
+    const floor=house.position[1]+landing*house.scale[1]
+    const hit=(local:XZ,h=floor):Contact=>({id:house.id,point:v3(worldXZ(house,local),h),normal:[0,1,0]})
+    assert.ok(flatFloor(site,hit([1,-1])))
+    assert.ok(flatFloor(site,hit([1,-1],floor+.001)))
+    for(const invalid of [hit([4,0]),hit([0,3.1]),hit([0,0],floor+3),hit([0,0],floor-.003),
+      {...hit([0,0]),normal:undefined},{...hit([0,0]),id:'other'}])assert.ok(!flatFloor(site,invalid))
+    assert.ok(!flatFloor(site,{...hit([1,1]),normal:[1,0,0]}))
+    const closed={...house,body:{...house.body,entry:'closed' as const}}
+    assert.throws(()=>insideView(closed,1),/进门/)
+    assert.ok(!isInside(closed,horizontal(view.eye)))
+  }
+})
 
 const asset=async(name:string)=>Uint8Array.from(await readFile(new URL('../data/sets/'+name,import.meta.url))).buffer
 test('现成搭配按目录逐张查来源，落地、取消、微调后保留编号和媒体',async()=>{

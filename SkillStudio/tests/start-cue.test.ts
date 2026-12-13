@@ -18,7 +18,7 @@ const dash:Behavior={kind:'dash',duration:.5,distance:3,height:0}
 function play(skills:Skill[],edges:GraphEdge[],behaviors:Record<string,Behavior>,enemyZ=4.5){
   const bound:string[]=[]
   const seq=buildSequence(runtime,skills,skills[0].id,
-    [actorAt(1,'astral',0,0,0),actorAt(2,'ranger',1,0,enemyZ)],(s,start,actors)=>{
+    [actorAt(1,'astral',0,0,0),actorAt(2,'ranger',1,0,enemyZ)],(s,_start,actors)=>{
       bound.push(s.id)
       const {x,y,z}=actors[0].pos
       return {origins:behaviors[s.id]?[]:[{x,y:y+1,z:z+.25}],aim:pt(0,10)}
@@ -71,6 +71,17 @@ test('第 6 帧前冲改变第 24 帧的出手和命中，改成出手时再冲�
   assert.deepEqual(run('start',8).order,[['wind',0],['step',.2],['miss',.8]])
 })
 
+test('人在前冲半途出手，挂点、速度和命中都按这一刻求值',()=>{
+  const q=play([skill('wind'),skill('step')],[edge('wind','step','start',.55)],{step:dash},3)
+  const cast=q.casts[0],release=q.sample(.8)
+  assert.equal(cast.actors[0].pos.z,1.5)
+  assert.equal(cast.origins[0].z,1.75)
+  assert.ok(cast.actors[0].velocity.z>0)
+  assert.deepEqual(cast.actors[0].velocity,release.motion[0].velocity)
+  assert.equal(release.contacts[0].target,2)
+  assert.equal(q.sample(1.05).motion[0].pos.z,3)
+})
+
 test('先亮盾再闪现，远程首发从新的挂点飞出，延迟的起势分支不继承将来的命中',()=>{
   const bolt=skill('bolt',{action:'cast',pattern:'flight',path:'line',target:'enemy',speed:5,area:0})
   const q=play([bolt,skill('guard'),skill('warp'),skill('push'),skill('impact')],[
@@ -114,13 +125,16 @@ test('起势与出手同秒按原边序执行，后续范围脉冲不重复起�
   assert.deepEqual(q.sample(1.5).contacts.map(c=>[c.shot,c.target]),[[0,-1],[1,2],[2,2]])
 })
 
-test('旧图同秒触发时保留先出手的分支优先，跨层按帧等待不会晚一帧',()=>{
+test('旧图同秒触发时保留先出手的分支优先',()=>{
   const old=play([skill('timer'),skill('slow',{release:.75}),skill('fast',{release:.25}),
     skill('slowNext'),skill('fastNext')],[
     edge('timer','slow','release'),edge('timer','fast','release'),
     edge('slow','slowNext','release'),edge('fast','fastNext','release',.5)
   ],{timer:{kind:'delay',duration:1},slowNext:shield,fastNext:shield})
   assert.deepEqual(old.order,[['timer',0],['slow',0],['fast',0],['fastNext',.75],['slowNext',.75]])
+})
+
+test('跨层按帧等待不会晚一帧',()=>{
   for(const fps of [24,30,60]){
     const q=play([skill('root'),skill('timer'),skill('guard')],[
       edge('root','timer','start',3/fps),edge('timer','guard','start',6/fps)

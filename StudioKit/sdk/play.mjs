@@ -231,6 +231,7 @@ export async function createPlayRuntime(options={}){
         cast.triggered.add(when)
         triggers.push({skillId:s.id,serial:cast.serial,when,time})
       }
+      trigger('start',0)
       if(cast.time+1e-9<s.release)continue
       if(!cast.entities){
         release(cast,player,targets)

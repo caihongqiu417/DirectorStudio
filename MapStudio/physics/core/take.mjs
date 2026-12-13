@@ -10,7 +10,10 @@ export function createTake(source,factories){
   if(interval!==undefined&&(!Number.isSafeInteger(interval)||interval<1))throw Error('Invalid interval')
   if(dynamicIds!==undefined&&!Array.isArray(dynamicIds))throw Error('Invalid dynamic IDs')
   const release=systems.rigid?.releaseBody
-  if(release&&!systems.grasp)throw Error('松手接管需要握持系统')
+  const authored=systems.rigid?.firstFree
+  if(authored!==undefined&&(!release||!Number.isSafeInteger(authored)||authored<1||authored>=frames.length||systems.grasp))
+    throw Error('指定松手帧时需要独立的完整持物轨，且不能同时自动判定抓握')
+  if(release&&!systems.grasp&&authored===undefined)throw Error('松手接管需要握持系统')
   const instances=instantiate(systems,factories)
   return createTimeline({fps,length:frames.length,interval,dynamicIds:release?[...dynamicIds??[],release]:dynamicIds,systems:instances,
     sample:tick=>{

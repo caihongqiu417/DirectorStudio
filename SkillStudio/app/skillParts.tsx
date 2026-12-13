@@ -2,6 +2,9 @@ import React,{useEffect,useMemo,useState} from 'react'
 import {Background,Controls,Handle,MarkerType,Position,ReactFlow,ReactFlowProvider,useReactFlow,type Connection,type Node,type NodeProps} from '@xyflow/react'
 import {Activity,ArrowUpRight,AudioLines,Camera,CircleDot,CornerDownRight,Focus,Footprints,GitBranch,Hourglass,MoveRight,Palette,Route,Sparkles,Target,Waves,Wind,Zap,type LucideIcon} from 'lucide-react'
 import {fields,isLocalPattern,modify,type Changes,type Field,type Project} from '../sdk/document.js'
+import type {Sequence} from '../sdk/kit.js'
+import {CueRuler} from './cueRuler.js'
+import {BorrowSkill} from './borrowSkill.js'
 import {chainTime} from '../sdk/combat.js'
 import {behaviorNames,makeBehavior,type Behavior,type Kind} from '../sdk/behavior.js'
 import {createStrike} from '../sdk/fighter.js'
@@ -12,10 +15,11 @@ import type {Skill} from '../sdk/model.js'
 import './skillParts.css'
 
 type Trigger=GraphEdge['when']
-type Props={p:Project,skill:Skill,edges:GraphEdge[],open:(id:string)=>void,update:(fn:()=>Project)=>void}
+type Props={p:Project,skill:Skill,edges:GraphEdge[],open:(id:string)=>void,update:(fn:()=>Project)=>void,
+  time:number,seek:(t:number)=>void,sequence?:Sequence}
 type Part={title:string,detail:string,icon:LucideIcon,trigger?:Trigger,edge?:GraphEdge,incoming?:boolean}
-const tones={release:'#8ac7ff',finish:'#c8a5ff',contact:'#72efc9',miss:'#ffae85',active:'#ffe697'}
-const labels={release:'出手',finish:'收势',contact:'命中',miss:'落空',active:'状态生效'}
+const tones={start:'#56dff3',release:'#8ac7ff',finish:'#c8a5ff',contact:'#72efc9',miss:'#ffae85',active:'#ffe697'}
+const labels={start:'起手',release:'出手',finish:'收势',contact:'命中',miss:'落空',active:'状态生效'}
 const steps={auto:'自动换步',stay:'原地',left:'左脚迈出',right:'右脚迈出'}
 const strikes={basic:'普攻',heavy:'重击',rising:'上挑',sweep:'横扫',empowered:'强化普攻'}
 const additions={...strikes,flight:'飞行技能',...behaviorNames}
@@ -23,18 +27,18 @@ const fmt=(n:number)=>String(+n.toFixed(3))
 const index=(p:Project,id:string)=>p.skills.findIndex(q=>q.id===id)+1
 const text=(s:Skill,k:Field)=>fields[k].options?.[String(s[k])]??String(s[k]??'')
 const triggerNames=(s:Skill,b?:Behavior)=>b?
-  {release:'开始',finish:'结束',contact:'选中目标',miss:'无目标',active:'状态生效'}:
+  {start:'起手',release:'开始',finish:'结束',contact:'选中目标',miss:'无目标',active:'状态生效'}:
   {...labels,finish:s.melee?'接招':'收势'}
 
 // 复用外层的节点工厂。创建与连接一起提交，退一步不会留下孤立的副本。
-function follow(p:Project,from:string,when:Trigger,to:string){
-  if(!to.startsWith('new:'))return attachNode(p,from,when,to)
+function follow(p:Project,from:string,when:Trigger,to:string,wait=0){
+  if(!to.startsWith('new:'))return attachNode(p,from,when,to,{wait})
   const key=to.slice(4)
   const behavior=Object.hasOwn(behaviorNames,key)?makeBehavior(key as Kind):undefined
   const skill=Object.hasOwn(strikes,key)?createStrike(key as keyof typeof strikes):
     createBlockSkill(behavior?behaviorNames[behavior.kind]:additions.flight)
-  if(behavior)skill.sound='off'
-  return attachNode(p,from,when,{skill,behavior})
+  if(behavior){skill.sound='off';skill.color=behavior.kind==='shield'?'#9fafff':'#81eed2'}
+  return attachNode(p,from,when,{skill,behavior},{wait})
 }
 
 // 只投影现有字段和条件边。固定的依赖连线不写入工程，彩色端口负责真实后续。
@@ -57,6 +61,7 @@ function describe({skill:s,p,edges}:Props){
     s.melee&&s.melee.kind!=='sweep'?'前方最近的对手':local?s.zone?'画出的范围':'范围内的角色':text(s,'target')
   if(!b||b.kind!=='delay')part('target',0,b?1:.5,'目标',affected,Target)
   if(b){
+    part('start',1,0,'起手','按时间加效果',Hourglass,undefined,'start')
     const travel='travel' in b?b.travel:undefined
     const title=travel==='return'?'回到起点':travel==='through'?'穿身':behaviorNames[b.kind]
     part('behavior',1,1,title,('distance' in b?fmt(b.distance)+' 米 · ':'')+fmt(b.duration)+' 秒',b.kind==='delay'?Hourglass:Footprints,
@@ -71,7 +76,7 @@ function describe({skill:s,p,edges}:Props){
     part('look',0,1.5,'外观',shade+' · '+(local?fields.prop.options![s.prop??'none']:text(s,'shape')),Palette)
     part('camera',0,2.5,'镜头',s.cameraKeys?.length?s.cameraKeys.length+' 个机位':text(s,'camera'),Camera)
     wires.push({id:'visual',source:'look',target:'action'},{id:'camera',source:'camera',target:'action'})
-    part('charge',1,0,'蓄力',s.charge?fmt(s.release)+' 秒 · 发光':'发光已关',Zap,'look')
+    part('charge',1,0,'蓄力',s.charge?fmt(s.release)+' 秒 · 发光':'发光已关',Zap,'look','start')
     part('action',1,1,'动作',(s.melee?s.name:text(s,'action'))+' · '+fmt(s.release)+' 秒',Activity,'target','release')
     part('sound',2,0,'声音',s.sound==='off'?'静音':text(s,'sound')+' · '+Math.round(s.volume*100)+'%',AudioLines,'charge')
     if(local){
@@ -101,14 +106,17 @@ function describe({skill:s,p,edges}:Props){
   const contact=b||sources.has('active')?0:1
   const count=(key:Trigger)=>next.filter(e=>e.when===key).length
   const hitRow=contact-Math.max(0,count('contact')-1)
-  const localOrder:Record<Trigger,number>={release:Math.min(-1,hitRow-1)-Math.max(0,count('release')-1),
+  const releaseRow=Math.min(-1,hitRow-1)-Math.max(0,count('release')-1)
+  const startRow=releaseRow-Math.max(0,count('start')-(count('release')?0:1))
+  const localOrder:Record<Trigger,number>={start:startRow,release:releaseRow,
     contact:hitRow,active:1,miss:b?1:2,finish:b?1.94:2.94}
   let last=-Infinity
   for(const e of next.sort((a,b)=>localOrder[a.when]-localOrder[b.when])){
     const source=sources.get(e.when)
     last=Math.max(last+.96,localOrder[e.when])
     const suffix=p.skills.find(q=>q.id===e.to)!.name
-    part('to:'+e.to,b?3:sources.has('active')?5:4,last,'接第'+index(p,e.to)+'段',names[e.when]+' · '+suffix,CornerDownRight,source,undefined,e)
+    const timing=e.when==='start'?fmt(e.wait)+' 秒':names[e.when]
+    part('to:'+e.to,b?3:sources.has('active')?5:4,last,'接第'+index(p,e.to)+'段',timing+' · '+suffix,CornerDownRight,source,undefined,e)
   }
   return {nodes,wires,sources}
 }
@@ -132,7 +140,7 @@ function Diagram({nodes,wires,selected,pick,connect}:ReturnType<typeof describe>
   const flow=useReactFlow()
   const key=nodes.map(n=>n.id+'@'+n.position.x+','+n.position.y).join('|')
   useEffect(()=>{
-    const ticket=requestAnimationFrame(()=>void flow.fitView({padding:.09,minZoom:.65,maxZoom:1.22}))
+    const ticket=requestAnimationFrame(()=>void flow.fitView({padding:.09,minZoom:.3,maxZoom:1.22}))
     return ()=>cancelAnimationFrame(ticket)
   },[key,flow])
   const cards=useMemo(()=>nodes.map(n=>({...n,data:{...n.data,picked:n.id===selected,
@@ -228,10 +236,11 @@ export function SkillParts(props:Props){
       const behavior=p.graph?.behaviors?.[source.id]
       const names=triggerNames(source,behavior)
       const choices=Object.fromEntries((Object.keys(names) as Trigger[]).filter(k=>k===edge.when||
-        (k!=='active'||!behavior&&source.effect!=='none')&&(behavior?.kind!=='delay'||k==='finish'||k==='release')).map(k=>[k,names[k]]))
+        (k!=='active'||!behavior&&source.effect!=='none')&&(behavior?.kind!=='delay'||k==='finish'||k==='release'||k==='start')).map(k=>[k,names[k]]))
       return <>
         {option('触发时机',edge.when,choices,v=>changeEdge(edge,{when:v as Trigger}))}
         {numeric('等待秒数',edge.wait,[0,15,.1,'秒'],wait=>changeEdge(edge,{wait}))}
+        {edge.when==='start'&&<p>从这招开始算，第 {Math.round(edge.wait*p.fps)} 帧触发。{!edge.passive&&!p.graph?.behaviors?.[dest.id]?'新动作会等到能接招时再出手。':'和原动作一起播放。'}</p>}
         {!dest.melee&&!p.graph?.behaviors?.[dest.id]&&<label>同时播放<input type="checkbox" checked={edge.passive}
           onChange={e=>changeEdge(edge,{passive:e.target.checked})}/></label>}
         <div className="partActions">
@@ -280,7 +289,12 @@ export function SkillParts(props:Props){
   const root=graphRoot(p,s.id)
   const choices=p.skills.filter(q=>q.id!==root&&!edges.some(e=>e.to===q.id))
   return <div data-skill-parts={s.id} className="partsWorkspace">
-    <ReactFlowProvider><Diagram {...tree} selected={id} pick={pick} connect={connect}/></ReactFlowProvider>
+    <div className="partsWithRuler">
+      <CueRuler {...props} pick={pick} selected={id}
+        add={(key,wait)=>update(()=>follow(p,s.id,'start','new:'+key,wait))}
+        move={(e,wait)=>changeEdge(e,{wait})}/>
+      <ReactFlowProvider><Diagram {...tree} selected={id} pick={pick} connect={connect}/></ReactFlowProvider>
+    </div>
     <section className="partsInspector" key={id}>
       <h3>{title}<small>{selected.data.detail}</small></h3>
       {settings()}
@@ -296,6 +310,7 @@ export function SkillParts(props:Props){
           {p.skills.length<16&&<optgroup label="新增并接上">{Object.entries(additions).map(([k,label])=>
             <option key={k} value={'new:'+k}>新增{label}</option>)}</optgroup>}
         </select></label>
+        <BorrowSkill p={p} from={s.id} when={trigger} update={update}/>
         <p>{p.skills.length>=16?'已到 16 段，可断开已有连线再重新接。':
           edges.some(e=>e.from===s.id)?'点后续节点改条件，或拖彩点到它的左侧。':'选一个后续，再点新节点查看和修改。'}</p>
       </div>}

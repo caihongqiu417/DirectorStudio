@@ -82,7 +82,7 @@ test('solid wall denies melee contact and physical response',async()=>{
   }})
   assert.deepEqual(r.hits,[])
   assert.equal(r.x,3)
-  assert.deepEqual(triggers(r),['release','miss','finish'])
+  assert.deepEqual(triggers(r),['start','release','miss','finish'])
 })
 
 test('a single failed path segment permanently cancels that shot, even without a trail',async()=>{
@@ -100,7 +100,7 @@ test('a single failed path segment permanently cancels that shot, even without a
   assert.equal(blocked,1)
   assert.ok(r.shots.length>0&&r.shots.every(s=>s.x<1))
   assert.equal(r.x,3)
-  assert.deepEqual(triggers(r),['release','miss','finish'])
+  assert.deepEqual(triggers(r),['start','release','miss','finish'])
 })
 test('wall between the collision radius and the actor blocks through-wall damage',async()=>{
   const r=await attempt({skill:shot,count:270,canHit:(from,to)=>to.x<2.8})
@@ -112,8 +112,9 @@ test('contact, activation, release and finish fire at most once per cast',async(
   const r=await attempt({skill:shot,count:350,requestAt:[0,150]})
   for(const serial of [1,2]){
     const events=r.frames.flatMap(f=>f.triggers).filter(t=>t.serial===serial)
-    assert.deepEqual(events.map(t=>t.when),['release','contact','active','finish'])
-    assert.equal(events[0].time,.8)
+    assert.deepEqual(events.map(t=>t.when),['start','release','contact','active','finish'])
+    assert.equal(events[0].time,0)
+    assert.equal(events.find(t=>t.when==='release').time,.8)
   }
 })
 test('explicit graph, outcomes, authored waits, ties, absent edges and legacy links',async()=>{

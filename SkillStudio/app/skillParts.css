@@ -4,6 +4,39 @@
 .boardBar .partBack{border-color:#417062;color:var(--mint)}
 .boardBar .partName{max-width:15vw;font-size:14px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
 .partsWorkspace{display:grid;grid-template-columns:minmax(0,1fr) clamp(235px,20vw,310px);height:100%;min-height:0}
+.partsWithRuler{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;min-width:0}
+.cueRuler{display:grid;grid-template-columns:72px minmax(0,1fr) auto;align-items:start;gap:18px;padding:4px 15px 4px 17px;max-height:100px;overflow:auto;background:#102131;color:#def8ff;border-bottom:1px solid #294153;scrollbar-width:thin}
+.cueClock{display:grid;gap:3px;padding:5px 0;font-size:14px;font-variant-numeric:tabular-nums}
+.cueClock small,.cueHelp{font-size:12px;color:#91afc2}
+.cueTrack{position:relative;padding-top:48px}
+.cueTrack:before{content:'';position:absolute;left:0;right:0;top:15px;height:8px;border-bottom:1px solid #617e95;background:repeating-linear-gradient(90deg,#436476 0 1px,transparent 1px 5%)}
+.cueTrack input[type=range]{position:absolute;inset:0 auto auto 0;width:100%;height:25px;cursor:ew-resize;opacity:0;margin:0}
+.cueTrack:has(input:focus-visible){outline:1px solid var(--mint)}
+.cueGuide,.cueNeedle{position:absolute;top:4px;bottom:0;pointer-events:none;border-left:1px dashed #fed08b}
+.cueGuide span{position:absolute;top:-4px;transform:translateX(-70%);color:#ffdd9c;background:#102131;font-size:11px;white-space:nowrap}
+.cueNeedle{border-left:2px solid var(--mint)}
+.cueNeedle:before{content:'';position:absolute;background:var(--mint);top:-1px;left:-5px;width:8px;height:8px;transform:rotate(45deg)}
+.cueHelp{position:absolute;left:8px;top:27px;pointer-events:none}
+.cueTrack .timedCue{position:absolute;z-index:2;border-radius:5px;max-width:114px;min-height:20px;height:20px;padding:1px 6px;gap:3px;font-size:11px;color:#a9f6ff;background:#123a48;border:1px solid #2a7382;touch-action:none;cursor:grab;user-select:none;white-space:nowrap}
+.timedCue span{overflow:hidden;text-overflow:ellipsis}
+.cueTrack .timedCue:is(:hover,[aria-pressed=true]){background:#205669;border-color:#56dff3;z-index:3}
+.cueTrack .timedCue:active{cursor:grabbing}
+.addAtFrame{position:relative;display:flex;align-items:center;gap:4px;margin-top:7px;border:1px solid #33736a;border-radius:8px;color:var(--mint);background:#123532;padding:7px 10px;font-size:13px;white-space:nowrap}
+.addAtFrame svg{width:16px;height:16px}
+.addAtFrame select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
+.addAtFrame:has(select:focus-visible){outline:2px solid var(--mint)}
+.addAtFrame:has(select:disabled){opacity:.45}
+.borrowDialog{width:min(390px,90vw);padding:19px;border-radius:15px;border:1px solid #416678;color:#def1ff;background:#142634;box-shadow:0 14px 60px #020910bb;overflow-wrap:anywhere}
+.borrowDialog::backdrop{background:#03111bb5}
+.borrowDialog :is(.borrowHeading,.borrowActions){display:flex;align-items:center;gap:8px}
+.borrowHeading{justify-content:space-between;font-size:16px}
+.borrowActions{justify-content:flex-end;margin-top:18px}
+.partsInspector .borrowDialog button{width:auto}
+.partsInspector .borrowDialog>button{width:100%;padding:10px}
+.partsInspector .borrowDialog input[type=checkbox]{margin:0}
+.partsInspector .borrowDialog [role=alert]{color:#ffb696}
+.partsInspector .borrowDialog .primary{color:#10342e}
+@media(max-width:760px){.cueRuler{padding-inline:6px;gap:5px;grid-template-columns:58px minmax(0,1fr) auto}.addAtFrame{padding-inline:5px}.cueHelp{font-size:11px}}
 .partsWorkspace .react-flow__node-skillPart{cursor:pointer}
 .mapCanvas .react-flow__attribution.bottom{left:auto;right:0;width:max-content}
 .partNode{position:relative;width:144px;height:57px}

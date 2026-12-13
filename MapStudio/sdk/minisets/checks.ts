@@ -58,7 +58,9 @@ function inspect(before:Compiled,after:Compiled,ids:string[]){
     const n=after.byId.get(id)
     requireThat(n,'找不到预览里的物品。')
     const box=volume(after,n)
-    support(before,n,box)
+    // A proposal may level terrain and move its occupants in one transaction.
+    // The support surface and the placed object must come from the same world.
+    support(after,n,box)
     if(n.body.kind==='light')continue
     const other=[...fixed,...placed].find(b=>overlap(box,b)&&!ancestor(id,b.id)&&!ancestor(b.id,id))
     requireThat(!other,'「'+n.name+'」和「'+(before.byId.get(other?.id??'')??after.byId.get(other?.id??''))?.name+'」挤在一起了。')

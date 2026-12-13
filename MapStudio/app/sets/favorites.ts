@@ -55,11 +55,7 @@ export class Favorites{
   level=()=>this.w.run('看看脚下能否整平',()=>{
     const w=this.w,session=w.session,book=manifest(w.assembly)
     const plan=levelSet(miniSite(session.world,book),w.selection.ids)
-    if(session!==w.session||plan.base!==session.world||plan.assembly!==JSON.stringify(book))
-      throw Error('工程已变化，请重新选物件。')
-    // This operation changes the ground itself. levelSet has checked the
-    // proposed support under every foot, not the previous uneven terrain.
-    return this.host.present(()=>session.propose(plan.ops,plan.notes.join(' ')||plan.label))
+    return this.host.present(()=>stage(w.session,{...plan,label:plan.notes.join(' ')||plan.label},manifest(w.assembly)))
   })
   capture=()=>this.w.run('看看搭配里有什么',async()=>{
     const w=this.w,site=miniSite(w.session.world,manifest(w.assembly))

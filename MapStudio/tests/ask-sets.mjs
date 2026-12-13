@@ -1,16 +1,9 @@
 /** Same in-app flow for indirect requests, an absent use and a negation. */
 import {base} from './driver.mjs'
 import {browser,page,save,btn,click,shot,decide,ready,errors,file,log,video,finish,startFilm} from './flora-tools.mjs'
-import {writeFile} from 'node:fs/promises'
+import {readFile,writeFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
-const cases=[
-  ['今晚赶路太晚，想好好睡一觉',['回家']],
-  ['找个能窝着看书的地方',['小读角']],
-  ['想有那种冒烟的工厂的感觉',['双烟囱与回收仓']],
-  ['想给朋友过个生日，弄点甜的吧',['给朋友的茶点']],
-  ['我要在这儿游泳',[]],
-  ['想写封信，别给我带吃的',['桌上的灯','航海日记']],
-]
+const {cases}=JSON.parse(await readFile(new URL('./fixtures/sets-original.json',import.meta.url),'utf8'))
 assert.match(base,/^http:\/\/127\.0\.0\.1:\d+$/)
 const info=await(await fetch(base+'/api/status')).json()
 assert.ok(info.local&&info.ready)
@@ -26,7 +19,7 @@ try{
   assert.equal(await cards.count(),12)
   await page.waitForFunction(()=>Array.from(document.querySelectorAll('dialog img')).every(i=>i.naturalWidth>0))
   await shot('01-shelf')
-  for(const [i,[q,want]] of cases.entries()){
+  for(const [i,{q,want}] of cases.entries()){
     await dialog.getByLabel('搜索我的搭配').fill(q)
     const start=Date.now()
     await click('帮我挑');await ready()

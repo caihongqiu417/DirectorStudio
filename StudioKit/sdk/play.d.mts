@@ -46,7 +46,7 @@ export interface PlayInput {
   direction?: {x:number;z:number;y?:number}
   cast?: string | null
 }
-export type PlayCondition='release'|'contact'|'miss'|'active'|'finish'
+export type PlayCondition='start'|'release'|'contact'|'miss'|'active'|'finish'
 export type PlayOutcome=PlayCondition|'hit'|{hit:boolean;active?:boolean}
 export interface PlayTrigger {
   skillId:string

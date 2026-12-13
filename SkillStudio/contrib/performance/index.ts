@@ -100,6 +100,7 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
     const sweep=p.action==='sweep',gather=p.action==='gather',leap=p.action==='leap'
     const phrase=p.melee&&sweep?meleePhase(p.melee,t,release,end,p.amplitude):undefined
     const gait=phrase&&!p.pivot?p.footwork:undefined
+    const transfer=gait?.transfer
     const both=p.hand==='center'&&!phrase,lead=p.hand==='left'?1:-1
     const turn=both&&!sweep?0:lead
     const basis=rot(model)
@@ -155,6 +156,13 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
         shift.x+=.093*(gait.left-gait.right)*stride
         shift.y-=.043*load+.031*push
         shift.z+=(.199*gait.right+.044*gait.left)*stride-.068*load
+        if(transfer){
+          const {left,right,blend}=transfer
+          // 双支撑时，重心随实际前后脚中点交接，避免每一段蓄力都退回待机髋位。
+          const advance=(gait.left*left*(.54-legs[0].ankle.z)+gait.right*right*(.63-legs[1].ankle.z))*.5
+          shift.z+=(advance*.76-.035*load-shift.z)*blend
+          shift.x+=(.088*transfer.load-shift.x)*blend
+        }
       }
     }
     const pivot=sweep&&p.pivot?p.pivot.weight:0
@@ -174,10 +182,11 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
         target.y+=tuck*(left?.295:.226)
       }else if(phrase&&gait){
         const swing=strides[i]
-        const travel=swing*(gait.stride??1)
+        const length=transfer?(left?transfer.left:transfer.right):gait.stride??1
+        const travel=swing*length
         target.x+=((left?1:-1)*.235-target.x)*travel
         target.z+=((left?.54:.63)-target.z)*travel
-        target.y+=(left?.115:.145)*Math.sqrt(gait.stride??1)*Math.sin(Math.PI*swing)
+        target.y+=(left?.115:.145)*Math.sqrt(length)*Math.sin(Math.PI*swing)
       }else if(!left){
         const stride=phrase?phrase.stride+.127:.117
         target.x-=stride*.53*step*scale

@@ -37,7 +37,7 @@ function reduceFrame({tick,actors,bodies,channels,events},problems,project){
     fabric.some(c=>c.metrics.hits.length>0),event('rigid.impulse'),
     diag.some(d=>d.type==='unreached'||d.type==='overlap')||!!channels.cloth?.limited||!!unsupported,
     water.some(c=>c.actor),water.some(c=>c.body),!!owners.length,event('grasp.transfer'),
-    event('grasp.miss')||event('rigid.missed'),event('grasp.release')||event('rigid.released'),
+    event('grasp.miss')||event('rigid.missed'),event('grasp.release')||event('rigid.released')||event('scene.detached'),
     joints.some(j=>Math.abs(j.value)>(j.unit==='rad'?.005:.002)),joints.some(j=>j.blocked?.length),
     event('scene.landed'),!!unsupported]
   const cloth=fabric.map(({id,kind,vertices,triangles,radius})=>({id,kind,vertices,triangles,radius}))

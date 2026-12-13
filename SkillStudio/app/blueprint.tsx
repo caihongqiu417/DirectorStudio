@@ -12,6 +12,7 @@ import {followup} from '../sdk/followup.js'
 import {createStrike,fighterEdit} from '../sdk/fighter.js'
 import {slotEdit} from '../sdk/slotEdit.js'
 import {impactEdit,splitImpact} from '../sdk/impactEdit.js'
+import {cueEdit} from '../sdk/cueEdit.js'
 import {SlotRack} from './slotRack.js'
 import {chainTime,nearestOpponent} from '../sdk/combat.js'
 import type {Sequence} from '../sdk/kit.js'
@@ -20,9 +21,9 @@ import '@xyflow/react/dist/style.css'
 import './blueprint.css'
 import {SkillParts} from './skillParts.js'
 
-const ports={release:'出手',contact:'命中',miss:'落空',finish:'收势',active:'生效'}
+const ports={start:'起手',release:'出手',contact:'命中',miss:'落空',finish:'收势',active:'生效'}
 type Trigger=keyof typeof ports
-const tint={release:'#85ccff',contact:'#72efc9',miss:'#ffae85',finish:'#c8a5ff',active:'#fee17c'}
+const tint={start:'#56dff3',release:'#85ccff',contact:'#72efc9',miss:'#ffae85',finish:'#c8a5ff',active:'#fee17c'}
 const triggers=Object.keys(ports) as Trigger[]
 const strikeNames={basic:'普攻',rising:'上挑',heavy:'重击',sweep:'横扫',empowered:'强化普攻'}
 type Strike=keyof typeof strikeNames
@@ -45,7 +46,7 @@ type Data={q:Skill,b?:Behavior,adjust:(key:string,v:number)=>void,index:number,s
 const Cue=memo(({data:d}:NodeProps<Node<Data>>)=>{
   const {q}=d,art=blockValue(q,'shape'),words=phrases(q)
   const b=d.b
-  const pins:Trigger[]=b?b.kind==='delay'?['release','finish']:['release','contact','miss','finish']:triggers
+  const pins:Trigger[]=b?b.kind==='delay'?['start','release','finish']:['start','release','contact','miss','finish']:triggers
   return <div className={'cue '+(b?'mechanic ':'')+(d.selected?'pickedCue ':'')+(d.running?'firing':'')} style={{'--inkTone':q.color} as React.CSSProperties}
     onClick={e=>{if(!(e.target as HTMLElement).closest('.react-flow__handle'))d.pick(q.id)}} data-cue={d.index}>
     <Handle type="target" position={Position.Left} id="in" aria-label={'接入第'+d.index+'段'}/>
@@ -72,7 +73,7 @@ const Cue=memo(({data:d}:NodeProps<Node<Data>>)=>{
         <span>{words.slice(-2).join(' · ')}</span>
         <small>{d.root?'起点　':''}{q.release} 秒出手</small>
       </div>}
-      <div className="outputs">{pins.map(key=><div key={key} style={{color:tint[key]}}>{q.melee&&key==='finish'?'接招':!b?ports[key]:({release:'开始',finish:'结束',contact:'作用',miss:'无目标',active:'生效'})[key]}
+      <div className="outputs">{pins.map(key=><div key={key} style={{color:tint[key]}}>{q.melee&&key==='finish'?'接招':!b?ports[key]:({start:'起手',release:'开始',finish:'结束',contact:'作用',miss:'无目标',active:'生效'})[key]}
         <Handle type="source" id={key} aria-label={'第'+d.index+'段'+ports[key]} position={Position.Right} style={{background:tint[key]}}/></div>)}</div>
     </div>
   </div>
@@ -161,7 +162,7 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
   function connect(c:Connection){
     const when=c.sourceHandle as Trigger
     if(!c.target||!c.source||!triggers.includes(when))return
-    const item:GraphEdge={from:c.source,to:c.target,when,passive:when==='release'&&!p.skills.find(q=>q.id===c.target)?.melee,wait:0}
+    const item:GraphEdge={from:c.source,to:c.target,when,passive:(when==='release'||when==='start')&&!p.skills.find(q=>q.id===c.target)?.melee,wait:0}
     // A new incoming edge replaces the old one in a single cancellable edit.
     revise([...edges.filter(q=>q.to!==item.to),item],places,true,c.source)
     pickEdge(item.to)
@@ -219,6 +220,13 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
     const token=++request.current
     try{
       const target=asNew?undefined:id
+      const timed=target&&!hasInk&&cueEdit(p,prompt,target)
+      if(timed){
+        edit(timed,id)
+        const parent=graphOf(timed).edges.find(e=>e.to===id&&e.when==='start')
+        play(parent&&p.graph?.behaviors?.[id]?parent.from:id)
+        write('');pickEdge('');return
+      }
       const direct=!hasInk&&s&&!asNew&&impactEdit(p,prompt,target)
       if(direct){
         if(direct.whole)putCombo(direct.project,direct.selectedId)
@@ -324,6 +332,7 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
       </div>:<>
         {s&&<button title="插到选中段之后，保留后续动作" onClick={()=>quick('接普攻')}>接普攻</button>}
         {fighter&&<button onClick={()=>checked(()=>edit(stageDistance(p,1.58),id,true))}>贴身试</button>}
+        {fighter&&<button title="离最近的对手 5 米试招" onClick={()=>checked(()=>edit(stageDistance(p,5),id,true))}>拉远试</button>}
         <button onClick={()=>openTray(!tray)} disabled={!!issue} aria-pressed={tray}><Plus/>加节点</button>
         <button onClick={()=>{setRack(!rack);openTray(false)}} disabled={!!issue} aria-pressed={rack}>技能栏</button>
         <button className="icon" aria-label="复制节点" title="复制节点" disabled={!id||!!issue} onClick={()=>add(true)}><Copy/></button>
@@ -345,7 +354,7 @@ function Canvas({session,s,notice,playing,t,span,chain,old,compare,change,pause,
       <div>{['穿身','回到原地'].map(prompt=><button key={prompt} onClick={()=>{quick(prompt);openTray(false)}}>{prompt}</button>)}<button onClick={()=>add()}>空白节点</button></div>
     </div>}
     <div className={'mapCanvas'+(rack?' rackOpen':'')}>
-      {details?<SkillParts key={id} p={p} skill={details} edges={edges} open={openParts}
+      {details?<SkillParts key={id} p={p} skill={details} edges={edges} open={openParts} seek={seek} time={t} sequence={sequence}
         update={next=>checked(()=>{edit(next(),id);play(id)})}/>:<>
       <ReactFlow nodes={nodes} edges={lines} nodeTypes={types} colorMode="dark" connectOnClick nodeOrigin={[0,0]} minZoom={.12} maxZoom={2}
         deleteKeyCode={null} panOnDrag onConnect={connect} onPaneClick={()=>{pickEdge('');openTray(false)}}

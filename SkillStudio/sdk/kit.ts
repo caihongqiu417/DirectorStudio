@@ -79,7 +79,7 @@ function compileMovement(entities:Entity[],release:number,events:Event[],moves:M
       segments.push({at:t,integral:prev.integral+(t-prev.at)*prev.scale,scale})
     }
     return (time:number)=>{
-      const s=segments.findLast(x=>x.at<=time)??segments[0]
+      const s=segments.findLast(x=>x.at<=time+1e-9)??segments[0]
       const distance=s.integral+(time-s.at)*s.scale
       const dt=distance-release
       return {target:a.id,distance:speed*distance,velocity:{x:v.x*s.scale,y:v.y*s.scale,z:v.z*s.scale},
@@ -92,7 +92,7 @@ function compileMovement(entities:Entity[],release:number,events:Event[],moves:M
     // Suspend ordinary walking during forced travel. Sum displacements relative
     // to each cue's own snapshot, so concurrent lift and push can coexist.
     for(const {move,actors,aim,start,targets,landing} of moves){
-      if(time<start)continue
+      if(time+1e-9<start)continue
       const poses=time>=start+move.duration?landing:sampleKinematics(move,actors,aim,start,time,targets)
       for(const step of poses){
         const i=index.get(step.id)!,origin=actors[i].pos,state=result[i]
@@ -317,8 +317,9 @@ export function buildSequence(engine:Runtime,skills:Skill[],first:string,entitie
     const layers:Layer[]=[],states=accumulated(events,time).statuses,motion=movement(time)
     let actor:Cast|undefined
     for(const cast of casts){
-      const t=time-cast.start
-      if(t<0)continue
+      // 3/30 + 6/30 可能略大于 9/30，和接触、位移共用边界精度。
+      if(time+1e-9<cast.start)continue
+      const t=Math.max(0,time-cast.start)
       if(!cast.passive)actor=cast
       if(t>cast.span)continue
       if(cast.behavior){

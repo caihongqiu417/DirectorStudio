@@ -22,7 +22,7 @@ function sample(b,offset){
   return {position,rotation,center:add(position,rotate(rotation,offset))}
 }
 
-export function releaseSystem({releaseBody,...base},create){
+export function releaseSystem({releaseBody,firstFree,...base},create){
   const id=releaseBody
   const prop=base.bodies?.find(b=>b.id===id)
   if(!prop||prop.mode!=='dynamic'||!Number.isFinite(prop.mass)||prop.mass<=0)
@@ -50,7 +50,8 @@ export function releaseSystem({releaseBody,...base},create){
     const events=[]
     if(!world){
       const held=frame.channels.grasp?.owners?.some(o=>o.bodyId===id)
-      const letGo=!held&&frame.events.some(e=>e.type==='grasp.release'&&e.bodyId===id)
+      const letGo=firstFree===undefined?!held&&frame.events.some(e=>e.type==='grasp.release'&&e.bodyId===id):
+        frame.tick===firstFree-1
       const body=frame.bodies.find(b=>b.id===id)
       if(!letGo){
         prev=body?sample(body,offset):null
@@ -62,9 +63,10 @@ export function releaseSystem({releaseBody,...base},create){
       const velocity=prev?mul(sub(now.center,prev.center),1/frame.dt):zero
       const angularVelocity=prev?mul(rotationVector(product(now.rotation,inv(prev.rotation))),1/frame.dt):zero
       start({position:now.position,rotation:now.rotation,velocity,angularVelocity})
-      return {bodies:[{id,...launch}],events:[{type:'scene.detached',tick:frame.tick,body:id,...launch}]}
+      return {bodies:[{id,...launch}],events:firstFree===undefined?[{type:'scene.detached',tick:frame.tick,body:id,...launch}]:[]}
     }
     const result=world.step(frame)
+    if(firstFree===frame.tick)events.push({type:'scene.detached',tick:frame.tick,body:id,...launch})
     const impact=result.channels?.rigid?.contacts?.find(c=>c.impulse>0&&
       (c.a===id&&ground.has(c.b)||c.b===id&&ground.has(c.a)))
     if(!landed&&impact){

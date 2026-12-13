@@ -61,9 +61,10 @@ export function bindDrive(model:Group){
           const u=i?swing.right:swing.left
           const length=world(l.top).distanceTo(world(l.mid))+world(l.mid).distanceTo(world(l.end))
           const forward=v(0,0,1).applyQuaternion(basis)
-          point.addScaledVector(forward,length*.72*u*(swing.stride??1))
-          point.y+=length*.22*Math.sqrt(swing.stride??1)*Math.sin(Math.PI*u)
-          pole.lerp(forward,.8*(swing.left+swing.right))
+          const stride=(i?swing.transfer?.right:swing.transfer?.left)??swing.stride??1
+          point.addScaledVector(forward,length*.72*u*stride)
+          point.y+=length*.22*Math.sqrt(stride)*Math.sin(Math.PI*u)
+          pole.lerp(forward,.8*Math.max(swing.left,swing.right))
         }
         l.solve(point,pole)
         setRotation(l.end,q)
@@ -79,10 +80,11 @@ export function bindDrive(model:Group){
     // Short-legged rigs use clip poses with their legs in idle. Scale the
     // planned stride and pelvis drop to their own leg length.
     if(footwork&&legs[0]){
-      const {left,right}=footwork,w=left+right
+      const {left,right,transfer:pass}=footwork
+      const l=left*(pass?.left??footwork.stride??1),r=right*(pass?.right??footwork.stride??1)
       const leg=legs[0]
       const length=(world(leg.top).distanceTo(world(leg.mid))+world(leg.mid).distanceTo(world(leg.end)))/model.getWorldScale(v()).y
-      if(w)transfer(v(.06*(left-right),-.16*w,.35*w).multiplyScalar(length*(footwork.stride??1)),0,footwork)
+      if(l||r)transfer(v(.06*(l-r),-.16*Math.max(l,r),.35*(l+r)).multiplyScalar(length),0,footwork)
     }
     if(Math.abs(p.time-p.release)<1e-8)return
     const u=p.time/Math.max(.001,p.release)

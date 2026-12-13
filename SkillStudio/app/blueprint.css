@@ -70,6 +70,7 @@
 .cueText span{font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cueText small{font-size:11px}
 .outputs{width:53px;padding:4px 0}
+.outputs:has(>div:nth-child(6))>div{height:19px;line-height:19px}
 .outputs>div{height:23px;position:relative;padding-right:14px;text-align:right;font-size:12px;line-height:23px}
 .cue .react-flow__handle{width:13px;height:13px;border:2px solid #122230}
 .cue .react-flow__handle-left{background:#f5faff}

@@ -117,7 +117,7 @@ export async function start(project, terrain) {
 
 ### 可选连招
 
-`frame.triggers` 返回刚刚发生的事件。每个事件包含 `skillId`、本次施放的 `serial`、条件 `when` 和从起势开始计的秒数 `time`。同一轮的出手 release、首次有效命中 contact、状态达到层数 active、所有发射落空 miss、动作收势 finish 各自最多出现一次。飞行中的远程技能可能先收势再命中。请按事件查线，避免在收势时将仍在飞行的技能误判为落空。
+`frame.triggers` 返回刚刚发生的事件。每个事件包含 `skillId`、本次施放的 `serial`、条件 `when` 和从起势开始计的秒数 `time`。同一轮的起势 start、出手 release、首次有效命中 contact、状态达到层数 active、所有发射落空 miss、动作收势 finish 各自最多出现一次。飞行中的远程技能可能先收势再命中。请按事件查线，避免在收势时将仍在飞行的技能误判为落空。
 
 ```js
 // elapsed 是宿主游戏时钟，pending 由宿主维护。

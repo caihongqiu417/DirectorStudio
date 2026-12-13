@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import {blank,horizontal,rect,rotate,Session,type NewNode,type XZ} from '../sdk/index.js'
-import {miniSite} from '../sdk/minisets/site.js'
-import {levelSet} from '../sdk/minisets/pad.js'
+import {miniSite,levelSet,stage as review} from '../sdk/minisets/index.js'
 import {terrainGrid} from '../sdk/terrain-grid.js'
 import {volume} from '../sdk/minisets/checks.js'
 
@@ -19,7 +18,7 @@ const close=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-7,a+' ≠ '+b)
 const stage=(s:Session,id='a')=>{
   const p=levelSet(miniSite(s.world),[id])
   assert.equal(s.world,p.base)
-  return s.propose(p.ops,p.label)
+  return review(s,p)
 }
 
 test('点击茶壶带齐同组的根物件，预览和放弃保留原始脚点，确认后桌面跟随、周围不动',()=>{
@@ -28,7 +27,7 @@ test('点击茶壶带齐同组的根物件，预览和放弃保留原始脚点�
   assert.deepEqual(plan.ids,['table','jar','seat'])
   assert(!s.preview)
   assert.deepEqual(plan.ops.map(o=>o.op),['insert','replace'])
-  const candidate=s.propose(plan.ops,plan.label)
+  const candidate=review(s,plan)
   assert.equal(w,s.world)
   s.discard(candidate.id)
   assert.equal(w,s.world)
@@ -110,4 +109,14 @@ test('原地已平整时只消除旧偏移，不插入多余笔迹',()=>{
   assert.deepEqual(p.world.nodes[0].position,[2,0,2])
   s.approve(p.id)
   assert.throws(()=>stage(s),/已经平整/)
+})
+
+test('统一预览按整平后的地形校验支撑，旧计划不能覆盖另一次预览或已确认的更改',()=>{
+  const s=project([shape]),plan=levelSet(miniSite(s.world),['a'])
+  const pending=review(s,plan)
+  assert.throws(()=>review(s,plan),/当前预览/)
+  assert.equal(s.preview,pending)
+  s.approve(pending.id)
+  assert.throws(()=>review(s,plan),/工程已变化/)
+  assert.equal(s.preview,undefined)
 })

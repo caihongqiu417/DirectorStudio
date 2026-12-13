@@ -111,9 +111,8 @@ function surface(site:Compiled,roots:Node[],ids:Set<string>){
   return {amount,area,fade,samples,lift}
 }
 
-/** Preview a native level stroke underneath a connected ground arrangement.
- * Stage on the current Session with propose(plan.ops, plan.label). Support
- * must be checked on the proposed terrain, not against the old slope. */
+/** Build a level stroke underneath a connected ground arrangement.
+ * Pass the result to stage with the same Session and assembly manifest. */
 export function levelSet(site:Compiled,selection:readonly string[]):Plan{
   const ids=captureIds(site,selection),selected=new Set(ids)
   const roots=site.world.nodes.filter(n=>selected.has(n.id)&&!n.rest)

@@ -1,0 +1,46 @@
+// A native clip is a read-only package plus a set of sampled performances.
+// Only an explicit director edit can replace an interval with dynamics.
+const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+export function choices(take){
+  const {id,kind,samples,wear}=take.native
+  if(kind==='handoff')return samples.map((c,index)=>({id,action:'retake',index,
+    label:'接手落空 · 退手 '+c.retreat+' 帧',note:'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
+    ' 厘米（X / Y / Z）。第 '+c.start+' 帧起由重力接管，保留前面的手持约束。'}))
+  return [{id,action:'release',label:wear?'松开手中道具':'放开道具',
+    value:take.native.active?.start??Math.min(wear?.end??take.frames.length-1,Math.max((wear?.start??0)+1,Math.round(take.fps*.6))),
+    note:'输入第一帧自由运动的帧号。前一帧保留原位，脱手速度取自相邻的实测位置。'}]
+}
+
+export function choose(source,{action,id,index,value}){
+  const take=structuredClone(source)
+  const n=take.native
+  check(n&&id===n.id&&choices(take).some(c=>c.action===action&&c.index===index),'该镜头没有这个试拍选项')
+  const record=n.samples[index]
+  const start=record?.start??value
+  check(Number.isSafeInteger(start)&&start>(n.wear?.start??0)&&start<take.frames.length&&
+    start<=(n.wear?.end??take.frames.length-1),'松手帧超出原持有区间')
+  if(record)take.frames=record.frames
+  const plan={signature:n.signature,id,kind:n.kind,link:n.link,start}
+  if(record)plan.offset=record.offset
+  n.active=plan
+  take.systems.rigid={releaseBody:id,firstFree:start,hz:240,bodies:structuredClone(n.colliders)}
+  if(record){
+    const cue=take.systems.scene.scene.interactions.find(c=>c.id===n.link)
+    cue.end=start
+    cue.missOnPurpose=true
+    cue.release=record.retreat
+    const receiver=take.systems.scene.scene.cast.find(a=>a.id===cue.receiver.actor)
+    receiver.initial=record.origin.map((x,i)=>x+record.offset[i])
+  }
+  return take
+}
+export function track(take,cache){
+  const {active,id}=take.native
+  if(!active)return []
+  check(cache.fps===take.fps&&cache.frames.length===take.frames.length,'请重新计算当前版本')
+  return cache.frames.slice(active.start).map(f=>{
+    const pose=f.meshPoses?.find(p=>p.id===id)
+    check(pose,'未找到道具姿态，请复查模型')
+    return {tick:f.tick,id,position:pose.position,rotation:pose.rotation,scale:pose.scale}
+  })
+}

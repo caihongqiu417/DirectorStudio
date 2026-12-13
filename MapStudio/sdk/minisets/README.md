@@ -43,6 +43,8 @@ async function tryNearby(card, at, verified, manifest, signal, mode = 'rigid', y
 
 `findNearby` 只用于空地。默认半径 8 米，上限 16 米。按水平距离由近到远最多检查 945 个位置，外区步距为半径的 1/16，中心四分之一区域加密一倍。结果中的 `distance` 是到点击点的水平位移，`attempts` 是试过的候选位置数。保持原朝向和落地模式。保守避让可见路径、建筑、门前转身区域及保护区，先检支撑，再让至多 8 个候选进入完整临时事务检验。仍须在宿主对结果进行 `stage` 和确认。找不到表示本次有限采样没有合适位置，无法排除采样间隙、桥下及室内的其他摆法。可通过 `AbortSignal` 取消，进行中的一次同步编译需先返回。
 
+`levelSet(miniSite(session.world, manifest), selection)` 用可编辑的整平笔迹处理相邻物件脚下的小落差，连同边缘尺寸见返回计划的 `notes`。将计划传给 `stage(session, plan, manifest)`，在改动后的地面检查承托，再由玩家决定确认或放弃。真实高度以米为单位，笔迹覆盖各底座触及的完整地形格子。地面本来平整时只消除原来的离地偏移。靠近道路、其他物件、地基、台阶或保护范围时会拒绝。室内楼板不适用。
+
 `recommendSets` 通过宿主提供的模型接口，按玩家意图、候选标题和物件名称推荐搭配。由用户选中后再试放。收藏编号、媒体与完整工程不发给该接口。
 
 参考 [Epic 关卡实例](https://dev.epicgames.com/documentation/en-us/unreal-engine/level-instancing-in-unreal-engine) 的重复摆放、就地编辑与拆分，以及 [Holodeck 2.0](https://arxiv.org/abs/2508.05899) 和[公开实现](https://github.com/bzx20/Holodeck2.0) 的空间约束设计。这里的各份副本彼此独立，修改收藏不会联动已放置的物件。
