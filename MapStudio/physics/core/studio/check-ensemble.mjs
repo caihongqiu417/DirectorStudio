@@ -197,7 +197,10 @@ async function run(index,key){
 try{
   await page.goto(pathToFileURL(resolve(input)).href)
   await wait('preview')
-  if(tasks.includes('--native')){
+  if(tasks.includes('--contact')){
+    const {verifyContact}=await import('../project/contact/check.mjs')
+    await verifyContact({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
+  }else if(tasks.includes('--native')){
     const {verifyPackages}=await import('../project/ui-check.mjs')
     await verifyPackages({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
   }else for(const [index,key] of ['dock','0','1','bench'].entries()){

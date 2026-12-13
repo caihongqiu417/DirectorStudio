@@ -55,6 +55,30 @@ public sealed partial class ReadbackProbe
     [Serializable] class Bones {
         public int fps, duration;
         public List<Skeleton> actors=new List<Skeleton>();
+        public List<SceneItem> props=new List<SceneItem>();
+    }
+    [Serializable] class SceneItem {
+        public string id;
+        public Vector3 min, max;
+        public List<Vector3> positions=new List<Vector3>(), scales=new List<Vector3>();
+        public List<Quaternion> rotations=new List<Quaternion>();
+    }
+    SceneItem MeasureItem(string id)
+    {
+        var root=GetComponent<SetDesigner>().PropTransform(id);
+        var bounds=new Bounds();
+        bool any=false;
+        foreach(var filter in root.GetComponentsInChildren<MeshFilter>()){
+            if(!filter.sharedMesh)continue;
+            var local=root.worldToLocalMatrix*filter.transform.localToWorldMatrix;
+            foreach(var v in filter.sharedMesh.vertices){
+                var p=local.MultiplyPoint3x4(v);
+                if(!any){bounds=new Bounds(p,Vector3.zero);any=true;}
+                else bounds.Encapsulate(p);
+            }
+        }
+        if(!any)throw new InvalidDataException("No readable prop mesh "+id);
+        return new SceneItem{id=id,min=bounds.min,max=bounds.max};
     }
     void CaptureJoints(Job job)
     {
@@ -62,6 +86,7 @@ public sealed partial class ReadbackProbe
         app.Seek(0);
         var rigs=doc.actors.Select(a=>app.Stage.ReadbackBones(a.id)).ToArray();
         var result=new Bones{fps=doc.fps,duration=doc.duration};
+        if(job.prop=="*")foreach(var item in doc.props)result.props.Add(MeasureItem(item.id));
         for(int i=0;i<rigs.Length;i++)result.actors.Add(new Skeleton{id=doc.actors[i].id,
             joint=rigs[i].Keys.ToArray(),source=rigs[i].Values.Select(t=>t.name).ToArray()});
         for(int pass=0;pass<2;pass++){
@@ -69,6 +94,16 @@ public sealed partial class ReadbackProbe
                 int f=pass==0?t:doc.duration-1-t;
                 app.Seek(f);
                 if(app.Frame!=f)throw new InvalidDataException("Failed to seek");
+                foreach(var item in result.props){
+                    var root=GetComponent<SetDesigner>().PropTransform(item.id);
+                    if(pass==0){
+                        item.positions.Add(root.position);
+                        item.rotations.Add(root.rotation);
+                        item.scales.Add(root.lossyScale);
+                    }else if(!item.positions[f].Equals(root.position)||!item.rotations[f].Equals(root.rotation)||
+                             !item.scales[f].Equals(root.lossyScale))
+                        throw new InvalidDataException("Nonrepeatable object "+item.id+" "+f);
+                }
                 for(int i=0;i<rigs.Length;i++){
                     var row=result.actors[i];
                     for(int j=0;j<row.joint.Length;j++){

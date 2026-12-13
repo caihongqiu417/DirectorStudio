@@ -1,6 +1,7 @@
 // In-memory Director packages. Nothing from the archive is extracted to disk.
 import {unzipSync,zipSync} from 'fflate'
 import {Euler,Quaternion,Matrix4} from 'three'
+import {appendProp} from './contact/model.mjs'
 
 const utf8=new TextEncoder(),text=new TextDecoder('utf-8',{fatal:true})
 const project='project.director',manifest='package.sha256'
@@ -111,6 +112,7 @@ export function dropKeys(frames){
 }
 export function patchDocument(doc,plan,frames){
   const {id,start,kind,link}=plan
+  if(kind==='contact')return appendProp(doc,plan,frames,dropKeys)
   const out=structuredClone(doc)
   const prop=out.props.find(o=>o.id===id)
   requireOK(prop&&!prop.terrainFollow&&!prop.physics?.enabled&&!prop.bake?.poses?.length&&!prop.clothBake?.frames&&

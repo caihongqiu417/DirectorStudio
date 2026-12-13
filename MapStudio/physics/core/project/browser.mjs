@@ -2,6 +2,7 @@ import {readPack,patchDocument,exportCopy} from './pack.mjs'
 import {choices,choose,track} from './model.mjs'
 import {decodeMesh} from '../../scene/mesh.mjs'
 import {director} from '../../scene/director.mjs'
+import {recoverOffset} from './contact/model.mjs'
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 function encode(bytes){
@@ -71,9 +72,9 @@ export async function fromPackage(bytes,name,library){
     const obj=pkg.doc.props.find(p=>p.id===n.id)
     if(!obj.motion?.length)continue
     const start=obj.motion[0].frame+1
-    const control=choices(template).find(c=>c.action==='release'||n.samples[c.index]?.start===start)
+    const control=choices(template).find(c=>c.action==='release'||c.action==='place'||n.samples[c.index]?.start===start)
     if(!control)continue
-    const source=choose(template,{...control,value:start})
+    const source=choose(template,{...control,value:n.kind==='contact'?recoverOffset(n,obj):start})
     return {source,validate(cache){
       if(!same(pkg.doc,patchDocument(base.doc,source.native.active,track(source,cache))))
         throw Error('已另行修改的作品需要重新采样，本次没有替换当前镜头。')

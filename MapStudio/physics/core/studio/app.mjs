@@ -64,17 +64,17 @@ function controlFields(){
     input.id=label.htmlFor='v'+i
     input.type='number'
     input.step=impulse?'.01':'1'
-    input.disabled=(c.action==='linked'||c.grade)&&i===1
-    input.value=height?Number((c.value*100).toFixed(3)):0
+    input.disabled=(c.action==='linked'||c.grade||c.action==='place')&&i===1
+    input.value=height?Number((c.value*100).toFixed(3)):c.action==='place'?Number((c.value[i]*100).toFixed(4)):0
     label.textContent=title+' '+(i===3?'度':units)
     div.append(label,input)
     panel.append(div)
   }
-  el('desc').textContent=c.grade?'每次从原始步态重算贴坡、涉水和接触。可试 Z 加 75 厘米。':
+  el('desc').textContent=c.note??(c.grade?'每次从原始步态重算贴坡、涉水和接触。可试 Z 加 75 厘米。':
     c.action==='linked'?'座面和支柱跟随演员一起移动、转向。其他物件留在原处。':
     c.action==='actor'?'整段调整走位，绕起始位置转身。道具保留原位，重新判断接触。':
     height?'改变支撑面和支柱的高度，演员会尝试适应新的位置。':impulse?
-    '在当前帧对物件中心施加一次冲量。Y 轴朝上。':'从第一帧起整体移动。输入偏移量，Y 轴朝上。'
+    '在当前帧对物件中心施加一次冲量。Y 轴朝上。':'从第一帧起整体移动。输入偏移量，Y 轴朝上。')
 }
 function makeControls(reset=false){
   options=controls(editor.project)
@@ -187,7 +187,8 @@ function open(project,cache,index=-1){
   editor=createSession(project)
   native=!!project.native
   el('save').textContent=native?'另存试拍记录':'另存已确认版本'
-  el('saveNote').textContent=native?'确认后可另存导演作品。手掌和手腕按实测点示意。试拍记录保留求解参数，原文件不变。':
+  el('saveNote').textContent=project.native?.kind==='contact'?'碰撞球与盒子重叠超过 1 毫米时会提示复核。确认后可另存道具运动，原表演不变。':
+    native?'确认后可另存导演作品。手掌和手腕按实测点示意。试拍记录保留求解参数，原文件不变。':
     '每次改动先在右侧试拍。确认后保留在本页，关闭前请另存。打开文件会开始新的编辑记录。'
   tick=0;pending=null;busy=false
   origin=current=cache
@@ -258,7 +259,7 @@ function propose(mode){
     if(c.action==='release'&&pending.project.native.releaseSample&&pending.project.native.releaseSample.start!==value)
       notes.push('此时刻仅重算道具，手势沿用原版，需要在导演片场复核。')
     pending.note=notes.join(' ')
-    pending.title=native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
+    pending.title=c.action==='place'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
       ['actor','linked'].includes(c.action)?c.label:'修改预览'
   }else{
     pending=editor[mode]()

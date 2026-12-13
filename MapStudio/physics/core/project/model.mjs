@@ -1,9 +1,11 @@
 // A native clip is a read-only package plus a set of sampled performances.
 // Only an explicit director edit can replace an interval with dynamics.
+import {contactControl,place,contactPose} from './contact/model.mjs'
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 export function choices(take){
   if(take.native.recorded)return []
   const {id,kind,samples,wear}=take.native
+  if(kind==='contact')return [contactControl(take.native)]
   if(kind==='handoff')return samples.map((c,index)=>({id,action:'retake',index,
     label:'接手落空 · 退手 '+c.retreat+' 帧'+(c.pose?' · 缓出':''),note:'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
     ' 厘米（X / Y / Z）。第 '+c.start+' 帧起由重力接管。'+(c.pose?'给方手臂用 '+c.pose.fadeOut+
@@ -17,6 +19,7 @@ export function choose(source,{action,id,index,value}){
   const take=structuredClone(source)
   const n=take.native
   check(n&&id===n.id&&choices(take).some(c=>c.action===action&&c.index===index),'该镜头没有这个试拍选项')
+  if(n.kind==='contact')return place(take,value)
   const record=n.samples[index]
   const start=record?.start??value
   check(Number.isSafeInteger(start)&&start>(n.wear?.start??0)&&start<take.frames.length&&
@@ -45,6 +48,7 @@ export function track(take,cache){
   if(!active)return []
   check(cache.fps===take.fps&&cache.frames.length===take.frames.length,'请重新计算当前版本')
   return cache.frames.slice(active.start).map(f=>{
+    if(active.kind==='contact')return contactPose(take,f)
     const pose=f.meshPoses?.find(p=>p.id===id)
     check(pose,'未找到道具姿态，请复查模型')
     return {tick:f.tick,id,position:pose.position,rotation:pose.rotation,scale:pose.scale}

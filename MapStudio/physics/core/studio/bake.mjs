@@ -1,5 +1,6 @@
 // Cache only the channels displayed by this CPU review viewport.
 import {renderBodies} from '../screen/geometry.mjs'
+import {animationGap} from '../project/contact/model.mjs'
 
 export const lanes=[
   ['手撑','#dfb779'],['落座','#83ddc8'],['碰物','#9ac3ee'],['碰布','#908bd0'],['施力','#faf9d6'],['需复核','#e98575'],
@@ -30,6 +31,8 @@ function reduceFrame({tick,actors,bodies,channels,events},problems,project){
   const water=channels.environment?.contacts?.filter(c=>c.kind==='water')??[]
   const owners=[...channels.grasp?.owners??[]]
   const native=project?.native,approved=native?.active
+  const clearance=animationGap(native,actors,rendered)
+  const overlap=clearance?.gap<-.001
   const cue=project?.systems?.scene?.scene?.interactions?.find(c=>native&&c.id===native.link)
   const handoff=cue?.kind==='handoff'&&tick===cue.tick
   const inHand=tick<(approved?.start??Infinity)
@@ -45,14 +48,16 @@ function reduceFrame({tick,actors,bodies,channels,events},problems,project){
     !channels.actors?.find(a=>a.id===p.id)?.contacts?.some(c=>c.kind==='seat'&&c.touching))
   const flags=[hits.some(c=>c.kind==='hand'),hits.some(c=>c.kind==='seat'),!!contact,
     fabric.some(c=>c.metrics.hits.length>0),event('rigid.impulse'),
-    diag.some(d=>d.type==='unreached'||d.type==='overlap')||!!channels.cloth?.limited||!!unsupported||!!channels.surfaces?.pairs,
+    diag.some(d=>d.type==='unreached'||d.type==='overlap')||!!channels.cloth?.limited||!!unsupported||!!channels.surfaces?.pairs||overlap,
     water.some(c=>c.actor),water.some(c=>c.body),!!owners.length,event('grasp.transfer')||handoff&&!approved,
     event('grasp.miss')||event('rigid.missed')||handoff&&!!approved,event('grasp.release')||event('rigid.released')||event('scene.detached'),
     joints.some(j=>Math.abs(j.value)>(j.unit==='rad'?.005:.002)),joints.some(j=>j.blocked?.length),
     event('scene.landed'),!!unsupported]
   const cloth=fabric.map(({id,kind,vertices,triangles,radius})=>({id,kind,vertices,triangles,radius}))
   const details=owners.map(o=>o.side==null?'持物中':(project?.metadata?.labels?.[o.actorId]||o.actorId)+(o.side==='right'?' 右手':' 左手'))
-  if(native&&approved&&!inHand)details.push('已松手')
+  if(native?.kind==='contact'&&contact)details.push('演员碰到道具')
+  if(overlap)details.push(clearance.label+'碰撞球进入盒内 '+(-1000*clearance.gap).toFixed(2)+' 毫米')
+  if(native&&native.kind!=='contact'&&approved&&!inHand)details.push('已松手')
   if(channels.surfaces?.pairs)details.push('手与道具相交 '+channels.surfaces.pairs+' 对面')
   if(unsupported)details.push('原定落座，当前没有座面支撑')
   for(const j of joints)details.push((project?.metadata?.labels?.[j.id]||j.id)+' '+(j.unit==='rad'?
