@@ -8,6 +8,7 @@ import {fromPackage,savePackage} from '../browser.mjs'
 import {choose,choices} from '../model.mjs'
 import {createTake} from '../../../index.mjs'
 import {bake} from '../../studio/bake.mjs'
+import {inspectSkin,annotateSkin} from '../motionfit/inspect.mjs'
 
 async function fixture(){
   const point=(x,y,z)=>({x,y,z})
@@ -60,4 +61,66 @@ test('an oriented box reports visible pose sphere overlap in metres, separately 
   assert(Math.abs(result.gap+.002)<1e-12)
   body.rotation=[0,0,0,1]
   assert(animationGap(native,actors,[body]).gap>.19)
+})
+
+test('未见过的演员可从左右两侧推动道具，换方案后只保留当前碰撞形状',async()=>{
+  for(const direction of [1,-1]){
+    const sample=await fixture()
+    for(const pt of sample.data.actors[0].points)pt.x*=direction
+    const source=await contactTake(sample)
+    const n=source.native
+    const anchor=source.frames.map(f=>f.actors[0].joints.RightFoot)
+    const pieces=[{position:structuredClone(anchor),rotation:anchor.map(()=>[0,0,0,1]),size:[.1,.1,.1],
+      sites:[[direction*.06,0,0],[0,0,0]]}]
+    n.fitted={source:n.signature,outputId:'new-prop',margin:.004,hz:240,
+      parts:{format:'cine/parts@1',frames:60,fps:30,actor:'walk',segments:[{joint:'RightFoot',anchor:structuredClone(anchor),pieces}]}}
+    const [old,control]=choices(source)
+    const render=p=>bake(createTake(p),undefined,p)
+    const next=choose(source,control)
+    assert.equal(next.systems.rigid.proxies.length,0)
+    assert.equal(next.metadata.surfaceDrive.colliders,2)
+    const cache=render(next)
+    await inspectSkin(next,cache)
+    assert.match(cache.diagnostics.join(''),/尚未实测/)
+    assert(cache.frames.every(f=>f.bodies.length===2))
+    assert(cache.frames.some(f=>f.flags[2]))
+    const loc=f=>f.bodies.find(b=>b.id===n.id).position[0]
+    assert((loc(cache.frames.at(-1))-loc(cache.frames[0]))*direction>.1)
+    const copy=await savePackage(next,cache)
+    const opened=await fromPackage(copy,'copy.directorpack',[source])
+    opened.validate(render(opened.source))
+    assert.equal(opened.source.native.active.outputId,'new-prop')
+    const again=choose(opened.source,{...control,value:[0,0,-.6]})
+    assert.equal(again.systems.rigid.bodies.length,3)
+    assert(!render(again).frames.some(f=>f.flags[2]))
+    const restored=choose(again,old)
+    assert.equal(restored.metadata.surfaceDrive,undefined)
+    assert.equal(restored.systems.rigid.bodies.length,2)
+    const initial=choose(source,old)
+    assert.deepEqual(await savePackage(restored,render(restored)),await savePackage(initial,render(initial)))
+    const touched=structuredClone(source)
+    touched.frames[3].actors[0].joints.RightFoot[2]+=.01
+    assert.throws(()=>choose(touched,control),/表演版本/)
+    const bad=structuredClone(source)
+    bad.native.fitted.parts.segments[0].pieces[0].position[0]=next.systems.rigid.bodies[1].position
+    assert.throws(()=>choose(bad,control),/起点/)
+    n.fitted.source='other'
+    assert.throws(()=>choose(source,control),/作品已改变/)
+  }
+})
+
+test('只读当前版本蒙皮检查，换摆位后不沿用旧相交记录',()=>{
+  const copy='3'.repeat(64)
+  const cache=()=>({fps:25,frames:[0,1,2].map(tick=>({tick,flags:Array(16).fill(false),details:[]})),diagnostics:[]})
+  const record={copy,minimum:0,tick:1,pairs:[[1,6]],frames:3,fps:25}
+  const match=cache()
+  annotateSkin(match,[record],copy)
+  assert(match.frames[1].flags[5]&&match.frames[1].flags[19])
+  assert.equal(match.skin.hits,1)
+  const other=cache()
+  annotateSkin(other,[record],'4'.repeat(64))
+  assert.equal(other.skin,undefined)
+  assert.match(other.diagnostics[0],/尚未实测/)
+  for(const update of [{fps:30},{frames:2},{pairs:[[1,2],[1,3]]},{tick:3},{minimum:1}])
+    assert.throws(()=>annotateSkin(cache(),[{...record,...update}],copy))
 })

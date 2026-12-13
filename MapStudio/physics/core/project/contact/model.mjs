@@ -60,9 +60,10 @@ export function contactPose(take,f){
 }
 
 export function appendProp(doc,plan,frames,convert){
-  const {spec,id,base}=plan
-  check(id&&!doc.props.some(b=>b.id===id)&&spec.asset&&spec.name&&spec.scale.every(x=>Number.isFinite(x)&&x>0)&&
-    plan.start===0&&frames.length===doc.duration&&frames.every((f,i)=>f.tick===i&&f.id===id),
+  const {spec,base}=plan
+  const id=plan.outputId??plan.id
+  check(typeof id==='string'&&id&&!doc.props.some(b=>b.id===id)&&spec.asset&&spec.name&&spec.scale.every(x=>Number.isFinite(x)&&x>0)&&
+    plan.start===0&&frames.length===doc.duration&&frames.every((f,i)=>f.tick===i&&f.id===plan.id),
     '道具重复、资产缺失或运动轨不完整')
   const out=structuredClone(doc)
   out.props.push({id,name:spec.name,asset:spec.asset,position:nativePosition(base),rotation:xyz([0,0,0]),

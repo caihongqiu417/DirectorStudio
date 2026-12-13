@@ -27,7 +27,8 @@ await offline(out,async (page,report)=>{
     const chosen=await page.evaluate(()=>{
       const $=id=>document.getElementById(id)
       const options=Array.from($('choice').options)
-      const option=options.find(o=>o.label.includes('双手避让'))??
+      const option=options.find(o=>o.label.includes('帧间避让')||o.label.includes('按鞋服碰撞'))??
+        options.find(o=>o.label.includes('双手避让'))??
         options.find(o=>o.label.includes('持物避让')||o.label.includes('试走另一条路线'))
       if(option){
         $('choice').value=option.value

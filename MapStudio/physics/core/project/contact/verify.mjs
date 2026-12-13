@@ -23,11 +23,12 @@ for(const [n,row] of report.entries()){
   const {doc}=await readPack(await readFile(join(output,name+'.directorpack')))
   const base=await readPack(await readFile(join(source,row.i+'.directorpack')))
   assert.equal(base.signature,take.native.signature)
-  assert.equal(doc.props.pop().id,take.native.id)
+  const id=take.native.active.outputId??take.native.id
+  assert.equal(doc.props.pop().id,id)
   assert.deepEqual(doc,base.doc)
   assert.deepEqual(actual.actors,original.actors)
-  assert.deepEqual(actual.props.filter(p=>p.id!==take.native.id),original.props)
-  const prop=actual.props.find(p=>p.id===take.native.id)
+  assert.deepEqual(actual.props.filter(p=>p.id!==id),original.props)
+  const prop=actual.props.find(p=>p.id===id)
   const spec=take.native.spec
   const stats={name,frames:actual.duration,actorAndFloorExact:true,maxPositionMM:0,maxAngleDeg:0,maxScale:0,overlapMM:0}
   for(const [i,f] of expected.entries()){
@@ -37,7 +38,7 @@ for(const [n,row] of report.entries()){
     stats.maxPositionMM=Math.max(stats.maxPositionMM,1000*distance(origin,f.position))
     stats.maxAngleDeg=Math.max(stats.maxAngleDeg,180/Math.PI*q.angleTo(new Quaternion(...f.rotation).normalize()))
     stats.maxScale=Math.max(stats.maxScale,distance([s.x,s.y,s.z],f.scale))
-    for(const bone of take.native.proxies){
+    for(const bone of take.systems.rigid.proxies){
       const point=take.frames[i].actors.find(a=>a.id===bone.actor).joints[bone.joint]
       const loc=new Vector3(...point).sub(new Vector3(...origin)).applyQuaternion(q.clone().invert()).toArray()
       const face=loc.map((x,k)=>Math.abs(x-spec.center[k])-spec.size[k]/2)

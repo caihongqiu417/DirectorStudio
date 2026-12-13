@@ -1,13 +1,14 @@
 // Cache only the channels displayed by this CPU review viewport.
 import {renderBodies} from '../screen/geometry.mjs'
 import {animationGap} from '../project/contact/model.mjs'
+import {pieceContact} from '../project/motionfit/system.mjs'
 import {sphereBoxGap} from '../grade/recheck/index.mjs'
 
 export const lanes=[
   ['手撑','#dfb779'],['落座','#83ddc8'],['碰物','#9ac3ee'],['碰布','#908bd0'],['施力','#faf9d6'],['需复核','#e98575'],
   ['演员涉水','#72cef5'],['物件入水','#408ed4'],['持有','#95debb'],['换手','#efe17a'],['抓空','#fc9187'],
   ['松手','#d9b7e8'],['关节偏移','#f4af76'],['受阻','#e88675'],['撞地冲量','#69c7c5'],['坐空','#ff917b'],
-  ['帧间手物','#f6c770'],['帧间双手','#fda39b'],['帧间待查','#dfafd9']
+  ['帧间手物','#f6c770'],['帧间双手','#fda39b'],['帧间待查','#dfafd9'],['蒙皮相交','#ff9a77']
 ]
 
 export function forViewport(source){
@@ -40,18 +41,21 @@ function reduceFrame({tick,actors,bodies,channels,events},problems,project){
     return false
   }).map(({id,joints={},hands})=>({id,joints,hands}))
   const authored=new Map(project?.systems?.rigid?.bodies?.map(b=>[b.id,b]))
-  const rendered=renderBodies(bodies.map(b=>({...authored.get(b.id),...b})),problems)
+  const drive=project?.metadata?.surfaceDrive
+  const hidden=new Set(drive?.shapes.map(s=>s.id))
+  const rendered=renderBodies(bodies.filter(b=>!hidden.has(b.id)).map(b=>({...authored.get(b.id),...b})),problems)
   const hits=channels.actors?.flatMap(a=>a.contacts?.filter(c=>c.touching)??[])??[]
   const diag=channels.actors?.flatMap(a=>a.diagnostics??[])??[]
   const fabric=channels.cloth?.items??[]
   const fields=channels.environment?.surfaces??[]
   const dynamic=new Set([...rendered.filter(b=>b.mode==='dynamic').map(b=>b.id),...project?.dynamicIds??[]])
   const proxy=new Set(channels.rigid?.proxies?.map(b=>b.id))
-  const contact=channels.rigid?.contacts?.some(c=>[c.a,c.b].some(k=>dynamic.has(k))&&[c.a,c.b].some(k=>proxy.has(k)))
+  const impact=drive?pieceContact(project,{channels}):[]
+  const contact=impact.length>0||channels.rigid?.contacts?.some(c=>[c.a,c.b].some(k=>dynamic.has(k))&&[c.a,c.b].some(k=>proxy.has(k)))
   const water=channels.environment?.contacts?.filter(c=>c.kind==='water')??[]
   const owners=[...channels.grasp?.owners??[]]
   const native=project?.native,approved=native?.active
-  const clearance=animationGap(native,actors,rendered)??gradeGap(project,actors,rendered)
+  const clearance=animationGap(drive?{...native,proxies:project.systems.rigid.proxies}:native,actors,rendered)??gradeGap(project,actors,rendered)
   const overlap=clearance?.gap<-.001
   const cue=project?.systems?.scene?.scene?.interactions?.find(c=>native&&c.id===native.link)
   const handoff=cue?.kind==='handoff'&&tick===cue.tick
@@ -76,7 +80,8 @@ function reduceFrame({tick,actors,bodies,channels,events},problems,project){
     event('scene.landed'),!!unsupported]
   const cloth=fabric.map(({id,kind,vertices,triangles,radius})=>({id,kind,vertices,triangles,radius}))
   const details=owners.map(o=>o.side==null?'持物中':(project?.metadata?.labels?.[o.actorId]||o.actorId)+(o.side==='right'?' 右手':' 左手'))
-  if(native?.kind==='contact'&&contact)details.push('演员碰到道具')
+  if(impact.length)details.push('鞋服推动道具，冲量 '+impact.reduce((s,v)=>s+v.impulse,0).toFixed(3)+' 牛·秒')
+  else if(native?.kind==='contact'&&contact)details.push('演员碰到道具')
   if(overlap)details.push(clearance.label+'碰撞球进入盒内 '+(-1000*clearance.gap).toFixed(2)+' 毫米')
   if(native&&native.kind!=='contact'&&approved&&!inHand)details.push('已松手')
   if(channels.surfaces?.pairs)details.push('手与道具相交 '+channels.surfaces.pairs+' 对面')

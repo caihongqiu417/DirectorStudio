@@ -81,6 +81,8 @@ function makeControls(reset=false){
   const select=el('choice'),index=select.selectedIndex
   select.replaceChildren(...options.map((c,i)=>new Option(c.label,i)))
   if(!reset&&options[index])select.selectedIndex=index
+  else if(reset&&editor.project.native?.active?.outputId&&options.some(o=>o.fitted))
+    select.selectedIndex=options.findIndex(o=>o.fitted)
   else if(reset&&!options.some(o=>o.action==='height')){
     const first=options.findIndex(o=>o.action==='actor')
     if(first>=0)select.selectedIndex=first
@@ -135,8 +137,12 @@ function buildLanes(){
   const count=(cache,i)=>cache.frames.filter(f=>f.flags[i]).length
   const messages=indices.map(i=>{
     const now=count(shown,i),before=count(origin,i)
-    return labels[i]+' '+now+(i>=16?' 段':' 帧')+(before!==now?'（原 '+before+'）':'')
+    return labels[i]+' '+now+(i>=16&&i<=18?' 段':' 帧')+(before!==now?'（原 '+before+'）':'')
   })
+  if(shown.skin){
+    const {minimum,tick,hits}=shown.skin
+    messages.push('播放器整帧实测，相交 '+hits+' 帧，最近 '+minimum.toFixed(2)+' 毫米（第 '+tick+' 帧）')
+  }
   if(shown.intervals){
     const {total,issues}=shown.intervals
     messages.push('帧间线性检查 '+total+' 段，'+issues+' 段需查')
@@ -192,7 +198,8 @@ function open(project,cache,index=-1){
   editor=createSession(project)
   native=!!project.native
   el('save').textContent=native?'另存试拍记录':'另存已确认版本'
-  el('saveNote').textContent=project.native?.kind==='contact'?'碰撞球与盒子重叠超过 1 毫米时会提示复核。确认后可另存道具运动，原表演不变。':
+  el('saveNote').textContent=project.native?.fitted?'鞋服碰撞会按原动作推动道具。复核提示只检查剩余关节球。确认后另存道具轨迹，保留原表演。':
+    project.native?.kind==='contact'?'碰撞球与盒子重叠超过 1 毫米时会提示复核。确认后可另存道具运动，原表演不变。':
     native?'确认后可另存导演作品。手掌和手腕按实测点示意。试拍记录保留求解参数，原文件不变。':
     '每次改动先在右侧试拍。确认后保留在本页，关闭前请另存。打开文件会开始新的编辑记录。'
   tick=0;pending=null;busy=false

@@ -10,6 +10,7 @@ import {createSystem as environment} from '../../environment/index.mjs'
 import {createTake} from '../take.mjs'
 import {bake,forViewport} from './bake.mjs'
 import {inspectIntervals} from '../project/intervals.mjs'
+import {inspectSkin} from '../project/motionfit/inspect.mjs'
 
 const ready=R.init()
 const factories={scene,actors,grasp,rigid:cfg=>build(R,cfg),environment,
@@ -20,6 +21,7 @@ onmessage=async({data})=>{
     if(R.version()!=='0.21.0')throw Error('物理依赖版本不一致')
     const result=bake(createTake(forViewport(data),factories),progress=>postMessage({progress}),data)
     await inspectIntervals(data,result)
+    await inspectSkin(data,result)
     postMessage({result})
   }catch(e){postMessage({error:e.message})}
 }

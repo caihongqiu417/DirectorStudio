@@ -1,11 +1,17 @@
 // A native clip is a read-only package plus a set of sampled performances.
 // Only an explicit director edit can replace an interval with dynamics.
 import {contactControl,place,contactPose} from './contact/model.mjs'
+import {bindParts,clearParts} from './motionfit/system.mjs'
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 export function choices(take){
   if(take.native.recorded)return []
   const {id,kind,samples,wear}=take.native
-  if(kind==='contact')return [contactControl(take.native)]
+  if(kind==='contact'){
+    const first=contactControl(take.native)
+    if(!take.native.fitted)return [first]
+    return [first,{...first,index:1,fitted:true,label:'按鞋服碰撞 · '+take.native.spec.name,
+      note:'按实采鞋服表面点推动道具。碰物表示物理求解产生冲量，可能比画面接触稍早。演员动作保持原样。'}]
+  }
   if(kind==='handoff')return samples.map((c,index)=>({id,action:'retake',index,
     label:(c.crossing?'帧间避让 · ':c.withdraw?'双手避让 · ':c.approach?'持物避让 · ':'接手落空 · ')+'退手 '+c.retreat+' 帧'+(c.pose?' · 缓出':''),note:c.crossing?
       '接收手在靠近和收回时分别让开。另存后可单独编辑这两段手腕姿势。请对照“双手避让”检查腕弯和松手。':c.withdraw?
@@ -22,7 +28,15 @@ export function choose(source,{action,id,index,value}){
   const take=structuredClone(source)
   const n=take.native
   check(n&&id===n.id&&choices(take).some(c=>c.action===action&&c.index===index),'该镜头没有这个试拍选项')
-  if(n.kind==='contact')return place(take,value)
+  if(n.kind==='contact'){
+    clearParts(take)
+    place(take,value)
+    if(index!==1)return take
+    const {parts,hz,margin,outputId,source}=n.fitted
+    check(outputId&&outputId!==n.id&&outputId!==n.floor.id&&source===n.signature,'对应的演员或作品已改变')
+    n.active.outputId=outputId
+    return bindParts(take,parts,{margin,hz})
+  }
   const record=n.samples[index]
   const start=record?.start??value
   check(Number.isSafeInteger(start)&&start>(n.wear?.start??0)&&start<take.frames.length&&

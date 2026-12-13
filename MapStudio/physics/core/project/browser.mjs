@@ -65,15 +65,15 @@ export async function fromPackage(bytes,name,library){
   // untouched author field and the trajectory recomputed by the current SDK.
   for(const template of supported){
     const n=template.native
-    if(!pkg.doc.props.some(p=>p.id===n.id))continue
+    const obj=pkg.doc.props.find(p=>p.id===n.id||n.fitted&&p.id===n.fitted.outputId)
+    if(!obj?.motion?.length)continue
     const base=await readPack(decode(n.archive))
     if(base.hashes.size!==pkg.hashes.size||[...base.hashes].some(([path,sum])=>
       path!=='project.director'&&pkg.hashes.get(path)!==sum))continue
-    const obj=pkg.doc.props.find(p=>p.id===n.id)
-    if(!obj.motion?.length)continue
     const start=obj.motion[0].frame+1
     const hasKey=e=>pkg.doc.actors.some(a=>a.id===e.actor&&a.poses?.some(p=>p.id===e.key.id))
-    const matching=choices(template).filter(c=>c.action!=='retake'||n.samples[c.index]?.start===start)
+    const matching=choices(template).filter(c=>c.action==='place'?!!c.fitted===(obj.id!==n.id):
+      c.action!=='retake'||n.samples[c.index]?.start===start)
     const corrections=c=>{
       const sample=n.samples?.[c.index]
       return [...sample?.approach??[],...sample?.withdraw??[],...sample?.crossing??[]]
