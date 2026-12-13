@@ -1,6 +1,6 @@
 // In-memory Director packages. Nothing from the archive is extracted to disk.
 import {unzipSync,zipSync} from 'fflate'
-import {Euler,Quaternion} from 'three'
+import {Euler,Quaternion,Matrix4} from 'three'
 
 const utf8=new TextEncoder(),text=new TextDecoder('utf-8',{fatal:true})
 const project='project.director',manifest='package.sha256'
@@ -80,15 +80,24 @@ const diff=(a,b)=>a.reduce((n,v,i)=>n+(v-b[i])**2,0)
 export function asEuler(rotation,previous=[0,0,0]){
   const [x,y,z,w]=rotation
   const q=new Quaternion(x,-y,-z,w).normalize()
-  const e=new Euler().setFromQuaternion(q,'YXZ')
-  const a=[e.x,e.y,e.z].map(n=>n*180/Math.PI)
+  const m=new Matrix4().makeRotationFromQuaternion(q).elements
+  const cosine=Math.hypot(m[1],m[5])
+  const a=[Math.atan2(-m[9],cosine),Math.atan2(m[8],m[10]),Math.atan2(m[1],m[5])].map(n=>n*180/Math.PI)
+  // At gimbal lock Y and Z are coupled. Keep the prior Z to avoid rotating
+  // both axes at once while the prop settles onto a flat surface.
+  if(cosine<1e-8){
+    a[2]=previous[2]
+    a[1]=Math.atan2(-m[2],m[0])*180/Math.PI+Math.sign(a[0])*a[2]
+  }
   // Both YXZ branches encode the same rotation. Avoid 360 degree spins
   // when the host interpolates authored Euler keys at subframes.
   const choices=[a,[180-a[0],a[1]+180,a[2]+180]].map(v=>v.map((n,i)=>closest(n,previous[i])))
   const best=choices.sort((u,v)=>diff(u,previous)-diff(v,previous))[0]
   const test=new Quaternion().setFromEuler(new Euler(...best.map(n=>n*Math.PI/180),'YXZ'))
   requireOK(test.angleTo(q)<.001,'旋转转换误差过大，请保留原作品')
-  return best
+  // Native PropTransformKey angles are single-precision. Canonicalize only
+  // generated angles so browser and Node libm round-off cannot fork the file.
+  return best.map(Math.fround)
 }
 export function dropKeys(frames){
   let angles
@@ -124,6 +133,15 @@ export function patchDocument(doc,plan,frames){
     h.missOnPurpose=true
     h.release=start-h.frame-1
     h.carryEnd=start
+    if(plan.pose){
+      const key=plan.pose,giver=out.actors.find(a=>a.id===h.giver)
+      requireOK(giver&&key.start===start&&key.fadeIn===0&&key.hold>=1&&key.fadeOut>0&&key.weight>0&&key.weight<=1&&
+        key.id&&key.joints?.length&&!giver.poses?.some(k=>k.id===key.id)&&
+        key.joints.every(j=>['UpperArm','Forearm','Hand'].some(b=>j.joint===h.giverHand+b)&&
+          ['x','y','z'].every(k=>Number.isFinite(j.degrees?.[k]))),'手臂缓出键与原表演不兼容')
+      giver.poses??=[]
+      giver.poses.push(structuredClone(key))
+    }
   }else if(kind==='wear'){
     requireOK(transfers.length===0&&wear.length===1&&wear[0].id===link&&wear[0].start<start&&
       wear[0].end>=start,'持物区间与候选不一致')

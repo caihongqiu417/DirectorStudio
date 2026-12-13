@@ -7,9 +7,38 @@
 把交付的 tgz 放在项目目录，运行下面两条命令。
 
 ```sh
-npm install ./director-studio-sdk-0.1.0.tgz
+npm install ./director-studio-sdk-0.2.0.tgz
 node node_modules/@director-studio/sdk/examples/rehearsal.mjs
 ```
+
+要先看人物与环境联动，可运行 `node node_modules/@director-studio/sdk/examples/footsteps.mjs`。它会从积雪走到草地，记录足迹，按工程中保存的施法规则生成局部冰面，并断言范围外和到期后的地表没有变化。
+
+### 接到自己的场景
+
+在无界面宿主中从 `@director-studio/sdk` 导入 `createResponses`、`createLocomotion`、`createGroundprint` 等函数。三维客户端可用以下入口，宿主提供 Three.js 实例、场景、镜头和地面查询，工作台调用同一份实现。
+
+```js
+import * as sdk from '@director-studio/sdk/play'
+import {createHabitat} from '@director-studio/sdk/habitat'
+
+const world = createHabitat(stage, sdk, {rules: [
+  {when:'cast', on:'any', skillId:'frost', effect:'ice', radius:3.6, strength:1, duration:8}
+]})
+world.reset(player)
+function tick(dt, controls, events) {
+  world.beforePose()
+  const m = world.move(dt, player, controls)
+  Object.assign(player, {x:m.x, y:m.y, z:m.z})
+  avatar.root.position.copy(player)
+  avatar.update(dt)
+  world.step(dt, [{actor:avatar, point:player, action:'walk'}], events, m)
+  world.draw(dt)
+}
+```
+
+`stage` 至少提供 `THREE, scene, camera, surface(x,z,previousY), ground(x,z)`。前者地表查询返回 `{height, material, normal, water}`，无水时 water 为 null。后者返回地面高度。坐标为米，Y 向上，角色和输入朝向用弧度，风向设置为度。用 `{x,z,speed,jump}` 驱动位移。player 为带唯一 id 的世界坐标。events 传入本步的 `{type:'cast'|'hit',skillId,x,y,z}`，位置由宿主给出。每步建议 1/60 秒。渲染前调用 draw，用户手势中调用 unlock，暂停时 pause(true)，退出时 dispose。切换地表和自定义规则用 configure。可选的 `createPanel` 来自同一 habitat 入口，样式在 `@director-studio/sdk/interaction-panel.css`。
+
+环境段是 UTF-8 JSON。用 `interactionSettings` 作校验后把设置编码到工程 `environment` 字段。引擎接入边界、可选植被标记及骨架条件见[接入说明](https://github.com/caihongqiu417/DirectorStudio/blob/main/StudioKit/ENVIRONMENT.md)。
 
 样例可复制到自己的工程继续修改。它从空地图开始，预览并确认一条路，在路上生成两处可通行的站位。随后生成一段无对白的 NPC 演出和一份技能工程，连同四场布料参数、刚体时间轴一起序列化，再从内存重开。按作品 30 fps 逐帧采样时，宿主将第一次技能接触映射到一个刚体标记物的单次冲量，再倒带重放核对末帧。冲量映射属于这个示例，由接入方按项目规则决定。
 

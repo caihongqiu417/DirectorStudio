@@ -16,6 +16,7 @@ export type Menu='new'|'export'|'add'|'help'|'board'|'generate'|'open'|'logs'|'f
 export const roles={style:'参考画面风格',plan:'按俯视图画地图',view:'照着这个角度修改',asset:'参考单个物件'}
 import {population} from './review.js'
 import {projectChanges} from './project-layers.js'
+import {exchangeNavigation} from './travel-points.js'
 import {lookup} from './image-search.js'
 import {editableRow,repick} from './row-review.js'
 import {current,switchDraft,type Round} from './drafts.js'
@@ -383,9 +384,9 @@ export class Workspace {
   exchange=()=>this.run('编译已确认的场景与材质',async()=>{
     this.popup()
     const doc=this.session.world
+    const media=this.media,navigation=exchangeNavigation(doc,this.extensions?.get('navigation.json'),this.navigation)
     const {exportExchange}=await import('../renderer/exchange.js')
-    const navigation=this.navigation?.world===doc?this.navigation.data:undefined
-    const file=await exportExchange(doc,this.media,navigation,message=>{this.busy=message;this.changed()})
+    const file=await exportExchange(doc,media,navigation,message=>{this.busy=message;this.changed()})
     download(file,clean(doc.title)+'.zaojing.zip')
   })
   capture=()=>this.run('正在截取视口',async()=>{

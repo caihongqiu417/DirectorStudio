@@ -23,6 +23,24 @@ test('previews and caller-owned files do not mutate confirmed bytes',()=>{
   assert.ok(!edit.modules.npc)
   assert.deepEqual(Buffer.from(writeProject(src)),file)
 })
+test('environment settings survive alongside four original files and a timeline',()=>{
+  const old=readProject(file)
+  const environment=new TextEncoder().encode(JSON.stringify({weather:'snow',rules:[]}))
+  const candidate=previewProject(old,{environment})
+  const encoded=writeProject(candidate)
+  const opened=readProject(encoded)
+  assert.deepEqual(opened.environment,environment)
+  assert.deepEqual(opened.timeline,old.timeline)
+  assert.deepEqual(opened.modules,old.modules)
+  assert.ok(!old.environment)
+  environment.fill(0)
+  assert.notDeepEqual(candidate.environment,environment)
+  const offset=Buffer.from(encoded).indexOf(opened.environment)
+  assert.ok(offset>=12)
+  encoded[offset]^=1
+  assert.throws(()=>readProject(encoded),/environment/)
+  assert.throws(()=>createProject({environment:new Uint8Array(65537)}))
+})
 test('reject bad length, version, file boundaries or checksum',()=>{
   const bad=Buffer.from(file)
   bad[bad.length-1]^=1

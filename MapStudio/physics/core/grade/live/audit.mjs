@@ -4,9 +4,10 @@ import {join} from 'node:path'
 import {homedir} from 'node:os'
 import {scene} from '../../../index.mjs'
 import {reblock} from '../../placement/index.mjs'
+import {edited} from '../../studio/edit.mjs'
 import {createIndexedFloor} from '../cells.mjs'
 import {livePreview} from './index.mjs'
-import {hash} from './measure.mjs'
+import {hash,measure} from './measure.mjs'
 
 const out=process.argv[2]
 if(!out)throw Error('请提供 run.mjs 的输出目录')
@@ -39,6 +40,20 @@ for(const name of ['original','moved']){
   results[name]={supportHeightRangeMM:range(stance.map(p=>p.actualHeightMM)),
     worstStance:worst(stance),worstAll:worst(heels),footBoundsXZ:[range(feet.map(p=>p[0])),range(feet.map(p=>p[2]))],
     missedWater:rows.filter(r=>!r.actorWet).length}
+  // One-variable control for the largest off-stance error. The same actor,
+  // colliders, water surface and slope remain active as the box moves aside.
+  if(name==='moved'){
+    const boxId=t.dynamicIds[0],shift=[-1.45,0,0]
+    const variant=edited(t,{action:'move',id:boxId,value:shift})
+    assert.equal(hash(variant.frames),hash(t.frames))
+    const control=measure(variant,{sample,source:motion,bedId:report.bedId,boxId})
+    const peak=worst(heels)
+    const heel=control.rows[peak.tick].pads.find(p=>p.kind==='heel'&&p.side===peak.side)
+    assert.equal(control.result.box.count,0)
+    results[name].boxControl={boxId,shift,probe:peak,withoutContactMM:heel.followError*1000,
+      peakFollowMM:control.result.mm.followError.max,hash:control.result.hash}
+    await writeFile(join(out,'box-away.take.json'),JSON.stringify(variant))
+  }
   console.log(name,JSON.stringify(results[name]))
 }
 await writeFile(join(out,'audit.json'),JSON.stringify(results))

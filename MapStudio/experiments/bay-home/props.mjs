@@ -38,7 +38,10 @@ export function collection(){
     beam(oak,[.077,.026,-.049],[.079,.026,-.062],.002)
   })
   item('posy','海蓝陶壶与向日葵',({ball,cone,ring,beam})=>{
-    ball(blue,0,.089,0,.079,.097,.079)
+    // The rounded body used to meet the table at a single vertex. Keep
+    // the same sole height and give the ceramic a flat 88 mm foot.
+    cone(blue,0,.007,0,.044,.038,.030,28)
+    ball(blue,0,.097,0,.079,.089,.079)
     cone(blue,0,.15,0,.041,.042,.117)
     ring(cream,0,.202,0,.042,.005)
     ring(brass,0,.092,0,.078,.004)

@@ -1,5 +1,5 @@
 import React,{useEffect,useMemo,useState} from 'react'
-import {Background,Controls,Handle,MarkerType,Position,ReactFlow,ReactFlowProvider,useReactFlow,type Connection,type Node,type NodeProps} from '@xyflow/react'
+import {Background,Controls,Handle,MarkerType,Position,ReactFlow,ReactFlowProvider,useReactFlow,useStore,type Connection,type Node,type NodeProps} from '@xyflow/react'
 import {Activity,ArrowUpRight,AudioLines,Camera,CircleDot,CornerDownRight,Focus,Footprints,GitBranch,Hourglass,MoveRight,Palette,Route,Sparkles,Target,Waves,Wind,Zap,type LucideIcon} from 'lucide-react'
 import {fields,isLocalPattern,modify,type Changes,type Field,type Project} from '../sdk/document.js'
 import type {Sequence} from '../sdk/kit.js'
@@ -138,11 +138,12 @@ const nodeTypes={skillPart:Card}
 
 function Diagram({nodes,wires,selected,pick,connect}:ReturnType<typeof describe>&{selected:string,pick:(id:string)=>void,connect:(c:Connection)=>void}){
   const flow=useReactFlow()
+  const size=useStore(state=>state.width+'x'+state.height)
   const key=nodes.map(n=>n.id+'@'+n.position.x+','+n.position.y).join('|')
   useEffect(()=>{
     const ticket=requestAnimationFrame(()=>void flow.fitView({padding:.09,minZoom:.3,maxZoom:1.22}))
     return ()=>cancelAnimationFrame(ticket)
-  },[key,flow])
+  },[key,flow,size])
   const cards=useMemo(()=>nodes.map(n=>({...n,data:{...n.data,picked:n.id===selected,
     connected:wires.some(w=>w.target===n.id)||!!n.data.edge&&!n.data.incoming}})),[nodes,wires,selected])
   const lines=useMemo(()=>wires.map(w=>{

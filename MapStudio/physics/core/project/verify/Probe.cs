@@ -69,8 +69,8 @@ static class Probe {
         }
         // Unity to right-handed project coordinates. Do not reinterpret
         // Euler components in the archive as quaternion components.
-        return new {tick,id=p.id,position=new[]{-pos.x,pos.y,pos.z},rotation=new[]{q.x,-q.y,-q.z,q.w},
-            scale=new[]{scale.x,scale.y,scale.z},wear=wear?.id,transfers,baked,p.terrainFollow};
+        return new {tick,id=p.id,position=new double[]{-pos.x,pos.y,pos.z},rotation=new double[]{q.x,-q.y,-q.z,q.w},
+            scale=new double[]{scale.x,scale.y,scale.z},wear=wear?.id,transfers,baked,p.terrainFollow};
     }
     public static void Main(string[] args) {
         var file=ProjectPackage.Unpack(args[0],args[1],CancellationToken.None);

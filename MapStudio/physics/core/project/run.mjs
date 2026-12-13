@@ -9,7 +9,8 @@ import {readPack,exportCopy,sha} from './pack.mjs'
 import {bake} from '../studio/bake.mjs'
 
 const root=join(homedir(),'Documents/ZaojingReview/CinePhysics-1213/core/project')
-const samples=process.argv[2]??join(root,'player/windows-jv7slojk')
+const samples=process.argv[2]??join(root,'player/samples-frefgbgz')
+const corrections=process.argv[3]??join(root,'player/read-yqcorf3f')
 const read=async file=>JSON.parse(await readFile(join(samples,file+'.json'),'utf8'))
 const repo=resolve(import.meta.dirname,'../../../../Tools')
 const paths=['Verification/PropRecast/罗盘·双人交接','Verification/PropRecast/青釉杯·双人交接','Guide/练习作品/自选握点·青釉杯']
@@ -23,8 +24,11 @@ for(const [index,uri] of paths.entries()){
   const path=join(repo,uri+'.directorpack')
   const original=await readFile(path)
   const baseline=await read(index===2?'wear-read':index+'-read')
-  const variants=index===2?[]:await Promise.all(['retreat8','retreatAuthor','retreat6'].map(k=>read(index+'-'+k)))
-  const take=await prepare(path,baseline,variants)
+  const variants=index===2?[]:await Promise.all(['retreat11','retreatAuthor','retreat12','retreat10','retreat8','retreat6'].map(k=>read(index+'-'+k)))
+  const ease=index===2?undefined:{
+    key:JSON.parse(await readFile(join(corrections,index+'-pose-100-6.key.json'),'utf8')),
+    capture:JSON.parse(await readFile(join(corrections,index+'-pose-100-6.json'),'utf8'))}
+  const take=await prepare(path,baseline,variants,{ease})
   const session=createSession(take)
   await save(index+'.original.take',take)
   const c=choices(take)[0]
@@ -46,6 +50,7 @@ for(const [index,uri] of paths.entries()){
   const output=await exportCopy(original,approved.native.active,frames)
   const verified=await readPack(output)
   await write(index+'.directorpack',output)
+  if(ease)await save(index+'.pose',ease.key)
   await save(index+'.frames',frames)
   await save(index+'.approved.take',approved)
   const undo=session.undo()

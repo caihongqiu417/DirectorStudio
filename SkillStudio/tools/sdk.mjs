@@ -71,7 +71,8 @@ for(const name of ['sample.mjs','01-flight.skillproject','02-linked.skillproject
   '15-approach.skillproject','16-return.skillproject','17-mixed.skillproject',
   '18-ink-chain.skillproject','19-ink-drive.skillproject','20-ink-return.skillproject','21-ink-orb.skillproject',
   '22-chain-footwork.skillproject','23-miss-branch.skillproject','24-hit-branch.skillproject',
-  '25-cross-graph.skillproject','26-chase.skillproject'])
+  '25-cross-graph.skillproject','26-chase.skillproject','27-before-strike.skillproject',
+  '28-after-strike.skillproject','29-layered.skillproject','30-borrowed.skillproject'])
   await copyFile('examples/'+name,join(out,'examples',name))
 for(const name of ['echo.skillproject','echo.score.json','echo.inputs.json'])
   await copyFile('contrib/score/sample/'+name,join(out,'examples/score',name))

@@ -6,6 +6,7 @@ export interface DirectorProject {
   fps: number
   active: ModuleId
   timeline?: Uint8Array
+  environment?: Uint8Array
   modules: Partial<Record<ModuleId, Uint8Array>>
 }
 export type ProjectChanges = Partial<Omit<DirectorProject, 'modules'>> & {

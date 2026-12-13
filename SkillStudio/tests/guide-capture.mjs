@@ -223,5 +223,11 @@ export async function beginGuide(page,dir){
     await unlink(temp)
     return {movie,seconds:frames/fps,frames,received,chapters}
   }
-  return {chapter,click,drag,finish(){return done??=end()}}
+  async function scrub(track,ratio){
+    const rect=await track.boundingBox()
+    const point={x:rect.x+rect.width*ratio,y:rect.y+rect.height/2}
+    await glide(point)
+    await page.mouse.click(point.x,point.y,{delay:94})
+  }
+  return {chapter,click,drag,scrub,finish(){return done??=end()}}
 }

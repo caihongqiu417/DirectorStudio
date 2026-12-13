@@ -1,5 +1,7 @@
 // The workbench only mutates a new branch. All measurements are in world SI units.
 import {reblock} from '../placement/index.mjs'
+import {choices,choose} from '../project/model.mjs'
+import {adjustWalk} from '../grade/edit.mjs'
 import {add,axisAngle,compose,rotate,sub} from '../../actors/math.mjs'
 const check=(ok,why)=>{if(!ok)throw Error(why)}
 const get=(list,id)=>list?.find(x=>x.id===id)
@@ -16,6 +18,7 @@ function links(take,id){
   return groups.every(c=>Array.isArray(c?.legs))?groups:[]
 }
 export function controls(take){
+  if(take.native)return choices(take)
   const {rigid,cloth}=take.systems
   const performers=new Set(take.frames.flatMap(f=>f.actors?.map(a=>a.id)??[]))
   const mounted=new Set(rigid?.joints?.flatMap(j=>[j.parent,j.child])??[])
@@ -26,7 +29,8 @@ export function controls(take){
       ...(!mounted.has(id)?[{action:'move',id,label:'挪动 · '+label(take,id)}]:[]),
       {action:'impulse',id,label:'这一帧推一下 · '+label(take,id)}]),
     ...(cloth?.items??[]).filter(free).map(({id})=>({action:'cloth',id,label:'挪动 · '+label(take,id)})),
-    ...[...performers].map(id=>({action:'actor',id,label:'走位 · '+label(take,id)})),
+    ...[...performers].filter(id=>!take.metadata?.grade||take.metadata.levelWalk)
+      .map(id=>({action:'actor',id,label:'走位 · '+label(take,id),grade:!!take.metadata?.grade})),
     ...[...performers].filter(id=>links(take,id).length).map(id=>({action:'linked',id,label:'带座具走位 · '+label(take,id)}))
   ]
 }
@@ -94,7 +98,9 @@ function followActor(source,id,offset,yaw){
   updateScene(source,t)
   return t
 }
-export function edited(source,{action,id,value,tick,yaw=0},diagnostic=()=>{}){
+export function edited(source,{action,id,value,tick,yaw=0,index},diagnostic=()=>{}){
+  if(source.native)return choose(source,{action,id,value,index})
+  if(source.metadata?.grade&&action==='actor')return adjustWalk(source,{id,value,yaw})
   if(action==='actor'||action==='linked'){
     const input=action==='linked'?followActor(source,id,value,yaw):source
     const {project,diagnostics}=reblock(input,{id,offset:value,yaw})

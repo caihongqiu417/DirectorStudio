@@ -1,5 +1,12 @@
 import {map,npc,physics,skill,bridge,createProject,readProject,writeProject,loadSkillRuntime} from '@director-studio/sdk'
 import type {ModuleId} from '@director-studio/sdk/project'
+import * as sdk from '@director-studio/sdk/play'
+import {createHabitat,type Stage} from '@director-studio/sdk/habitat'
+
+export function attach(stage:Stage){
+  return createHabitat(stage,sdk,{rules:[{when:'cast',on:'grass',skillId:'frost',
+    effect:'ice',radius:3.6,strength:1,duration:8}]})
+}
 
 const site: map.World = map.blank('客户工程',9,'site')
 const worldBytes = new TextEncoder().encode(JSON.stringify(site))

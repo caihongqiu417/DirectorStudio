@@ -1,0 +1,1 @@
+{"procedural":true,"weather":"clear","surface":"auto","speed":1.5,"angle":55,"volume":0.52,"spawn":{"x":1.6442960255182844,"z":12.653854468460358,"yaw":1.1907963267948969,"worldId":"map_f4e66d69ccb64257"},"rules":[{"when":"cast","on":"any","effect":"ice","skillId":"ae251086-8c71-4f50-99d1-26a1c2dd6b1c","radius":3.6,"strength":1,"duration":8}]}

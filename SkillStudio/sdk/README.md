@@ -1,5 +1,15 @@
 # 星织创作与运行 SDK
 
+## 决定一招里的哪一刻发生什么
+
+图连线新增 `when: 'start'`。从上游实际开始的时刻加上 `wait` 秒，例如第 3 帧用 `3/project.fps`。第 0 帧是开始。已有 `skill.link` 五种条件原样保留，使用新增条件须传入 `graph.edges`。同刻的出手先采样，再执行该时刻才开始的位移。出手前已经移动的角色按新的位置绑定。行为并行，不占角色动作，主动近战仍等到可以接招。
+
+在已选招式上调用 `cueEdit(project, '这招第6帧向前冲3米', id)`，再用 `cueEdit(candidate, '把突进挪到第12帧', id)`。未识别的文字返回 undefined，存在歧义时给出提示。口语的“一半”按修改当时的出手时长换算为秒，“早一点”默认提前 0.1 秒。示例 27、28 只差一条连线的时间，29 增加并行护盾。
+
+`borrowSkill(target, {from, when:'contact'}, source, entry, {branch:true})` 返回 `{project,entry,mapping}`。把 project 交给 Session.propose，entry 是新入口，mapping 是原节点到新节点的 Map。branch 省略时仅借一招。按需复制动作附件、裁剪区间、行为、锁和结构化笔迹，源工程中的场景、配乐、角色和技能栏不会覆盖当前工程。宿主可传入 options.makeId 生成唯一且稳定的编号。示例 30 在命中后借入工程 02 的两段。
+
+表现层按当前时间一次性采样 `sampleLift(sequence.casts, targetId, now, project.fps)`。把返回的 offsetY 米加到这一帧按逻辑位置摆好的显示骨架，pose.time 秒用于收腿，保持原落地时间。不要把偏移累积到逻辑坐标。连续挥击时 planSteps 可提供 transfer，其中 left 和 right 分别是两侧水平步幅倍率，load 从右脚承重 −1 过渡到左脚承重 +1 或相反，blend 是交接权重。未提供时使用原来单步的 stride。
+
 ## 从单招接出新分支
 
 `graphOf(project)` 读取已有边。`attachNode(project, fromId, when, node, options?)` 能接入一个已有的入口 ID，或传入 `{skill, behavior?}` 创建并连接新段。触发条件沿用工程的 `release`、`finish`、`contact`、`miss`、`active`，可选的 `wait` 单位为秒，`passive` 决定是否与当前主动动作并行。返回完整候选，交给 `Session.propose`。本轮示例 23 与 24 只差一个范围值，25 由远程、位移与范围动作组成。

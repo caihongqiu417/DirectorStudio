@@ -2,6 +2,7 @@
 window.__directorStudio = true
 // Allocate model attributes in the renderer's realm for Three's typed-array checks.
 if(document.documentElement.dataset.module==='map')window.directorActors=()=>import('/avatars.js')
+if(document.documentElement.dataset.module==='map')window.directorEnvironment=()=>import('/habitat.js')
 const endpoint='/studio/'+document.documentElement.dataset.module
 const originalFetch=window.fetch.bind(window)
 window.fetch=(input,options)=>{

@@ -1,6 +1,6 @@
 /**
  * The same portable project is used by browser editors and SDK consumers.
- * All slot contents are native module files. No environment, path or token is stored.
+ * Slot contents are native module files. The optional environment is data-only JSON.
  */
 const signature = new TextEncoder().encode('DSTUDIO1')
 const encode = new TextEncoder()
@@ -45,6 +45,11 @@ export function createProject(options={}){
     modules[key]=bytes.slice()
   }
   const project={...metadata(options),modules}
+  if(options.environment!=null){
+    const bytes=data(options.environment)
+    check(bytes.length>0&&bytes.length<=65536&&(size+=bytes.length)<=maxSize,'环境配置过大')
+    project.environment=bytes.slice()
+  }
   if(options.timeline!=null){
     const take=data(options.timeline)
     check(take.length>0&&size+take.length<=maxSize,'物理镜头为空或总大小超出限制')
@@ -58,7 +63,7 @@ export function previewProject(before,changes){
 }
 export function writeProject(project){
   const clean=createProject(project)
-  const files={...clean.modules,timeline:clean.timeline}
+  const files={...clean.modules,timeline:clean.timeline,environment:clean.environment}
   const parts=Object.keys(files).filter(id=>files[id]).sort().map(id=>{
     const b=files[id]
     return {id,size:b.length,crc32:checksum(b)}
@@ -80,10 +85,10 @@ export function readProject(input){
   check(size<=8192&&offset<=bytes.length&&bytes.length-offset<=maxSize,'工程目录损坏或过大')
   const header=JSON.parse(decode.decode(bytes.subarray(12,offset)))
   const info=metadata(header)
-  check(Array.isArray(header.parts)&&header.parts.length<=moduleIds.length+1,'工程模块清单错误')
+  check(Array.isArray(header.parts)&&header.parts.length<=moduleIds.length+2,'工程模块清单错误')
   const modules={}
   for(const p of header.parts){
-    check((moduleIds.includes(p.id)||p.id==='timeline')&&!modules[p.id],'模块无效或重复')
+    check((moduleIds.includes(p.id)||p.id==='timeline'||p.id==='environment')&&!modules[p.id],'模块无效或重复')
     check(Number.isSafeInteger(p.size)&&p.size>0&&offset+p.size<=bytes.length,'工程内容不完整')
     const chunk=bytes.subarray(offset,offset+p.size)
     check(checksum(chunk)===p.crc32,p.id+' 文件校验失败')
@@ -91,6 +96,11 @@ export function readProject(input){
     offset+=p.size
   }
   check(offset===bytes.length,'工程包含多余数据')
+  if(modules.environment){
+    check(modules.environment.length<=65536,'环境配置过大')
+    info.environment=modules.environment
+    delete modules.environment
+  }
   if(modules.timeline){
     info.timeline=modules.timeline
     delete modules.timeline

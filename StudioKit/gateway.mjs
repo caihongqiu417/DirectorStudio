@@ -20,6 +20,9 @@ const files = new Map(Object.entries({
   '/report.json':'StudioKit/showcase/report.json'
 }))
 for(const key of ['cover','map','npc','physics','skill'])files.set('/media/'+key+'.webp','StudioKit/media/'+key+'.webp')
+for(const asset of ['interaction-panel.js','interaction-panel.css','habitat.js',
+    ...['wind','groundprint','foley','canopy','field','surface','stance'].map(k=>k+'-view.js')])
+  files.set('/'+asset,'StudioKit/'+asset)
 const mime={html:'text/html; charset=utf-8',css:'text/css',mjs:'text/javascript',js:'text/javascript',mp4:'video/mp4',json:'application/json',webp:'image/webp'}
 const prefix=/^\/studio\/(map|npc|skill|physics|timeline)(\/.*)$/
 function decorate(page,id){

@@ -15,6 +15,7 @@ const seconds=(s:number)=>+s.toFixed(3)+' 秒'
 export function CueRuler({p,skill,edges,sequence,time,seek,selected,pick,add,move}:Props){
   const bar=useRef<HTMLDivElement>(null)
   const [drag,setDrag]=useState<{id:string,frame:number}>()
+  const [insert,setInsert]=useState<number>()
   const b=p.graph?.behaviors?.[skill.id],fps=p.fps
   const cues=edges.filter(e=>e.from===skill.id&&e.when==='start')
   const last=Math.min(15*fps,Math.ceil(fps*Math.max(1,b?.duration??actionDuration(skill),...cues.map(e=>e.wait+.15))))
@@ -76,13 +77,16 @@ export function CueRuler({p,skill,edges,sequence,time,seek,selected,pick,add,mov
       })}
       {used.length>1&&<div style={{height:23*(used.length-1)}}/>}
     </div>
-    <label className="addAtFrame"><Plus/>在这帧加
-      <select value="" aria-label="在这帧加" disabled={p.skills.length>=16}
-        onPointerDown={()=>seek(frame/fps)} onFocus={()=>seek(frame/fps)}
-        onChange={e=>{if(e.target.value)add(e.target.value,frame/fps)}}>
-        <option disabled value="">选择要加的效果</option>
-        {Object.entries(choices).map(([k,v])=><option value={k} key={k}>{v}</option>)}
-      </select>
-    </label>
+    <div onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))setInsert(undefined)}}
+      onKeyDown={e=>{if(e.key==='Escape')setInsert(undefined)}}>
+      <button className="addAtFrame" aria-expanded={insert!==undefined} disabled={p.skills.length>=16}
+        onClick={()=>{seek(frame/fps);setInsert(insert===undefined?frame:undefined)}}><Plus/>在这帧加</button>
+      {insert!==undefined&&<div className="cueMenu">
+        <b>第 {insert} 帧 · {seconds(insert/fps)}</b>
+        {Object.entries(choices).map(([k,v])=><button key={k} onClick={()=>{
+          add(k,insert/fps);setInsert(undefined)
+        }}>{v}</button>)}
+      </div>}
+    </div>
   </div>
 }

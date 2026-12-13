@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict'
 import {test} from 'node:test'
-import {readRouteFile} from '../app/travel-points.js'
+import {exchangeNavigation,readRouteFile} from '../app/travel-points.js'
 import {projectChanges} from '../app/project-layers.js'
 import {openProject,saveProject} from '../app/files.js'
-import {blank,readWorld} from '../sdk/index.js'
+import {blank,readWorld,navigationSchema} from '../sdk/index.js'
 
 const bytes=(data:unknown)=>new TextEncoder().encode(JSON.stringify(data))
 const line={format:'zaojing/navigation@1',worldId:'id',
@@ -17,6 +17,23 @@ test('用首尾地点试走，保留途中标记和单向通行约定',()=>{
   assert.equal(read?.data?.links.length,2)
   assert.equal(read?.data?.links[1].twoWay,false)
   assert.deepEqual(input,bytes(line))
+})
+
+test('导出优先保留随图的标记、区域和连线，临时试走只随没有附件的当前版本导出',()=>{
+  const world=readWorld(blank('试试',84,'id'))
+  const probe={world,data:navigationSchema.parse({worldId:'id',markers:[{id:'A',at:[0,0]},{id:'B',at:[1,1]}]})}
+  const region={id:'park',area:[[0,0],[1,0],[0,1]]}
+  for(const saved of [line,{...line,markers:line.markers.slice(0,1),links:[]},{worldId:'id',regions:[region]}]){
+    const raw=bytes(saved)
+    assert.deepEqual(exchangeNavigation(world,raw),navigationSchema.parse(saved))
+    assert.deepEqual(exchangeNavigation(world,raw,probe),navigationSchema.parse(saved))
+    assert.deepEqual(raw,bytes(saved))
+  }
+  assert.equal(exchangeNavigation(world,undefined,probe),probe.data)
+  assert.equal(exchangeNavigation({...world},undefined,probe),undefined)
+  for(const raw of [new Uint8Array([0xff]),bytes({...line,worldId:'wrong'}),bytes({...line,markers:[]})]){
+    assert.throws(()=>exchangeNavigation(world,raw,probe),/无法完整导出/)
+  }
 })
 
 test('同一工程对比实际物件与配方变化，不同工程的重名编号仍然独立',()=>{

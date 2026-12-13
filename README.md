@@ -2,9 +2,11 @@
 
 ## 导演片场 · 在自己的地图里试玩
 
-[Windows x64 便携包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/DirectorStudio-Unified-win-x64.zip) · [统一 SDK](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/director-studio-sdk-0.1.0.tgz) · [玩家与编辑实录](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/DirectorStudio-Play.mp4) · [可编辑工程](StudioKit/showcase/Mountain.directorproject) · [55 项能力索引](StudioKit/COVERAGE.md)
+[Windows x64 便携包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-environment-20261214/DirectorStudio-Environment-win-x64.zip) · [统一 SDK](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-environment-20261214/director-studio-sdk-0.2.0.tgz) · [玩家与编辑实录](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/DirectorStudio-Play.mp4) · [可编辑工程](StudioKit/showcase/Mountain.directorproject) · [55 项能力索引](StudioKit/COVERAGE.md)
 
 解压后双击 **Play.cmd** 进入山驿。按 E 交谈，空格连招，Tab 换角，Esc 返回创作。双击 **Start.cmd** 编辑自己的作品，按 F5 试玩。地图、NPC、技能和物理共用一份 `.directorproject`。可拖到 Play.cmd 上打开。
+
+**环境互动**　按 G 选天气、设置出生点或编辑规则。Shift 跑动，F 跳跃。选「预览试走」检查效果，采用后回到创作保存。示例中第一招会让脚下局部结冰 8 秒。可直接下载[环境实录](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-environment-20261214/Environment.mp4)、[冰面工程](StudioKit/showcase/Environment.directorproject)、[涉水工程](StudioKit/showcase/Shore.directorproject)和 [Unity 2022.3.62f3c1 接入包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-environment-20261214/Station-Unity-2022.3.62f3c1.zip)。[接入与复验](StudioKit/ENVIRONMENT.md)
 
 从源码运行需要 Node.js 22.16 或更高版本，在根目录执行 `node StudioKit/launch.mjs --setup`。仅需编辑器的开发者可按[精简检出说明](StudioKit/README.md)跳过 Unity 主工程。已有项目可直接接入 [@director-studio/sdk](StudioKit/sdk/README.md)。
 
@@ -12,7 +14,7 @@
 
 ## Unity 2022.3.62f3c1
 
-[下载 Unity 示例与离线启动器](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/Station-Unity-2022.3.62f3c1.zip) · [示例源码与验证方法](StudioKit/UnityProject/README.md)
+[下载 Unity 示例与离线启动器](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-environment-20261214/Station-Unity-2022.3.62f3c1.zip) · [示例源码与验证方法](StudioKit/UnityProject/README.md)
 
 首次导入遇到 Unity 包管理器路径错误时，双击 `Open-Unity.cmd` 或拖入该版本的 Unity.exe。离线启动器会生成独立的可编辑副本。
 

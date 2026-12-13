@@ -2,12 +2,14 @@
 // Only an explicit director edit can replace an interval with dynamics.
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 export function choices(take){
+  if(take.native.recorded)return []
   const {id,kind,samples,wear}=take.native
   if(kind==='handoff')return samples.map((c,index)=>({id,action:'retake',index,
-    label:'接手落空 · 退手 '+c.retreat+' 帧',note:'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
-    ' 厘米（X / Y / Z）。第 '+c.start+' 帧起由重力接管，保留前面的手持约束。'}))
+    label:'接手落空 · 退手 '+c.retreat+' 帧'+(c.pose?' · 缓出':''),note:'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
+    ' 厘米（X / Y / Z）。第 '+c.start+' 帧起由重力接管。'+(c.pose?'给方手臂用 '+c.pose.fadeOut+
+      ' 帧缓出，姿势键可另改。':'此版本仅采了双手和道具，松手时手腕可能跳动。')}))
   return [{id,action:'release',label:wear?'松开手中道具':'放开道具',
-    value:take.native.active?.start??Math.min(wear?.end??take.frames.length-1,Math.max((wear?.start??0)+1,Math.round(take.fps*.6))),
+    value:take.native.active?.start??Math.min(wear?.end??take.frames.length-1,Math.max((wear?.start??0)+1,Math.ceil(take.fps*.6))),
     note:'输入第一帧自由运动的帧号。前一帧保留原位，脱手速度取自相邻的实测位置。'}]
 }
 
@@ -20,8 +22,12 @@ export function choose(source,{action,id,index,value}){
   check(Number.isSafeInteger(start)&&start>(n.wear?.start??0)&&start<take.frames.length&&
     start<=(n.wear?.end??take.frames.length-1),'松手帧超出原持有区间')
   if(record)take.frames=record.frames
+  if(n.heldActors)for(const [i,frame] of take.frames.entries()){
+    frame.actors=(n.releaseSample?.start===start?n.releaseSample.actors:n.heldActors)[i]
+  }
   const plan={signature:n.signature,id,kind:n.kind,link:n.link,start}
   if(record)plan.offset=record.offset
+  if(record?.pose)plan.pose=record.pose
   n.active=plan
   take.systems.rigid={releaseBody:id,firstFree:start,hz:240,bodies:structuredClone(n.colliders)}
   if(record){

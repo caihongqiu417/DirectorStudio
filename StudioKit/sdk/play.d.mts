@@ -81,3 +81,11 @@ export interface PlayRuntime {
   dispose():void
 }
 export declare function createPlayRuntime(options?:PlayOptions):Promise<PlayRuntime>
+export {createLocomotion} from './physics/actors/locomotion/index.mjs'
+export {createStance} from './physics/actors/stance/index.mjs'
+export {createWind} from './physics/environment/wind/index.mjs'
+export {createField} from './physics/environment/field/index.mjs'
+export {createFoley} from './physics/environment/foley/index.mjs'
+export {createGroundprint} from './physics/environment/groundprint/index.mjs'
+export {createCanopy} from './physics/environment/canopy/index.mjs'
+export {createResponses,interactionSettings,contactMaterial} from './physics/environment/response/index.mjs'

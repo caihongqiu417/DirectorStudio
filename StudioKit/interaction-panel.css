@@ -1,0 +1,130 @@
+/* The dialog stays in the top layer, independent of the in-world HUD. */
+#interactionPanel {
+  --gold:var(--accent,#f4bf79);
+  --edge:#3b4042;
+  --dim:#aeb5b9;
+  --inset:clamp(8px,2.3vh,24px);
+  --gutter:20px;
+  position:fixed;
+  inset:var(--inset) var(--inset) auto auto;
+  width:min(420px,100vw - 2 * var(--inset));
+  max-width:none;
+  max-height:none;
+  height:min(660px,100dvh - 2 * var(--inset));
+  padding:0;
+  margin:0;
+  overflow:hidden;
+  color-scheme:dark;
+  color:#efeee9;
+  background:#171b1ef7;
+  box-shadow:0 24px 80px #070a0f70,0 5px 16px #070a0f50;
+  border:1px solid #8e816869;
+  border-radius:12px;
+  font:14px/1.5 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif;
+  accent-color:var(--gold);
+}
+#interactionPanel:focus { outline:none }
+#interactionPanel::backdrop { background:linear-gradient(90deg,#05080812,#080b0d30);backdrop-filter:none }
+#interactionPanel[open] { display:grid;grid-template-rows:auto auto minmax(0,1fr) auto }
+#interactionPanel * { box-sizing:border-box;min-width:0 }
+#interactionPanel [hidden] { display:none!important }
+#interactionPanel :is(button,input,select) { font:inherit;color:inherit;margin:0 }
+#interactionPanel button {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:6px 10px;
+  border:1px solid var(--edge);border-radius:6px;background:#252a2d;cursor:pointer;
+  white-space:nowrap;font-size:13px;line-height:1.4;min-height:32px;
+}
+#interactionPanel button:not(:disabled):hover { background:#35383a;border-color:#79684f }
+#interactionPanel button:disabled { opacity:.52;cursor:default }
+#interactionPanel button[aria-pressed=true] { color:var(--gold);background:#f4bf7915;border-color:#f4bf7985 }
+#interactionPanel :is(button,input,select,summary):focus-visible { outline:2px solid var(--gold);outline-offset:2px }
+#interactionPanel svg { width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none }
+#interactionPanel :is(h2,h3,p) { margin:0 }
+#interactionPanel .ip-top { display:flex;align-items:center;gap:10px;padding:15px var(--gutter) 10px }
+#interactionPanel .ip-top > svg { width:23px;height:23px;color:var(--gold) }
+#interactionPanel h2 { font-size:19px;letter-spacing:.06em;font-weight:600 }
+#interactionPanel .ip-status { display:inline-flex;align-items:center;gap:6px;margin-left:auto;color:var(--dim);font-size:12px }
+#interactionPanel .ip-status::before { content:"";width:3px;height:10px;border-inline:2px solid currentColor }
+#interactionPanel button.ip-close { width:32px;padding:0;border-color:transparent;background:transparent }
+#interactionPanel button.ip-close:hover { border-color:var(--edge);background:#ffffff0b }
+#interactionPanel .ip-tabs { padding-inline:var(--gutter);display:flex;gap:24px;border-bottom:1px solid var(--edge) }
+#interactionPanel .ip-tabs button {
+  position:relative;padding:9px 1px 12px;border:0;border-radius:0;color:var(--dim);
+  font-size:14px;font-weight:600;background:none;
+}
+#interactionPanel .ip-tabs button:hover { color:#fff;background:none }
+#interactionPanel .ip-tabs button[aria-selected=true] { color:var(--gold) }
+#interactionPanel .ip-tabs button[aria-selected=true]::after {
+  content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:currentColor;
+}
+#interactionPanel .ip-count { font-size:12px;min-width:20px;padding-inline:5px;border-radius:4px;background:#ffffff10 }
+#interactionPanel .ip-scroll {
+  min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:#6c6e6c transparent;padding:0 var(--gutter) 16px;
+}
+#interactionPanel .ip-part { padding:19px 0;display:grid;gap:13px }
+#interactionPanel .ip-part + .ip-part { border-top:1px solid #ffffff17 }
+#interactionPanel h3 { font-size:14px;line-height:1.55;font-weight:600;letter-spacing:.03em }
+#interactionPanel .ip-row { display:flex;align-items:center;justify-content:space-between;gap:10px }
+#interactionPanel .ip-muted { font-size:12px;color:var(--dim);line-height:1.6 }
+#interactionPanel .ip-weather { display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px }
+#interactionPanel .ip-weather button { flex-direction:column;gap:6px;padding:10px 0 8px }
+#interactionPanel .ip-weather svg { width:23px;height:23px }
+#interactionPanel .ip-range { display:grid;grid-template-columns:4.4em minmax(65px,1fr) 74px;gap:10px;align-items:center;font-size:13px }
+#interactionPanel input[type=range] { width:100%;height:24px;background:none;border:none;cursor:pointer;padding:0 }
+#interactionPanel output { display:flex;align-items:center;justify-content:end;gap:5px;color:var(--gold);font-variant-numeric:tabular-nums }
+#interactionPanel :is(select,input[type=number]) {
+  width:100%;padding:6px 9px;background:#111518;color:#f3f2ec;border:1px solid var(--edge);
+  border-radius:5px;font-size:13px;line-height:1.5;min-height:34px;text-overflow:ellipsis;
+}
+#interactionPanel select { cursor:pointer }
+#interactionPanel select:disabled { color:#90979c;background:#1b2023;cursor:default }
+#interactionPanel .ip-footer { padding:12px var(--gutter) 16px;border-top:1px solid var(--edge);background:#1e2326 }
+#interactionPanel .ip-footer .ip-row { justify-content:end }
+#interactionPanel .ip-footer button { min-height:38px;font-size:14px;padding-inline:16px }
+#interactionPanel button.ip-primary { background:var(--gold);color:#2a2013;border-color:transparent;font-weight:600 }
+#interactionPanel button.ip-primary:hover { background:#ffd498;color:#2a2013 }
+#interactionPanel .ip-error { color:#ffb28d;font-size:13px;margin-bottom:8px;overflow-wrap:anywhere;max-height:14vh;overflow:auto }
+#interactionPanel select[name=surface] { width:54% }
+#interactionPanel label.ip-row strong { white-space:nowrap;font-weight:600 }
+#interactionPanel .ip-buttons { display:flex;gap:8px }
+#interactionPanel .ip-buttons button:first-child { flex:1 }
+#interactionPanel #ipSpawn { font-variant-numeric:tabular-nums }
+#interactionPanel .ip-footer p { margin-right:auto }
+#interactionPanel .ip-rule-bar { position:sticky;top:0;z-index:1;padding-block:14px;background:#181c1f }
+#interactionPanel .ip-rule { scroll-margin-top:61px }
+#interactionPanel .ip-rule :is(summary,select,input,button) { scroll-margin-top:68px }
+#interactionPanel #ipAdd { color:var(--gold);border-color:#f4bf794d }
+#interactionPanel .ip-empty { padding:14px;border:1px dashed var(--edge);border-radius:7px;color:var(--dim);font-size:13px }
+#interactionPanel .ip-rule { border:1px solid var(--edge);background:#1e2326;border-radius:7px;overflow:hidden }
+#interactionPanel .ip-rule + .ip-rule { margin-top:9px }
+#interactionPanel .ip-rule[open] { border-color:#887457 }
+#interactionPanel summary { list-style:none;display:flex;align-items:center;gap:9px;padding:12px 13px;cursor:pointer;font-size:13px }
+#interactionPanel summary:focus-visible { outline-offset:-3px }
+#interactionPanel summary:hover { background:#ffffff08 }
+#interactionPanel summary span { color:var(--gold);font-weight:600;font-variant-numeric:tabular-nums }
+#interactionPanel summary strong { flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500 }
+#interactionPanel summary svg { color:var(--dim) }
+#interactionPanel .ip-rule[open] summary { background:#f4bf790a;border-bottom:1px solid var(--edge) }
+#interactionPanel .ip-rule[open] summary svg { transform:rotate(180deg) }
+#interactionPanel .ip-fields { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 13px 0 }
+#interactionPanel .ip-fields label { display:grid;gap:4px;font-size:12px;color:var(--dim) }
+#interactionPanel .ip-three { grid-template-columns:repeat(3,minmax(0,1fr)) }
+#interactionPanel input:invalid { border-color:#ffc399 }
+#interactionPanel .ip-rule-actions { display:flex;justify-content:end;margin:8px 10px }
+#interactionPanel .ip-rule-actions button { padding:4px 6px;background:transparent;border-color:transparent;color:#e6bda5 }
+#interactionPanel .ip-rule-actions button:hover { background:#ffc39c10;border-color:#ffc39c40 }
+@media(max-width:420px){
+  #interactionPanel { --gutter:14px }
+  #interactionPanel .ip-weather { grid-auto-flow:row;grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #interactionPanel .ip-weather button { flex-direction:row;font-size:12px }
+  #interactionPanel .ip-weather svg { width:17px;height:17px }
+  #interactionPanel .ip-footer button { padding-inline:10px }
+  #interactionPanel .ip-fields { gap:7px;padding-inline:10px }
+  #interactionPanel input[type=number] { padding-inline:5px }
+}
+@media(max-height:650px){
+  #interactionPanel .ip-top { padding-block:6px 0 }
+  #interactionPanel .ip-footer { padding-block:8px }
+  #interactionPanel .ip-part { padding-block:12px;gap:8px }
+}

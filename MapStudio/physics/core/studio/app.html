@@ -64,7 +64,8 @@ footer{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
 </style>
 <header><b>导演片场</b><h1>表演与场景</h1><span id="subtitle">正在读取镜头…</span>
 <div class="spacer"></div><select id="library" aria-label="切换镜头" hidden disabled></select>
-<label class="file">打开镜头<input id="open" type="file" accept=".json" hidden disabled></label>
+<label class="file">打开作品或镜头<input id="open" type="file" accept=".json,.directorpack" hidden disabled></label>
+<button id="pack" class="yes" hidden disabled>另存导演作品</button>
 <button id="save" disabled>另存已确认版本</button></header>
 <main>
 <div>
@@ -101,7 +102,7 @@ footer{border-top:1px solid var(--line);margin-top:18px;padding-top:12px}
 <div class="bar"><button id="approve" class="yes" disabled>确认</button><button id="discard" disabled>放弃</button></div>
 <div class="bar"><button id="undo" disabled>撤销预览</button><button id="redo" disabled>重做预览</button></div>
 <hr>
-<div class="note">每次改动先在右侧试拍。确认后保留在本页，关闭前请另存。打开文件会开始新的编辑记录。</div>
+<div class="note" id="saveNote">每次改动先在右侧试拍。确认后保留在本页，关闭前请另存。打开文件会开始新的编辑记录。</div>
 </div>
 </aside>
 </main>

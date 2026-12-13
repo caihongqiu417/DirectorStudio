@@ -32,6 +32,7 @@ try {
   run(client,[...isolated,'smoke.mjs'])
   copyFileSync(join(client,'node_modules/@director-studio/sdk/examples/rehearsal.mjs'),join(client,'rehearsal.mjs'))
   run(client,[...isolated,'rehearsal.mjs'])
+  run(client,[...isolated,'node_modules/@director-studio/sdk/examples/footsteps.mjs'])
   write('consumer.mts',imports.map((path,i)=>'import * as pkg'+i+' from '+JSON.stringify(path)).join('\n')+
     '\n'+readFileSync(join(here,'consumer.mts'),'utf8'))
   run(client,[resolve(here,'../../MapStudio/node_modules/typescript/bin/tsc'),'--strict',

@@ -10,8 +10,9 @@ const [input,extra]=args.filter(a=>!a.startsWith('--'))
 const base=join(homedir(),'Documents/SkillStudioDev')
 const dest=resolve(input??join(base,'impact/drive-final'))
 // --steps compares against the previously delivered recordings of the same projects.
-const steps=args.includes('--steps')
-const old=join(base,steps?'impact/accept':'loadout/review')
+const flow=args.includes('--flow')
+const steps=flow||args.includes('--steps')
+const old=join(base,flow?'step/take':steps?'impact/accept':'loadout/review')
 const version=args.includes('--edit')?'edit':'default'
 const cuts=[['guard','突进接上挑'],['shadow','穿身后回位'],['mix','穿身接上挑']]
 if(args.includes('--guard-only'))cuts.length=1
@@ -57,7 +58,7 @@ function reel(output,scenes,compare){
       filters.push('[left'+i+'][right'+i+']hstack=inputs=2,pad=iw:ih+72:0:72:color=0x0c1723,'+
         'drawbox=x=1214:y=0:w=4:h=ih:color=0x0c1723:t=fill,'+
         font+":text='"+(steps?'上次交付':'原版')+"':fontsize=32:fontcolor=0xc6d1dd:x=36:y=19,"+
-        font+":text='"+(steps?'新版 · 换步':version==='edit'?'新版 · 追改后':'新版')+"':fontsize=32:fontcolor=0x7de8ce:x=1252:y=19,"+
+        font+":text='"+(flow?'新版 · 连续接步':steps?'新版 · 换步':version==='edit'?'新版 · 追改后':'新版')+"':fontsize=32:fontcolor=0x7de8ce:x=1252:y=19,"+
         font+":text='"+label+"':fontsize=29:fontcolor=white:x=w-tw-36:y=21[v"+i+']')
     }else{
       filters.push('['+src+':v]setpts=PTS-STARTPTS,'+font+":text='"+label+"':fontsize=27:fontcolor=white:x=44:y=37:box=1:boxborderw=13:boxcolor=0x0c1723@0.8[v"+i+']')

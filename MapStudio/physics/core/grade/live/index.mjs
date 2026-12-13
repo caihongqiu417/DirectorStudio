@@ -1,3 +1,4 @@
+import {rotatedLegs} from '../legs.mjs'
 import {Vector3,Quaternion,Matrix4} from 'three'
 import {walkingPreview} from '../preview.mjs'
 
@@ -39,20 +40,6 @@ export function fitBed({sample,body,bounds,floor,cell=.26,thickness=.08}){
       rotation:q.toArray(),ground:true})
   }
   return {shapes,fit:{bounds,nx,nz,dx,dz,thickness,lowest,highest}}
-}
-
-// Original world rotations cannot be reused unchanged when a shin bends.
-// Transfer the swing of each changed segment while retaining its twist.
-function rotatedLegs(src,next){
-  const rotations={...src.rotations}
-  const direction=(j,a,b)=>point(...j[b]).sub(point(...j[a])).normalize()
-  for(const s of ['Left','Right'])for(const [p,q] of [['Thigh','Shin'],['Shin','Foot'],['Foot','Toes']]){
-    const a=s+p,b=s+q
-    if(!rotations[a])continue
-    const turn=new Quaternion().setFromUnitVectors(direction(src.joints,a,b),direction(next,a,b))
-    rotations[a]=turn.multiply(new Quaternion(...rotations[a])).normalize().toArray()
-  }
-  return rotations
 }
 
 export function livePreview(source,id,{revision,sample,bedId,waterId,cell=.26}){

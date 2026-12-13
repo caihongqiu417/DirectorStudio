@@ -1,8 +1,14 @@
 # 导演片场创作套件
 
-[下载 Windows x64 包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/DirectorStudio-Unified-win-x64.zip) · [试玩与编辑实录](DirectorStudio-Play.mp4) · [四模块工程](showcase/Mountain.directorproject) · [55 项能力与源码](COVERAGE.md) · [发布页](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-unified-20261214)
+[下载 Windows x64 包](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-environment-20261214/DirectorStudio-Environment-win-x64.zip) · [试玩与编辑实录](DirectorStudio-Play.mp4) · [四模块工程](showcase/Mountain.directorproject) · [55 项能力与源码](COVERAGE.md) · [发布页](https://github.com/caihongqiu417/DirectorStudio/releases/tag/director-studio-environment-20261214)
 
 将 ZIP 完整解压到可写目录，双击 **Play.cmd** 直接进入山驿。双击 **Start.cmd** 进入创作。保持启动窗口开启，结束使用时关闭窗口。推荐使用支持 WebGL 2 的新版 Chrome 或 Edge。
+
+### 放入角色后试走
+
+按 F5 进入当前地图。WASD 行走，Shift 跑，F 跳。按 G 调整天气、风向、地面和人物姿态响应。可以选「使用当前位置」作为本图出生点，选择「预览试走」后按 R 检查。采用后按 Esc 返回，Ctrl+S 存盘。未采用的预览按 Esc 放弃，再按一次返回。人物与同伴都能留下足迹，技能从真实释放和命中事件驱动环境。
+
+[冰面工程](showcase/Environment.directorproject) · [海岸工程](showcase/Shore.directorproject) · [环境实录](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-environment-20261214/Environment.mp4) · [接入与复验](ENVIRONMENT.md) · [Unity 环境规则](UnityProject/ENVIRONMENT.md)
 
 ### 第一次试玩
 
@@ -13,7 +19,7 @@
 
 试玩复用当前地图的渲染、通行区域和地面高度。换角切换操控对象，角色由技能角色模型和 NPC 工程第二个角色呈现。对白来自已保存的分镜与配音。对方会转身、跟随和受击。技能由 WASM 求解，判定按技能范围。地面路线限制移动和击退，遮挡用地图平面通行检测，不涵盖所有装饰物或空中轨迹。命中后 Rapier 计算水平响应，质量与阻尼的来源可悬停查看左上角任务。影片展示的是这套双人切磋规则，宿主可另写目标、输入、行为和三维遮挡检测。
 
-未打开某个模块时保留其原生文件。缺少 NPC、技能或柔性道具时，试玩临时借用示例并在界面提示，保存不会把这些临时素材写回。编辑器仍保留预览，待采用或放弃后才能保存、替换和试玩。整个工程使用 `director-studio/project@1`，可包含四个原始文件及一份独立物理镜头。帧率供宿主读取，原作采样率保持不变。每个文件均有长度和 CRC32 校验，工程数据上限 512 MiB。
+未打开某个模块时保留其原生文件。缺少 NPC、技能或柔性道具时，试玩临时借用示例并在界面提示，保存不会把这些临时素材写回。编辑器仍保留预览，待采用或放弃后才能保存、替换和试玩。整个工程使用 `director-studio/project@1`，可包含四个原始文件、一份独立物理镜头和最多 64 KiB 的环境设置。帧率供宿主读取，原作采样率保持不变。每个文件均有长度和 CRC32 校验，工程数据上限 512 MiB。
 
 便携包包含 Node.js 24.13.0、编译结果、运行依赖和源码。打开已有作品、手工编辑、预录对白和物理示例均可离线使用。模型推理、重新合成语音及神经预览需按模块文档另行配置。包中不含用户账户、API 密钥、外部服务或大语言模型权重。开发和重新编译请使用源码安装方式。
 
@@ -46,10 +52,10 @@ node StudioKit/launch.mjs
 
 ## 嵌入项目
 
-下载[统一 SDK](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-unified-20261214/director-studio-sdk-0.1.0.tgz) 或使用便携包里的 `StudioKit/sdk/director-studio-sdk-0.1.0.tgz`，在自己的项目里执行以下命令。
+下载[统一 SDK](https://github.com/caihongqiu417/DirectorStudio/releases/download/director-studio-environment-20261214/director-studio-sdk-0.2.0.tgz) 或使用便携包里的 `StudioKit/sdk/director-studio-sdk-0.2.0.tgz`，在自己的项目里执行以下命令。
 
 ```sh
-npm install ./director-studio-sdk-0.1.0.tgz
+npm install ./director-studio-sdk-0.2.0.tgz
 node node_modules/@director-studio/sdk/examples/rehearsal.mjs
 ```
 

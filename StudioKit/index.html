@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>导演片场 · 联合工作台</title>
+<link rel="stylesheet" href="/interaction-panel.css">
 <link rel="icon" href="data:,"><link rel="stylesheet" href="/shell.css"><link rel="stylesheet" href="/player.css">
 </head>
 <body>
@@ -53,11 +54,13 @@
 <div id="message" role="alert" hidden></div>
 <section id="game" hidden tabindex="-1" aria-label="玩家模式">
  <div id="quest"><div id="chapter"></div><strong id="goal"></strong><span id="hint"></span></div>
- <div id="gameActions"><button id="retry">重来　R</button><button id="edit">返回创作　Esc</button></div>
+ <div id="gameActions"><button id="nature">环境互动　G</button><button id="retry">重来　R</button><button id="edit">返回创作　Esc</button></div>
+ <div id="environmentInfo"></div>
+ <div id="environmentPreview" hidden><span>环境预览</span><button id="approveEnvironment" class="primary">采用</button><button id="undoEnvironment">放弃</button></div>
  <div id="tag"></div><div id="outcome"></div>
  <div id="speech" hidden><b></b><span></span></div>
  <div id="controls">
-  <div id="moveHelp"><kbd>W A S D</kbd> 移动　拖动环视　滚轮拉近　<button id="chain"><kbd>空格</kbd> 连招</button></div>
+  <div id="moveHelp"><kbd>WASD</kbd> 移动　<kbd>Shift</kbd> 跑　<kbd>F</kbd> 跳　<button id="chain"><kbd>空格</kbd> 连招</button></div>
   <div id="spells"></div>
   <div id="talkHelp"><button id="talk"><kbd>E</kbd> 对话</button><button id="lock"><kbd>Q</kbd> 锁定</button><button id="role"><kbd>Tab</kbd> 换角</button></div>
  </div>

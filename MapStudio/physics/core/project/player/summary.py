@@ -45,6 +45,24 @@ def read(name):
     return json.loads((folder / (name + ".json")).read_text("utf-8-sig"))
 
 
+def compare_export(job):
+    key = job["label"]
+    sample = read(key + "-read")
+    expected = read(key + "-expected")
+    r = sample["carryEnd"]
+    assert [v["tick"] for v in expected] == list(range(r,sample["duration"]))
+    errors = []
+    for target in expected:
+        assert target["id"] == sample["prop"]
+        x,y,z = target["position"]
+        i,j,k,w = target["rotation"]
+        pose = dict(position=dict(x=-x,y=y,z=z), rotation=dict(x=i,y=-j,z=-k,w=w))
+        row = sample["forward"][target["tick"]]
+        errors.append(dict(**prop(row,pose),
+            scale=max(abs(row["scale"][axis]-s) for axis,s in zip("xyz",target["scale"]))))
+    return dict(first=r,last=sample["duration"]-1,count=len(expected),max=largest(errors),errors=errors)
+
+
 def check(data):
     forward = data["forward"]
     reverse = data["backward"][::-1]
@@ -62,6 +80,9 @@ def single(name):
                  maxFromStart=largest([prop(rows[0], row) for row in rows]),
                  maxStep=largest([prop(a, b) for a, b in zip(rows, rows[1:])]))
     r = data["carryEnd"]
+    if "gripApplied" in rows[0]:
+        stats.update(surfaceApplied=[row["tick"] for row in rows if row["gripApplied"]],
+                     skinCalibrated=[row["tick"] for row in rows if row["skinCalibrated"]])
     if name == "edited-read" and 0 < r < len(rows):
         reference = read("wear-read")
         assert data["prop"] == reference["prop"] and data["fps"] == reference["fps"]
@@ -172,5 +193,12 @@ if __name__ == "__main__":
         summary[key] = data
         print(key, data["source"], "release", data["release"], "last vs SDK", data["last"].get("trialVsSDK"),
               "first step", data["first"]["trialStep"], "tail error", data["tailMaxVsSDK"])
-    with (folder / "summary.json").open("x", encoding="utf8") as output:
+    for job in read("input")["jobs"]:
+        key = job["label"]
+        if (folder / (key+"-expected.json")).exists():
+            stats = compare_export(job)
+            summary[key]["vsExport"]=stats
+            print(key, "vs exported", stats["count"],stats["max"])
+    target = "review.json" if "--review" in sys.argv[2:] else "summary.json"
+    with (folder / target).open("x", encoding="utf8") as output:
         json.dump(summary, output, ensure_ascii=False, allow_nan=False, indent=2)

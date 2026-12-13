@@ -1,6 +1,6 @@
 import {attachNode,graphOf} from './board.js'
 import {projectSchema,type Project} from './document.js'
-import type {GraphEdge} from './graph.js'
+import {validateEdges,type GraphEdge} from './graph.js'
 
 type Timing=Pick<GraphEdge,'from'|'when'>&Partial<Pick<GraphEdge,'wait'|'passive'>>
 
@@ -9,6 +9,7 @@ type Timing=Pick<GraphEdge,'from'|'when'>&Partial<Pick<GraphEdge,'wait'|'passive
 export function borrowSkill(target:Project,at:Timing,source:Project,entry:string,
   options:{branch?:boolean,makeId?:()=>string}={}){
   const src=graphOf(source)
+  validateEdges(source.skills,src.edges)
   const selected=[entry]
   if(options.branch)for(const id of selected){
     for(const edge of src.edges)if(edge.from===id)selected.push(edge.to)

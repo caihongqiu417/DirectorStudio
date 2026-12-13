@@ -40,7 +40,27 @@ export async function prepare(path,baseline,alternates=[],options={}){
       candidate.carryEnd===candidate.frame+candidate.retreat+1,'交接采样不对应当前工程')
     const origin=point(baseline.receiverPosition)
     const offset=point(candidate.receiverPosition).map((x,i)=>Math.round((x-origin[i])*1e6)/1e6)
-    return {offset,origin,start:candidate.carryEnd,retreat:candidate.retreat,frames:decode(candidate,doc,prop)}
+    const retake={offset,origin,start:candidate.carryEnd,retreat:candidate.retreat,frames:decode(candidate,doc,prop)}
+    const ease=options.ease
+    if(ease?.key.start===candidate.carryEnd){
+      const {capture,key}=ease
+      check(capture.cue===cue.id&&capture.giver===cue.giver&&capture.release===candidate.carryEnd&&
+        capture.giverHand===cue.giverHand,'缓出姿势与交接轨不符')
+      const corrected=decode(capture,doc,prop)
+      for(const [i,f] of retake.frames.entries()){
+        if(i<candidate.carryEnd)check(JSON.stringify(f)===JSON.stringify(corrected[i]),'缓出影响了松手前的姿态')
+        else{
+          for(const a of f.actors)for(const [side,hand] of Object.entries(a.hands)){
+            const sample=corrected[i].actors.find(o=>o.id===a.id)?.hands[side]
+            if(a.id===cue.giver&&side===cue.giverHand.toLowerCase()&&i<key.start+key.hold+key.fadeOut)
+              a.hands[side]=sample
+            else check(JSON.stringify(hand)===JSON.stringify(sample),'缓出影响了其他手或未改动时段')
+          }
+        }
+      }
+      retake.pose=key
+    }
+    return retake
   })
   check(!cue||samples.length,'需提供退手后的实测动作')
   const item=scene.rigidInputs(scene.sampleScene(layout)).bodies.find(o=>o.id===id)

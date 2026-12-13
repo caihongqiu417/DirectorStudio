@@ -22,13 +22,13 @@ try{({build}=env('esbuild'))}catch{({build}=createRequire(import.meta.url)('esbu
 const from=name=>join(folder,name)
 const common={write:false,minify:true,platform:'browser',format:'iife',target:'chrome120',
   bundle:true,nodePaths:[join(dir,'node_modules')],legalComments:'inline'}
-const worker=await build({...common,entryPoints:[from('worker.mjs')],inject:[from('compat.mjs')],
-  plugins:[{name:'embedded-scene',setup(build){
+const plugins=[{name:'embedded-scene',setup(build){
     build.onResolve({filter:/^node:crypto$|^\.\/load\.mjs$/},({path,importer})=>{
       if(path==='node:crypto'||dirname(importer)===join(folder,'../../scene'))return {path:from('compat.mjs')}
     })
-  }}]})
-const ui=await build({...common,entryPoints:[from('app.mjs')]})
+  }}]
+const worker=await build({...common,entryPoints:[from('worker.mjs')],inject:[from('compat.mjs')],plugins})
+const ui=await build({...common,entryPoints:[from('app.mjs')],plugins})
 const project=JSON.parse(await readFile(input,'utf8'))
 const cache=bake(createTake(forViewport(project)),undefined,project)
 const library=[]

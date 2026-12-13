@@ -160,7 +160,7 @@ export function enhancedMotion(model:Group,joints:Map<string,Joint>) {
           const {left,right,blend}=transfer
           // 双支撑时，重心随实际前后脚中点交接，避免每一段蓄力都退回待机髋位。
           const advance=(gait.left*left*(.54-legs[0].ankle.z)+gait.right*right*(.63-legs[1].ankle.z))*.5
-          shift.z+=(advance*.76-.035*load-shift.z)*blend
+          shift.z+=(advance*.61+.045-.023*load-shift.z)*blend
           shift.x+=(.088*transfer.load-shift.x)*blend
         }
       }

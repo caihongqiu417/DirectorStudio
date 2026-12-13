@@ -70,11 +70,15 @@ def production(root, module):
 def build(root, output, node, license_file):
     root, output = root.resolve(), output.resolve()
     paths = {}
+    version = json.loads((root / "StudioKit/sdk/dist/package.json").read_text(encoding="utf-8"))["version"]
     for name in TREES:
         folder = root / name
         if not folder.is_dir() or output.is_relative_to(folder):
             raise ValueError(f"Missing tree or output inside package: {folder}")
         for path in files(folder):
+            if (path.parent == root / "StudioKit/sdk" and path.match("director-studio-sdk-*.tgz")
+                    and path.name != f"director-studio-sdk-{version}.tgz"):
+                continue
             paths[path.relative_to(root).as_posix()] = path
     for name in PACKAGES:
         for path in production(root, name):
@@ -83,6 +87,8 @@ def build(root, output, node, license_file):
     paths["runtime/LICENSE-Node.txt"] = license_file
     required = {"StudioKit/launch.mjs", "StudioKit/avatars.js", "StudioKit/sdk/dist/play-runtime.js",
                 "StudioKit/DirectorStudio-Play.mp4", "StudioKit/showcase/Mountain.directorproject",
+                "StudioKit/showcase/Shore.directorproject", "StudioKit/showcase/Environment.directorproject",
+                "StudioKit/habitat.js", "StudioKit/sdk/dist/views/habitat.js",
                 "StudioBridge/index.mjs", "MapStudio/dist/sdk/index.js",
                 "MapStudio/node_modules/tsx/package.json", "MapStudio/physics/core/index.mjs",
                 "MapStudio/physics/node_modules/@dimforge/rapier3d-compat/package.json",

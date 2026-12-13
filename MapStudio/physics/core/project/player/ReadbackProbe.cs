@@ -6,20 +6,21 @@ using UnityEngine;
 
 // Compiled into a private Player only. Every package goes through the app's own
 // asynchronous unpack, resource check, ProjectFiles.Read and SetProject.
-public sealed class ReadbackProbe : MonoBehaviour
+public sealed partial class ReadbackProbe : MonoBehaviour
 {
     [Serializable] public class Job {
         public string file, label, prop;
         public int release;
         public int[] lengths;
         public float moveZ;
-        public bool controls, single, windows;
+        public bool controls, single, windows, relax, surfaces, append, skeleton;
     }
     [Serializable] public class Queue { public Job[] jobs; }
     [Serializable] public class Palm {
         public string actor, hand;
         public Vector3 palm, wrist;
         public Quaternion rotation, forearm, relative;
+        public float bend;
     }
     [Serializable] public class Row {
         public int tick;
@@ -27,6 +28,9 @@ public sealed class ReadbackProbe : MonoBehaviour
         public Quaternion rotation, authoredRotation;
         public string owner, description;
         public bool contact, reachable;
+        public bool gripApplied, skinCalibrated;
+        public Vector3 palmSurface, propSurface;
+        public float surfaceGap;
         public Palm[] hands;
     }
     [Serializable] public class Sample {
@@ -45,7 +49,9 @@ public sealed class ReadbackProbe : MonoBehaviour
             throw new InvalidDataException(id + " " + hand);
         var arm = app.Stage.PoseRigForActor(id).arms[hand];
         var wrist = arm.hand;
+        var middle = app.Stage.ReadbackMiddle(id, hand);
         return new Palm {actor=id, hand=hand, palm=p, wrist=wrist.position, rotation=wrist.rotation,
+                         bend=middle ? Vector3.Angle(wrist.position-arm.elbow.position,middle.position-wrist.position) : -1,
                          forearm=arm.elbow.rotation, relative=Quaternion.Inverse(arm.elbow.rotation)*wrist.rotation};
     }
 
@@ -57,6 +63,7 @@ public sealed class ReadbackProbe : MonoBehaviour
         PropAnimation.Sample(prop, frame, out var p, out var q, out _);
         ContactReport state = default;
         var wear = PropWear.At(prop, frame);
+        app.Stage.TrySurfaceGrip(prop.id, out var grip);
         bool active = cue == null ? wear != null : app.Stage.TryGetContact(cue.id, out state);
         var giver = cue != null ? cue.giver : prop.wear[0].actor;
         return new Row {
@@ -64,6 +71,8 @@ public sealed class ReadbackProbe : MonoBehaviour
             authored=p, authoredRotation=q, owner=cue != null ? state.owner : wear?.actor,
             description=cue != null ? state.description : wear?.joint,
             contact=active, reachable=state.reachable,
+            gripApplied=grip.applied, skinCalibrated=grip.skinCalibrated, surfaceGap=grip.gap,
+            palmSurface=grip.palmPoint, propSurface=grip.propPoint,
             hands=cue == null ? new [] {Hand(giver,"Right"), Hand(giver,"Left")} :
                   new [] {Hand(cue.giver,"Right"), Hand(cue.giver,"Left"),
                           Hand(cue.receiver,"Right"), Hand(cue.receiver,"Left")}
@@ -120,9 +129,18 @@ public sealed class ReadbackProbe : MonoBehaviour
             if (previous == app.Project || string.IsNullOrEmpty(app.ProjectPath))
                 throw new InvalidDataException(app.Status);
             var local = app.ProjectPath;
+            if(job.skeleton){
+                CaptureJoints(job);
+                continue;
+            }
+            if(job.surfaces){
+                CaptureSurfaces(job);
+                continue;
+            }
             Capture(job, "read");
             if (job.single) continue;
             if (!job.controls) job.release=app.Project.handoffs.Find(h => h.prop == job.prop).carryEnd;
+            if (job.relax) Relax(job);
             var variants = new List<string>();
             if (job.windows) {
                 variants.Add("cut");

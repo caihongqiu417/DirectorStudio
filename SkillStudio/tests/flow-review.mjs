@@ -78,11 +78,16 @@ function inspect(log){
       const between=frames.slice(prev.frame+1,next.frame)
       const nearest=between.reduce((best,f)=>distance(f)<distance(best)?f:best)
       const lead=advance(prev.ankleL,prev.ankleR)>0?'ankleR':'ankleL'
+      const recoil={}
+      for(const k of ['hip','chest']){
+        const least=frames.slice(prev.frame,next.frame+1).reduce((a,b)=>advance(a[k],b[k])<0?b:a)
+        recoil[k]={frame:least.frame,backFromFirstHitCm:cm(-advance(prev[k],least[k]))}
+      }
       handoffs.push({hits:[prev.frame,next.frame],leadAtFirst:lead,closestStance:nearest.frame,
         firstHitFromEntryCm:cm(distance(prev)),closestFromEntryCm:cm(distance(nearest)),
         nextHitFromEntryCm:cm(distance(next)),closestFootHeightsCm:feet.map(k=>cm(height(nearest,k))),
         leadingFootForwardToClosestCm:cm(advance(prev[lead],nearest[lead])),
-        pelvisForwardToClosestCm:cm(advance(prev.hip,nearest.hip))})
+        pelvisForwardToClosestCm:cm(advance(prev.hip,nearest.hip)),recoil})
     }
     blocks.push({entry,end,movement,handoffs,support:Object.fromEntries(feet.map(k=>[k,support(rows,k)]))})
   }
@@ -103,7 +108,7 @@ for(const key of ['guard','shadow','mix']){
     console.log(name+' ['+(i+1)+']',r.contacts.map(c=>'F'+c.frame+' '+c.tipToSkinCm.join('/')).join(' | '))
     for(const b of r.blocks)for(const h of b.handoffs)console.log('  F'+h.hits.join('→F')+' 原落点最大偏离',
       h.firstHitFromEntryCm+'→'+h.closestFromEntryCm+' (F'+h.closestStance+')→'+h.nextHitFromEntryCm+' cm',
-      '前脚 / 髋到中间这个落点的前移',h.leadingFootForwardToClosestCm,h.pelvisForwardToClosestCm,'cm')
+      '首击后髋最大回撤',h.recoil.hip.backFromFirstHitCm+' cm (F'+h.recoil.hip.frame+')')
   }
 }
 if(out)await writeFile(out,JSON.stringify(report,null,2)+'\n')

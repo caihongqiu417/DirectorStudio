@@ -238,7 +238,12 @@ async function play(request='current'){
       if(problem)toast(problem,true)
     }
     document.body.classList.add('playing')
-    try{game=await start(stage,snapshot,leave,missing.map(id=>labels[id]))}
+    const saveEnvironment=config=>{
+      project=createProject({...project,environment:new TextEncoder().encode(JSON.stringify(config))})
+      mark()
+      toast('环境规则已采用，返回创作后保存工程')
+    }
+    try{game=await start(stage,snapshot,leave,missing.map(id=>labels[id]),saveEnvironment)}
     catch(error){document.body.classList.remove('playing');activate(resume);throw error}
     $('#game').hidden=false
     $('#game').focus()

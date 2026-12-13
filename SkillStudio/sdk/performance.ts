@@ -2,9 +2,12 @@ import type {Cast} from './kit.js'
 import {actionDuration} from './document.js'
 import {strikePoseTime} from './combat.js'
 
-export type Footwork={left:number,right:number,stride?:number
-  /** 交接期两脚各自的水平步幅倍率、从前一步转移的比例及交接权重。 */
-  transfer?:{left:number,right:number,load:number,blend:number}}
+export type Footwork={
+  /** 0 为原位，1 为落定。交接时两只脚可同时落定。 */
+  left:number,right:number,stride?:number
+  /** 连步时用左右各自的水平步幅倍率。load 从右侧 -1 到左侧 +1，blend 为髋部交接权重 0 至 1。 */
+  transfer?:{left:number,right:number,load:number,blend:number}
+}
 
 // Each weight transfer has its own plant interval. Adjacent swings meet on
 // double support, even when recovery is interrupted or the contact misses.
@@ -32,8 +35,8 @@ export function planSteps(casts:readonly Cast[],fps:number){
   }
   // 下一步先越过支撑脚，落地后才让上一只脚退开。两段间没有混合、
   // 指定同脚、经过移动或留出长停顿时仍按各自的完整起落采样。
-  type Stride=(typeof strides)[number]
-  const joins:{a:Stride,b:Stride,start:number,end:number,middle:number}[]=[]
+  type Step=typeof strides[number]
+  const joins:{a:Step,b:Step,start:number,end:number,middle:number}[]=[]
   for(const [i,b] of strides.entries()){
     const a=strides[i-1]
     if(!a||a.index+1!==b.index||a.left===b.left)continue
@@ -44,8 +47,8 @@ export function planSteps(casts:readonly Cast[],fps:number){
     // 先落的脚收短，为下一脚留出跨越余量。每段都从固定标记求值，回拖不积累误差。
     a.reach*=a.left?.73:.66
     const start=a.lift
-    const end=b.plant
-    const middle=start+(end-start)*(b.left?.41:.64)
+    const end=next.hit
+    const middle=start+(b.plant-start)*(b.left?.41:.64)
     joins.push({a,b,start,end,middle})
   }
   const smooth=(x:number)=>x*x*(3-2*x)
@@ -53,14 +56,15 @@ export function planSteps(casts:readonly Cast[],fps:number){
   return (now:number):Footwork|undefined=>{
     if(!active)return
     for(const {a,b,start,end,middle} of joins){
-      if(now<start||now>end)continue
+      if(now<start||now>=end)continue
       const u=(now-start)/(end-start)
       const incoming=smooth(Math.min(1,(now-start)/(middle-start)))
-      const outgoing=smooth(Math.min(1,(end-now)/(end-middle)))
+      const outgoing=smooth(Math.max(0,Math.min(1,(b.plant-now)/(b.plant-middle))))
       return {left:b.left?incoming:outgoing,right:b.left?outgoing:incoming,
         stride:a.stride+(b.stride-a.stride)*smooth(u),
         transfer:{left:b.left?b.reach:a.reach,right:b.left?a.reach:b.reach,
-          load:(b.left?1:-1)*(2*smooth(u)-1),blend:Math.sin(Math.PI*u)**2}}
+          load:(b.left?1:-1)*(2*smooth(u)-1),
+          blend:smooth(Math.min(1,u/.4))*smooth(Math.min(1,(1-u)/.23))}}
     }
     const step=strides.find(s=>now>s.start&&now<s.end)
     if(!step)return {left:0,right:0}

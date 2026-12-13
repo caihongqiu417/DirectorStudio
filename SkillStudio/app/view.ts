@@ -5,6 +5,7 @@ import {StrikeFx,type StrikeLayer} from './strikeFx.js'
 import {overlapPose} from './chainPose.js'
 import {nearestOpponent} from '../sdk/combat.js'
 import {gestureTime,leadTime,planSteps} from '../sdk/performance.js'
+import {sampleLift} from '../sdk/movement.js'
 import {sampleHitResponse} from '../motion/response.js'
 import {ContactFx,type ContactLayer} from './contactFx.js'
 import {facingYaw,facingDuration} from '../sdk/facing.js'
@@ -386,6 +387,16 @@ export class View {
         from.footwork=footwork
         blend={skill:prior.skill,time:from.time,weight:1-T.MathUtils.smoothstep(elapsed,0,fade)}
         overlapPose(actor,from,to,elapsed/fade)
+      }else if(travel?.cast.behavior?.kind==='dash'&&travel.time<travel.cast.behavior.duration){
+        // During an overlapping dash the travelling pose supplies the stride.
+        // Return full control to the gesture at the authored socket time.
+        const length=travel.cast.behavior.duration
+        const margin=Math.min(.12,length*.4)
+        const edge=Math.min(travel.time,length-travel.time,Math.abs(bodyTime-body.skill.release))
+        const walk:Pose={action:'move',hand:to.hand,time:travel.time,duration:length,release:length*.5,
+          power:1,speed:travel.cast.behavior.distance/length,distance:first.distance}
+        overlapPose(actor,to,walk,Math.max(0,Math.min(.68,edge/margin*.68)))
+        actor.reground?.()
       }else actor.sample(to)
     }
     else {
@@ -497,8 +508,8 @@ export class View {
         actor.root.position.copy(pos)
         const caster=this.frame.motion?.[0].pos??first.pos
         actor.root.rotation.y=a.velocity.x||a.velocity.z?Math.atan2(a.velocity.x,a.velocity.z):Math.atan2(caster.x-pos.x,caster.z-pos.z)
-        const flight=this.chain?.casts.findLast(c=>c.behavior?.kind==='launch'&&c.targets?.includes(a.id)&&t>=c.start&&t<c.start+c.behavior.duration+.22)
-        const launch=flight?.behavior?.kind==='launch'?{time:t-flight.start,duration:flight.behavior.duration,height:flight.behavior.height}:undefined
+        const {offsetY,pose:launch}=sampleLift(this.chain?.casts??[],a.id,t,p.fps)
+        actor.root.position.y+=offsetY
         const base={hand:'right' as const,release:.18,power:1,showFx,launch}
         const source=hit&&this.chain?.casts[Math.floor(hit.shot/32)]?.skill||s
         const since=hit?t-(source?.melee?Math.ceil(hit.time*p.fps-1e-8)/p.fps:hit.time):null

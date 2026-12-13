@@ -152,7 +152,7 @@ function Exchange({w}:Props){
     <section className="exportChoices">
       <Btn icon={Archive} label="可编辑工程" onClick={()=>{w.popup();w.save()}}><div>可编辑工程<small>.zaojing · 含图片与自有模型</small></div></Btn>
       <Btn icon={FileJson2} label="场景数据" onClick={saveJson}><div>场景数据<small>世界 JSON · 文件保留哈希引用</small></div></Btn>
-      <Btn icon={PackageOpen} label="跨引擎场景包" onClick={w.exchange}><div>跨引擎场景包<small>ZIP · 清单、分件 GLB 与来源记录</small></div></Btn>
+      <Btn icon={PackageOpen} label="跨引擎场景包" onClick={w.exchange}><div>跨引擎场景包<small>{w.routeFile?'保留随图路线，临时试走不会覆盖它':w.navigation?.world===w.session.world?'附上这次试走的地点':'ZIP · 清单、分件 GLB 与来源记录'}</small></div></Btn>
       <Btn icon={Camera} label="视口图片" onClick={w.capture}><div>视口图片<small>PNG · 当前机位与渲染层</small></div></Btn>
     </section>
   </Modal>

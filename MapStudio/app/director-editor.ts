@@ -21,9 +21,19 @@ function stageFor(work:Workspace,ready:()=>void){
   if(!active||!view.isReady)throw Error('请等待地图加载完毕。')
   const canvas=view.canvas,app=canvas.closest('.app')!
   const camera=new THREE.PerspectiveCamera(56,1,.05,3000)
+  const idsFor=(category:string)=>new Set(active.site.objects.filter(n=>
+    n.body.kind==='prop'&&active.site.library.get(n.body.asset)?.category===category).map(n=>n.id))
+  const attachments=active.site.objects.filter(n=>n.visible&&['shape','prop','building'].includes(n.body.kind)).map(n=>{
+    const [x,y,z]=n.position,body=n.body,box=active.boxes.get(n.id)
+    return {id:n.id,name:n.name,kind:body.kind,position:{x,y,z},yaw:n.rotation[1]*Math.PI/180,
+      rotation:n.rotation.map(v=>v*Math.PI/180),scale:[...n.scale],top:box?.max.y??y,
+      material:body.kind==='shape'?body.surface:body.kind==='building'?body.wall:undefined,
+      asset:body.kind==='prop'?body.asset:undefined}
+  })
   let started=false
   return {
-    scene:active.scene,canvas,THREE,camera,...playerGround(active.site),
+    scene:active.scene,canvas,THREE,camera,worldId:active.site.world.id,...playerGround(active.site),
+    vegetationIds:idsFor('林下'),treeIds:idsFor('树木'),attachments,
     begin(){
       if(started)return
       ready()

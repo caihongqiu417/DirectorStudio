@@ -48,3 +48,8 @@ kbd{font:600 12px "Segoe UI";padding:4px 8px;background:#11151acf;border:1px sol
 progress{width:100%;height:4px;accent-color:#e9bd77}
 @media(max-width:1160px){#controls{display:flex;justify-content:space-between;flex-wrap:wrap}#moveHelp{width:100%}#spells button{font-size:14px;padding:6px;min-width:80px}#talkHelp button{padding:5px}#speech{bottom:18%}#outcome{bottom:22%}}
 @media(max-width:760px){#moveHelp{display:none}#gameActions{top:2vh}#gameActions button{font-size:12px;padding:6px}#quest{top:10vh}#quest strong{font-size:16px}#hint{font-size:12px}#controls{justify-content:center}#speech{bottom:24%;max-width:95vw;width:92vw}#outcome{bottom:26%}#film{display:none}}
+#environmentInfo{position:absolute;top:calc(4.4vh + 54px);right:3.1vw;max-width:40vw;padding:5px 12px;border-radius:5px;background:#101419ad;color:#fff3df;font-size:13px;letter-spacing:.5px}
+#environmentPreview{display:flex;align-items:center;gap:10px;position:absolute;top:4.4vh;left:50%;transform:translateX(-50%);padding:6px 8px 6px 18px;border:1px solid #ffdca36b;border-radius:10px;background:#101418e3}
+#environmentPreview button{padding:5px 12px}
+@media(max-width:1120px){#environmentPreview{top:23vh}#environmentInfo{font-size:11px;top:15vh}}
+@media(max-width:760px){#environmentInfo{top:auto;bottom:29vh}#environmentPreview{top:26vh}}

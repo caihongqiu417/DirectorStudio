@@ -3,6 +3,7 @@ import {edited,controls} from './edit.mjs'
 import {cameraFit,raster} from '../screen/raster.mjs'
 import {lanes as trackInfo} from './bake.mjs'
 import {readTake,takeEditor} from './director-editor.mjs'
+import {fromPackage,savePackage} from '../project/browser.mjs'
 
 const el=id=>document.getElementById(id)
 const labels=trackInfo.map(t=>t[0]),colors=trackInfo.map(t=>t[1])
@@ -12,7 +13,7 @@ const targets=['a','b'].map(id=>el(id).getContext('2d',{alpha:false}))
 const lanes=el('lanes'),ctx=lanes.getContext('2d')
 const laneImage=document.createElement('canvas')
 let current,origin,shown,editor,pending,job,bundle,draw,view=0,tick=0,playing=false,start,base,busy=false
-let list,version,options=[]
+let list,version,options=[],native=false
 // Only approved work in this open session can supply a playback cache.
 // A different source, including one changed event, falls through to the worker.
 const recent=new Map()
@@ -33,10 +34,11 @@ const summary=f=>labels.filter((_,i)=>f.flags[i]).join(' · ')||'无标记'
 const safe=f=>(...args)=>{try{return f(...args)}catch(error){status(error.message,true)}}
 const button=(id,action)=>{el(id).onclick=safe(action)}
 function refresh(){
-  for(const key of ['save','open','library'])el(key).disabled=busy||!!pending
+  for(const key of ['save','open','library','pack'])el(key).disabled=busy||!!pending
+  el('pack').hidden=!native
   el('edit').disabled=busy||!!pending||!options.length
   el('approve').disabled=busy||!pending
-  el('discard').disabled=!pending&&!busy
+  el('discard').disabled=!pending&&!job
   el('undo').disabled=busy||!!pending||!editor.canUndo
   el('redo').disabled=busy||!!pending||!editor.canRedo
   el('revision').textContent='V'+editor.revision
@@ -45,6 +47,17 @@ function controlFields(){
   const c=active(),panel=el('values')
   panel.replaceChildren()
   if(!c){el('desc').textContent='这个工程没有可调物件。';return}
+  if(c.action==='retake'||c.action==='release'){
+    el('desc').textContent=c.note
+    if(c.action==='release'){
+      const label=document.createElement('label'),input=document.createElement('input')
+      input.type='number';input.id=label.htmlFor='v0';input.step=1;input.value=c.value
+      label.textContent='松手帧（从 0 起）'
+      label.append(input)
+      panel.append(label)
+    }
+    return
+  }
   const height=c.action==='height',impulse=c.action==='impulse'
   const units=impulse?'牛·秒':'厘米'
   const axes=height?['高度']:['actor','linked'].includes(c.action)?['X','Y','Z','转身']:['X','Y','Z']
@@ -53,13 +66,14 @@ function controlFields(){
     input.id=label.htmlFor='v'+i
     input.type='number'
     input.step=impulse?'.01':'1'
-    input.disabled=c.action==='linked'&&i===1
+    input.disabled=(c.action==='linked'||c.grade)&&i===1
     input.value=height?Number((c.value*100).toFixed(3)):0
     label.textContent=title+' '+(i===3?'度':units)
     div.append(label,input)
     panel.append(div)
   }
-  el('desc').textContent=c.action==='linked'?'座面和支柱跟随演员一起移动、转向。其他物件留在原处。':
+  el('desc').textContent=c.grade?'每次从原始步态重算贴坡、涉水和接触。可试 Z 加 75 厘米。':
+    c.action==='linked'?'座面和支柱跟随演员一起移动、转向。其他物件留在原处。':
     c.action==='actor'?'整段调整走位，绕起始位置转身。道具保留原位，重新判断接触。':
     height?'改变支撑面和支柱的高度，演员会尝试适应新的位置。':impulse?
     '在当前帧对物件中心施加一次冲量。Y 轴朝上。':'从第一帧起整体移动。输入偏移量，Y 轴朝上。'
@@ -174,6 +188,10 @@ function open(project,cache,index=-1){
   fitPair(cache,cache)
   stop()
   editor=createSession(project)
+  native=!!project.native
+  el('save').textContent=native?'另存试拍记录':'另存已确认版本'
+  el('saveNote').textContent=native?'确认后可另存导演作品。手掌和手腕按实测点示意。试拍记录保留求解参数，原文件不变。':
+    '每次改动先在右侧试拍。确认后保留在本页，关闭前请另存。打开文件会开始新的编辑记录。'
   tick=0;pending=null;busy=false
   origin=current=cache
   meshes=project.systems.scene?.scene?.meshes
@@ -186,6 +204,8 @@ function open(project,cache,index=-1){
   el('scrub').max=last()
   el('subtitle').textContent=[index===-1?project.title||project.metadata?.origin:null,fps()+' 帧/秒',(last()+1)+' 帧',fmt((last()+1)*1000/fps())].filter(Boolean).join('  ·  ')
   selected=index
+  el('library').querySelector('option[value="-1"]')?.remove()
+  if(index<0)el('library').add(new Option(project.title||'外部作品','-1'))
   el('library').value=String(selected)
   el('context').textContent=project.metadata?.description??''
   el('context').hidden=!el('context').textContent
@@ -218,15 +238,15 @@ async function compute(project,signal){
     })
   }finally{worker.terminate()}
 }
-async function solve(project,opened=false,index=-1){
+async function solve(project,opened=false,index=-1,validate){
+  job=new AbortController()
   busy=true
   refresh()
   status('正在计算…')
-  job=new AbortController()
   try{
     const result=await compute(project,job.signal)
     job=null;busy=false
-    if(opened){open(project,result,index);return true}
+    if(opened){validate?.(result);open(project,result,index);return true}
     right(result,pending.title)
     refresh()
     const warning=result.frames.filter(f=>f.flags[5]).length
@@ -247,12 +267,14 @@ function propose(mode){
   stop()
   if(mode==='edit'){
     const c=active(),values=[...el('values').querySelectorAll('input')].map(i=>i.valueAsNumber)
-    const value=c.action==='height'?values[0]/100:c.action==='impulse'?values:values.slice(0,3).map(v=>v/100)
-    if(c.action==='height'?value===c.value:values.every(x=>x===0))throw Error('请先修改数值。')
+    const value=c.action==='release'?values[0]:c.action==='height'?values[0]/100:c.action==='impulse'?values:values.slice(0,3).map(v=>v/100)
+    if(!native&&(c.action==='height'?value===c.value:values.every(x=>x===0)))throw Error('请先修改数值。')
     const notes=[],yaw=(values[3]??0)*Math.PI/180
     pending=editor.propose(edited(editor.project,{...c,value,tick,yaw},m=>notes.push(m)))
+    if(c.action==='release'&&pending.project.native.releaseSample&&pending.project.native.releaseSample.start!==value)
+      notes.push('此时刻仅重算道具，手势沿用原版，需要在导演片场复核。')
     pending.note=notes.join(' ')
-    pending.title=c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
+    pending.title=native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
       ['actor','linked'].includes(c.action)?c.label:'修改预览'
   }else{
     pending=editor[mode]()
@@ -274,6 +296,7 @@ function bind(){
   library.onchange=()=>{
     const index=+library.value
     library.value=String(selected)
+    if(index<0)return
     if(index===selected&&!editor.revision)return
     if(editor.revision&&!confirm('切换镜头会结束本次编辑，是否已另存？'))return
     stop()
@@ -316,6 +339,20 @@ function bind(){
     else return
     e.preventDefault()
   }
+  el('pack').onclick=async()=>{
+    if(!native||busy||pending)return
+    stop();busy=true;refresh()
+    try{
+      const source=editor.project
+      const bytes=await savePackage(source,current)
+      const a=document.createElement('a')
+      a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}))
+      a.download=source.native.file.replace(/\.directorpack$/i,'')+'-试拍-V'+editor.revision+'.directorpack'
+      a.click()
+      setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+      status(source.native.active?'已导出新作品。可在导演片场打开，继续修改道具关键帧。':'没有已确认的变动，已导出原版副本。')
+    }catch(e){status(e.message,true)}finally{busy=false;refresh()}
+  }
   button('save',()=>{
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(editor.project)],{type:'application/json'}))
@@ -327,13 +364,19 @@ function bind(){
     const file=e.target.files[0]
     if(!file)return
     e.target.value=''
+    if(busy||pending)return
+    stop();busy=true;refresh();status('正在核对作品…')
     try{
-      const project=readTake(await file.text())
-      if(busy||pending)return
-      if(editor.revision&&!confirm('打开另一个工程会结束本次编辑，是否已另存？'))return
-      stop()
-      await solve(project,true)
+      if(file.size>256*1024**2)throw Error('作品超过离线版容量')
+      const opened=/\.directorpack$/i.test(file.name)?
+        await fromPackage(new Uint8Array(await file.arrayBuffer()),file.name,available):{source:readTake(await file.text())}
+      const project=opened.source
+      if(project.format!=='cine/take@1'||!project.frames?.length)throw Error('请选择包含动作帧的镜头工程')
+      project.systems??={}
+      if(editor.revision&&!confirm('打开另一个工程会结束本次编辑，是否已另存？')){status('保留当前版本。');return}
+      await solve(project,true,-1,opened.validate)
     }catch(e){cancel(e.message,true)}
+    finally{busy=false;refresh()}
   }
 }
 async function unpack(id){

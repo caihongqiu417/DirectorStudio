@@ -249,17 +249,23 @@ async function build() {
   declaration('physics/core/placement/mixed/terrain/index','frame?: {','ids?: string[];\n    frame?: {')
   declaration('physics/core/index','sample?: () => {};','sample?: (tick:number) => object;')
   await bundlePlay(stage)
+  for(const name of ['habitat','interaction-panel','wind-view','foley-view','field-view','canopy-view',
+    'stance-view','groundprint-view','surface-view'])copy('StudioKit/'+name+'.js','views/'+name+'.js')
+  copy('StudioKit/interaction-panel.css','views/interaction-panel.css')
+  copy('StudioKit/sdk/habitat.d.ts','views/habitat.d.ts')
+  expose('./habitat','views/habitat.js')
+  paths['./interaction-panel.css']='./views/interaction-panel.css'
   expose('./play','play.mjs')
   paths['./play-runtime.js']={types:'./play.d.mts',import:'./play-runtime.js'}
   wrapper('.','index.mjs',['map','npc','physics','skill','bridge'].map(name=>namespace(name,name+'/index.mjs')).join('')
-    +"export * from './runtime.mjs'\nexport * from './project.mjs'\nexport {createPlayRuntime} from './play.mjs'\n")
+    +"export * from './runtime.mjs'\nexport * from './project.mjs'\nexport * from './play.mjs'\n")
   for (const [name,p] of Object.entries(paths)) {
     for (const file of typeof p==='string' ? [p] : Object.values(p))
       if (!existsSync(out(file))) throw Error('Missing '+name+': '+file)
   }
   const deps = json(source('MapStudio/package.json'))
   const manifest = {
-    name:'@director-studio/sdk',version:'0.1.0',type:'module',engines:{node:'>=22.16'},
+    name:'@director-studio/sdk',version:'0.2.0',type:'module',engines:{node:'>=22.16'},
     main:'./index.mjs',types:'./index.d.mts',exports:paths,
     dependencies:{...json(source(physics+'/package.json')).dependencies,
       zod:deps.dependencies.zod,'simplex-noise':deps.dependencies['simplex-noise'],
@@ -269,6 +275,7 @@ async function build() {
   put('package.json',JSON.stringify(manifest,null,2)+'\n')
   copy('StudioKit/sdk/README.md','README.md')
   copy('StudioKit/sdk/rehearsal.mjs','examples/rehearsal.mjs')
+  copy('StudioKit/sdk/footsteps.mjs','examples/footsteps.mjs')
   put('ENTRIES.md','# @director-studio/sdk\n\n'+Object.keys(paths).sort().map(k=>'- '+(k==='.'?manifest.name:manifest.name+k.slice(1))).join('\n')+'\n')
   rmSync(dist,{recursive:true,force:true})
   renameSync(stage,dist)

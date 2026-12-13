@@ -1,5 +1,6 @@
 import {sampleTravel} from '../contrib/movement/index.js'
 import type {Entity,Point} from './model.js'
+import type {Cast} from './kit.js'
 
 export type Movement={
   kind:'dash'|'return'|'blink'|'launch'|'push'
@@ -8,6 +9,31 @@ export type Movement={
   height:number
 }
 type Pose={id:number;pos:Point;active:boolean}
+
+const arc=(height:number,u:number)=>4*height*u*(1-u)
+
+/** On the first displayed contact frame the target is still at takeoff.
+ * Keep the authored landing time, including while scrubbing. Apply offsetY
+ * to the rendered rig only. Simultaneous paths retain their individual times. */
+export function sampleLift(casts:readonly Cast[],target:number,now:number,fps:number){
+  let offsetY=0
+  let pose:{time:number,duration:number,height:number}|undefined
+  for(const c of casts){
+    const b=c.behavior,raw=now-c.start
+    if(b?.kind!=='launch'||raw<0||raw>=b.duration+.22||!c.targets?.includes(target))continue
+    const {height,duration}=b
+    let time=raw
+    if(raw<duration&&fps>0&&Number.isFinite(fps)){
+      const lag=Math.max(0,Math.ceil(c.start*fps-1e-8)/fps-c.start)
+      if(lag>1e-9&&lag<duration){
+        time=Math.max(0,raw-lag)*duration/(duration-lag)
+        offsetY+=arc(height,time/duration)-arc(height,raw/duration)
+      }
+    }
+    pose={time,duration,height}
+  }
+  return {offsetY,pose}
+}
 
 /** 从起动时静态脚底快照取样，距离和高度用米，时间用绝对秒。
  * 只返回受影响的角色。窗前保持原位，窗后保持落点，不再叠加输入速度。
@@ -43,7 +69,7 @@ export function sampleKinematics(move:Movement,actors:Entity[],aim:Point,start:n
   }
   const u=t>=end?1:Math.max(0,(t-start)/duration)
   const travel=distance*(kind==='push'?u*(2-u):u)
-  const lift=kind==='launch'?4*height*u*(1-u):0
+  const lift=kind==='launch'?arc(height,u):0
   const speed=active?distance/duration*(kind==='push'?2*(1-u):1):0
   const vertical=active&&kind==='launch'?4*height*(1-2*u)/duration:0
   return affected.map(({id,pos})=>{
