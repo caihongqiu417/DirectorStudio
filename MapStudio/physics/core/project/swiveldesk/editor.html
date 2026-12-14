@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>交接审片 · 导演片场</title>
+<style>
+:root{color-scheme:dark;--ink:#ecf2f5;--dim:#a3b5c3;--line:#2a3b49;--glass:#131f2b;--mint:#69e4c9;--amber:#ffc481}
+*{box-sizing:border-box}body{margin:0 auto;padding:0 22px 18px;max-width:1570px;color:var(--ink);background:#0c141e;font:14px/1.55 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+header,footer,nav,.line,.pills,.spread,.rail,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer,.spread{justify-content:space-between}
+header{padding:16px 0;border-bottom:1px solid var(--line)}header strong{font-size:21px;letter-spacing:.05em}header span{color:var(--mint);font-weight:600}
+small,.dim,footer,p{color:var(--dim);font-size:13px}a{color:#b7d0e3;text-decoration:none}a:hover{color:var(--mint);text-decoration:underline}
+.panel,dialog{border:1px solid var(--line);background:var(--glass);border-radius:12px}
+button,select,.file{appearance:none;cursor:pointer;font:inherit;font-weight:500;background:#20303f;border:1px solid #304453;border-radius:7px;color:inherit;padding:7px 13px;white-space:nowrap}
+button:hover:enabled,.file:hover{background:#304658}button:disabled{opacity:.4;cursor:default}button:focus-visible,.file:focus-within,a:focus-visible{outline:2px solid var(--amber)}
+button[aria-pressed=true],button.primary{color:#0c2729;background:var(--mint);border-color:var(--mint);font-weight:650}
+button.primary:hover:enabled,button[aria-pressed=true]:hover{background:#9df0dd}
+.pills{border:1px solid var(--line);padding:3px;background:#0c1520;border-radius:10px;gap:2px}
+.pills button{padding:5px 12px}button[aria-pressed=false]{color:#c4d4df;background:transparent;border-color:transparent}
+#panel{padding:14px 0}#panel .line{gap:14px}main{display:grid;grid-template-columns:minmax(0,1fr) 358px;gap:16px;align-items:start}
+section{overflow:hidden}video{width:100%;display:block;background:#0a111a;aspect-ratio:1.55;max-height:60vh}
+.side,.transport{padding:14px 16px}.transport{border-top:1px solid var(--line)}.rail{flex-wrap:nowrap;gap:15px;margin-bottom:10px}
+input[type=range]{flex:1;min-width:45px;accent-color:var(--mint);cursor:pointer}output{font:600 16px Consolas,monospace;color:var(--mint)}
+#owner{color:var(--amber)}.actions{gap:6px}.actions button{padding:6px 11px}#play{min-width:73px}#jumps button{color:#c3d5df;background:transparent;border-color:#394d5c;font-size:13px}#jumps button.on{color:var(--amber);border-color:var(--amber)}
+#caption{margin:10px 0 0}h2{font-size:16px;margin:0}table{width:100%;border-collapse:collapse;text-align:right;margin:9px 0;font-size:14px}
+th,td{padding:5px 0;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500;font-size:13px}th:first-child,td:first-child{text-align:left}td:last-child{color:var(--mint);font-weight:600}
+#alert,.warn{color:var(--amber)!important}#alert{min-height:40px;margin:10px 0}#current{color:var(--mint)}
+#savebox{border-top:1px solid #385165;padding-top:12px}#savebox .actions{margin-top:10px}
+.file{position:relative;overflow:hidden;padding:6px 10px}#file{position:absolute;opacity:0;left:0;top:0;max-width:100%;height:100%;cursor:pointer}
+#status{font-size:13px;color:var(--dim);margin:9px 0 0;overflow-wrap:anywhere}footer{padding:14px 0}
+dialog{color:inherit;max-width:min(420px,94vw);padding:24px}dialog::backdrop{background:#050910ce}dialog p{font-size:14px;margin-bottom:22px}
+@media(max-width:1080px){main{grid-template-columns:minmax(0,1fr) 320px}body{padding:0 12px}.side{padding:12px}button,.pills button{padding:5px 9px}}
+@media(max-width:880px){main{display:block}.side{margin-top:12px}video{max-height:none}#panel{padding:10px 0}.transport{padding:12px}.pills{gap:0}.pills button{font-size:13px}.line{gap:6px}header strong{font-size:18px}}
+</style></head>
+<body>
+<header><div class="line"><span>导演片场</span><strong>交接审片</strong><small>实采蒙皮　/　24 帧每秒</small></div>
+<nav><a href="../../exchangedesk/editor-afvPyT/index.html" target="_blank" rel="noopener">退手与避让 ↗</a>
+<a href="../../drapedesk/editor-Wy131L/index.html" target="_blank" rel="noopener">衣料与地面 ↗</a></nav></header>
+<div id="work" inert>
+<div class="spread" id="panel">
+<div class="line"><nav id="works" class="pills" aria-label="作品"></nav>
+<nav id="variants" class="pills" aria-label="右侧试拍"><button data-mode="fit">移肘并缓转</button><button data-mode="plain">只移肘</button></nav></div>
+<div class="line"><nav class="pills" aria-label="左侧对照"><button data-kind="source">对照原作</button><button data-kind="parent">对照退手版</button><button data-kind="seam">袖口近景</button></nav>
+<nav class="pills" aria-label="机位"><button data-side="front">正面</button><button data-side="reverse">反面</button></nav></div>
+</div>
+<main>
+<section class="panel"><video muted playsinline preload="auto" aria-label="并排试拍，右侧为所选方案"></video>
+<div class="transport">
+<div class="rail"><output id="tick"></output><input id="seek" type="range" step="1" aria-label="作品帧"><span id="owner"></span></div>
+<div class="spread"><div class="actions"><button id="play" class="primary">播放</button><button id="prev" aria-label="上一帧">−1 帧</button><button id="next" aria-label="下一帧">+1 帧</button>
+<button id="speed">原速</button><button id="loop">循环</button></div><div class="actions" id="jumps"></div></div>
+<p id="caption"></p></div></section>
+<aside class="panel side">
+<div class="spread"><h2>递出手</h2><small id="range"></small></div>
+<table><thead><tr><th>同一帧</th><th id="left"></th><th id="right"></th></tr></thead><tbody id="values"></tbody></table>
+<p id="alert"></p>
+<div id="savebox"><div class="spread"><h2>另存作品</h2><span id="current"></span></div>
+<div class="actions"><button data-do="candidate" class="primary">存试拍</button><button data-do="parent">存退手版</button><button data-do="original">存原作</button></div>
+<div class="actions"><button data-do="undo">撤销</button><button data-do="redo">重做</button>
+<label class="file">重开副本<input type="file" id="file" accept=".directorpack"></label></div>
+<p id="status" role="status">正在核对作品和视频…</p></div>
+</aside></main></div>
+<footer><span>仅供本地审片。每个方案独立记忆。旧播放器需接入交接轨才能还原试拍。</span>
+<nav><span>坡面推箱</span><a href="../../../grade/legclearview/film-xwd57zui/front.mp4" target="_blank" rel="noopener">正面 ↗</a>
+<a href="../../../grade/legclearview/film-xwd57zui/reverse.mp4" target="_blank" rel="noopener">反面 ↗</a></nav></footer>
+<dialog id="confirm"><h2 id="title"></h2><p id="details"></p><div class="spread"><button id="cancel" autofocus>取消</button><button id="save" class="primary">确认并下载</button></div></dialog>
+<script id="data" type="application/octet-stream">/*DATA*/</script><script>/*JS*/</script></body></html>
