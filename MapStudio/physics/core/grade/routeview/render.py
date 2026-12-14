@@ -38,21 +38,23 @@ def study(spec):
             b.phase==c.phase and b.n>a.n and c.take['metadata']['routebound']['mannequin']['knee'],'未隔离改时与膝部作用')
     return films,reports
 
-def paint(views,painters,cam,side,i):
+def paint(views,painters,cam,side,i,labels=titles):
     image=Image.new('RGB',(W,H),BG)
     d=ImageDraw.Draw(image)
     def label(x,y,s,n=17,color=FG,anchor='lm'):
         d.text((x,y),s,font=font(n),fill=color,anchor=anchor)
     fps=views[0].fps
-    label(18,32,'保留路线的代价',24)
+    extra=views[1].n-views[0].n
+    label(18,32,'保留路线的代价' if extra else '改动碰撞形状',24)
     label(250,33,'主面' if side==1 else '反面',18,MINT)
-    label(805,32,'三版从同一时刻开始    ·    每秒 %d 帧    ·    右两版延长 %.3f 秒'%(fps,(views[1].n-views[0].n)/fps),17,MUTE,'mm')
+    note='右两版延长 %.3f 秒'%(extra/fps) if extra else '同帧同姿势，第三版还改变腿部受力分配'
+    label(805,32,'三版从同一时刻开始    ·    每秒 %d 帧    ·    '%fps+note,17,MUTE,'mm')
     label(W-18,32,'%.2f 秒    F%03d'%(i/fps,i),20,FG,'rm')
     d.line((16,59,W-16,59),fill=LINE)
     for j,(v,r) in enumerate(zip(views,painters)):
         x=16+j*(C+16)
         last=min(i,v.n-1)
-        label(x,83,titles[j],19,MINT if j else FG)
+        label(x,83,labels[j],19,MINT if j else FG)
         label(x+C,83,'对应原动作 F%.2f'%v.phase[last] if i<v.n else '原片已结束',16,MUTE,'rm')
         if i<v.n:
             image.paste(r.paint(i,0,cam,C,U),(x,106))
@@ -77,7 +79,7 @@ def paint(views,painters,cam,side,i):
     label(16,918,'SDK 网格重放    ·    上排共用固定机位，下排跟随各版右脚    ·    离箱冲量按受力部位在子步两端均未贴箱统计，联合检查采用 1 毫米阈值',16,MUTE)
     return image
 
-def render(folder,views,side,name):
+def render(folder,views,side,name,labels=titles):
     dest=folder/(name+'.mp4')
     n=max(v.n for v in views)
     fps=views[0].fps
@@ -91,7 +93,7 @@ def render(folder,views,side,name):
     try:
         keyframes={math.ceil(v.peak['timeFrame']) for v in views}
         for i in range(n):
-            im=paint(views,painters,cam,side,i)
+            im=paint(views,painters,cam,side,i,labels)
             dst.stdin.write(im.tobytes())
             if i in keyframes:im.save(folder/(name+str(i)+'.png'))
     finally:

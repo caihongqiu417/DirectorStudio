@@ -26,3 +26,26 @@ python -B core/grade/routeview/render.py "$g/routeview" @pairs
 node core/project/desk/play.mjs $film "$film/watch01"
 python -B core/grade/routeview/check.py $film @pairs
 ```
+
+## 同一段姿势下只比较受力部位的形状与分配
+
+后续补了[按实际可见箱面复核](../meshbounds/README.md)。本机 grade/routeview/profiles-osurerth 另有两支 186 帧原速片。profiles.py 会在录制前检查三版每帧动作、重建的演员顶点、场地、箱子和时间映射。三列共用摄影机。原来的三列节奏试拍仍可复核。
+
+|同动作对照|碰撞近似与大腿分配|离箱冲量占比|最深穿箱，毫米|
+|---|---|---:|---:|
+|左列|膝部胶囊，65%|51.52%|9.24|
+|中列|膝部轮廓，65%|0.41%|31.50|
+|右列|整腿轮廓，50%|0.63%|32.67|
+
+左中两列保持腿部总质量、驱动力、力矩和大腿分配。右列还变更了分配，不能把右列差异完全归因于形状。F130、F151 和 F185 可停帧核对三种近似的穿入峰值。中列在最后一帧达到最深穿入。轮廓模型降低离箱冲量，仍需处理真实轨迹与箱体的干涉。
+
+从 MapStudio/physics 运行。指定已录目录时重算并核对影片和播放记录，指定新输出根目录时生成独立影片。给新影片做完原速播放并保留 watch01 后可再次复核。
+
+~~~powershell
+$g="$root/grade"
+$a="$g/routebound"
+$b="$g/meshbounds"
+$leaf='reverse-fixed.take.json'
+$versions=@("$a/run-yRCDDp/$leaf","$b/review-2kotd0fe","$a/run-d5kUlJ/$leaf","$b/review-3ex80x4x","$a/run-seh0H9/$leaf","$b/review-734ijvcq")
+python -B core/grade/routeview/profiles.py "$g/routeview/profiles-osurerth" @versions
+~~~
