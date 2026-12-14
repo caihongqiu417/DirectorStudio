@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 // Collect the native project, its optional host track, and a fully editable
 // take as three separate files. Match the CPU replay and UI download first.
-export async function linkedClips({record,include,groups,hash,files}){
+export async function linkedClips({record,include,groups,hash,files,bundled}){
   const directory='project/combined/check-16'
   const rows=await record(directory+'/result.json')
   const player=await record('project/combined/audit-jzi488tp/report.json')
@@ -40,5 +40,5 @@ export async function linkedClips({record,include,groups,hash,files}){
     <a href="takes/arm-0.take.json" download>罗盘试拍记录</a><a href="takes/arm-1.take.json" download>杯子试拍记录</a></div>
     <div class="row"><strong>配套手臂轨道</strong>
     <a href="arm/0.json" download>配罗盘落地版</a><a href="arm/1.json" download>配杯子落地版</a></div>
-    <p>在工作台打开上方的落地作品，选“交接时稳住肘部，松手时放开手指”查看对照。打开联动试拍记录可直接回放确认版。只加载导演作品不会应用手臂轨道。</p>`
+    <p>在工作台打开上方的落地作品，选“交接时稳住肘部，松手时放开手指”查看对照。打开联动试拍记录可直接回放确认版。${bundled?'也可以直接打开单文件联动作品。':'只加载导演作品不会应用手臂轨道。'}</p>`
 }

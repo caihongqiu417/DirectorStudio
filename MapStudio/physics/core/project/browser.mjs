@@ -3,7 +3,8 @@ import {choices,choose,track} from './model.mjs'
 import {decodeMesh} from '../../scene/mesh.mjs'
 import {director} from '../../scene/director.mjs'
 import {recoverOffset} from './contact/model.mjs'
-import {verifiedTrack} from './performance/overlay.mjs'
+import {verifiedTrack,verifyArmCache} from './performance/overlay.mjs'
+import {embedTrack,splitTrack} from './bundle/archive.mjs'
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 function encode(bytes){
@@ -19,12 +20,20 @@ export async function savePackage(project,cache){
   if((plan.landing||cache?.nativeReceipt!=null)&&cache.nativeReceipt!==await landingReceipt(project,frames))
     throw Error('试拍缓存与作品或运动轨道不符，请重新计算')
   const bytes=await exportCopy(decode(project.native.archive),plan,frames)
-  if(plan.performance)await verifiedTrack(project,await sha(bytes))
+  if(plan.performance){
+    verifyArmCache(project,cache)
+    await verifiedTrack(project,await sha(bytes))
+  }
   return bytes
 }
 
 export async function saveArmTrack(project,cache){
   return verifiedTrack(project,await sha(await savePackage(project,cache)))
+}
+
+export async function saveLinkedPackage(project,cache){
+  const copy=await savePackage(project,cache)
+  return embedTrack(copy,await verifiedTrack(project,await sha(copy)))
 }
 
 // A plain, free-standing GLB can be sampled without an engine. Do not infer
@@ -69,6 +78,19 @@ async function freeObject(pack,name){
 
 export async function fromPackage(bytes,name,library,{landing=false}={}){
   const pkg=await readPack(bytes)
+  if(Object.hasOwn(pkg.doc,'cineArm')){
+    const {copy,trackHash}=await splitTrack(pkg)
+    const base=await fromPackage(copy,name,library,{landing:true})
+    const control=choices(base.source).find(c=>c.action==='performance')
+    if(!control||base.source.native.combined.track!==trackHash)
+      throw Error('没有与这份手臂轨道一致的实采记录，请保留当前镜头并重新采样。')
+    const source=choose(base.source,control)
+    await verifiedTrack(source,await sha(copy))
+    return {source,validate(cache){
+      base.validate(cache)
+      verifyArmCache(source,cache)
+    }}
+  }
   const supported=library.filter(o=>o.native?.signature&&!o.native.active)
   const original=supported.find(o=>o.native.signature===pkg.signature)
   if(original){

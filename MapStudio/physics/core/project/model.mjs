@@ -16,7 +16,7 @@ export function choices(take){
   const active=take.native.active
   const performance=applicable(take.native)&&!active.performance?[
     {id,action:'performance',label:'交接时稳住肘部，松手时放开手指',
-      note:'左侧为已确认的落地版。右侧显示播放器实采的肘部和手指。确认后请另存试拍记录。导演作品需搭配手臂轨道和支持它的播放器。'}]:[]
+      note:'左侧为已确认的落地版。右侧显示播放器实采的肘部和手指。确认后可另存联动作品或试拍记录。'}]:[]
   const landing=active&&!active.landing&&take.systems.rigid?.releaseBody===id&&
     take.systems.scene?.scene?.bodies?.some(b=>b.id===id&&b.geometry)?[
     {id,action:'landing',label:'松手后按外形落地',

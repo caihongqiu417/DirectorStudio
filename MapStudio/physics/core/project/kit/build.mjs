@@ -8,7 +8,8 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
-const knees=process.argv.includes('--knees')
+const bundled=process.argv.includes('--bundled')
+const knees=bundled||process.argv.includes('--knees')
 const linked=knees||process.argv.includes('--linked')
 const additions=linked||process.argv.includes('--revisions')
 const extended=additions||process.argv.includes('--performance')
@@ -35,7 +36,7 @@ const props=await record(walks+'/result.json')
 const origin=await record(native+'/result.json')
 const history=await record(measured?'project/intervals-DWUOFM/report.json':'project/recovery-rQKbrz/report.json')
 for(const r of [shots,props,origin])assert.deepEqual(r.errors,[])
-await include('studio.html','studio/director'+(knees?'18':linked?'16':additions?'12':version)+'.html')
+await include('studio.html','studio/director'+(bundled?'20':knees?'18':linked?'16':additions?'12':version)+'.html')
 for(const {i,copy,undo,reopened} of shots.clips){
   assert.equal(copy,history[i].copy)
   assert(undo&&reopened)
@@ -112,7 +113,30 @@ if(additions){
 }
 if(linked){
   const {linkedClips}=await import('./linked.mjs')
-  extra+=await linkedClips({record,include,groups,hash,files})
+  extra+=await linkedClips({record,include,groups,hash,files,bundled})
+}
+if(bundled){
+  const directory='project/bundle/check-20'
+  const fromUI=await record(directory+'/result.json')
+  const fromHost=await record('project/bundle/run-v6nrhjx6/verified.json')
+  const legacy=await record('project/compatibility/linked-fldjdyrc/linked.json')
+  assert.deepEqual(fromUI.errors,[])
+  assert.equal(fromHost.info.sidecars,0)
+  assert.equal(fromHost.info.rejected,16)
+  assert.equal(fromUI.clips.length,2)
+  for(const {i,linked:digest,copy,track} of fromUI.clips){
+    const host=fromHost.results.find(r=>r.i===String(i))
+    const old=legacy.cases.find(r=>r.index===String(i))
+    assert(host.reloaded&&host.reverse&&host.originalPreserved&&host.history===80)
+    assert(old.measuredRowsMatch&&!old.resavedHasExtension)
+    assert.equal(digest,host.linked)
+    assert.equal(digest,old.input)
+    assert.equal(copy,hash(files['player/'+i+'.directorpack']))
+    assert.equal(track,hash(files['arm/'+i+'.json']))
+    await include('linked/'+i+'.directorpack',directory+'/'+i+'-linked.directorpack',digest)
+  }
+  extra='<div class="row"><strong>单文件联动作品</strong><a href="linked/0.directorpack" download>罗盘</a><a href="linked/1.directorpack" download>杯子</a></div>'+
+    '<p>在工作台打开其中一份，直接看第 24 帧的肘部和第 36 帧的手指。普通导演片场只播放基础动作，另存会移除联动轨道，请保留原件。</p>'+extra
 }
 if(knees){
   const evidence='grade/placement/check-18'

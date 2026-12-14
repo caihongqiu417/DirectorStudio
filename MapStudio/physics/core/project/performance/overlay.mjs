@@ -47,8 +47,13 @@ export async function verifiedTrack(take,signature){
   check(clip.schema==='cine/arm-track@1'&&await sha(bytes)===track&&
     await sha(bytesOf([rows,sweep]))===evidence&&JSON.stringify(n.review)===JSON.stringify(sweep),
     '手臂轨道或实采记录已改变')
+  verifyPoseRows(take.frames,clip,rows)
+  return bytes
+}
+
+function verifyPoseRows(frames,clip,rows){
   for(const r of rows){
-    const actor=take.frames[r.tick]?.actors?.find(a=>a.id===clip.actor)
+    const actor=frames[r.tick]?.actors?.find(a=>a.id===clip.actor)
     const hand=actor?.hands?.[clip.side.toLowerCase()]
     const pts=digits.flatMap(d=>hand?.fingers?.[d.toLowerCase()]??[])
     const joints=digits.flatMap(d=>[1,2,3].map(i=>actor?.joints?.[clip.side+d+i]))
@@ -57,12 +62,19 @@ export async function verifiedTrack(take,signature){
       same(hand.rotation,r.rotation)&&same(actor.joints[clip.side+'Hand'],r.wrist)&&
       same(actor.joints[clip.side+'Forearm'],r.elbow),'手臂预览与已测轨道不符')
   }
-  return bytes
+}
+
+export function verifyArmCache(source,cache){
+  const {clip,rows,track}=source.native.combined
+  const p=cache?.performance
+  check(p&&p.track===track&&p.exchange===clip.exchange&&p.release===clip.lastHeld+1&&
+    p.count===rows.length&&cache.frames.length===clip.duration,'请重新计算手臂预览')
+  verifyPoseRows(cache.frames,clip,rows)
 }
 
 export function describePerformance(take,cache){
   if(!take.native?.active?.performance)return
-  check(applicable(take.native)&&cache.intervals,'请重新核对手臂轨道和实采记录')
+  check(applicable(take.native)&&take.native.review,'请重新核对手臂轨道和实采记录')
   const {rows,clip}=take.native.combined
   const round=n=>n.toFixed(2)
   for(const r of rows){
@@ -70,5 +82,5 @@ export function describePerformance(take,cache){
     if(s.armActive)f.details.push('腕弯 '+round(r.before.bendDeg)+'° → '+round(r.both.bendDeg)+'°')
     if(s.fingers.active)f.details.push('指面移动 '+round(r.before.fingerStepMm)+' → '+round(r.both.fingerStepMm)+' 毫米')
   }
-  cache.performance={exchange:clip.exchange,release:clip.lastHeld+1,count:rows.length}
+  cache.performance={exchange:clip.exchange,release:clip.lastHeld+1,count:rows.length,track:take.native.combined.track}
 }

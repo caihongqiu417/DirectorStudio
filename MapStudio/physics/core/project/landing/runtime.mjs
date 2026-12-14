@@ -55,8 +55,8 @@ export function bakeStage(take,R,factories={},report){
 export async function renderStage(take,R,report){
   const cache=bakeStage(take,R,{},report)
   if(take.native?.active)cache.nativeReceipt=await landingReceipt(take,track(take,cache))
+  describePerformance(take,cache)
   await inspectIntervals(take,cache)
   await inspectSkin(take,cache)
-  describePerformance(take,cache)
   return cache
 }

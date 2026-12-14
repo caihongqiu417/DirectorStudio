@@ -62,7 +62,7 @@ export async function readPack(input){
   return {doc,parts,hashes,bytes,signature:await sha(bytes)}
 }
 
-async function copyArchive(pack,doc){
+export async function copyArchive(pack,doc){
   const files={...pack.parts,[project]:bytesOf(doc)}
   delete files[manifest]
   const lines=[]

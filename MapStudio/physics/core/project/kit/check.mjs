@@ -83,6 +83,11 @@ await offline(out,async (page,report)=>{
   await page.setViewportSize({width:1436,height:945})
   report.files=await page.locator('footer a[href^="takes/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))
   assert.equal(report.files.length,knees?19:linked?17:revisions?15:extended?12:9)
+  const bundles=await page.locator('footer a[href^="linked/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
+  if(bundles.length||process.argv.includes('--bundled')){
+    assert.deepEqual(bundles,['linked/0.directorpack','linked/1.directorpack'])
+    report.files.push(...bundles)
+  }
   if(revisions){
     const links=await page.locator('footer a[href^="player/"],footer a[href^="elbows/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
     assert.equal(links.length,linked?5:4)
@@ -124,7 +129,8 @@ await offline(out,async (page,report)=>{
     assert.equal(await page.locator('#revision').innerText(),'V0')
     if(measured&&file.includes('walk-'))assert.match(await page.locator('#summary').innerText(),/播放器整帧实测，相交 0 帧/)
     if(measured&&file==='takes/1.directorpack')assert.match(await page.locator('#summary').innerText(),/51 段，0 段需查/)
-    if(file.includes('arm-')){
+    if(file.includes('arm-')||file.startsWith('linked/')){
+      if(file.startsWith('linked/'))assert(await page.locator('#linked').isVisible())
       assert(await page.locator('#arm').isVisible())
       assert.match(await page.locator('#summary').innerText(),/手臂轨道/)
     }else if(file.endsWith('.take.json')){

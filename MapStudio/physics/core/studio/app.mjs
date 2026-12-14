@@ -2,7 +2,7 @@ import {createSession} from '../take.mjs'
 import {edited,controls} from './edit.mjs'
 import {cameraFit,raster} from '../screen/raster.mjs'
 import {lanes as trackInfo} from './bake.mjs'
-import {fromPackage,savePackage,saveArmTrack} from '../project/browser.mjs'
+import {fromPackage,savePackage,saveArmTrack,saveLinkedPackage} from '../project/browser.mjs'
 
 const el=id=>document.getElementById(id)
 const labels=trackInfo.map(t=>t[0]),colors=trackInfo.map(t=>t[1])
@@ -37,6 +37,7 @@ function refresh(){
   el('pack').hidden=!native
   el('armExport').hidden=!current?.performance
   el('arm').disabled=busy||!!pending||!current?.performance
+  el('linked').disabled=el('arm').disabled
   el('edit').disabled=busy||!!pending||!options.length
   el('approve').disabled=busy||!pending
   el('discard').disabled=!pending&&!job
@@ -409,23 +410,26 @@ function bind(){
     else return
     e.preventDefault()
   }
-  async function downloadNative(arm){
-    if(!native||busy||pending||arm&&!current.performance)return
+  async function downloadNative(kind){
+    const arm=kind==='arm',linked=kind==='linked'
+    if(!native||busy||pending||(arm||linked)&&!current.performance)return
     stop();busy=true;refresh()
     try{
       const source=editor.project
-      const bytes=arm?await saveArmTrack(source,current):await savePackage(source,current)
+      const save=arm?saveArmTrack:linked?saveLinkedPackage:savePackage
+      const bytes=await save(source,current)
       const a=document.createElement('a')
       a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}))
-      a.download=source.native.file.replace(/\.directorpack$/i,'')+'-试拍-V'+editor.revision+(arm?'.combined.json':'.directorpack')
+      a.download=source.native.file.replace(/\.directorpack$/i,'')+'-试拍-V'+editor.revision+
+        (arm?'.combined.json':linked?'-联动.directorpack':'.directorpack')
       a.click()
       setTimeout(()=>URL.revokeObjectURL(a.href),2000)
-      status(arm?'已另存配套手臂轨道。请与同一版导演作品一起使用。':current.performance?'已另存导演作品。肘部和松指需要另存配套手臂轨道。':
+      status(linked?'已另存联动作品。用本工作台或已接入的播放器打开，能看到肘部和松指。':
+        arm?'已另存配套手臂轨道。请与同一版导演作品一起使用。':current.performance?'已另存普通导演作品。如需肘部和松指，请另存联动作品。':
         source.native.active?'已导出新作品。可在导演片场打开，继续修改道具关键帧。':'没有已确认的变动，已导出原版副本。')
     }catch(e){status(e.message,true)}finally{busy=false;refresh()}
   }
-  el('pack').onclick=()=>downloadNative(false)
-  el('arm').onclick=()=>downloadNative(true)
+  for(const id of ['pack','arm','linked'])el(id).onclick=()=>downloadNative(id)
   button('save',()=>{
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(editor.project)],{type:'application/json'}))

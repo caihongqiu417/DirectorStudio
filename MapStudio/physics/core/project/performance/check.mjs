@@ -8,7 +8,7 @@ export async function verifyPerformance({page,at,click,wait,seek,pixels,snap,sta
   const download=async(name,button,expected)=>{
     const ready=page.waitForEvent('download')
     await click(button)
-    const file=dest(name+({arm:'.combined.json',pack:'.directorpack',save:'.take.json'})[button])
+    const file=dest(name+({arm:'.combined.json',pack:'.directorpack',linked:'-linked.directorpack',save:'.take.json'})[button])
     await (await ready).saveAs(file)
     await wait('open')
     if(expected)assert.equal(await sha(await readFile(file)),expected)
@@ -16,7 +16,7 @@ export async function verifyPerformance({page,at,click,wait,seek,pixels,snap,sta
   }
   const preview=async()=>{
     await click('preview');await wait('approve')
-    for(const id of ['save','pack','arm','open','library'])assert(await at(id).isDisabled())
+    for(const id of ['save','pack','arm','linked','open','library'])assert(await at(id).isDisabled())
   }
   const step=async button=>{await click(button);await wait('approve');await click('approve')}
   for(const {i,choice,copy,track,exchange,start,changed} of await load('report')){
@@ -60,6 +60,8 @@ export async function verifyPerformance({page,at,click,wait,seek,pixels,snap,sta
     assert(await at('arm').isVisible())
     const pkg=await download(i,'pack',copy)
     await download(i,'arm',track)
+    const linked=await download(i,'linked')
+    const signature=await sha(await readFile(linked))
     const take=await download(i,'save')
     await step('undo')
     assert(await at('arm').isHidden())
@@ -70,6 +72,16 @@ export async function verifyPerformance({page,at,click,wait,seek,pixels,snap,sta
     await wait('preview')
     assert(await at('arm').isHidden())
     assert.equal(await at('choice').locator('option:checked').innerText(),title)
+    await at('open').setInputFiles(linked)
+    await wait('preview')
+    assert(await at('linked').isVisible())
+    await seek(exchange)
+    assert.match(await at('detail').innerText(),/腕弯/)
+    await seek(start)
+    assert.match(await at('detail').innerText(),/指面移动/)
+    await download(i+'-again','linked',signature)
+    await download(i+'-linked','arm',track)
+    await download(i+'-ordinary','pack',copy)
     await at('open').setInputFiles(take)
     await wait('preview')
     assert(await at('arm').isVisible())
@@ -84,6 +96,6 @@ export async function verifyPerformance({page,at,click,wait,seek,pixels,snap,sta
     await download(i+'-retained','arm',track)
     console.log(i,summary,arm,fingers)
     stats.clips.push({i,copy,track,summary,arm,fingers,changed,undo:true,redo:true,soloPackage:true,
-      reopened:true,alteredFingerRejected:true})
+      reopened:true,linked:signature,alteredFingerRejected:true})
   }
 }
