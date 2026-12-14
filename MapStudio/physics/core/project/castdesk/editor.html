@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:">
+<title>交接审片 · 导演片场</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0c141e;color:#e1ebf5;font:15px/1.55 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1500px;margin:auto;padding:24px 32px}
+header,.row,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{margin-bottom:20px;justify-content:space-between}
+h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:19px}small,footer{color:#9fb6ce;font-size:13px}
+nav{gap:6px}button{background:#172837;color:inherit;border:1px solid #304558;border-radius:7px;padding:8px 13px;font:inherit;cursor:pointer}
+button:hover{border-color:#61dac8}button:focus-visible{outline:3px solid #ffd385}button:disabled{opacity:.4;cursor:default}
+button[aria-pressed=true],#confirm{background:#77e0cd;color:#0a2c31;border-color:transparent}
+section{display:grid;grid-template-columns:minmax(0,1fr) 353px;gap:25px}
+video{display:block;width:100%;aspect-ratio:1408/908;outline:1px solid #243848;border-radius:8px;background:#0c151e}
+article .row{margin:16px 0}.gap{margin-left:auto}
+aside{background:#142230;border-radius:10px;padding:20px;align-self:start}
+aside small{display:block;margin:5px 0 15px}
+table{border-collapse:collapse;width:100%;margin:16px 0}
+td,th{text-align:right;padding:5px 0;border-bottom:1px solid #284054}
+th{font-weight:400;color:#9fb6ce}td:first-child,th:first-child{text-align:left}
+#risk{color:#ffd193;background:#302b27;padding:12px;border-radius:6px;font-size:14px}
+#state{margin:17px 0 10px;color:#98e9d8}
+footer{margin-top:16px}
+output{font-family:Consolas,monospace;color:#86e3d3}
+[hidden]{display:none}
+@media(max-width:1030px){section{grid-template-columns:1fr}main{padding:16px}}
+</style>
+<main>
+<header><div><small>导演片场　/　动作复核</small><h1>交接审片</h1></div><nav aria-label="选择作品" id="works"></nav></header>
+<section>
+<article>
+<video muted playsinline id="film" aria-label="左侧原作与右侧试排"></video>
+<div class="row"><button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<button id="cut">看交接</button><button id="peak">看腕部突变</button><button id="speed">半速</button><button id="loop">循环</button>
+<output id="tick"></output><button class="gap" id="front">正面</button><button id="reverse">反面</button></div>
+<input type="range" id="time" min="0" value="0" style="width:100%;accent-color:#78dfce" aria-label="作品帧">
+<footer>左侧为原动作，右侧为试排。全身骨架与手部网格取自播放器。画面按原作帧率绘制，近景跟随原道具。<br>
+手面距离与掌垫距离分别计算。帧间检查按相邻两帧做线性插值。影片仅供动作复核。</footer>
+</article>
+<aside>
+<h2 id="name">正在核对作品</h2><small id="timing"></small>
+<p id="risk"></p>
+<table><thead><tr><th>全段</th><th>原作</th><th>试排</th></tr></thead><tbody id="all"></tbody></table>
+<table><thead><tr><th id="frame">交接帧</th><th>原作</th><th>试排</th></tr></thead><tbody id="hands"></tbody></table>
+<p id="shift"></p>
+<p id="state" role="status"></p>
+<div class="row" id="buttons" hidden>
+<button id="preview">选择这次试排</button><button id="confirm">确认并另存试排</button><button id="cancel">取消</button>
+<button id="undo">撤销</button><button id="redo">重做</button><button id="save">另存副本</button></div>
+<footer>文件只保存到本机。撤销恢复本页原作，已保存的副本仍保留。试排需配套播放器读取修正轨。</footer>
+</aside></section></main>
+<script id="data" type="application/octet-stream">/*DATA*/</script>
+<script>/*SCRIPT*/</script></html>
