@@ -2,6 +2,7 @@
 // Only an explicit director edit can replace an interval with dynamics.
 import {contactControl,place,contactPose} from './contact/model.mjs'
 import {bindParts,clearParts} from './motionfit/system.mjs'
+import {applicable,applyPerformance} from './performance/overlay.mjs'
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 export function choices(take){
   if(take.native.recorded)return []
@@ -13,6 +14,9 @@ export function choices(take){
       note:'按实采鞋服表面点推动道具。碰物表示物理求解产生冲量，可能比画面接触稍早。演员动作保持原样。'}]
   }
   const active=take.native.active
+  const performance=applicable(take.native)&&!active.performance?[
+    {id,action:'performance',label:'交接时稳住肘部，松手时放开手指',
+      note:'左侧为已确认的落地版。右侧显示播放器实采的肘部和手指。确认后请另存试拍记录。导演作品需搭配手臂轨道和支持它的播放器。'}]:[]
   const landing=active&&!active.landing&&take.systems.rigid?.releaseBody===id&&
     take.systems.scene?.scene?.bodies?.some(b=>b.id===id&&b.geometry)?[
     {id,action:'landing',label:'松手后按外形落地',
@@ -23,7 +27,7 @@ export function choices(take){
       '交接前调握持，退手时接方手腕让开。另存后仍可编辑姿势键。请复核手腕转动和松开时机。':(c.approach?
       '交接前用实测手腕姿势减少道具穿插。另查手与手接触。':'')+'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
     ' 厘米（X / Y / Z）。第 '+c.start+' 帧起由重力接管。'+(c.pose?'给方手臂用 '+c.pose.fadeOut+
-      ' 帧缓出，姿势键可另改。':'此版本仅采了双手和道具，松手时手腕可能跳动。')})),...landing]
+      ' 帧缓出，姿势键可另改。':'此版本仅采了双手和道具，松手时手腕可能跳动。')})),...landing,...performance]
   return [{id,action:'release',label:wear?'松开手中道具':'放开道具',
     value:take.native.active?.start??Math.min(wear?.end??take.frames.length-1,Math.max((wear?.start??0)+1,Math.ceil(take.fps*.6))),
     note:'输入第一帧自由运动的帧号。前一帧保留原位，脱手速度取自相邻的实测位置。'},...landing]
@@ -33,6 +37,7 @@ export function choose(source,{action,id,index,value}){
   const take=structuredClone(source)
   const n=take.native
   check(n&&id===n.id&&choices(take).some(c=>c.action===action&&c.index===index),'该镜头没有这个试拍选项')
+  if(action==='performance')return applyPerformance(take)
   if(action==='landing'){
     check(take.systems.rigid.firstFree===n.active.start,'请先确认松手帧')
     const measured=n.review&&n.landingReviews?.find(r=>r.base===n.review.copy)

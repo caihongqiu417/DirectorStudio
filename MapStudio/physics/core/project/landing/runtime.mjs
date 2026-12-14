@@ -13,6 +13,7 @@ import {inspectSkin} from '../motionfit/inspect.mjs'
 import {surfaceLanding,minimum} from './surface.mjs'
 import {landingReceipt} from '../browser.mjs'
 import {track} from '../model.mjs'
+import {describePerformance} from '../performance/overlay.mjs'
 
 // Keep the editable project serializable. Recreate the convex collider and
 // inertia in each worker, including after a reload or a backwards seek.
@@ -50,8 +51,9 @@ export function bakeStage(take,R,factories={},report){
 
 export async function renderStage(take,R,report){
   const cache=bakeStage(take,R,{},report)
-  if(cache.landing)cache.landing.receipt=await landingReceipt(take,track(take,cache))
+  if(take.native?.active)cache.nativeReceipt=await landingReceipt(take,track(take,cache))
   await inspectIntervals(take,cache)
   await inspectSkin(take,cache)
+  describePerformance(take,cache)
   return cache
 }

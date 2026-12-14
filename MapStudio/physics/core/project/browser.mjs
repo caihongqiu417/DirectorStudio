@@ -3,6 +3,7 @@ import {choices,choose,track} from './model.mjs'
 import {decodeMesh} from '../../scene/mesh.mjs'
 import {director} from '../../scene/director.mjs'
 import {recoverOffset} from './contact/model.mjs'
+import {verifiedTrack} from './performance/overlay.mjs'
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 function encode(bytes){
@@ -15,9 +16,15 @@ export const landingReceipt=(project,frames)=>sha(bytesOf([project,frames]))
 export async function savePackage(project,cache){
   const plan=project.native.active??project.native
   const frames=track(project,cache)
-  if(plan.landing&&cache.landing.receipt!==await landingReceipt(project,frames))
-    throw Error('落地缓存与作品或运动轨道不符，请重新计算')
-  return exportCopy(decode(project.native.archive),plan,frames)
+  if((plan.landing||cache?.nativeReceipt!=null)&&cache.nativeReceipt!==await landingReceipt(project,frames))
+    throw Error('试拍缓存与作品或运动轨道不符，请重新计算')
+  const bytes=await exportCopy(decode(project.native.archive),plan,frames)
+  if(plan.performance)await verifiedTrack(project,await sha(bytes))
+  return bytes
+}
+
+export async function saveArmTrack(project,cache){
+  return verifiedTrack(project,await sha(await savePackage(project,cache)))
 }
 
 // A plain, free-standing GLB can be sampled without an engine. Do not infer

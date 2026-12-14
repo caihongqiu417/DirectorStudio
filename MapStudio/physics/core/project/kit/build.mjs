@@ -8,7 +8,8 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
-const additions=process.argv.includes('--revisions')
+const linked=process.argv.includes('--linked')
+const additions=linked||process.argv.includes('--revisions')
 const extended=additions||process.argv.includes('--performance')
 const measured=extended||process.argv.includes('--surfaces')
 const version=extended?'11':measured?'10':'08'
@@ -33,7 +34,7 @@ const props=await record(walks+'/result.json')
 const origin=await record(native+'/result.json')
 const history=await record(measured?'project/intervals-DWUOFM/report.json':'project/recovery-rQKbrz/report.json')
 for(const r of [shots,props,origin])assert.deepEqual(r.errors,[])
-await include('studio.html','studio/director'+(additions?'12':version)+'.html')
+await include('studio.html','studio/director'+(linked?'16':additions?'12':version)+'.html')
 for(const {i,copy,undo,reopened} of shots.clips){
   assert.equal(copy,history[i].copy)
   assert(undo&&reopened)
@@ -106,7 +107,11 @@ if(extended){
 }
 if(additions){
   const {revisions}=await import('./revisions.mjs')
-  extra+=await revisions({record,include,history,groups,hash,files})
+  extra+=await revisions({record,include,history,groups,hash,files,linked})
+}
+if(linked){
+  const {linkedClips}=await import('./linked.mjs')
+  extra+=await linkedClips({record,include,groups,hash,files})
 }
 for(const [id,[title,note,limit,marks,dir,movies,labels]] of groups.entries()){
   const clips=[]

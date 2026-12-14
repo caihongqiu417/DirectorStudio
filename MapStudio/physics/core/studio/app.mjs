@@ -2,7 +2,7 @@ import {createSession} from '../take.mjs'
 import {edited,controls} from './edit.mjs'
 import {cameraFit,raster} from '../screen/raster.mjs'
 import {lanes as trackInfo} from './bake.mjs'
-import {fromPackage,savePackage} from '../project/browser.mjs'
+import {fromPackage,savePackage,saveArmTrack} from '../project/browser.mjs'
 
 const el=id=>document.getElementById(id)
 const labels=trackInfo.map(t=>t[0]),colors=trackInfo.map(t=>t[1])
@@ -35,6 +35,8 @@ const button=(id,action)=>{el(id).onclick=safe(action)}
 function refresh(){
   for(const key of ['save','open','library','pack'])el(key).disabled=busy||!!pending
   el('pack').hidden=!native
+  el('armExport').hidden=!current?.performance
+  el('arm').disabled=busy||!!pending||!current?.performance
   el('edit').disabled=busy||!!pending||!options.length
   el('approve').disabled=busy||!pending
   el('discard').disabled=!pending&&!job
@@ -46,7 +48,7 @@ function controlFields(){
   const c=active(),panel=el('values')
   panel.replaceChildren()
   if(!c){el('desc').textContent='这个工程没有可调物件。';return}
-  if(['retake','release','calf','landing'].includes(c.action)){
+  if(['retake','release','calf','landing','performance'].includes(c.action)){
     el('desc').textContent=c.note
     if(c.action==='release'){
       const label=document.createElement('label'),input=document.createElement('input')
@@ -81,7 +83,7 @@ function makeControls(reset=false){
   options=controls(editor.project)
   const select=el('choice'),index=select.selectedIndex
   select.replaceChildren(...options.map((c,i)=>new Option(c.label,i)))
-  const landing=options.findIndex(c=>c.action==='landing')
+  const landing=options.findIndex(c=>c.action==='landing'||c.action==='performance')
   if(landing>=0)select.selectedIndex=landing
   else if(!reset&&options[index])select.selectedIndex=index
   else if(reset&&editor.project.native?.active?.outputId&&options.some(o=>o.fitted))
@@ -98,7 +100,7 @@ function fitPair(left,right){
   return cameraFit([left,right],{handsOnly:toggle('closeup')})
 }
 function setupView(){
-  el('left').textContent=pending?.againstCurrent?'已确认 · 盒形':'原版'
+  el('left').textContent=pending?.againstCurrent||'原版'
   const fit=fitPair(comparison(),shown)
   // Keep a slight angle on the side so the cloth triangles remain visible.
   draw=raster(fit,width,height,view,.09)
@@ -157,6 +159,10 @@ function buildLanes(){
     const {first,lowest}=shown.landing
     messages.push(first?'按外形落地 · 第 '+first.tick+' 帧首次受力':'按外形重算 · 片段内尚未落地')
     if(lowest.gapMm<-.005)messages.push('最深穿地 '+(-lowest.gapMm).toFixed(2)+' 毫米（第 '+lowest.tick+' 帧）')
+  }
+  if(shown.performance){
+    const {exchange,release}=shown.performance
+    messages.push('手臂轨道 · 第 '+exchange+' 帧交接，第 '+release+' 帧开始松指')
   }
   el('summary').textContent=messages.join('　')+(shown.diagnostics.length?'　'+shown.diagnostics.slice(0,3).join('，'):'')
 }
@@ -291,8 +297,8 @@ function propose(mode){
     if(c.action==='release'&&pending.project.native.releaseSample&&pending.project.native.releaseSample.start!==value)
       notes.push('此时刻仅重算道具，手势沿用原版，需要在导演片场复核。')
     pending.note=notes.join(' ')
-    pending.againstCurrent=c.action==='landing'
-    pending.title=c.action==='place'||c.action==='landing'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
+    pending.againstCurrent=c.action==='landing'?'已确认 · 盒形':c.action==='performance'?'已确认 · 落地版':''
+    pending.title=c.action==='performance'?'肘部和手指 · 实采':c.action==='place'||c.action==='landing'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
       ['actor','linked','sole','calf'].includes(c.action)?c.label:'修改预览'
   }else{
     pending=editor[mode]()
@@ -359,20 +365,23 @@ function bind(){
     else return
     e.preventDefault()
   }
-  el('pack').onclick=async()=>{
-    if(!native||busy||pending)return
+  async function downloadNative(arm){
+    if(!native||busy||pending||arm&&!current.performance)return
     stop();busy=true;refresh()
     try{
       const source=editor.project
-      const bytes=await savePackage(source,current)
+      const bytes=arm?await saveArmTrack(source,current):await savePackage(source,current)
       const a=document.createElement('a')
       a.href=URL.createObjectURL(new Blob([bytes],{type:'application/octet-stream'}))
-      a.download=source.native.file.replace(/\.directorpack$/i,'')+'-试拍-V'+editor.revision+'.directorpack'
+      a.download=source.native.file.replace(/\.directorpack$/i,'')+'-试拍-V'+editor.revision+(arm?'.combined.json':'.directorpack')
       a.click()
       setTimeout(()=>URL.revokeObjectURL(a.href),2000)
-      status(source.native.active?'已导出新作品。可在导演片场打开，继续修改道具关键帧。':'没有已确认的变动，已导出原版副本。')
+      status(arm?'已另存配套手臂轨道。请与同一版导演作品一起使用。':current.performance?'已另存导演作品。肘部和松指需要另存配套手臂轨道。':
+        source.native.active?'已导出新作品。可在导演片场打开，继续修改道具关键帧。':'没有已确认的变动，已导出原版副本。')
     }catch(e){status(e.message,true)}finally{busy=false;refresh()}
   }
+  el('pack').onclick=()=>downloadNative(false)
+  el('arm').onclick=()=>downloadNative(true)
   button('save',()=>{
     const link=document.createElement('a')
     link.href=URL.createObjectURL(new Blob([JSON.stringify(editor.project)],{type:'application/json'}))

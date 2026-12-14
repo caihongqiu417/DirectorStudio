@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 
 // These are separate, versioned trials. Do not apply the arm or finger
 // recordings to the landing copies, even though the actors are unchanged.
-export async function revisions({record,include,history,groups,hash,files}){
+export async function revisions({record,include,history,groups,hash,files,linked}){
   const landing='project/landing/player-IRtCEI'
   const film='project/landing/trial-yMRLLp/views-OCUT9w'
   const proofs=await record(landing+'/report.json')
@@ -53,9 +53,9 @@ export async function revisions({record,include,history,groups,hash,files}){
   return `<div class="row"><strong>小腿调整后</strong>
     <a href="takes/leg-0.take.json" download>贴坡推箱</a><a href="takes/leg-1.take.json" download>换路线推箱</a>
     <a href="takes/leg-2.take.json" download>推门穿布</a></div>
-    <div class="row"><strong>导演播放器专用</strong>
+    <div class="row"><strong>${linked?'工作台与导演播放器':'导演播放器专用'}</strong>
     <a href="player/0.directorpack" download>罗盘落地</a><a href="player/1.directorpack" download>杯子落地</a></div>
     <div class="row"><strong>接入测试用肘部目标</strong>
     <a href="elbows/0.json" download>罗盘</a><a href="elbows/1.json" download>杯子</a></div>
-    <p>落地版独立打开。肘部和指骨各自与上方的“罗盘避让”和“杯子帧间避让”配对，分开测试。落地版未叠加这两项。</p>`
+    <p>以上单项试验的肘部和指骨轨道各自与“罗盘避让”和“杯子帧间避让”配对。落地作品只含原生动作。</p>`
 }

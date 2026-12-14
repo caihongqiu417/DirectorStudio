@@ -197,7 +197,10 @@ async function run(index,key){
 try{
   await page.goto(pathToFileURL(resolve(input)).href)
   await wait('preview')
-  if(tasks.includes('--landing')){
+  if(tasks.includes('--performance')){
+    const {verifyPerformance}=await import('../project/performance/check.mjs')
+    await verifyPerformance({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
+  }else if(tasks.includes('--landing')){
     const {verifyLanding}=await import('../project/landing/check.mjs')
     await verifyLanding({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
   }else if(tasks.includes('--sole')){
