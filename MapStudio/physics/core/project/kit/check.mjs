@@ -29,7 +29,8 @@ await offline(out,async (page,report)=>{
   await page.locator('#marks button').nth(1).click()
   await ready()
   const count=await page.locator('nav button').count()
-  const variants=count===32,steps=variants||count===27,knees=steps||count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  const ease=count===35,variants=ease||count===32,steps=variants||count===27,knees=steps||count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  if(process.argv.includes('--ease'))assert(ease)
   if(process.argv.includes('--angles'))assert(variants)
   if(process.argv.includes('--steps'))assert(steps)
   const target=measured?26:29
@@ -79,7 +80,7 @@ await offline(out,async (page,report)=>{
       report.clips.push(clip)
     }
   }
-  assert.equal(report.clips.length,variants?66:steps?56:knees?52:linked?48:revisions?40:extended?31:measured?23:17)
+  assert.equal(report.clips.length,ease?72:variants?66:steps?56:knees?52:linked?48:revisions?40:extended?31:measured?23:17)
   await page.setViewportSize({width:390,height:800})
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   await page.setViewportSize({width:1436,height:945})
@@ -89,6 +90,11 @@ await offline(out,async (page,report)=>{
     const angles=await page.locator('footer a[href^="angles/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
     assert.deepEqual(angles,['angles/0.directorpack','angles/1.directorpack'])
     report.files.push(...angles)
+  }
+  if(ease){
+    const links=await page.locator('footer a[href^="ease/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
+    assert.deepEqual(links,['ease/0.directorpack','ease/1.directorpack'])
+    report.files.push(...links)
   }
   const bundles=await page.locator('footer a[href^="linked/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
   if(bundles.length||steps||process.argv.includes('--bundled')){
@@ -136,6 +142,10 @@ await offline(out,async (page,report)=>{
     assert.equal(await page.locator('#revision').innerText(),'V0')
     if(measured&&file.includes('walk-'))assert.match(await page.locator('#summary').innerText(),/播放器整帧实测，相交 0 帧/)
     if(measured&&file==='takes/1.directorpack')assert.match(await page.locator('#summary').innerText(),/51 段，0 段需查/)
+    if(file.startsWith('ease/')){
+      assert(await page.locator('#linked').isVisible())
+      assert.match(await page.locator('#summary').innerText(),/松手后缓缓放开手指/)
+    }
     if(file.includes('arm-')||file.startsWith('linked/')){
       if(file.startsWith('linked/'))assert(await page.locator('#linked').isVisible())
       assert(await page.locator('#arm').isVisible())

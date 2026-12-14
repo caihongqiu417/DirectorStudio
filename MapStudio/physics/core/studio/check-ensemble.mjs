@@ -197,7 +197,10 @@ async function run(index,key){
 try{
   await page.goto(pathToFileURL(resolve(input)).href)
   await wait('preview')
-  if(tasks.includes('--angle')){
+  if(tasks.includes('--ease')){
+    const {verifyEase}=await import('../project/ease/check.mjs')
+    await verifyEase({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
+  }else if(tasks.includes('--angle')){
     const {verifyAngles}=await import('../project/angle/check.mjs')
     await verifyAngles({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
   }else if(tasks.includes('--stepfit')){

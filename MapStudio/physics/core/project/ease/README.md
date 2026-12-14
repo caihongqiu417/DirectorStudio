@@ -1,0 +1,39 @@
+# 换持物角度后再单独松指
+
+先在工作台确认退手和外形落地，试拍“换持物角度”，看过接收者手腕和构图再确认。此时可选“保持角度，松手时缓缓放开手指”。左侧是已确认的持物角度，右侧只改手指。确认后用“另存联动作品”，或保存试拍记录继续编辑。普通导演作品保留新角度和原生道具运动，普通播放器忽略松指扩展，原版保存可能丢失扩展。
+
+## 接入与边界
+
+```js
+import {compileRelease} from './clip.mjs'
+const track = compileRelease({
+  copy, actor, side, cueId, exchange, lastHeld, fps, seconds: 0.25
+}, samples)
+```
+
+`copy` 是未经扩展的导演包 SHA-256。帧从零开始，`exchange` 是交接帧，`lastHeld` 是最后持有帧。每项采样含 `tick, occupied, joints`。每个指骨提供唯一的 `id`、原动捕局部旋转 `raw`、实际局部旋转 `rotation`，采用同一骨轴的单位四元数，顺序为 x y z w。再次占用后终止缓出。算法不依赖引擎，允许左右手、不同指骨数和帧率。当前工作台的实采回放适配器需要递出手五指各三节，针对明确落空的交接，由已测副本的摘要选用对应轨道。不会自动把未测作品判为合格。
+
+根据最后持有帧相对当帧原动捕的偏转，在后续各帧原动捕上逐渐消除偏转，沿用 [gripcheck](../gripcheck/release.mjs) 的局部四元数计算。只在手腕求解后、蒙皮前应用指骨。旧版稳肘轨道不参与。普通包、轨道、测量行和预览都要匹配，否则保留当前镜头。轨道包含摘要，接入方仍需用可信的本地实测清单授权。接线见 [联动作品](../bundle/README.md)。
+
+## 本机验证
+
+本地证据根目录为用户文档下的 `ZaojingReview/CinePhysics-1213/core`。私有作品、模型和播放器不随源码分发。复核脚本要求有本地前置实测资料、Python 3.14、NumPy、Pillow、.NET 与 FFmpeg。以下命令从 `MapStudio/physics` 执行，后续步骤使用各自新生成的目录名。原生验证在隔离的 Unity Player 中以 CPU 求值和 BakeMesh 进行，未改安装版，未做 GPU 画面测量。
+
+```powershell
+$p = "$HOME/Documents/ZaojingReview/CinePhysics-1213/core/project"
+$env:TEMP = $env:TMP = $env:MAP_DIST = "$p/ease"
+node --test core/project/ease/clip.test.mjs
+node core/project/ease/prepare.mjs "$p/anglecapture/run-mocat580" "$p/ease"
+python -B core/project/ease/play.py prepare-uysVqV run-mocat580
+python -B core/project/ease/audit.py run-pgi4dkfi run-mocat580
+python -B core/project/ease/film.py audit-tyithp7s
+node core/project/ease/register.mjs "$p/angle/library-20YLNg" "$p/ease/audit-tyithp7s"
+node core/studio/check-ensemble.mjs "$p/../studio/director25.html" "$p/ease/library-M6WobE" "$p/ease/check-new" --ease --video
+node core/project/kit/build.mjs "$p/.." --ease
+```
+
+- `project/ease/run-pgi4dkfi` 两份启用联动的单文件作品，无旁挂轨道。每份 52 帧，24 fps，正倒序一致。每份另查 80 次历史采样，涉及改名、撤销、重做及另存重开。六份改过标题、手别或指骨的包被拒绝。
+- `project/ease/audit-tyithp7s` 保留逐帧数据。每份 51 段，四手之间及四手与道具之间的对应顶点直线扫掠未见相交。未覆盖任意曲线插值和衣袖。只改第 36 至 40 帧递出方指骨，肘腕位姿、另外三只手及道具网格与换角度原生版一致。
+- 第 36 帧两件道具的指面单帧最大位移均从 77.08 降至 5.88 毫米。第 38 帧从 10.20 上升到约 17.28 毫米。计入第 41 帧接回原表演，窗口峰值从 77.08 降至约 17.28 毫米。第 36 帧罗盘与杯子的掌垫距离分别为 6.23、8.75 毫米，最小手物表面间隙为 5.79、5.49 毫米。原生角度版的接收腕弯及道具偏移依旧存在。
+- `project/ease/film-zfix77u7` 的 front 和 reverse 各 104 帧。第一段罗盘，第二段杯子。每段上排保留原手势，下排启用缓出，采用真实蒙皮几何重绘。`project/ease/check-25` 的四段正反工作台原速回放可对照全身骨架，逐帧倒查仅五帧不同。取消、确认、撤销、重做、普通包和联动包导出、两种重开、错误轨道保留原镜头均有记录。
+- `project/kit-Hv6Urx/review/index.html` 提供本地审片，`studio.html` 可继续编辑，`ease` 存放两个联动包。源码不含本机作品。

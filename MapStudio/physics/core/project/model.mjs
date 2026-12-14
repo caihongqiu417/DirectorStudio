@@ -16,6 +16,8 @@ export function choices(take){
   }
   const active=take.native.active
   const performance=applicable(take.native)&&!active.performance?[
+    active.angle?{id,action:'performance',label:'保持角度，松手时缓缓放开手指',
+      note:'左侧保留刚确认的持物角度。右侧只改松手后的手指。确认后另存联动作品即可保留松指。'}:
     {id,action:'performance',label:'交接时稳住肘部，松手时放开手指',
       note:'左侧为已确认的落地版。右侧显示播放器实采的肘部和手指。确认后可另存联动作品或试拍记录。'}]:[]
   const landing=active&&!active.landing&&take.systems.rigid?.releaseBody===id&&

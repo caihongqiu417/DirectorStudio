@@ -29,7 +29,8 @@ def local(root,name):
     if p.parent!=root or not p.is_dir():raise ValueError('Private run name required')
     return p
 
-def build(original,approved):
+def build(original,approved,*,capture=False):
+    assert sha(original/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll')==read(original/'binding.json')['assembly']
     job=fresh('host')
     for name in ['sources','player']:shutil.copytree(original/name,job/name)
     (job/'cache').mkdir()
@@ -71,22 +72,32 @@ def build(original,approved):
                 job.label+="-again";History(job);
                 continue;
             }''')
-    patch(src/'HandSurface.cs','state.geometry=Geometry(t,Emit,file);','state.geometry=Geometry(t,Emit);')
-    patch(src/'HandSurface.cs','using(var file=new BinaryWriter(File.Open(path+".bin",FileMode.CreateNew)))','')
+    surface=src/'HandSurface.cs'
+    if capture:
+        shutil.copyfile(HERE.parent/'anglecapture/World.cs',src/'World.cs')
+        patch(surface,'var row=Seek(t,prop,cue);','var row=Seek(t,prop,cue); CaptureAngle(path,t,false);')
+        patch(surface,'var row=Seek(test.ticks[i],prop,cue);',
+            'var row=Seek(test.ticks[i],prop,cue); CaptureAngle(path,test.ticks[i],true);')
+    else:
+        patch(surface,'state.geometry=Geometry(t,Emit,file);','state.geometry=Geometry(t,Emit);')
+        patch(surface,'using(var file=new BinaryWriter(File.Open(path+".bin",FileMode.CreateNew)))','')
     rsp=(original/'build.rsp').read_text('utf8').replace(str(original),str(job))
     assert str(job/'player') in rsp and str(original) not in rsp
     assert all(str(job) in line for line in rsp.splitlines() if line.strip().startswith(('-out:','-r:','"')))
     rsp+='\n"'+str(linked)+'"\n"'+str(src/'History.cs')+'"\n'
+    if capture:rsp+='"'+str(src/'World.cs')+'"\n'
     (job/'build.rsp').write_text(rsp,'utf8')
     execute([UNITY/'NetCoreRuntime/dotnet.exe',UNITY/'DotNetSdkRoslyn/csc.dll','-noconfig','@build.rsp'],job,job/'build.log')
     write(job/'adapter.json',dict(original=original.name,files={f.name:sha(f) for f in [HERE/'LinkedArm.cs',HERE/'bridge.py',HERE/'History.cs',HERE/'player.py']},
-        assembly=sha(job/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll')))
+        assembly=sha(job/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll'),
+        world=sha(src/'World.cs') if capture else None))
     return job
 
-def run(engine,fixtures):
+def run(engine,fixtures,plans=None):
     meta=read(engine/'adapter.json')
     assert meta['assembly']==sha(engine/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll')
     assert all(sha(HERE/name)==checksum for name,checksum in meta['files'].items())
+    if meta.get('world'):assert meta['world']==sha(HERE.parent/'anglecapture/World.cs')
     out=fresh('run')
     start=time.monotonic()
     jobs=[]
@@ -100,7 +111,7 @@ def run(engine,fixtures):
             jobs.append(dict(label=name,file=str(file),surfaces=not controls,controls=controls))
         add(i)
         assert row['linked']==sha(out/(i+'.directorpack'))
-        shutil.copyfile(COMBINED/'both-2z1ihbh5'/(i+'.plan.json'),out/(i+'.plan.json'))
+        shutil.copyfile((plans or COMBINED/'both-2z1ihbh5')/(i+'.plan.json'),out/(i+'.plan.json'))
         for name in row['invalid']:add(i+'-'+name,True)
     write(out/'input.json',dict(jobs=jobs))
     os.environ['DIRECTOR_CPU_READBACK']=str(out)

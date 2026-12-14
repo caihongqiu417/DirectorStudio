@@ -78,7 +78,7 @@ def view(record,scenes,t,sign):
             f.seek((4*t+sign*2)*SIZE)
             for i in range(2):
                 pic.paste(Image.frombytes('RGB',(480,276),f.read(SIZE)),(512+i*496,y))
-        text(31,y+20,'俯视   /   '+['落地包原样','肘位和松手缓出'][j],WHITE if not j else LAYER)
+        text(31,y+20,'俯视   /   '+record.get('labels',['落地包原样','肘位和松手缓出'])[j],WHITE if not j else LAYER)
         stats=row[label]
         text(20,y+295,'腕弯 %.1f°     相对腕转 %.1f°     肘移动 %.1f mm'%(
             stats['bendDeg'],stats['relativeDeg'],stats['elbowStepMm']),WHITE,16)
@@ -94,6 +94,9 @@ def film(audit):
     out=fresh('film')
     run=read(audit/'report.json')
     clips=[prepare(out,audit,run,spec) for spec in run['clips']]
+    encode(out,audit,clips)
+
+def encode(out,audit,clips):
     report={}
     for sign,name in enumerate(['front','reverse']):
         movie=out/(name+'.mp4')
@@ -105,13 +108,13 @@ def film(audit):
                 assert record['fps']==24
                 for t in range(record['frames']):
                     pic=view(record,scenes,t,sign)
-                    if t in (record['exchange'],record['firstFree'],record['atImpact']['tick']):
+                    if t in (record['exchange'],record['firstFree'],record.get('atImpact',{}).get('tick'),*record.get('stills',[])):
                         pic.save(out/f"{name}-{record['i']}-{t}.png")
                     proc.stdin.write(pic.tobytes())
             proc.stdin.close()
             assert proc.wait()==0
         stream=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',movie]))['streams'][0]
-        assert stream['avg_frame_rate']=='24/1' and int(stream['nb_frames'])==sum(s['frames'] for s in run['clips'])
+        assert stream['avg_frame_rate']=='24/1' and int(stream['nb_frames'])==sum(s['frames'] for s,_ in clips)
         report[name]=dict(frames=int(stream['nb_frames']),fps=stream['avg_frame_rate'],sha=digest(movie))
     write(out/'report.json',dict(audit=audit.name,raster=digest(RASTER),films=report))
     print(report)

@@ -8,7 +8,8 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
-const variants=process.argv.includes('--angles')
+const ease=process.argv.includes('--ease')
+const variants=ease||process.argv.includes('--angles')
 const steps=variants||process.argv.includes('--steps')
 const bundled=steps||process.argv.includes('--bundled')
 const knees=bundled||process.argv.includes('--knees')
@@ -38,7 +39,7 @@ const props=await record(walks+'/result.json')
 const origin=await record(native+'/result.json')
 const history=await record(measured?'project/intervals-DWUOFM/report.json':'project/recovery-rQKbrz/report.json')
 for(const r of [shots,props,origin])assert.deepEqual(r.errors,[])
-await include('studio.html','studio/director'+(variants?'24':steps?'22':bundled?'20':knees?'18':linked?'16':additions?'12':version)+'.html')
+await include('studio.html','studio/director'+(ease?'25':variants?'24':steps?'22':bundled?'20':knees?'18':linked?'16':additions?'12':version)+'.html')
 for(const {i,copy,undo,reopened} of shots.clips){
   assert.equal(copy,history[i].copy)
   assert(undo&&reopened)
@@ -200,6 +201,10 @@ if(steps){
 if(variants){
   const {angles}=await import('./angles.mjs')
   extra=await angles({record,include,groups,files,hash})+extra
+}
+if(ease){
+  const {releases}=await import('./ease.mjs')
+  extra=await releases({record,include,groups,digests,hash,files})+extra
 }
 for(const [id,[title,note,limit,marks,dir,movies,labels]] of groups.entries()){
   const clips=[]

@@ -3,7 +3,7 @@ import {choices,choose,track} from './model.mjs'
 import {decodeMesh} from '../../scene/mesh.mjs'
 import {director} from '../../scene/director.mjs'
 import {recoverOffset} from './contact/model.mjs'
-import {verifiedTrack,verifyArmCache} from './performance/overlay.mjs'
+import {selectedLayer,verifiedTrack,verifyArmCache} from './performance/overlay.mjs'
 import {embedTrack,splitTrack} from './bundle/archive.mjs'
 import {verifyCache as verifyAngle} from './angle/preview.mjs'
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
@@ -89,7 +89,7 @@ export async function fromPackage(bytes,name,library,{landing=false}={}){
     const {copy,trackHash}=await splitTrack(pkg)
     const base=await fromPackage(copy,name,library,{landing:true})
     const control=choices(base.source).find(c=>c.action==='performance')
-    if(!control||base.source.native.combined.track!==trackHash)
+    if(!control||selectedLayer(base.source.native).track!==trackHash)
       throw Error('没有与这份手臂轨道一致的实采记录，请保留当前镜头并重新采样。')
     const source=choose(base.source,control)
     await verifiedTrack(source,await sha(copy))

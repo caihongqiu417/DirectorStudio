@@ -4,15 +4,21 @@ import {sha,bytesOf} from '../pack.mjs'
 const check=(ok,why)=>{if(!ok)throw Error(why)}
 const digits=['Thumb','Index','Middle','Ring','Little']
 
+// Each layer is calibrated to exactly one exported package. A changed grip
+// must never inherit the old arm track, even on the same timeline.
+export const selectedLayer=n=>n?.active?.angle?n.ease:n?.combined
 export function applicable(n){
-  const layer=n?.combined
+  const layer=selectedLayer(n)
   return n?.active?.landing==='convex@1'&&layer?.clip?.copy&&layer.clip.copy===n.review?.copy&&
+    (!n.active.angle||layer.clip.copy===n.angle?.copy&&layer.clip.exchange===n.angle.exchange&&
+      layer.clip.frames.every(f=>f.armActive===false&&(!f.fingers.active||f.tick>=n.active.start))&&
+      layer.rows.every(r=>r.tick>=n.active.start&&layer.clip.frames[r.tick]?.fingers.active))&&
     layer.clip.cueId===n.active.link&&layer.clip.lastHeld===n.active.start-1
 }
 export function applyPerformance(take){
   const {native:n}=take
   check(applicable(n)&&!n.active.performance,'请先确认对应的外形落地版本')
-  const {clip,rows,track,sweep}=n.combined
+  const {clip,rows,track,sweep}=selectedLayer(n)
   check(clip.fps===take.fps&&clip.duration===take.frames.length&&clip.frames.length===clip.duration&&
     ['Left','Right'].includes(clip.side)&&sweep.copy===clip.copy,'手臂轨道与作品不匹配')
   const side=clip.side
@@ -40,9 +46,10 @@ export function applyPerformance(take){
 
 export async function verifiedTrack(take,signature){
   const n=take.native
-  check(applicable(n)&&n.active.performance&&n.combined.track===n.active.performance&&
-    signature===n.combined.clip.copy,'这条手臂轨道属于另一版作品')
-  const {clip,rows,sweep,track,evidence}=n.combined
+  const layer=selectedLayer(n)
+  check(applicable(n)&&n.active.performance&&layer.track===n.active.performance&&
+    signature===layer.clip.copy,'这条手臂轨道属于另一版作品')
+  const {clip,rows,sweep,track,evidence}=layer
   const bytes=bytesOf(clip)
   check(clip.schema==='cine/arm-track@1'&&await sha(bytes)===track&&
     await sha(bytesOf([rows,sweep]))===evidence&&JSON.stringify(n.review)===JSON.stringify(sweep),
@@ -65,7 +72,7 @@ function verifyPoseRows(frames,clip,rows){
 }
 
 export function verifyArmCache(source,cache){
-  const {clip,rows,track}=source.native.combined
+  const {clip,rows,track}=selectedLayer(source.native)
   const p=cache?.performance
   check(p&&p.track===track&&p.exchange===clip.exchange&&p.release===clip.lastHeld+1&&
     p.count===rows.length&&cache.frames.length===clip.duration,'请重新计算手臂预览')
@@ -75,12 +82,12 @@ export function verifyArmCache(source,cache){
 export function describePerformance(take,cache){
   if(!take.native?.active?.performance)return
   check(applicable(take.native)&&take.native.review,'请重新核对手臂轨道和实采记录')
-  const {rows,clip}=take.native.combined
+  const {rows,clip,track}=selectedLayer(take.native)
   const round=n=>n.toFixed(2)
   for(const r of rows){
     const f=cache.frames[r.tick],s=clip.frames[r.tick]
     if(s.armActive)f.details.push('腕弯 '+round(r.before.bendDeg)+'° → '+round(r.both.bendDeg)+'°')
     if(s.fingers.active)f.details.push('指面移动 '+round(r.before.fingerStepMm)+' → '+round(r.both.fingerStepMm)+' 毫米')
   }
-  cache.performance={exchange:clip.exchange,release:clip.lastHeld+1,count:rows.length,track:take.native.combined.track}
+  cache.performance={exchange:clip.exchange,release:clip.lastHeld+1,count:rows.length,track}
 }

@@ -348,8 +348,10 @@ function propose(mode){
       notes.push('此时刻仅重算道具，手势沿用原版，需要在导演片场复核。')
     pending.note=notes.join(' ')
     pending.againstCurrent=c.action==='landing'?'已确认 · 盒形':['performance','angle'].includes(c.action)?'已确认 · 落地版':''
+    if(c.action==='performance'&&current.angle)pending.againstCurrent='已确认 · 持物角度'
     pending.title=c.action==='angle'?'换持物角度 · 实采':c.action==='performance'?'肘部和手指 · 实采':c.action==='place'||c.action==='landing'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
       ['actor','linked','sole','calf'].includes(c.action)?c.label:'修改预览'
+    if(c.action==='performance'&&current.angle)pending.title='缓缓松指 · 实采'
   }else{
     pending=editor[mode]()
     pending.title=mode==='undo'?'撤销预览':'重做预览'
@@ -437,8 +439,8 @@ function bind(){
         (arm?'.combined.json':linked?'-联动.directorpack':'.directorpack')
       a.click()
       setTimeout(()=>URL.revokeObjectURL(a.href),2000)
-      status(linked?'已另存联动作品。用本工作台或已接入的播放器打开，能看到肘部和松指。':
-        arm?'已另存配套手臂轨道。请与同一版导演作品一起使用。':current.performance?'已另存普通导演作品。如需肘部和松指，请另存联动作品。':
+      status(linked?'已另存联动作品。用本工作台或已接入的播放器打开，能看到'+(current.angle?'松指。':'肘部和松指。'):
+        arm?'已另存配套手臂轨道。请与同一版导演作品一起使用。':current.performance?'已另存普通导演作品。如需'+(current.angle?'松指':'肘部和松指')+'，请另存联动作品。':
         source.native.active?'已导出新作品。可在导演片场打开，继续修改道具关键帧。':'没有已确认的变动，已导出原版副本。')
     }catch(e){status(e.message,true)}finally{busy=false;refresh()}
   }

@@ -8,7 +8,8 @@ export function option(n){
   if(!a?.source||!p||p.performance||p.angle||p.landing!=='convex@1'||p.link!==a.edit?.cueId||
     p.id!==a.edit.propId||a.source!==n.review?.copy||p.start!==a.held?.length)return []
   return [{action:'angle',id:n.id,label:'换持物角度，让递出者少弯手腕',
-    note:'改变展示方向，接收者可能更弯腕。松手和落地沿用普通版。看过退手和构图再确认。与手臂轨道二选一。'}]
+    note:'改变展示方向，接收者可能更弯腕。松手和落地沿用普通版。看过退手和构图再确认。'+
+      (n.ease?.clip?.copy===a.copy?'确认角度后可再试松指。':'与手臂轨道二选一。')}]
 }
 
 export function change(take){
@@ -45,7 +46,8 @@ export function review(take,cache){
   cache.angle={copy:a.copy,exchange,receiver:receiver.tick,peak:worst.tick,
     note:'持物角度试拍 · 第 '+exchange+' 帧转动 '+mm(metrics[exchange].turn)+'°，道具最大偏移 '+
       mm(worst.shift)+' 毫米（第 '+worst.tick+' 帧）。第 '+receiver.tick+' 帧接收腕弯 '+
-      mm(receiver.oldReceive)+'° → '+mm(receiver.receive)+'°。保留普通版松手。'}
+      mm(receiver.oldReceive)+'° → '+mm(receiver.receive)+'°。'+
+      (take.native.active.performance?'松手后缓缓放开手指。':'保留普通版松手。')}
   for(const {tick,oldGive,give,oldReceive,receive,shift,turn} of metrics.slice(0,a.held.length)){
     cache.frames[tick].details.push('递出腕弯 '+mm(oldGive)+'° → '+mm(give)+'°，接收腕弯 '+
       mm(oldReceive)+'° → '+mm(receive)+'°，道具偏移 '+mm(shift)+' 毫米，转动 '+mm(turn)+'°')
@@ -54,8 +56,10 @@ export function review(take,cache){
 
 export function verifyCache(source,cache){
   const {angle:a,id,active,review}=source.native
+  const layer=source.native.ease
   check(cache.angle?.copy===a.copy&&same(active.angle,a.edit)&&same(review,a.sweep)&&
-    !active.performance&&a.clear&&a.held.length===active.start,'请重新核对持物角度')
+    (!active.performance||layer?.track===active.performance&&layer.clip.copy===a.copy)&&
+    a.clear&&a.held.length===active.start,'请重新核对持物角度')
   for(const r of a.held){
     const f=cache.frames[r.tick],original=source.frames[r.tick]
     const pose=f?.meshPoses.find(p=>p.id===id)
