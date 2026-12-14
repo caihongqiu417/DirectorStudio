@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:">
+<title>导演片场 · 持有修正</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0c1722;--panel:#132434;--line:#31495b;--fg:#f0f6fb;--dim:#aec1d2;--accent:#71e6cd;--warm:#ffbf84}
+body{margin:0 auto;max-width:1650px;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,'Microsoft Yahei',sans-serif}
+header,main,section,nav,footer,.controls,.row,.bar{display:flex;align-items:center;gap:12px}
+header{border-bottom:1px solid var(--line);padding:18px 22px;justify-content:space-between}
+h1{margin:0;font-size:22px}h2{font-size:18px;margin:0 0 12px}
+h3{font-size:16px;margin:18px 0 8px}
+p{color:var(--dim);margin:6px 0}
+nav,section,header,footer,.controls{flex-wrap:wrap}
+nav,.controls{gap:7px}
+button,label,select,input{font:inherit}
+button,label,select{color:var(--fg);cursor:pointer;border:1px solid var(--line);background:#172d3e;padding:7px 12px;border-radius:7px}
+button:hover:not([disabled]),label:hover,button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:#17413f}
+button:disabled{opacity:.42;cursor:default}
+:focus-visible{outline:3px solid var(--warm)}
+main{padding:18px;align-items:flex-start;gap:20px}
+article{flex:1;min-width:0}
+aside{width:290px;background:var(--panel);border:1px solid var(--line);padding:16px;border-radius:10px}
+video{display:block;width:100%;background:#09121c;min-height:180px}
+.bar,section{justify-content:space-between;padding:0 0 13px}
+.controls{padding:14px 0}
+input[type=range]{accent-color:var(--accent);min-width:130px;flex:1}
+output{width:92px;font-variant-numeric:tabular-nums;text-align:center;color:var(--accent)}
+strong{color:var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+th{font-weight:500;color:var(--dim)}
+td,th{padding:6px 5px;border-bottom:1px solid var(--line)}
+td button{padding:1px 6px}
+.selected{background:#20473f}
+#decision,dialog{border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:9px}
+#decision{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#message{min-height:24px;color:var(--accent)}
+#media{color:var(--dim);font-size:14px}
+.warn{color:var(--warm)}
+.primary{background:var(--accent);color:#11342f;border-color:var(--accent);font-weight:600}
+footer{border-top:1px solid var(--line);color:var(--dim);padding:16px 20px;font-size:14px}
+dialog{max-width:min(430px,90vw);padding:24px}dialog::backdrop{background:#040b13ba}dialog nav{margin-top:18px;justify-content:flex-end}
+@media(max-width:1050px){main{display:block}aside{margin-top:16px;width:auto}video{min-height:auto}.bar{flex-wrap:wrap}}
+</style>
+<header><h1>导演片场　·　持有修正</h1><nav id="works"></nav>
+<nav><button id="open">打开作品包</button><input type="file" id="pick" accept=".directorpack" hidden><button id="download">下载当前版本</button></nav></header>
+<main><article>
+<section><div><h2 id="title">正在核对作品</h2><p id="intent"></p></div>
+<nav><span id="media" role="status"></span><button id="front" aria-pressed="true">正面</button><button id="back" aria-pressed="false">背面</button></nav></section>
+<video muted playsinline preload="auto" aria-label="同速原版与修正并排"></video>
+<div class="controls"><button id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<input type="range" min="0" value="0" aria-label="作品帧号"><output></output>
+<select aria-label="速度"><option value="1">原速</option><option value=".5">半速</option></select><button id="loop" aria-pressed="false">循环</button></div>
+<div id="decision"><div><strong id="state"></strong><p id="message" role="status"></p></div>
+<nav><button id="undo">撤销</button><button id="redo">重做</button><button id="preview" disabled>预览修正</button><button id="approve" class="primary" disabled>确认另存</button></nav></div>
+</article>
+<aside><h2>递出前的手面间隙</h2>
+<p>选取帧号，检查手套和掌垫离道具有多远。下表单位为毫米。</p>
+<table><thead><tr><th>帧号</th><th>原版</th><th>修正</th><th>掌垫</th></tr></thead><tbody></tbody></table>
+<h3>动作检查</h3><p id="moves"></p>
+<nav id="markers"></nav><p class="warn">手套靠近不代表手指夹紧。请同时查看拇指、食指和掌心。</p>
+<h3>可编辑作品</h3>
+<p>副本增加独立持有轨，需要装有该轨道的播放器。旧版播放器会忽略修正。</p>
+</aside></main>
+<footer>本页内含正反机位片段。原版与候选并排，右栏为播放器网格重建，表格来自实际回读。仅能打开已采样的原版和本页另存的副本。文件保留在本机。</footer>
+<dialog><h2>另存持有修正</h2><p id="summary"></p><p>创建新的导演作品包，原件保持不变。撤销只恢复当前编辑，不会删除下载的文件。</p>
+<nav><button id="cancel">返回检查</button><button class="primary" id="save" disabled>另存副本</button></nav></dialog>
+<script id="jobs" type="application/json">/*DATA*/</script>
+<script>/*JS*/</script>
+</html>
