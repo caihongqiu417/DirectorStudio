@@ -29,7 +29,7 @@ def local(root,name):
     if p.parent!=root or not p.is_dir():raise ValueError('Private run name required')
     return p
 
-def build(original,approved,*,capture=False,guarded=False):
+def build(original,approved,*,capture=False,guarded=False,deltas=False):
     assert sha(original/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll')==read(original/'binding.json')['assembly']
     job=fresh('host')
     for name in ['sources','player']:shutil.copytree(original/name,job/name)
@@ -85,22 +85,39 @@ def build(original,approved,*,capture=False,guarded=False):
     else:
         patch(surface,'state.geometry=Geometry(t,Emit,file);','state.geometry=Geometry(t,Emit);')
         patch(surface,'using(var file=new BinaryWriter(File.Open(path+".bin",FileMode.CreateNew)))','')
+    if deltas:
+        if capture:raise ValueError('Choose full capture or paired comparison')
+        # Reuse the topology and vertex comparator without the resave test harness.
+        delta=(HERE.parent/'resave/Delta.cs').read_text('utf8')
+        (src/'Delta.cs').write_text(delta[:delta.index('    void SampleDelta(')]+'}\n','utf8')
+        patch(surface,'BindCombined(cue,job);var report=new Result();','''BindCombined(cue,job);var report=new Result();
+        using var inputMesh=File.OpenRead(File.ReadAllText(path+".reference"));
+        prior=inputMesh;
+        phase=job.label;
+        priorFrame=new byte[checked((int)(prior.Length/doc.duration))];
+        if(priorFrame.Length*doc.duration!=prior.Length)throw new InvalidDataException("Frame size mismatch");''')
+        patch(watch,'output?.Write(buffer,0,count);','CompareTriangles(buffer,count,tick);')
+        patch(surface,'state.geometry=Geometry(t,Emit);','''state.geometry=Geometry(t,Emit);
+        File.AppendAllText(path+".delta.jsonl",JsonUtility.ToJson(metric)+"\\n");''')
     rsp=(original/'build.rsp').read_text('utf8').replace(str(original),str(job))
     assert str(job/'player') in rsp and str(original) not in rsp
     assert all(str(job) in line for line in rsp.splitlines() if line.strip().startswith(('-out:','-r:','"')))
     rsp+='\n"'+str(linked)+'"\n"'+str(src/'History.cs')+'"\n'
     if capture:rsp+='"'+str(src/'World.cs')+'"\n'
+    if deltas:rsp+='"'+str(src/'Delta.cs')+'"\n'
     (job/'build.rsp').write_text(rsp,'utf8')
     execute([UNITY/'NetCoreRuntime/dotnet.exe',UNITY/'DotNetSdkRoslyn/csc.dll','-noconfig','@build.rsp'],job,job/'build.log')
     write(job/'adapter.json',dict(original=original.name,files={f.name:sha(f) for f in [HERE/'LinkedArm.cs',HERE/'bridge.py',HERE/'History.cs',HERE/'player.py']},
         assembly=sha(job/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll'),
         world=sha(src/'World.cs') if capture else None,
-        guard=sha(HERE.parent/'resave/guard.py') if guarded else None))
+        guard=sha(HERE.parent/'resave/guard.py') if guarded else None,
+        deltas=sha(HERE.parent/'resave/Delta.cs') if deltas else None))
     return job
 
 def run(engine,fixtures,plans=None):
     meta=read(engine/'adapter.json')
     if meta.get('guard'):assert sha(HERE.parent/'resave/guard.py')==meta['guard']
+    if meta.get('deltas'):assert sha(HERE.parent/'resave/Delta.cs')==meta['deltas']
     assert meta['assembly']==sha(engine/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll')
     assert all(sha(HERE/name)==checksum for name,checksum in meta['files'].items())
     if meta.get('world'):assert meta['world']==sha(HERE.parent/'anglecapture/World.cs')
@@ -117,6 +134,8 @@ def run(engine,fixtures,plans=None):
             jobs.append(dict(label=name,file=str(file),surfaces=not controls,controls=controls))
         add(i)
         assert row['linked']==sha(out/(i+'.directorpack'))
+        if meta.get('deltas'):
+            shutil.copyfile(fixtures/(i+'.reference'),out/(i+'.reference'))
         shutil.copyfile((plans or COMBINED/'both-2z1ihbh5')/(i+'.plan.json'),out/(i+'.plan.json'))
         for name in row['invalid']:add(i+'-'+name,True)
     write(out/'input.json',dict(jobs=jobs))
