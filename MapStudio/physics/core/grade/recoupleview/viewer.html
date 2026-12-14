@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同场推箱 · 导演复看</title>
+<style>
+body{background:#0c1824;color:#f4fbfe;font:16px/1.55 system-ui;margin:1.5vw auto;width:min(97vw,1740px)}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px}
+header{justify-content:space-between}h1{font-size:22px;margin:0}p{color:#adc6cf}
+video{width:100%;display:block}button,a{font:inherit;background:#193247;border:none;padding:6px 13px;color:#f6faff;
+cursor:pointer;border-radius:6px;text-decoration:none}button:hover,a:hover,.current{background:#266858}
+a,output{color:#87f1cd}output{min-width:5ch;font-variant-numeric:tabular-nums}
+</style>
+<header><h1>同场推箱 · 导演复看</h1><span>离线重建 · 每秒 24 帧 · 三机位</span></header>
+<video controls playsinline preload="auto" src="compare.mp4"></video>
+<nav aria-label="逐帧检查">
+<button data-c="0">全身</button><button data-c="1">鞋箱</button><button data-c="2">背面</button>
+<button id="play">原速播放</button><button id="previous">上一帧</button>
+<output>F000</output><button id="next">下一帧</button>
+<button data-t="68">接触前</button><button data-t="71">小腿受力</button>
+<button data-t="72">鞋面穿箱</button><button data-t="82">箱轨分开</button>
+</nav>
+<footer>可编辑工程
+<a href="TAKE_0" download>原版</a><a href="TAKE_1" download>侧移版</a><a href="TAKE_2" download>摆脚版</a>
+<p>选择机位会暂停并保留作品帧号。原速播放按全身、鞋箱、背面顺序循环。单帧之间的极值由 192 Hz 采样得到。</p></footer>
+<script>
+const v=document.querySelector('video')
+v.loop=true
+let position=0
+const draw=()=>{document.querySelector('output').textContent='F'+String(position%124).padStart(3,'0')
+document.querySelectorAll('[data-c]').forEach(b=>b.classList.toggle('current',Number(b.dataset.c)===Math.floor(position/124)))}
+function seek(frame){v.pause();position=Math.max(0,Math.min(371,frame));v.currentTime=(position+.35)/24;draw()}
+document.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>seek(Number(b.dataset.c)*124+position%124))
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>seek(Math.floor(position/124)*124+Number(b.dataset.t)))
+document.querySelector('#previous').onclick=()=>seek(position-1)
+document.querySelector('#next').onclick=()=>seek(position+1)
+document.querySelector('#play').onclick=()=>{v.playbackRate=1;v.play()}
+function align(){position=Math.min(371,Math.floor(v.currentTime*24));draw()}
+v.addEventListener('seeked',align)
+function update(){if(!v.paused||v.seeking)align();requestAnimationFrame(update)}
+draw();update()
+</script>
+</html>
