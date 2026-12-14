@@ -53,8 +53,8 @@ def run(play,trial):
             # The old capture reader uses only the target digest of .check.json.
             # The solver's plan is input provenance, never a collision verdict.
             plan=reader.read(trial/f'{i}.plan.json')
-            original=reader.BASE/'fingertarget/taper-j445ixw2'/f'{i}.target.json'
-            reader.require(plan['source']==reader.sha(original),'Wrong source gesture')
+            baseline=reader.BASE/'fingertarget/taper-j445ixw2'/f'{i}.target.json'
+            reader.require(plan['source']==reader.sha(baseline),'Wrong source gesture')
             shutil.copyfile(trial/f'{i}.target.json',targets/f'{i}.target.json')
             reader.write(targets/f'{i}.check.json',dict(target=plan['target']))
         try:
@@ -65,5 +65,10 @@ def run(play,trial):
             reader.AREA,reader.HERE=folder,original
 
 
+def targets(name,group='glovefit'):
+    reader.require(group in ('glovefit','glovelimit'),'Unknown family of gestures')
+    return reader.local(reader.BASE/group,name)
+
+
 if __name__=='__main__':
-    run(reader.local(reader.BASE/'terrain',sys.argv[1]),reader.local(reader.BASE/'glovefit',sys.argv[2]))
+    run(reader.local(reader.BASE/'terrain',sys.argv[1]),targets(*sys.argv[2:]))

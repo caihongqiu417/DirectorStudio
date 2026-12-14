@@ -1,11 +1,11 @@
 """Check captures and reject an incomplete set of adjacent finger keys."""
-from probe import reader,adapt,validate,NEIGHBOURS,PAIR
+from probe import reader,adapt,validate,NEIGHBOURS,PAIR,targets
 from pathlib import Path
 import sys,hashlib
 from copy import deepcopy
 
 
-def check(job):
+def check(job,group='glovefit'):
     receipt=reader.read(job/'receipt.json')
     build=reader.read(job/'build.json')
     for name,sig in receipt['files'].items():
@@ -20,7 +20,7 @@ def check(job):
     log=(job/'player.log').read_text('utf8',errors='replace')
     reader.require(log.count('WORLD_REVERSE_OK')==2 and log.count('RESTORED_PREVIEW')==2 and
                    'READBACK_COMPLETE' in log and 'NullGfxDevice' in log,'Incomplete playback')
-    folder=reader.local(reader.BASE/'glovefit',receipt['source'])
+    folder=targets(receipt['source'],group)
     for k in ['0','1']:
         plan=reader.read(job/(k+'.target.json'))
         reader.require(plan['copy']==reader.sha(job/(k+'.directorpack')) and reader.sha(job/(k+'.target.json'))==
@@ -48,4 +48,4 @@ def check(job):
 
 
 if __name__=='__main__':
-    check(reader.local(reader.BASE/'glovehost',sys.argv[1]))
+    check(reader.local(reader.BASE/'glovehost',sys.argv[1]),*sys.argv[2:])
