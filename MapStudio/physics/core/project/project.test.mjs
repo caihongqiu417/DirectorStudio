@@ -7,6 +7,8 @@ import {readPack,sha,bytesOf,exportCopy,patchDocument,asEuler} from './pack.mjs'
 import {choices,choose,track} from './model.mjs'
 import {createTake,createSession} from '../../index.mjs'
 import {bake} from '../studio/bake.mjs'
+import R from '@dimforge/rapier3d-compat'
+import {renderStage} from './landing/runtime.mjs'
 
 // Generate a fresh mesh and archive in memory. No artist files or local
 // installation of the player are needed to run these checks.
@@ -71,6 +73,50 @@ test('a new unbound GLB survives preview, approval, native export, replay and by
   session.approve(undo.id)
   assert.deepEqual(await savePackage(session.project,render(session.project)),input)
   assert.deepEqual(input,orig.bytes)
+})
+
+test('新建单道具作品，重算外形、反向定位、归档和撤销不依赖本机采样库',async()=>{
+  await R.init()
+  for(const sign of [1,-1]){
+    const input=await archive(d=>{
+      d.fps=30
+      d.props[0].id='道具-'+sign
+      d.props[0].scale=xyz(.8,1.2,.6)
+      d.props[0].rotation=xyz(13,37*sign,-8*sign)
+      d.props[0].position.x*=sign
+    })
+    const {source}=await fromPackage(input,'blank.directorpack',[])
+    const base=choose(source,{...choices(source)[0],value:7})
+    const session=createSession(base)
+    const cache0=await renderStage(base,R)
+    const raw=await savePackage(base,cache0)
+    const next=choose(base,{action:'landing',id:base.native.id})
+    assert(!base.native.active.landing)
+    const plan=session.propose(next)
+    assert.deepEqual(session.project,base)
+    const cache=await renderStage(plan.project,R)
+    assert(cache.landing.first.tick>7)
+    assert.deepEqual(cache.frames.slice(0,7),cache0.frames.slice(0,7))
+    await assert.rejects(savePackage(base,cache),/落地预览/)
+    await assert.rejects(savePackage(next,cache0),/落地预览/)
+    const approved=session.approve(plan.id)
+    const output=await savePackage(approved,cache)
+    const opened=await fromPackage(output,'altered.directorpack',[source])
+    assert.throws(()=>opened.validate(cache0),/重新采样/)
+    const recovered=opened.alternate()
+    const replay=await renderStage(recovered.source,R)
+    recovered.validate(replay)
+    assert.deepEqual(replay.frames,cache.frames)
+    const undo=session.approve(session.undo().id)
+    assert.deepEqual(await savePackage(undo,await renderStage(undo,R)),raw)
+    const bad=structuredClone(next)
+    bad.systems.rigid.hz=240
+    await assert.rejects(renderStage(bad,R),/松手时刻/)
+    const copy=await fromPackage(output,'altered.directorpack',[])
+    const readOnly=await renderStage(copy.source,R)
+    for(const f of cache.frames.slice(7).reverse())
+      assert.deepEqual(readOnly.frames[f.tick].meshPoses[0].position,f.meshPoses[0].position)
+  }
 })
 
 test('a stale or damaged package cannot become a new take',async()=>{

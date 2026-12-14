@@ -5,10 +5,8 @@ import {createRequire} from 'node:module'
 import {dirname,join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {gzipSync} from 'node:zlib'
-import {createTake} from '../../index.mjs'
-import {bake,forViewport} from './bake.mjs'
-import {inspectIntervals} from '../project/intervals.mjs'
-import {inspectSkin} from '../project/motionfit/inspect.mjs'
+import R from '@dimforge/rapier3d-compat'
+import {renderStage} from '../project/landing/runtime.mjs'
 
 const [input,to,...extras]=process.argv.slice(2)
 if(!to)throw Error('node core/studio/build.mjs <input.take.json> <output.html> [<additional.take.json> ...]')
@@ -32,9 +30,8 @@ const ui=await build({...common,entryPoints:[from('app.mjs')],plugins:[{name:'re
   })
 }}]})
 const project=JSON.parse(await readFile(input,'utf8'))
-const cache=bake(createTake(forViewport(project)),undefined,project)
-await inspectIntervals(project,cache)
-await inspectSkin(project,cache)
+await R.init()
+const cache=await renderStage(project,R)
 const library=[]
 for(const path of extras){
   const take=JSON.parse(await readFile(path,'utf8'))

@@ -72,7 +72,7 @@ async function shoot(name,source,view){
           c.drawImage($(i?'b':'a'),x,40)
           c.fillStyle=i?'#91dfd1':'#ffc181'
           c.font='bold 16px Microsoft YaHei'
-          c.fillText(i?$('right').textContent:'原版',x+14,h+59)
+          c.fillText(i?$('right').textContent:$('left').textContent,x+14,h+59)
           c.font='15px Microsoft YaHei'
           c.fillStyle='#e0e7ed'
           c.fillText($(i?'stateB':'stateA').textContent,x+14,h+86,w-24)
@@ -197,7 +197,10 @@ async function run(index,key){
 try{
   await page.goto(pathToFileURL(resolve(input)).href)
   await wait('preview')
-  if(tasks.includes('--sole')){
+  if(tasks.includes('--landing')){
+    const {verifyLanding}=await import('../project/landing/check.mjs')
+    await verifyLanding({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
+  }else if(tasks.includes('--sole')){
     const {verifyDrive}=await import('../grade/drive-check.mjs')
     const paired=tasks.find(t=>t.startsWith('--calf='))?.slice(7)
     await verifyDrive({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie,paired})

@@ -1,4 +1,4 @@
-import {readPack,patchDocument,exportCopy} from './pack.mjs'
+import {readPack,patchDocument,exportCopy,bytesOf,sha} from './pack.mjs'
 import {choices,choose,track} from './model.mjs'
 import {decodeMesh} from '../../scene/mesh.mjs'
 import {director} from '../../scene/director.mjs'
@@ -11,9 +11,13 @@ function encode(bytes){
   return btoa(binary)
 }
 
+export const landingReceipt=(project,frames)=>sha(bytesOf([project,frames]))
 export async function savePackage(project,cache){
   const plan=project.native.active??project.native
-  return exportCopy(decode(project.native.archive),plan,track(project,cache))
+  const frames=track(project,cache)
+  if(plan.landing&&cache.landing.receipt!==await landingReceipt(project,frames))
+    throw Error('落地缓存与作品或运动轨道不符，请重新计算')
+  return exportCopy(decode(project.native.archive),plan,frames)
 }
 
 // A plain, free-standing GLB can be sampled without an engine. Do not infer
@@ -56,11 +60,15 @@ async function freeObject(pack,name){
     native,systems:{scene:{scene:layout}}}
 }
 
-export async function fromPackage(bytes,name,library){
+export async function fromPackage(bytes,name,library,{landing=false}={}){
   const pkg=await readPack(bytes)
   const supported=library.filter(o=>o.native?.signature&&!o.native.active)
   const original=supported.find(o=>o.native.signature===pkg.signature)
-  if(original)return {source:original}
+  if(original){
+    if(await sha(decode(original.native.archive))!==pkg.signature)
+      throw Error('镜头库的原作附件不符，请重新采样')
+    return {source:original}
+  }
   // Only recognize an exported copy after matching every resource, every
   // untouched author field and the trajectory recomputed by the current SDK.
   for(const template of supported){
@@ -68,6 +76,7 @@ export async function fromPackage(bytes,name,library){
     const obj=pkg.doc.props.find(p=>p.id===n.id||n.fitted&&p.id===n.fitted.outputId)
     if(!obj?.motion?.length)continue
     const base=await readPack(decode(n.archive))
+    if(base.signature!==n.signature)throw Error('镜头库的原作附件不符，请重新采样')
     if(base.hashes.size!==pkg.hashes.size||[...base.hashes].some(([path,sum])=>
       path!=='project.director'&&pkg.hashes.get(path)!==sum))continue
     const start=obj.motion[0].frame+1
@@ -81,11 +90,17 @@ export async function fromPackage(bytes,name,library){
     const control=matching.filter(c=>corrections(c).every(hasKey))
       .sort((a,b)=>corrections(b).length-corrections(a).length)[0]
     if(!control)continue
-    const source=choose(template,{...control,value:n.kind==='contact'?recoverOffset(n,obj):start})
-    return {source,validate(cache){
+    const selected=choose(template,{...control,value:n.kind==='contact'?recoverOffset(n,obj):start})
+    const alt=choices(selected).find(c=>c.action==='landing')
+    const known=alt&&n.landingReviews?.some(r=>r.base===selected.native.review?.copy&&r.sweep.copy===pkg.signature)
+    const create=source=>({source,validate(cache){
       if(!same(pkg.doc,patchDocument(base.doc,source.native.active,track(source,cache))))
         throw Error('已另行修改的作品需要重新采样，本次没有替换当前镜头。')
-    }}
+    }})
+    if(alt&&(known||landing))return create(choose(selected,alt))
+    const opened=create(selected)
+    if(alt)opened.alternate=()=>create(choose(selected,alt))
+    return opened
   }
   return {source:await freeObject(pkg,name)}
 }

@@ -13,6 +13,7 @@ const lanes=el('lanes'),ctx=lanes.getContext('2d')
 const laneImage=document.createElement('canvas')
 let current,origin,shown,editor,pending,job,bundle,draw,view=0,tick=0,playing=false,start,base,busy=false
 let list,options=[],native=false
+const comparison=()=>pending?.againstCurrent?current:origin
 // Only approved work in this open session can supply a playback cache.
 // A different source, including one changed event, falls through to the worker.
 const recent=new Map()
@@ -45,7 +46,7 @@ function controlFields(){
   const c=active(),panel=el('values')
   panel.replaceChildren()
   if(!c){el('desc').textContent='这个工程没有可调物件。';return}
-  if(c.action==='retake'||c.action==='release'||c.action==='calf'){
+  if(['retake','release','calf','landing'].includes(c.action)){
     el('desc').textContent=c.note
     if(c.action==='release'){
       const label=document.createElement('label'),input=document.createElement('input')
@@ -80,7 +81,9 @@ function makeControls(reset=false){
   options=controls(editor.project)
   const select=el('choice'),index=select.selectedIndex
   select.replaceChildren(...options.map((c,i)=>new Option(c.label,i)))
-  if(!reset&&options[index])select.selectedIndex=index
+  const landing=options.findIndex(c=>c.action==='landing')
+  if(landing>=0)select.selectedIndex=landing
+  else if(!reset&&options[index])select.selectedIndex=index
   else if(reset&&editor.project.native?.active?.outputId&&options.some(o=>o.fitted))
     select.selectedIndex=options.findIndex(o=>o.fitted)
   else if(reset&&!options.some(o=>o.action==='height')){
@@ -95,7 +98,8 @@ function fitPair(left,right){
   return cameraFit([left,right],{handsOnly:toggle('closeup')})
 }
 function setupView(){
-  const fit=fitPair(origin,shown)
+  el('left').textContent=pending?.againstCurrent?'已确认 · 盒形':'原版'
+  const fit=fitPair(comparison(),shown)
   // Keep a slight angle on the side so the cloth triangles remain visible.
   draw=raster(fit,width,height,view,.09)
   for(const btn of document.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',+btn.dataset.view===view)
@@ -103,7 +107,8 @@ function setupView(){
   paint()
 }
 function buildLanes(){
-  const indices=labels.map((_,i)=>i).filter(i=>origin.frames.some(f=>f.flags[i])||
+  const left=comparison()
+  const indices=labels.map((_,i)=>i).filter(i=>left.frames.some(f=>f.flags[i])||
     shown.frames.some(f=>f.flags[i])||i===5||i===4&&options.some(o=>o.action==='impulse'))
   lanes.height=indices.length*21+3
   lanes.style.minHeight=indices.length*19+'px'
@@ -123,20 +128,20 @@ function buildLanes(){
     b.textContent=labels[i]
     b.dataset.lane=String(i)
     b.style.color=colors[i]
-    const before=origin.frames.filter(f=>f.flags[i]&&(i>=16||!origin.frames[f.tick-1]?.flags[i])).map(f=>f.tick)
+    const before=left.frames.filter(f=>f.flags[i]&&(i>=16||!left.frames[f.tick-1]?.flags[i])).map(f=>f.tick)
     const markers=starts.length?starts:before
     b.disabled=!markers.length
     b.title=markers.length?(starts.length?'跳到下一次':'原版曾发生')+' · F'+markers.join('、F'):'没有记录'
     b.onclick=()=>seek(markers.find(n=>n>tick)??markers[0])
     if(!starts.length&&before.length){
       c.fillStyle=colors[i]
-      for(const f of origin.frames)if(f.flags[i])c.fillRect(Math.floor(f.tick*w),y+14,Math.ceil(w),2)
+      for(const f of left.frames)if(f.flags[i])c.fillRect(Math.floor(f.tick*w),y+14,Math.ceil(w),2)
     }
     el('jumps').append(b)
   }
   const count=(cache,i)=>cache.frames.filter(f=>f.flags[i]).length
   const messages=indices.map(i=>{
-    const now=count(shown,i),before=count(origin,i)
+    const now=count(shown,i),before=count(left,i)
     return labels[i]+' '+now+(i>=16&&i<=18?' 段':' 帧')+(before!==now?'（原 '+before+'）':'')
   })
   if(shown.skin){
@@ -148,11 +153,16 @@ function buildLanes(){
     messages.push('帧间线性检查 '+total+' 段，'+issues+' 段需查')
   }else if(options.some(o=>o.action==='retake'))
     messages.push('帧间未检查')
+  if(shown.landing){
+    const {first,lowest}=shown.landing
+    messages.push(first?'按外形落地 · 第 '+first.tick+' 帧首次受力':'按外形重算 · 片段内尚未落地')
+    if(lowest.gapMm<-.005)messages.push('最深穿地 '+(-lowest.gapMm).toFixed(2)+' 毫米（第 '+lowest.tick+' 帧）')
+  }
   el('summary').textContent=messages.join('　')+(shown.diagnostics.length?'　'+shown.diagnostics.slice(0,3).join('，'):'')
 }
 function paint(){
   if(!draw)return
-  const now=[origin.frames[tick],shown.frames[tick]]
+  const now=[comparison().frames[tick],shown.frames[tick]]
   for(let i=0;i<2;i++){
     const pixels=draw(now[i],toggle('cloth'),toggle('field'),meshes)
     targets[i].putImageData(new ImageData(pixels,width,height),0,0)
@@ -160,7 +170,7 @@ function paint(){
   el('stateA').textContent=summary(now[0])
   el('stateB').textContent=summary(now[1])
   el('detail').textContent=now.some(f=>f.details.length)?
-    ['原版','右侧'].map((s,i)=>s+' '+(now[i].details.join(' · ')||'无')).join('　　 '):''
+    [el('left').textContent,'右侧'].map((s,i)=>s+' '+(now[i].details.join(' · ')||'无')).join('　　 '):''
   el('scrub').value=tick
   el('clock').textContent='F '+tick+' / '+last()+'   '+(tick/fps()).toFixed(2)+' s'
   ctx.clearRect(0,0,lanes.width,lanes.height)
@@ -233,7 +243,7 @@ function cancel(message,error=false){
   refresh()
   status(message,error)
 }
-function solve(project,opened=false,index=-1,validate){
+function solve(project,opened=false,index=-1,validate,alternate){
   busy=true
   refresh()
   status('正在计算…')
@@ -246,7 +256,16 @@ function solve(project,opened=false,index=-1,validate){
     try{
       if(data.error)throw Error(data.error)
       const {result}=data
-      if(opened){validate?.(result);open(project,result,index);return}
+      if(opened){
+        try{validate?.(result)}catch(error){
+          if(!alternate)throw error
+          const next=alternate()
+          solve(next.source,true,index,next.validate)
+          return
+        }
+        open(project,result,index)
+        return
+      }
       right(result,pending.title)
       refresh()
       const warning=result.frames.filter(f=>f.flags[5]).length
@@ -272,7 +291,8 @@ function propose(mode){
     if(c.action==='release'&&pending.project.native.releaseSample&&pending.project.native.releaseSample.start!==value)
       notes.push('此时刻仅重算道具，手势沿用原版，需要在导演片场复核。')
     pending.note=notes.join(' ')
-    pending.title=c.action==='place'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
+    pending.againstCurrent=c.action==='landing'
+    pending.title=c.action==='place'||c.action==='landing'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
       ['actor','linked','sole','calf'].includes(c.action)?c.label:'修改预览'
   }else{
     pending=editor[mode]()
@@ -304,10 +324,12 @@ function bind(){
   button('undo',()=>propose('undo'))
   button('redo',()=>propose('redo'))
   button('approve',()=>{
+    const resetComparison=pending.againstCurrent
     const project=editor.approve(pending.id)
     remember(project,shown)
     current=shown;pending=null
     el('right').textContent='已确认 · V'+editor.revision
+    if(resetComparison)setupView()
     makeControls()
     refresh()
     status('已确认。另存镜头可以继续编辑。')
@@ -373,7 +395,7 @@ function bind(){
       if(project.format!=='cine/take@1'||!project.frames?.length)throw Error('请选择包含动作帧的镜头工程')
       project.systems??={}
       if(editor.revision&&!confirm('打开另一个工程会结束本次编辑，是否已另存？')){status('保留当前版本。');return}
-      solve(project,true,-1,opened.validate)
+      solve(project,true,-1,opened.validate,opened.alternate)
       loading=false
     }catch(e){cancel(e.message,true)}
     finally{if(loading){busy=false;refresh()}}

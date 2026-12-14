@@ -12,22 +12,40 @@ export function choices(take){
     return [first,{...first,index:1,fitted:true,label:'按鞋服碰撞 · '+take.native.spec.name,
       note:'按实采鞋服表面点推动道具。碰物表示物理求解产生冲量，可能比画面接触稍早。演员动作保持原样。'}]
   }
-  if(kind==='handoff')return samples.map((c,index)=>({id,action:'retake',index,
+  const active=take.native.active
+  const landing=active&&!active.landing&&take.systems.rigid?.releaseBody===id&&
+    take.systems.scene?.scene?.bodies?.some(b=>b.id===id&&b.geometry)?[
+    {id,action:'landing',label:'松手后按外形落地',
+      note:'沿用已经确认的松手时刻和走位，按模型凸包重算自由运动。请看首次受力和回弹。凹槽与杯内壁按实心处理。'}]:[]
+  if(kind==='handoff')return [...samples.map((c,index)=>({id,action:'retake',index,
     label:(c.crossing?'帧间避让 · ':c.withdraw?'双手避让 · ':c.approach?'持物避让 · ':'接手落空 · ')+'退手 '+c.retreat+' 帧'+(c.pose?' · 缓出':''),note:c.crossing?
       '接收手在靠近和收回时分别让开。另存后可单独编辑这两段手腕姿势。请对照“双手避让”检查腕弯和松手。':c.withdraw?
       '交接前调握持，退手时接方手腕让开。另存后仍可编辑姿势键。请复核手腕转动和松开时机。':(c.approach?
       '交接前用实测手腕姿势减少道具穿插。另查手与手接触。':'')+'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
     ' 厘米（X / Y / Z）。第 '+c.start+' 帧起由重力接管。'+(c.pose?'给方手臂用 '+c.pose.fadeOut+
-      ' 帧缓出，姿势键可另改。':'此版本仅采了双手和道具，松手时手腕可能跳动。')}))
+      ' 帧缓出，姿势键可另改。':'此版本仅采了双手和道具，松手时手腕可能跳动。')})),...landing]
   return [{id,action:'release',label:wear?'松开手中道具':'放开道具',
     value:take.native.active?.start??Math.min(wear?.end??take.frames.length-1,Math.max((wear?.start??0)+1,Math.ceil(take.fps*.6))),
-    note:'输入第一帧自由运动的帧号。前一帧保留原位，脱手速度取自相邻的实测位置。'}]
+    note:'输入第一帧自由运动的帧号。前一帧保留原位，脱手速度取自相邻的实测位置。'},...landing]
 }
 
 export function choose(source,{action,id,index,value}){
   const take=structuredClone(source)
   const n=take.native
   check(n&&id===n.id&&choices(take).some(c=>c.action===action&&c.index===index),'该镜头没有这个试拍选项')
+  if(action==='landing'){
+    check(take.systems.rigid.firstFree===n.active.start,'请先确认松手帧')
+    const measured=n.review&&n.landingReviews?.find(r=>r.base===n.review.copy)
+    n.active.landing='convex@1'
+    take.systems.rigid.hz=480
+    delete n.review
+    if(measured)n.review=measured.sweep
+    // The free motion is different. A cached hand/prop report for the old
+    // trajectory cannot describe even a single later frame of this version.
+    take.frames=structuredClone(take.frames)
+    for(const f of take.frames.slice(n.active.start))if(f.channels)delete f.channels.surfaces
+    return take
+  }
   if(n.kind==='contact'){
     clearParts(take)
     place(take,value)
@@ -68,6 +86,9 @@ export function choose(source,{action,id,index,value}){
 export function track(take,cache){
   const {active,id}=take.native
   if(!active)return []
+  check(active.landing===cache.landing?.mode,'落地预览与当前版本不符，请重新计算')
+  if(active.landing)check(cache.landing.source===take.native.signature&&cache.landing.id===id&&
+    cache.landing.start===active.start,'落地缓存的作品、道具或松手帧不符')
   check(cache.fps===take.fps&&cache.frames.length===take.frames.length,'请重新计算当前版本')
   return cache.frames.slice(active.start).map(f=>{
     if(active.kind==='contact')return contactPose(take,f)
