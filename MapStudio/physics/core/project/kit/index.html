@@ -16,6 +16,7 @@ video{background:#070c10;width:100%;aspect-ratio:1.84;max-height:62vh;object-fit
 .bar{padding:12px;gap:7px;font-size:14px}.bar button{padding:6px 10px}
 input{flex:1 1 auto;min-width:40px;accent-color:var(--mint)}output,small{font:14px Consolas,monospace;color:var(--muted)}
 aside{padding:15px;align-self:start}aside div{padding:2px 8px 12px;color:var(--muted);font-size:14px}
+@media(min-width:941px){nav{max-height:68vh;overflow-y:auto;scrollbar-color:#526477 #141b24}main section{position:sticky;top:10px;align-self:start;min-width:0}}
 aside button{font-size:15px;background:transparent;text-align:left;width:100%;padding:13px 8px;display:flex;align-items:center;gap:12px;border-color:transparent;border-radius:6px}
 aside button:not(:first-child){border-top-color:var(--stroke)}
 button[aria-pressed=true]{background:#1c3937;border-color:#375751;color:var(--mint)}
@@ -53,6 +54,7 @@ footer .row{margin-top:9px}.warn{color:#ffc785}
 </footer>
 <script>
 const reel=/*REEL*/
+document.querySelector('aside div').textContent='审片顺序　·　共 '+reel.length+' 组　·　24 帧 / 秒'
 const $=q=>document.querySelector(q), v=$('video'), slider=$('input')
 let group,index,clip
 function button(el,name,run,active){

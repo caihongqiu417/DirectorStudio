@@ -3,6 +3,7 @@ import {reblock} from '../placement/index.mjs'
 import {choices,choose} from '../project/model.mjs'
 import {adjustWalk} from '../grade/edit.mjs'
 import {drivePreview} from '../grade/drive/index.mjs'
+import {feedbackPreview} from '../grade/feedback/index.mjs'
 import {add,axisAngle,compose,rotate,sub} from '../../actors/math.mjs'
 const check=(ok,why)=>{if(!ok)throw Error(why)}
 const get=(list,id)=>list?.find(x=>x.id===id)
@@ -27,6 +28,9 @@ export function controls(take){
   const proxies=rigid?.proxies?.filter(p=>p.actor===walk)
   const shoes=walk&&take.metadata.levelWalk&&['Left','Right'].every(side=>['Foot','Shin'].every(
     joint=>proxies?.some(p=>p.joint===side+joint&&!p.shapes&&!p.shape)))
+  const paired=walk&&!take.metadata.legAdjustment&&['Left','Right'].every(side=>
+    proxies?.some(p=>p.joint===side+'Foot'&&p.shapes?.length>1&&p.shapes.every(s=>s.type==='sphere'))&&
+    proxies.some(p=>p.joint===side+'Shin'&&p.end===side+'Foot'&&p.shapes?.[0].type==='capsule'))
   return [
     ...(take.metadata?.controls??[]).filter(c=>Array.isArray(c.legs)).map(c=>({
       action:'height',id:c.id,label:c.label??c.id,value:take.metadata[c.key]})),
@@ -39,7 +43,9 @@ export function controls(take){
     ...(take.metadata?.grade&&take.metadata.levelWalk?take.metadata.walkChoices??[]:[]).map(({label,note,value})=>
       ({action:'actor',id:take.metadata.grade.id,grade:true,label,note,value})),
     ...(shoes?[{action:'sole',id:walk,label:'贴坡 · 用脚掌推物',grade:true,
-      note:'保持零偏移可按原路线试拍。也可调整走位，再用脚掌和小腿推物。刚体每帧算八次，门和箱子的运动可能改变。'}]:[]),
+      note:'保持零偏移可按原路线试拍。也可调整走位，再用脚掌和小腿推物。门和箱子的运动可能改变。'}]:[]),
+    ...(paired?[{action:'calf',id:walk,label:'贴坡 · 减少小腿穿插',
+      note:'在原走位上让小腿更快跟上演员，保留每条腿的总力矩。箱子可能移动更远，请复看支撑脚和入水。'}]:[]),
     ...[...performers].filter(id=>links(take,id).length).map(id=>({action:'linked',id,label:'带座具走位 · '+label(take,id)}))
   ]
 }
@@ -109,6 +115,13 @@ function followActor(source,id,offset,yaw){
 }
 export function edited(source,{action,id,value,tick,yaw=0,index},diagnostic=()=>{}){
   if(source.native)return choose(source,{action,id,value,index})
+  if(action==='calf'){
+    check(controls(source).some(c=>c.action===action&&c.id===id),'请先确认脚掌试拍')
+    const {project,diagnostics}=feedbackPreview(source,{id})
+    project.metadata.legAdjustment={id,diagnostics}
+    diagnostic('按原走位重算，刚体频率 '+project.systems.rigid.hz+' Hz。')
+    return project
+  }
   if(action==='sole'){
     check(controls(source).some(c=>c.action===action&&c.id===id),'当前镜头不能再绑定脚掌')
     check(Array.isArray(value)&&value.length===3&&value.every(Number.isFinite)&&Number.isFinite(yaw),'请检查走位与转身')

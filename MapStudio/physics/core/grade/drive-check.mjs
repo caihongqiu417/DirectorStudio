@@ -3,23 +3,26 @@ import {join} from 'node:path'
 import assert from 'node:assert/strict'
 import {hash} from './recheck/replay.mjs'
 
-export async function verifyDrive({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie}){
+export async function verifyDrive({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie,paired}){
   const load=async file=>JSON.parse(await readFile(file,'utf8'))
   const report=await load(join(fixtures,'report.json'))
   assert(report.verified)
-  const name='贴坡 · 用脚掌推物'
+  const name=paired?'贴坡 · 减少小腿穿插':'贴坡 · 用脚掌推物'
   for(const [i,values] of [[8,69],[0,75],[0,0]].entries()){
-    const ref=await load(join(fixtures,i+'-finer.take.json'))
-    const row=report.routes[i].outcomes.finer
-    if(movie)await at('open').setInputFiles(join(fixtures,i+'-original.take.json'))
+    const ref=await load(join(fixtures,i+(paired?'-feedback':'-finer')+'.take.json'))
+    const row=paired?report.routes[i].after:report.routes[i].outcomes.finer
+    if(paired)await at('open').setInputFiles(join(paired,i+'-finer.take.json'))
+    else if(movie)await at('open').setInputFiles(join(fixtures,i+'-original.take.json'))
     else await at('library').selectOption('3')
     await wait('preview')
     await at('choice').selectOption({label:name})
-    assert(await at('v1').isDisabled())
+    if(!paired)assert(await at('v1').isDisabled())
     // Film the same authored route on both sides. Separately exercise the
     // walk edit from the library when running without a capture.
-    await at('v0').fill(String(movie?0:values[0]))
-    await at('v2').fill(String(movie?0:values[1]))
+    if(!paired){
+      await at('v0').fill(String(movie?0:values[0]))
+      await at('v2').fill(String(movie?0:values[1]))
+    }
     await click('preview');await wait('approve')
     assert(await at('save').isDisabled())
     const summary=await at('summary').innerText()

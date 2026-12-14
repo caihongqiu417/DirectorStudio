@@ -8,7 +8,8 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
-const extended=process.argv.includes('--performance')
+const additions=process.argv.includes('--revisions')
+const extended=additions||process.argv.includes('--performance')
 const measured=extended||process.argv.includes('--surfaces')
 const version=extended?'11':measured?'10':'08'
 const out=await mkdtemp(join(core,'project/kit-'))
@@ -32,7 +33,7 @@ const props=await record(walks+'/result.json')
 const origin=await record(native+'/result.json')
 const history=await record(measured?'project/intervals-DWUOFM/report.json':'project/recovery-rQKbrz/report.json')
 for(const r of [shots,props,origin])assert.deepEqual(r.errors,[])
-await include('studio.html','studio/director'+version+'.html')
+await include('studio.html','studio/director'+(additions?'12':version)+'.html')
 for(const {i,copy,undo,reopened} of shots.clips){
   assert.equal(copy,history[i].copy)
   assert(undo&&reopened)
@@ -103,7 +104,11 @@ if(extended){
   const {performanceClips}=await import('./performance.mjs')
   extra=await performanceClips({record,include,history,groups,hash})
 }
-for(const [id,[title,note,limit,marks,dir,movies]] of groups.entries()){
+if(additions){
+  const {revisions}=await import('./revisions.mjs')
+  extra+=await revisions({record,include,history,groups,hash,files})
+}
+for(const [id,[title,note,limit,marks,dir,movies,labels]] of groups.entries()){
   const clips=[]
   for(const [j,name] of movies.entries()){
     const path=dir+'/'+name+'.mp4',file='film/'+id+'-'+j+'.mp4'
@@ -112,7 +117,7 @@ for(const [id,[title,note,limit,marks,dir,movies]] of groups.entries()){
     assert.equal(stream.r_frame_rate,'24/1')
     assert(marks.every(([n])=>n<+stream.nb_read_frames))
     await include(file,path,digests.get(path))
-    clips.push({file,length:+stream.nb_read_frames,label:['正面','反面','移开箱子'][j]})
+    clips.push({file,length:+stream.nb_read_frames,label:labels?.[j]??['正面','反面','移开箱子'][j]})
   }
   playlist.push({title,note,limit,marks,clips})
 }
