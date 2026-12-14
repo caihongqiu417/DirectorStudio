@@ -50,7 +50,14 @@ node --test core/release.test.mjs core/project/handle/rotation.test.mjs core/gra
 python -B core/project/anglecapture/verify.py "$p/anglecapture/run-mocat580"
 node --single-threaded core/project/angle/register.mjs "$p/combined/library-nkN5eD" "$p/anglecapture/run-mocat580" "$p/handle" "$p/angle"
 node core/studio/check-ensemble.mjs "$c/studio/director24.html" "$p/angle/library-20YLNg" "$p/angle/test-next" --angle --video
+node --single-threaded core/project/angle/mismatch.mjs "$p/angle/library-20YLNg" "$p/angle/check-23" "$p/angle"
 node core/studio/check-ensemble.mjs "$c/studio/director24.html" "$c/grade/stepfit/run-262vcr" "$c/grade/stepfit/test-next" --stepfit "--from=$c/grade/placement/check-18" --video
 node core/project/kit/build.mjs "$c" --angles
 node core/project/kit/check.mjs "$p/kit-MbULSk" --angles
 ```
+
+## 回归记录
+
+两件作品各做 11 次错配试验，包括跨作品加载、混用配套轨道、改两个松手参考帧、手动改演员或持物角度、改测量或扫掠记录。重新生成合法清单也要核对有效内容。每项均需拒绝错配，最后从未改的会话重新导出，要求文件摘要与改动前一致。初测见 `project/angle/negative-zxHsQn/checks.json`。
+
+从 ZIP 解压后使用离线浏览器完整播放，见 `project/kit-MbULSk/test-1WcWCV/report.json`。32 组共 66 段，5,996 帧全部解码，原速播放未记录到掉帧，30 份作品或试拍记录都在工作台重新打开。这个数字表示已有影片的播放情况。骨骼采样、脚步求解和影片制作均需额外计算。
