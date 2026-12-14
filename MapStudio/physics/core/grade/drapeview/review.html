@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>挂布接触对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a131f;color:#ebf3fc;font:15px/1.55 "Microsoft YaHei",sans-serif}
+main{padding:22px 2vw;max-width:1920px;margin:auto}
+header,nav,.bar,.buttons{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+h1{font-size:25px;margin:0 24px 0 0}h2{font-size:18px;margin:0 0 9px}
+nav{margin-left:auto}button,select{border:1px solid #344963;background:#18283b;border-radius:7px;color:inherit;font:inherit;padding:6px 12px;cursor:pointer}
+button:hover,button:focus-visible,select:focus-visible{border-color:#70dcce;outline:0}
+button[aria-pressed=true],.primary{background:#78e3ca;color:#082421;border-color:#78e3ca;font-weight:bold}
+section{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:18px;margin-top:20px}
+video{display:block;width:100%;aspect-ratio:1.8;background:#0a131f;border:1px solid #27394c;border-radius:11px}
+.bar{padding:12px 0}.bar input{flex:1;min-width:120px;accent-color:#78e3ca}
+output{font:16px Consolas,monospace;color:#8af7d5;min-width:90px}
+aside,article{border:1px solid #27394c;background:#132133;padding:16px 18px;border-radius:12px}
+aside p{font-size:14px;color:#bbcbdb;margin:6px 0 15px}strong{color:#f5faff}
+.events{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+article{padding:13px 14px}article h2{font-size:16px}
+.buttons button{padding:4px 8px;font-size:14px}
+.note{color:#acc3d7;font-size:14px;margin:9px 0 0}.danger{color:#ffb299}.warn{color:#ffc76e}
+.jump{margin-bottom:8px}hr{border:0;border-top:1px solid #32465c;margin:17px 0}
+@media(max-width:1180px){section{grid-template-columns:1fr}.events{gap:6px}nav{margin-left:0}aside{padding:14px}}
+@media(max-width:800px){.events{grid-template-columns:1fr}main{padding:14px}h1{width:100%}header{align-items:start}}
+</style>
+<main>
+<header><h1>挂布接触对照</h1>
+<div id="clips" class="buttons"></div>
+<nav id="views" aria-label="查看角度"></nav>
+</header>
+<section>
+<div>
+<video id="movie" muted playsinline preload="auto" aria-label="三版同走位的挂布对照"></video>
+<div class="bar">
+<button class="primary" id="play">播放</button><button id="prev">上一帧</button><button id="next">下一帧</button>
+<input type="range" min="0" max="123" step="1" value="0" id="slider" aria-label="作品帧">
+<output id="position">F000 / 123</output>
+<select id="rate" aria-label="播放速度"><option value="1">原速</option><option value=".5">半速</option><option value=".25">四分之一速</option></select>
+<button id="large">全屏</button>
+</div>
+<div id="events" class="events"></div>
+<p class="note">点时间按钮会暂停在对应作品帧。三个机位共用帧号。空格播放或暂停，左右方向键逐帧查看。</p>
+</div>
+<aside>
+<h2>本段需复看</h2>
+<div id="warnings"></div>
+<hr>
+<h2>触碰和间隙怎么看</h2>
+<p><strong>模拟触碰</strong> 以布料解算记录为准。布料粒子的碰撞半径为 5 毫米。右栏用最终蒙皮拟合外包胶囊，半径另加 0.1 毫米余量，让布料提前响应。</p>
+<p><strong>实面间隙</strong> 每一整帧直接量演员和布料三角面的最近距离。模拟触碰时，画面仍可能留有几毫米间隙。</p>
+<p><strong>穿面与未决</strong> 红线标出整帧或帧间的穿面。未决表示线性扫掠未能判定相交或分离，需回看相邻帧。</p>
+<p><strong>偏摆和回落</strong> 量布面顶点偏离初始竖直平面的最远距离。全部顶点回到 10 毫米内并保持到片尾，记为回落。</p>
+<p class="note">24 帧 / 秒，原速 5.17 秒。蓝色表示演员网格，青色标出手和前臂，橙色表示布料。</p>
+</aside>
+</section>
+</main>
+<script>
+const record=/*INLINE_DATA*/;
+const el=id=>document.getElementById(id);
+const video=el('movie');
+let clip=0,view='front',frame=0,playing=false,sequence=0;
+const clamp=t=>Math.max(0,Math.min(record.frames-1,t));
+function time(t){return (clamp(t)+.05)/record.fps}
+function show(t){
+  frame=clamp(t);
+  el('slider').value=frame;
+  el('position').textContent='F'+String(frame).padStart(3,'0')+' / 123';
+}
+function jump(t){
+  video.pause();
+  show(t);
+  if(video.readyState>=1)video.currentTime=time(frame);
+}
+function toggle(){
+  if(video.paused){
+    if(frame===record.frames-1)video.currentTime=0;
+    video.play().catch(()=>{el('play').textContent='重新播放'});
+  }else video.pause();
+}
+function button(node,label,handler,selected){
+  const b=document.createElement('button');
+  b.type='button';b.textContent=label;b.onclick=handler;
+  if(selected!==undefined)b.setAttribute('aria-pressed',String(selected));
+  node.appendChild(b);
+  return b;
+}
+function label(node,text,kind='note'){
+  const p=document.createElement('p');p.className=kind;p.textContent=text;node.appendChild(p);
+}
+function controls(){
+  for(const id of ['clips','views','events','warnings'])el(id).replaceChildren();
+  ['走位一','走位二'].forEach((name,i)=>button(el('clips'),name,()=>load(i,view),clip===i));
+  for(const [id,name] of Object.entries({front:'固定全身',close:'接触近景',back:'反面全身'}))
+    button(el('views'),name,()=>load(clip,id),id===view);
+  record.clips[clip].variants.forEach((v,i)=>{
+    const name=['原版','只沿横杆移动','按最终蒙皮拟合'][i];
+    const card=document.createElement('article');el('events').appendChild(card);
+    const title=document.createElement('h2');title.textContent=name;card.appendChild(title);
+    const list=document.createElement('div');list.className='buttons';card.appendChild(list);
+    for(const [tag,t]of [['首触',v.firstProxy],['整帧首穿',v.firstMesh],['摆幅最大',v.peakFrame],['回落',v.settled]]){
+      if(t!==null)button(list,tag+' F'+t,()=>jump(t));
+    }
+    button(list,'最近 F'+v.nearest.tick+' · '+v.nearest.mm.toFixed(2)+' mm',()=>jump(v.nearest.tick));
+    label(card,'最大偏摆 '+v.peakMm.toFixed(1)+' mm');
+    if(v.firstIntervalEnd!==null){
+      const t=v.firstIntervalEnd;
+      button(el('warnings'),name+'   F'+(t-1)+' → '+t+' 帧间穿面',()=>jump(t-1)).className='danger jump';
+    }
+    for(const r of v.pending){
+      const which=r.interval?'F'+(r.tick-1)+' → '+r.tick:'F'+r.tick;
+      button(el('warnings'),name+'   '+which+' 未决 '+(r.interval+r.exact)+' 对',()=>jump(r.tick)).className='warn jump';
+    }
+  });
+}
+function load(i,id){
+  const ticket=++sequence;
+  video.pause();clip=i;view=id;
+  controls();
+  video.onloadedmetadata=()=>{
+    if(sequence!==ticket)return;
+    video.playbackRate=Number(el('rate').value);
+    jump(frame);
+  };
+  video.src=record.clips[clip].views[view].file;
+  video.load();
+}
+video.onplay=()=>{playing=true;el('play').textContent='暂停'};
+video.onpause=()=>{playing=false;el('play').textContent='播放'};
+video.onended=()=>show(record.frames-1);
+if(video.requestVideoFrameCallback){
+  const loop=(_,m)=>{
+    if(playing)show(Math.round(m.mediaTime*record.fps));
+    video.requestVideoFrameCallback(loop);
+  };
+  video.requestVideoFrameCallback(loop);
+}else video.ontimeupdate=()=>{if(playing)show(Math.floor(video.currentTime*record.fps))};
+el('prev').onclick=()=>jump(frame-1);
+el('next').onclick=()=>jump(frame+1);
+el('play').onclick=toggle;
+el('slider').oninput=e=>jump(Number(e.target.value));
+el('rate').onchange=e=>video.playbackRate=Number(e.target.value);
+el('large').onclick=()=>video.requestFullscreen?.();
+document.addEventListener('keydown',e=>{
+  if(['SELECT','INPUT','BUTTON'].includes(e.target.tagName))return;
+  if(e.code==='Space'){e.preventDefault();toggle()}
+  if(e.code==='ArrowLeft'||e.code==='ArrowRight'){e.preventDefault();jump(frame+(e.code==='ArrowLeft'?-1:1))}
+});
+load(0,'front');
+</script>
+</html>

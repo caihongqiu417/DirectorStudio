@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; base-uri 'none'; form-action 'none'">
+<title>挂布试拍 · 导演片场</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1320;color:#e8eef5;font:15px/1.55 system-ui,"Microsoft Yahei",sans-serif}
+main{width:min(1520px,100%);margin:auto;padding:18px 24px}header,nav,section,footer,.bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:12px}h1{font-size:21px;margin:0}b,output{color:#60efd2;font-variant-numeric:tabular-nums}
+button,select,label{font:inherit;border:1px solid #394a60;background:#19283b;color:inherit;border-radius:7px;cursor:pointer;padding:6px 13px}
+button:hover,select:hover,label:hover{border-color:#9ebacd}button[aria-pressed=true]{background:#20494b;border-color:#327b74;color:#89f1df}
+button:disabled{opacity:.4;cursor:default}.cta{background:#72e8c8;color:#0d2f32;font-weight:700}
+#wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px}
+video{display:block;background:#050a10;width:100%;aspect-ratio:1.8;border-radius:9px}
+aside{background:#142133;padding:19px;border-radius:10px}aside h2{font-size:16px;margin:0 0 10px}aside p{margin:10px 0;color:#b6c6d8}
+aside button,aside label{display:block;text-align:center;width:100%;margin-top:10px}
+hr{border:0;border-top:1px solid #304154;margin:16px 0}
+.bar{margin:12px 0}input[type=range]{min-width:120px;flex:1;accent-color:#5adabc}
+output{min-width:93px}#status{margin:12px 0;background:#172637;border-left:3px solid #7ce2cc;padding:10px}
+footer,small{color:#a4bbcf}dialog{background:#152737;color:inherit;border:1px solid #3d546a;border-radius:13px;width:min(440px,90vw);padding:24px}
+dialog::backdrop{background:#000a}dialog h2{margin:0}
+@media(max-width:930px){#wrap{display:block}main{padding:12px}aside{margin-top:14px}}
+</style>
+<main>
+<header><h1>挂布试拍　<small>演员经过时的反应</small></h1><nav>
+<select id="walk" aria-label="走位"></select>
+<button data-view="front">全身</button><button data-view="close">近景</button><button data-view="back">背面</button>
+</nav></header>
+<div id="wrap"><div>
+<video id="movie" muted playsinline preload="auto" aria-label="同帧三版原速对照"></video>
+<div class="bar"><button id="play">播放</button><button id="prev">上一帧</button>
+<input id="timeline" aria-label="作品帧" type="range" min="0" value="0">
+<button id="next">下一帧</button><output id="frame"></output></div>
+<section><button id="hit">首次触碰</button><button id="near">最近处</button><button id="peak">最大变化</button>
+<button id="slow" aria-pressed="false">半速</button><button id="loop" aria-pressed="false">循环</button></section>
+<div id="status" role="status">正在核对工程与影片…</div>
+<footer>左栏是原版，中栏仅移动挂点，右栏加上全身碰撞校准。中栏保留穿插，供对照。</footer>
+</div>
+<aside>
+<h2>随演员动作拨开挂布</h2>
+<p id="edit"></p><hr><h2>播放器复核</h2>
+<p id="measurement"></p><p id="delta"></p>
+<small>视频按排练网格绘制。偏摆从初始平面量起。下方副本使用同一帧段，不改演员、箱子和水面。</small>
+<hr><b id="active">只读预览</b>
+<button class="cta" id="change" disabled>确认修改…</button>
+<button id="take" disabled>另存可编辑副本</button>
+<button id="pack" disabled>另存播放器副本</button>
+<button id="import" disabled>核对已存副本</button><input type="file" id="open" hidden accept=".json,.directorpack">
+</aside></div>
+</main>
+<dialog id="confirm" aria-labelledby="question"><h2 id="question"></h2><p id="detail"></p>
+<p>只更改此页的当前版本。另存需要单独操作，原文件和其他走位保持原样。</p>
+<section><button id="cancel">取消</button><button class="cta" id="yes">确认</button></section></dialog>
+<script id="payload" type="application/octet-stream">/*DATA*/</script>
+<script>/*JS*/</script></html>
