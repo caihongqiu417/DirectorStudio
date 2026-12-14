@@ -29,7 +29,8 @@ await offline(out,async (page,report)=>{
   await page.locator('#marks button').nth(1).click()
   await ready()
   const count=await page.locator('nav button').count()
-  const scene=count===45,ease=scene||count===35,variants=ease||count===32,steps=variants||count===27,knees=steps||count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  const guard=count===46,scene=guard||count===45,ease=scene||count===35,variants=ease||count===32,steps=variants||count===27,knees=steps||count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  if(process.argv.includes('--guard'))assert(guard)
   if(process.argv.includes('--scene'))assert(scene)
   if(process.argv.includes('--ease'))assert(ease)
   if(process.argv.includes('--angles'))assert(variants)
@@ -81,7 +82,7 @@ await offline(out,async (page,report)=>{
       report.clips.push(clip)
     }
   }
-  assert.equal(report.clips.length,scene?91:ease?72:variants?66:steps?56:knees?52:linked?48:revisions?40:extended?31:measured?23:17)
+  assert.equal(report.clips.length,guard?93:scene?91:ease?72:variants?66:steps?56:knees?52:linked?48:revisions?40:extended?31:measured?23:17)
   await page.setViewportSize({width:390,height:800})
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   await page.setViewportSize({width:1436,height:945})
@@ -99,7 +100,7 @@ await offline(out,async (page,report)=>{
   }
   const bundles=await page.locator('footer a[href^="linked/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
   if(scene){
-    for(const folder of ['retreat','release','road']){
+    for(const folder of ['retreat','release','road',...(guard?['guard']:[])]){
       const links=await page.locator('footer a[href^="'+folder+'/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
       assert.equal(links.length,folder==='road'?4:2)
       report.files.push(...links)
@@ -158,7 +159,11 @@ await offline(out,async (page,report)=>{
       assert.equal(await page.locator('#linked').isVisible(),file.startsWith('release/'))
       assert.match(await page.locator('#summary').innerText(),/另一只手腕最大偏移/)
     }
-    if(file.startsWith('road/')){
+    if(file.startsWith('guard/')){
+      assert.match(await page.locator('#choice').innerText(),/试走两侧/)
+      assert.match(await page.locator('#subtitle').innerText(),/源镜头/)
+      assert.match(await page.locator('#summary').innerText(),file.includes('initial')?/腿脚入盒 16 帧/:/碰物 2 帧/)
+    }else if(file.startsWith('road/')){
       assert.match(await page.locator('#choice').innerText(),/试摆箱|贴坡/)
       assert.match(await page.locator('#summary').innerText(),/演员涉水 (66|81) 帧/)
     }else if(file.includes('arm-')||file.startsWith('linked/')){

@@ -5,12 +5,17 @@ import {tryStep} from '../grade/step/index.mjs'
 import {tryStepFit} from '../grade/stepfit/index.mjs'
 import {createTake} from '../take.mjs'
 import {forViewport,recorder} from './bake.mjs'
+import {previewGuard} from '../grade/guardui/worker.mjs'
 
 const ready=R.init()
 onmessage=async({data})=>{
   try{
     await ready
     if(R.version()!=='0.21.0')throw Error('物理依赖版本不一致')
+    if(data.request?.action==='portguard'){
+      postMessage(await previewGuard(data.project,data.request,R,msg=>postMessage(msg)))
+      return
+    }
     const start=performance.now()
     // Keep the frames from each physical trial in this worker. Only the
     // winner is returned, so no fourth simulation is required for playback.

@@ -1,5 +1,6 @@
 import {createSession} from '../take.mjs'
 import {edited,controls} from './edit.mjs'
+import {optionsFor as guardOptions,signature} from '../grade/portguard/index.mjs'
 import {cameraFit,raster} from '../screen/raster.mjs'
 import {lanes as trackInfo} from './bake.mjs'
 import {fromPackage,savePackage,saveArmTrack,saveLinkedPackage} from '../project/browser.mjs'
@@ -49,6 +50,17 @@ function controlFields(){
   const c=active(),panel=el('values')
   panel.replaceChildren()
   if(!c){el('desc').textContent='这个工程没有可调物件。';return}
+  if(c.action==='portguard'){
+    const select=document.createElement('select')
+    select.id='direction'
+    select.setAttribute('aria-label','横移方向')
+    select.add(new Option('自动 · 垂直于行走方向','auto'))
+    select.add(new Option('沿世界 X 轴','x'))
+    select.add(new Option('沿世界 Z 轴','z'))
+    panel.append(select)
+    el('desc').textContent='小腿目标穿入超过 10 毫米时，每隔 10 毫米往两侧试走，最多 80 毫米。计算期间可放弃。'
+    return
+  }
   if(['retake','release','calf','landing','performance','knee','step','stepfit','angle','retreat'].includes(c.action)){
     el('desc').textContent=c.note
     if(c.action==='release'){
@@ -82,6 +94,7 @@ function controlFields(){
 }
 function makeControls(reset=false){
   options=controls(editor.project)
+  if(!editor.project.native)options.push(...guardOptions(editor.project))
   const select=el('choice'),index=select.selectedIndex
   select.replaceChildren(...options.map((c,i)=>new Option(c.label,i)))
   const landing=options.findIndex(c=>['landing','performance','knee','step'].includes(c.action))
@@ -262,7 +275,8 @@ function open(project,cache,index=-1){
   recent.clear()
   remember(project,cache)
   el('scrub').max=last()
-  el('subtitle').textContent=[index===-1?project.title||project.metadata?.origin:null,fps()+' 帧/秒',(last()+1)+' 帧',fmt((last()+1)*1000/fps())].filter(Boolean).join('  ·  ')
+  const originTitle=project.title||project.metadata?.origin
+  el('subtitle').textContent=[index===-1&&originTitle?(project.metadata?.levelWalk?'源镜头 · ':'')+originTitle:null,fps()+' 帧/秒',(last()+1)+' 帧',fmt((last()+1)*1000/fps())].filter(Boolean).join('  ·  ')
   selected=index
   el('library').querySelector('option[value="-1"]')?.remove()
   if(index<0)el('library').add(new Option(project.title||'外部作品','-1'))
@@ -289,13 +303,20 @@ function solve(project,opened=false,index=-1,validate,alternate){
   status('正在计算…')
   const worker=job=new Worker(bundle)
   worker.onerror=e=>{if(job===worker)cancel(e.message||'无法启动计算',true)}
-  worker.onmessage=({data})=>{
+  worker.onmessage=async({data})=>{
     if(worker!==job)return
     if(data.progress){
       const phases=pending?.request?.action==='stepfit'?['','原走位','试算推箱','复查箱面','再算推箱','复查箱面']:
         pending?.request?.action==='step'?['','原走位','小步调整','加大调整']:['','原走位','完整调整','一半调整']
-      const pass=data.phase?phases[data.phase]:'正在计算'
+      const pass=data.stage||(data.phase?phases[data.phase]:'正在计算')
       status(pass+' '+data.progress+' / '+project.frames.length+' 帧');return
+    }
+    if(data.trial&&pending?.request?.action==='portguard'){
+      try{
+        const [base,result]=await Promise.all([signature(editor.project),signature(data.trial.project)])
+        if(worker!==job)return
+        if(base!==data.trial.signature||result!==data.trial.candidate)throw Error('试走版本已变化，请重新试算')
+      }catch(e){if(worker===job)cancel(e.message,true);return}
     }
     worker.terminate();job=null;busy=false
     try{
@@ -304,7 +325,7 @@ function solve(project,opened=false,index=-1,validate,alternate){
       if(data.trial){
         if(!pending?.request||opened)throw Error('本轮试拍已结束')
         pending={...editor.propose(data.trial.project),againstCurrent:'已确认 · 调整前',
-          title:pending.request.action==='stepfit'?'减少擦碰 · 重算':pending.request.action==='step'?'调整脚步 · 重算':'调整膝盖 · 重算',note:data.trial.note}
+          title:pending.request.action==='portguard'?'试走两侧 · 待确认':pending.request.action==='stepfit'?'减少擦碰 · 重算':pending.request.action==='step'?'调整脚步 · 重算':'调整膝盖 · 重算',note:data.trial.note}
       }
       const {result}=data
       if(opened){
@@ -335,8 +356,9 @@ function propose(mode){
   stop()
   if(mode==='edit'){
     const c=active(),values=[...el('values').querySelectorAll('input')].map(i=>i.valueAsNumber)
-    if(['knee','step','stepfit'].includes(c.action)){
+    if(['knee','step','stepfit','portguard'].includes(c.action)){
       pending={request:{action:c.action,id:c.id,boxId:c.boxId},project:editor.project}
+      if(c.action==='portguard')pending.request.direction=el('direction').value
       try{solve(pending.project)}catch(e){cancel(e.message,true)}
       return
     }

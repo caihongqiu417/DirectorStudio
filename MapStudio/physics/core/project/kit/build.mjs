@@ -8,7 +8,8 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
-const scene=process.argv.includes('--scene')
+const guard=process.argv.includes('--guard')
+const scene=guard||process.argv.includes('--scene')
 const ease=scene||process.argv.includes('--ease')
 const variants=ease||process.argv.includes('--angles')
 const steps=variants||process.argv.includes('--steps')
@@ -40,7 +41,7 @@ const props=await record(walks+'/result.json')
 const origin=await record(native+'/result.json')
 const history=await record(measured?'project/intervals-DWUOFM/report.json':'project/recovery-rQKbrz/report.json')
 for(const r of [shots,props,origin])assert.deepEqual(r.errors,[])
-await include('studio.html','studio/director'+(scene?'26':ease?'25':variants?'24':steps?'22':bundled?'20':knees?'18':linked?'16':additions?'12':version)+'.html')
+await include('studio.html','studio/director'+(guard?'28':scene?'26':ease?'25':variants?'24':steps?'22':bundled?'20':knees?'18':linked?'16':additions?'12':version)+'.html')
 for(const {i,copy,undo,reopened} of shots.clips){
   assert.equal(copy,history[i].copy)
   assert(undo&&reopened)
@@ -210,6 +211,10 @@ if(ease){
 if(scene){
   const {scene:addScene}=await import('./scene.mjs')
   extra=await addScene({record,include,groups,digests,hash,files})+extra
+}
+if(guard){
+  const {comparison}=await import('../../grade/guardui/compare.mjs')
+  extra=await comparison({record,include,groups,hash})+extra
 }
 for(const [id,[title,note,limit,marks,dir,movies,labels]] of groups.entries()){
   const clips=[]
