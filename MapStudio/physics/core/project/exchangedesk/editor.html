@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>导演片场 · 交接试拍</title>
+<style>
+:root{color-scheme:dark;--bg:#101416;--panel:#192022;--ink:#f2f1e9;--muted:#a8b4b3;--rule:#344044;--mint:#95e0c4;--amber:#ffc591}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 'Microsoft YaHei',system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header,nav,footer,.bar,.line,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,footer{justify-content:space-between;gap:14px;padding:11px 0}
+main{max-width:1540px;margin:auto;padding:0 2.4vw 24px}header{border-bottom:1px solid var(--rule)}h1{font-weight:600;font-size:20px;letter-spacing:.04em;margin:0}h1 span{color:var(--mint);margin-right:14px;font-size:14px}
+button,select,.file{font:inherit;font-weight:500;color:inherit;cursor:pointer;background:#263033;border:1px solid #3b494d;border-radius:6px;padding:7px 13px;line-height:1.46}
+button:hover,.file:hover,select:hover{background:#344347}button:disabled{opacity:.38;cursor:default}button[aria-pressed=true],.primary{background:var(--mint);color:#10201e;border-color:var(--mint);font-weight:700}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 328px;gap:20px;margin-top:14px}
+section,aside{min-width:0}aside,dialog{padding:18px 20px;background:var(--panel);border:1px solid var(--rule);border-radius:12px}
+video{width:100%;max-height:calc(100vh - 312px);min-height:260px;aspect-ratio:1408/908;display:block;background:#0a0e10;object-fit:contain;border-radius:8px}
+.bar{margin:11px 0 9px}.end{margin-left:auto}#tick{font:600 16px Consolas,monospace;color:var(--mint)}.ruler{display:grid;gap:2px;padding:0 8px}.ruler i{height:10px;background:#435153;border-radius:1px}.ruler i.bad{background:#dc945f}.ruler i.cut{background:var(--mint)}.ruler i.here{outline:1px solid white;outline-offset:1px}
+input[type=range]{accent-color:var(--mint);width:100%;margin:4px 0;cursor:pointer}h2{font-size:17px;font-weight:600;margin:0}h3{font-size:13px;letter-spacing:.08em;font-weight:500;color:var(--muted);margin:0}small,.hint,footer{font-size:12px;line-height:1.7;color:var(--muted)}
+strong,.ok{color:var(--mint)}.warn{color:var(--amber)}.metric{font-size:24px;font-weight:600;letter-spacing:.02em;margin:3px 0 5px}table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 6px}th,td{text-align:right;padding:6px 0;border-bottom:1px solid var(--rule);font-weight:400}th{color:var(--muted);font-size:12px}td:first-child,th:first-child{text-align:left}td:last-child{color:var(--mint)}
+p{margin:8px 0}aside .primary{width:100%;padding:11px;margin:10px 0}#status{min-height:36px}#note{font-size:13px;border-left:2px solid #9e7954;padding-left:10px;color:var(--amber);margin:14px 0}.line{gap:7px}.line button{font-size:12px;padding:4px 9px}
+footer{border-top:1px solid var(--rule);margin-top:14px}dialog{max-width:425px;color:var(--ink);padding:25px}dialog::backdrop{background:#02080ac9}dialog .row{justify-content:flex-end;margin-top:22px}
+@media(max-width:1080px){.grid{grid-template-columns:1fr}video{max-height:none;min-height:0}aside{padding:16px}header{padding-bottom:10px}.end{margin-left:0}}
+</style></head>
+<body><main>
+<header><h1><span>导演片场</span>交接试拍</h1><nav id="works" aria-label="切换作品"></nav><nav id="variants" aria-label="切换试拍方案"></nav>
+<nav><a href="../../drapedesk/editor-Wy131L/index.html" target="_blank" rel="noopener">衣料与地面</a><a href="../../review-44/index.html" target="_blank" rel="noopener">更多试拍 ↗</a></nav></header>
+<div class="grid" id="work" inert>
+<section>
+<video id="clip" muted playsinline preload="auto" aria-label="左列原动作，右列双臂修正。上排全身，下排近景"></video>
+<div class="bar"><button id="play" class="primary">播放</button><button id="prev">前一帧</button><button id="next">后一帧</button><button id="speed" aria-pressed="false">半速</button><button id="loop" aria-pressed="false">循环</button>
+<output id="tick"></output><button id="front" class="end" aria-pressed="true">正面</button><button id="reverse" aria-pressed="false">反面</button></div>
+<input id="seek" type="range" min="0" value="0" aria-label="作品帧">
+<div class="ruler" id="track"></div>
+<div class="bar"><div id="jumps" class="line"></div><small class="end">橙色为原动作相交帧　绿色为交接帧</small></div>
+<small>左侧原作，右侧试拍。上排为全身骨架，下排为手部近景。点播放看全段，用方向键逐帧看。影片来自播放器采样的实际手部和物件网格。</small>
+</section>
+<aside>
+<div class="row"><h2 id="owner"></h2><small class="end" id="fps"></small></div>
+<table><thead><tr><th>当前帧</th><th>原动作</th><th>试拍</th></tr></thead><tbody id="values"></tbody></table>
+<div class="hint">间距和掌垫用毫米，腕部角度用度。转角指手腕相对前臂在这一步转了多少。</div>
+<p id="note"></p>
+<h3>全段相交帧数</h3><div class="metric" id="score"></div>
+<div class="hint" id="summary"></div>
+<p id="detail" class="hint"></p>
+<button class="primary" id="apply">预览另存</button>
+<div class="row"><label class="file" for="source" tabindex="0" role="button">重开本地作品</label><input id="source" type="file" accept=".directorpack" hidden><small id="current" class="end"></small></div>
+<p id="status" role="status" class="hint">正在核对作品与试拍记录…</p>
+</aside></div>
+<footer><span>坡地推箱试拍　反向方案会明显改变走位和箱子落点</span>
+<nav><span>正向</span><a href="../../../grade/deflectview/film-qoi8nvoi/0-side.mp4" target="_blank" rel="noopener">侧面</a><a href="../../../grade/deflectview/film-qoi8nvoi/0-other.mp4" target="_blank" rel="noopener">反面</a><span>反向</span><a href="../../../grade/deflectview/film-qoi8nvoi/1-side.mp4" target="_blank" rel="noopener">侧面</a><a href="../../../grade/deflectview/film-qoi8nvoi/1-other.mp4" target="_blank" rel="noopener">反面</a><span>分块地面</span><a href="../../../grade/deflectview/film-qoi8nvoi/2-side.mp4" target="_blank" rel="noopener">侧面</a><a href="../../../grade/deflectview/film-qoi8nvoi/2-other.mp4" target="_blank" rel="noopener">反面</a></nav></footer>
+</main>
+<dialog id="confirm"><h2 id="question"></h2><p id="explain"></p><p class="warn">修正轨需要配套测试播放器。普通版可能忽略它或在重存时丢失修正。</p>
+<div class="row"><button id="cancel" autofocus>取消</button><button id="save" class="primary">确认另存副本</button></div></dialog>
+<script id="data" type="application/octet-stream">/*DATA*/</script><script>/*JS*/</script></body></html>
