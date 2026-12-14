@@ -6,6 +6,7 @@ import {drivePreview} from '../grade/drive/index.mjs'
 import {feedbackPreview} from '../grade/feedback/index.mjs'
 import {optionsFor} from '../grade/knee/index.mjs'
 import {optionsFor as stepsFor} from '../grade/step/index.mjs'
+import {optionsFor as stepFits} from '../grade/stepfit/index.mjs'
 import {add,axisAngle,compose,rotate,sub} from '../../actors/math.mjs'
 const check=(ok,why)=>{if(!ok)throw Error(why)}
 const get=(list,id)=>list?.find(x=>x.id===id)
@@ -50,6 +51,7 @@ export function controls(take){
       note:'在原走位上让小腿更快跟上演员，保留每条腿的总力矩。箱子可能移动更远，请复看支撑脚和入水。'}]:[]),
     ...(take.metadata?.stepAdjustment?[]:optionsFor(take)),
     ...stepsFor(take),
+    ...stepFits(take),
     ...[...performers].filter(id=>links(take,id).length).map(id=>({action:'linked',id,label:'带座具走位 · '+label(take,id)}))
   ]
 }

@@ -5,6 +5,7 @@ import {appendProp} from './contact/model.mjs'
 import {preview as applyApproach} from './early/candidate.mjs'
 import {receiverPreview} from './early/receiver.mjs'
 import {sweepPreview} from './sweep/pose.mjs'
+import {previewAngle} from './handle/rotation.mjs'
 
 const utf8=new TextEncoder(),text=new TextDecoder('utf-8',{fatal:true})
 const project='project.director',manifest='package.sha256'
@@ -159,7 +160,7 @@ export function patchDocument(doc,plan,frames){
     requireOK(kind==='handoff'&&changes.length&&changes.every(e=>e.cueId===link),'手部姿势与交接不匹配')
     updated=apply(updated,changes)
   }
-  return updated
+  return plan.angle?previewAngle(updated,plan.angle):updated
 }
 
 // Source and confirmation stay in the host. Do not accept an archive path or

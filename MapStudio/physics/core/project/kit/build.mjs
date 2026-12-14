@@ -8,7 +8,8 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
-const steps=process.argv.includes('--steps')
+const variants=process.argv.includes('--angles')
+const steps=variants||process.argv.includes('--steps')
 const bundled=steps||process.argv.includes('--bundled')
 const knees=bundled||process.argv.includes('--knees')
 const linked=knees||process.argv.includes('--linked')
@@ -37,7 +38,7 @@ const props=await record(walks+'/result.json')
 const origin=await record(native+'/result.json')
 const history=await record(measured?'project/intervals-DWUOFM/report.json':'project/recovery-rQKbrz/report.json')
 for(const r of [shots,props,origin])assert.deepEqual(r.errors,[])
-await include('studio.html','studio/director'+(steps?'22':bundled?'20':knees?'18':linked?'16':additions?'12':version)+'.html')
+await include('studio.html','studio/director'+(variants?'24':steps?'22':bundled?'20':knees?'18':linked?'16':additions?'12':version)+'.html')
 for(const {i,copy,undo,reopened} of shots.clips){
   assert.equal(copy,history[i].copy)
   assert(undo&&reopened)
@@ -195,6 +196,10 @@ if(steps){
   }
   groups.splice(6,0,...items)
   extra+='<div class="row"><strong>调整脚步后</strong><a href="takes/step-0.take.json" download>贴坡摆动脚</a><a href="takes/step-1.take.json" download>换位后摆动脚</a></div><p>从“调整膝盖后”试拍，选“调整脚步”。确认后点“脚掌近景”定位最深的帧。换位版的轻微擦碰持续得更久。</p>'
+}
+if(variants){
+  const {angles}=await import('./angles.mjs')
+  extra=await angles({record,include,groups,files,hash})+extra
 }
 for(const [id,[title,note,limit,marks,dir,movies,labels]] of groups.entries()){
   const clips=[]

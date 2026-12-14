@@ -49,7 +49,7 @@ function controlFields(){
   const c=active(),panel=el('values')
   panel.replaceChildren()
   if(!c){el('desc').textContent='这个工程没有可调物件。';return}
-  if(['retake','release','calf','landing','performance','knee','step'].includes(c.action)){
+  if(['retake','release','calf','landing','performance','knee','step','stepfit','angle'].includes(c.action)){
     el('desc').textContent=c.note
     if(c.action==='release'){
       const label=document.createElement('label'),input=document.createElement('input')
@@ -179,6 +179,7 @@ function buildLanes(){
     messages.push(first?'按外形落地 · 第 '+first.tick+' 帧首次受力':'按外形重算 · 片段内尚未落地')
     if(lowest.gapMm<-.005)messages.push('最深穿地 '+(-lowest.gapMm).toFixed(2)+' 毫米（第 '+lowest.tick+' 帧）')
   }
+  if(shown.angle)messages.push(shown.angle.note)
   if(shown.performance){
     const {exchange,release}=shown.performance
     messages.push('手臂轨道 · 第 '+exchange+' 帧交接，第 '+release+' 帧开始松指')
@@ -190,9 +191,11 @@ function buildLanes(){
     messages.push('骨点估算 · 最大小腿穿入 '+mm(before.shin.depth)+' → '+mm(after.shin.depth)+
       ' 毫米（第 '+after.shin.tick+' 帧），脚掌 '+mm(before.sole.depth)+' → '+mm(after.sole.depth)+
       ' 毫米，支撑脚跟漂移 '+mm(before.drift)+' → '+mm(after.drift)+' 毫米')
-    if(step)messages.push('脚掌最深在第 '+after.sole.tick+' 帧。单脚进入超过 1 毫米的帧数 '+
+    if(step)messages.push('脚掌最深在第 '+after.sole.tick+' 帧。'+(step.strategy==='stepfit'?'脚掌':'单脚')+'进入超过 1 毫米的帧数 '+
       before.over1+' → '+after.over1+'，超过 5 毫米 '+before.over5+' → '+after.over5+
       '。箱子同帧最大偏移 '+mm(step.pathMm)+' 毫米。')
+    if(step?.strategy==='stepfit')messages.push('另有不超过 1 毫米的轻擦 '+
+      (before.overAny-before.over1)+' → '+(after.overAny-after.over1)+' 帧，同帧双脚只计一次。')
   }
   el('summary').textContent=messages.join('　')+(shown.diagnostics.length?'　'+shown.diagnostics.slice(0,3).join('，'):'')
 }
@@ -289,7 +292,8 @@ function solve(project,opened=false,index=-1,validate,alternate){
   worker.onmessage=({data})=>{
     if(worker!==job)return
     if(data.progress){
-      const phases=pending?.request?.action==='step'?['','原走位','小步调整','加大调整']:['','原走位','完整调整','一半调整']
+      const phases=pending?.request?.action==='stepfit'?['','原走位','试算推箱','复查箱面','再算推箱','复查箱面']:
+        pending?.request?.action==='step'?['','原走位','小步调整','加大调整']:['','原走位','完整调整','一半调整']
       const pass=data.phase?phases[data.phase]:'正在计算'
       status(pass+' '+data.progress+' / '+project.frames.length+' 帧');return
     }
@@ -300,7 +304,7 @@ function solve(project,opened=false,index=-1,validate,alternate){
       if(data.trial){
         if(!pending?.request||opened)throw Error('本轮试拍已结束')
         pending={...editor.propose(data.trial.project),againstCurrent:'已确认 · 调整前',
-          title:pending.request.action==='step'?'调整脚步 · 重算':'调整膝盖 · 重算',note:data.trial.note}
+          title:pending.request.action==='stepfit'?'减少擦碰 · 重算':pending.request.action==='step'?'调整脚步 · 重算':'调整膝盖 · 重算',note:data.trial.note}
       }
       const {result}=data
       if(opened){
@@ -331,7 +335,7 @@ function propose(mode){
   stop()
   if(mode==='edit'){
     const c=active(),values=[...el('values').querySelectorAll('input')].map(i=>i.valueAsNumber)
-    if(c.action==='knee'||c.action==='step'){
+    if(['knee','step','stepfit'].includes(c.action)){
       pending={request:{action:c.action,id:c.id,boxId:c.boxId},project:editor.project}
       try{solve(pending.project)}catch(e){cancel(e.message,true)}
       return
@@ -343,8 +347,8 @@ function propose(mode){
     if(c.action==='release'&&pending.project.native.releaseSample&&pending.project.native.releaseSample.start!==value)
       notes.push('此时刻仅重算道具，手势沿用原版，需要在导演片场复核。')
     pending.note=notes.join(' ')
-    pending.againstCurrent=c.action==='landing'?'已确认 · 盒形':c.action==='performance'?'已确认 · 落地版':''
-    pending.title=c.action==='performance'?'肘部和手指 · 实采':c.action==='place'||c.action==='landing'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
+    pending.againstCurrent=c.action==='landing'?'已确认 · 盒形':['performance','angle'].includes(c.action)?'已确认 · 落地版':''
+    pending.title=c.action==='angle'?'换持物角度 · 实采':c.action==='performance'?'肘部和手指 · 实采':c.action==='place'||c.action==='landing'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
       ['actor','linked','sole','calf'].includes(c.action)?c.label:'修改预览'
   }else{
     pending=editor[mode]()

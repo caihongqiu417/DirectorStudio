@@ -197,7 +197,14 @@ async function run(index,key){
 try{
   await page.goto(pathToFileURL(resolve(input)).href)
   await wait('preview')
-  if(tasks.includes('--step')){
+  if(tasks.includes('--angle')){
+    const {verifyAngles}=await import('../project/angle/check.mjs')
+    await verifyAngles({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie})
+  }else if(tasks.includes('--stepfit')){
+    const {verifyStepFit}=await import('../grade/stepfit/check.mjs')
+    const prior=tasks.find(t=>t.startsWith('--from='))?.slice(7)
+    await verifyStepFit({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie,prior})
+  }else if(tasks.includes('--step')){
     const {verifyStep}=await import('../grade/stepui/check.mjs')
     const prior=tasks.find(t=>t.startsWith('--from='))?.slice(7)
     await verifyStep({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie,prior})

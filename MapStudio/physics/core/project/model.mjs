@@ -3,6 +3,7 @@
 import {contactControl,place,contactPose} from './contact/model.mjs'
 import {bindParts,clearParts} from './motionfit/system.mjs'
 import {applicable,applyPerformance} from './performance/overlay.mjs'
+import {option as angleOption,change as changeAngle} from './angle/preview.mjs'
 const check=(ok,msg)=>{if(!ok)throw Error(msg)}
 export function choices(take){
   if(take.native.recorded)return []
@@ -27,7 +28,7 @@ export function choices(take){
       '交接前调握持，退手时接方手腕让开。另存后仍可编辑姿势键。请复核手腕转动和松开时机。':(c.approach?
       '交接前用实测手腕姿势减少道具穿插。另查手与手接触。':'')+'接收者移动 '+c.offset.map(n=>Math.round(n*100)).join(' / ')+
     ' 厘米（X / Y / Z）。第 '+c.start+' 帧起由重力接管。'+(c.pose?'给方手臂用 '+c.pose.fadeOut+
-      ' 帧缓出，姿势键可另改。':'此版本仅采了双手和道具，松手时手腕可能跳动。')})),...landing,...performance]
+      ' 帧缓出，姿势键可另改。':'此版本仅采了双手和道具，松手时手腕可能跳动。')})),...landing,...performance,...angleOption(take.native)]
   return [{id,action:'release',label:wear?'松开手中道具':'放开道具',
     value:take.native.active?.start??Math.min(wear?.end??take.frames.length-1,Math.max((wear?.start??0)+1,Math.ceil(take.fps*.6))),
     note:'输入第一帧自由运动的帧号。前一帧保留原位，脱手速度取自相邻的实测位置。'},...landing]
@@ -38,6 +39,7 @@ export function choose(source,{action,id,index,value}){
   const n=take.native
   check(n&&id===n.id&&choices(take).some(c=>c.action===action&&c.index===index),'该镜头没有这个试拍选项')
   if(action==='performance')return applyPerformance(take)
+  if(action==='angle')return changeAngle(take)
   if(action==='landing'){
     check(take.systems.rigid.firstFree===n.active.start,'请先确认松手帧')
     const measured=n.review&&n.landingReviews?.find(r=>r.base===n.review.copy)

@@ -29,7 +29,8 @@ await offline(out,async (page,report)=>{
   await page.locator('#marks button').nth(1).click()
   await ready()
   const count=await page.locator('nav button').count()
-  const steps=count===27,knees=steps||count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  const variants=count===32,steps=variants||count===27,knees=steps||count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  if(process.argv.includes('--angles'))assert(variants)
   if(process.argv.includes('--steps'))assert(steps)
   const target=measured?26:29
   const at=t=>new RegExp('F '+t+' ')
@@ -78,12 +79,17 @@ await offline(out,async (page,report)=>{
       report.clips.push(clip)
     }
   }
-  assert.equal(report.clips.length,steps?56:knees?52:linked?48:revisions?40:extended?31:measured?23:17)
+  assert.equal(report.clips.length,variants?66:steps?56:knees?52:linked?48:revisions?40:extended?31:measured?23:17)
   await page.setViewportSize({width:390,height:800})
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   await page.setViewportSize({width:1436,height:945})
   report.files=await page.locator('footer a[href^="takes/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))
-  assert.equal(report.files.length,steps?21:knees?19:linked?17:revisions?15:extended?12:9)
+  assert.equal(report.files.length,variants?23:steps?21:knees?19:linked?17:revisions?15:extended?12:9)
+  if(variants){
+    const angles=await page.locator('footer a[href^="angles/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
+    assert.deepEqual(angles,['angles/0.directorpack','angles/1.directorpack'])
+    report.files.push(...angles)
+  }
   const bundles=await page.locator('footer a[href^="linked/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
   if(bundles.length||steps||process.argv.includes('--bundled')){
     assert.deepEqual(bundles,['linked/0.directorpack','linked/1.directorpack'])
@@ -143,7 +149,7 @@ await offline(out,async (page,report)=>{
         await page.locator('#legView').click()
         assert.match(await page.locator('#detail').innerText(),/小腿进入/)
       }
-      if(file.includes('step-')){
+      if(file.includes('step-')||file.includes('stepfit-')){
         assert.equal(await page.locator('#legView').innerText(),'脚掌近景')
         await page.locator('#legView').click()
         assert.match(await page.locator('#detail').innerText(),/脚掌进入/)
@@ -152,6 +158,10 @@ await offline(out,async (page,report)=>{
     if(file.startsWith('player/')){
       assert(await page.locator('#arm').isHidden())
       assert.match(await page.locator('#summary').innerText(),/按外形落地/)
+    }
+    if(file.startsWith('angles/')){
+      assert(await page.locator('#arm').isHidden())
+      assert.match(await page.locator('#summary').innerText(),/持物角度试拍/)
     }
   }
   report.total=report.clips.reduce((n,c)=>n+c.count,0)

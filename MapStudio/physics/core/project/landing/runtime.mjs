@@ -14,6 +14,7 @@ import {surfaceLanding,minimum} from './surface.mjs'
 import {landingReceipt} from '../browser.mjs'
 import {track} from '../model.mjs'
 import {describePerformance} from '../performance/overlay.mjs'
+import {review as reviewAngle} from '../angle/preview.mjs'
 
 // Keep the editable project serializable. Recreate the convex collider and
 // inertia in each worker, including after a reload or a backwards seek.
@@ -56,6 +57,7 @@ export async function renderStage(take,R,report){
   const cache=bakeStage(take,R,{},report)
   if(take.native?.active)cache.nativeReceipt=await landingReceipt(take,track(take,cache))
   describePerformance(take,cache)
+  reviewAngle(take,cache)
   await inspectIntervals(take,cache)
   await inspectSkin(take,cache)
   return cache

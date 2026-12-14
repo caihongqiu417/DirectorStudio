@@ -23,6 +23,25 @@ const grasp=()=>({
   snapshot:()=>null,restore(){}
 })
 
+test('改变接近方向后可保留同一末姿的自由轨迹，末姿不同则拒绝',()=>{
+  const input=take()
+  delete input.systems.grasp
+  input.systems.rigid.firstFree=4
+  const changed=structuredClone(input)
+  changed.systems.rigid.referenceRelease=[2,3].map(tick=>({tick,...input.frames[tick].bodies[0]}))
+  changed.frames[2].bodies[0].position[0]-=.008
+  const a=createTake(input),b=createTake(changed)
+  try{
+    assert.notDeepEqual(a.at(2).bodies,b.at(2).bodies)
+    for(const tick of [3,4,15,19,0,4])assert.deepEqual(a.at(tick).bodies,b.at(tick).bodies)
+  }finally{a.dispose();b.dispose()}
+  changed.frames[3].bodies[0].position[1]+=.005
+  const c=createTake(changed)
+  try{assert.throws(()=>c.at(4),/末次持有/)}finally{c.dispose()}
+  changed.systems.rigid.referenceRelease[1].tick--
+  assert.throws(()=>createTake(changed),/连续两帧/)
+})
+
 test('release is gated by the last owner, inherits velocity, lands once and rewinds across activation',()=>{
   const current=take()
   const t=createTake(current,{grasp})
