@@ -38,7 +38,7 @@ export function gradeGap(project,actors,bodies){
 }
 // Measure the authored leg envelope separately from the driven rigid bodies.
 // Under load, a body can stop at the wall while the actor continues walking.
-export function legGap(project,actors,bodies){
+export function legGap(project,actors,bodies,contacts){
   const id=project?.metadata?.grade?.id
   if(!id)return null
   const rig=project.systems.actors?.tracks?.[id]?.rig
@@ -54,7 +54,9 @@ export function legGap(project,actors,bodies){
       for(const [a,b,r,s,part] of [[knee,heel,shin?.radius,shin?.radius,'小腿'],[heel,toe,rig.heel,rig.toe,'脚掌']]){
         if(!a||!b||!(r>0&&s>0))continue
         const gap=segmentGap(a,b,r,s,{...body,size:body.shape.size})
-        if(!worst||gap<worst.gap)worst={gap,body:body.id,label:(side==='Left'?'左':'右')+part}
+        const row={gap,body:body.id,label:(side==='Left'?'左':'右')+part}
+        if(contacts&&gap<-.001&&(!contacts.has(part)||gap<contacts.get(part).gap))contacts.set(part,row)
+        if(!worst||gap<worst.gap)worst=row
       }
     }
   }
@@ -83,7 +85,8 @@ function reduceFrame({tick,actors,bodies,channels,events},problems,project){
   const native=project?.native,approved=native?.active
   const clearance=animationGap(drive?{...native,proxies:project.systems.rigid.proxies}:native,actors,rendered)??gradeGap(project,actors,rendered)
   const overlap=clearance?.gap<-.001
-  const leg=legGap(project,actors,rendered)
+  const overlaps=new Map()
+  const leg=legGap(project,actors,rendered,overlaps)
   const cue=project?.systems?.scene?.scene?.interactions?.find(c=>native&&c.id===native.link)
   const handoff=cue?.kind==='handoff'&&tick===cue.tick
   const inHand=tick<(approved?.start??Infinity)
@@ -112,7 +115,8 @@ function reduceFrame({tick,actors,bodies,channels,events},problems,project){
   if(overlap)details.push(clearance.label+'碰撞球进入盒内 '+(-1000*clearance.gap).toFixed(2)+' 毫米')
   if(leg?.gap<-.001){
     flags[5]=flags[20]=true
-    details.push('按动画骨点估算，'+leg.label+'进入盒内 '+(-1000*leg.gap).toFixed(2)+' 毫米')
+    details.push('按动画骨点估算，'+[...overlaps.values()].map(r=>
+      r.label+'进入盒内 '+(-1000*r.gap).toFixed(2)+' 毫米').join('，'))
   }
   if(native&&native.kind!=='contact'&&approved&&!inHand)details.push('已松手')
   if(channels.surfaces?.pairs)details.push('手与道具相交 '+channels.surfaces.pairs+' 对面')

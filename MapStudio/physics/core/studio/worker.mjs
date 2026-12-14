@@ -1,6 +1,7 @@
 import R from '@dimforge/rapier3d-compat'
 import {renderStage,stageSystems} from '../project/landing/runtime.mjs'
 import {tryKnee} from '../grade/knee/index.mjs'
+import {tryStep} from '../grade/step/index.mjs'
 import {createTake} from '../take.mjs'
 import {forViewport,recorder} from './bake.mjs'
 
@@ -13,7 +14,8 @@ onmessage=async({data})=>{
     // Keep the frames from each physical trial in this worker. Only the
     // winner is returned, so no fourth simulation is required for playback.
     const recordings=new WeakMap()
-    const trial=data.request?tryKnee(data.project,data.request,t=>createTake(forViewport(t),stageSystems(R)),
+    const solve=data.request?.action==='step'?tryStep:tryKnee
+    const trial=data.request?solve(data.project,data.request,t=>createTake(forViewport(t),stageSystems(R)),
       (pass,tick)=>postMessage({phase:pass,progress:tick+1}),(take,frame)=>{
         if(!recordings.has(take))recordings.set(take,recorder(take,take.fps))
         recordings.get(take).append(frame)

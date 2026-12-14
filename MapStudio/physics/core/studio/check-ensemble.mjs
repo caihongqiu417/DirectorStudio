@@ -197,7 +197,11 @@ async function run(index,key){
 try{
   await page.goto(pathToFileURL(resolve(input)).href)
   await wait('preview')
-  if(tasks.includes('--knee')){
+  if(tasks.includes('--step')){
+    const {verifyStep}=await import('../grade/stepui/check.mjs')
+    const prior=tasks.find(t=>t.startsWith('--from='))?.slice(7)
+    await verifyStep({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie,prior})
+  }else if(tasks.includes('--knee')){
     const {verifyKnee}=await import('../grade/knee/check.mjs')
     const prior=tasks.find(t=>t.startsWith('--from='))?.slice(7)
     await verifyKnee({page,at,click,wait,seek,pixels,snap,stats,shoot,fixtures,dest,movie,prior})

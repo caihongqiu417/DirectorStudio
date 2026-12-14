@@ -8,7 +8,8 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
-const bundled=process.argv.includes('--bundled')
+const steps=process.argv.includes('--steps')
+const bundled=steps||process.argv.includes('--bundled')
 const knees=bundled||process.argv.includes('--knees')
 const linked=knees||process.argv.includes('--linked')
 const additions=linked||process.argv.includes('--revisions')
@@ -36,7 +37,7 @@ const props=await record(walks+'/result.json')
 const origin=await record(native+'/result.json')
 const history=await record(measured?'project/intervals-DWUOFM/report.json':'project/recovery-rQKbrz/report.json')
 for(const r of [shots,props,origin])assert.deepEqual(r.errors,[])
-await include('studio.html','studio/director'+(bundled?'20':knees?'18':linked?'16':additions?'12':version)+'.html')
+await include('studio.html','studio/director'+(steps?'22':bundled?'20':knees?'18':linked?'16':additions?'12':version)+'.html')
 for(const {i,copy,undo,reopened} of shots.clips){
   assert.equal(copy,history[i].copy)
   assert(undo&&reopened)
@@ -164,6 +165,36 @@ if(knees){
   }
   groups.splice(4,0,...changes)
   extra+='<div class="row"><strong>调整膝盖后</strong><a href="takes/knee-0.take.json" download>贴坡避让</a><a href="takes/knee-1.take.json" download>换位后避让</a></div><p>重新计算时，请先打开“小腿调整后”中的对应版本。第三条路线没有小腿穿入，工作台会保留原走位。</p>'
+}
+if(steps){
+  const folder='grade/step/check-22'
+  const browser=await record(folder+'/result.json')
+  const physical=await record('grade/step/run-2UOr9T/report.json')
+  assert.deepEqual(browser.errors,[])
+  assert(physical.verified&&browser.clips.length===3&&browser.clips[2].unchanged)
+  assert.equal(browser.clips[2].hash,physical.routes[2].sourceHash)
+  const items=[]
+  for(const row of browser.clips.slice(0,2)){
+    const {i}=row,ref=physical.routes[i]
+    assert(row.discarded&&row.undo&&row.redo&&row.reopened&&row.reblocked)
+    assert.equal(hash(JSON.stringify(JSON.parse(files['takes/knee-'+i+'.take.json']))),ref.sourceHash)
+    const name='step-'+i+'.take.json'
+    const take=await record(folder+'/'+name)
+    assert.equal(hash(JSON.stringify(take)),row.hash)
+    const {before,after,pathMm}=take.metadata.stepAdjustment
+    assert.deepEqual(after.sole,row.peak)
+    assert.equal(after.sole.tick,ref.adjustment.after.sole.tick)
+    assert(Math.abs(after.sole.depth-ref.adjustment.after.sole.depth)<1e-6)
+    await include('takes/'+name,folder+'/'+name)
+    items.push([i?'换位后调整脚步':'摆动脚避让',
+      '只调整未承重的脚。脚掌最大穿入从 '+before.sole.depth.toFixed(2)+' 降到 '+after.sole.depth.toFixed(2)+
+      ' 毫米。超过 1 毫米的单脚帧数从 '+before.over1+' 变为 '+after.over1+'。',
+      '按骨点和箱体估算。箱子同帧最大偏移 '+pathMm.toFixed(2)+' 毫米。请复看擦碰时长、箱子去向和入水。',
+      [[before.sole.tick,'原峰值'],[after.sole.tick,'复查脚掌'],[after.shin.tick,'复查小腿']],
+      folder,['step-'+i+'-front','step-'+i+'-back']])
+  }
+  groups.splice(6,0,...items)
+  extra+='<div class="row"><strong>调整脚步后</strong><a href="takes/step-0.take.json" download>贴坡摆动脚</a><a href="takes/step-1.take.json" download>换位后摆动脚</a></div><p>从“调整膝盖后”试拍，选“调整脚步”。确认后点“脚掌近景”定位最深的帧。换位版的轻微擦碰持续得更久。</p>'
 }
 for(const [id,[title,note,limit,marks,dir,movies,labels]] of groups.entries()){
   const clips=[]

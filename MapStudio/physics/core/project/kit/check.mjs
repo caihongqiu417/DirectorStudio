@@ -29,7 +29,8 @@ await offline(out,async (page,report)=>{
   await page.locator('#marks button').nth(1).click()
   await ready()
   const count=await page.locator('nav button').count()
-  const knees=count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  const steps=count===27,knees=steps||count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  if(process.argv.includes('--steps'))assert(steps)
   const target=measured?26:29
   const at=t=>new RegExp('F '+t+' ')
   assert.match(await frame(),at(target))
@@ -77,14 +78,14 @@ await offline(out,async (page,report)=>{
       report.clips.push(clip)
     }
   }
-  assert.equal(report.clips.length,knees?52:linked?48:revisions?40:extended?31:measured?23:17)
+  assert.equal(report.clips.length,steps?56:knees?52:linked?48:revisions?40:extended?31:measured?23:17)
   await page.setViewportSize({width:390,height:800})
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   await page.setViewportSize({width:1436,height:945})
   report.files=await page.locator('footer a[href^="takes/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))
-  assert.equal(report.files.length,knees?19:linked?17:revisions?15:extended?12:9)
+  assert.equal(report.files.length,steps?21:knees?19:linked?17:revisions?15:extended?12:9)
   const bundles=await page.locator('footer a[href^="linked/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
-  if(bundles.length||process.argv.includes('--bundled')){
+  if(bundles.length||steps||process.argv.includes('--bundled')){
     assert.deepEqual(bundles,['linked/0.directorpack','linked/1.directorpack'])
     report.files.push(...bundles)
   }
@@ -141,6 +142,11 @@ await offline(out,async (page,report)=>{
         assert(await page.locator('#legView').isVisible())
         await page.locator('#legView').click()
         assert.match(await page.locator('#detail').innerText(),/小腿进入/)
+      }
+      if(file.includes('step-')){
+        assert.equal(await page.locator('#legView').innerText(),'脚掌近景')
+        await page.locator('#legView').click()
+        assert.match(await page.locator('#detail').innerText(),/脚掌进入/)
       }
     }
     if(file.startsWith('player/')){

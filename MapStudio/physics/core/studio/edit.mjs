@@ -5,6 +5,7 @@ import {adjustWalk} from '../grade/edit.mjs'
 import {drivePreview} from '../grade/drive/index.mjs'
 import {feedbackPreview} from '../grade/feedback/index.mjs'
 import {optionsFor} from '../grade/knee/index.mjs'
+import {optionsFor as stepsFor} from '../grade/step/index.mjs'
 import {add,axisAngle,compose,rotate,sub} from '../../actors/math.mjs'
 const check=(ok,why)=>{if(!ok)throw Error(why)}
 const get=(list,id)=>list?.find(x=>x.id===id)
@@ -47,7 +48,8 @@ export function controls(take){
       note:'保持零偏移可按原路线试拍。也可调整走位，再用脚掌和小腿推物。门和箱子的运动可能改变。'}]:[]),
     ...(paired?[{action:'calf',id:walk,label:'贴坡 · 减少小腿穿插',
       note:'在原走位上让小腿更快跟上演员，保留每条腿的总力矩。箱子可能移动更远，请复看支撑脚和入水。'}]:[]),
-    ...optionsFor(take),
+    ...(take.metadata?.stepAdjustment?[]:optionsFor(take)),
+    ...stepsFor(take),
     ...[...performers].filter(id=>links(take,id).length).map(id=>({action:'linked',id,label:'带座具走位 · '+label(take,id)}))
   ]
 }
@@ -136,6 +138,7 @@ export function edited(source,{action,id,value,tick,yaw=0,index},diagnostic=()=>
   if(source.metadata?.grade&&action==='actor'){
     const next=adjustWalk(source,{id,value,yaw})
     delete next.metadata.kneeAdjustment
+    delete next.metadata.stepAdjustment
     delete next.metadata.walkChoices
     return next
   }
@@ -157,6 +160,7 @@ export function edited(source,{action,id,value,tick,yaw=0,index},diagnostic=()=>
   // Keep any approved motion, but never display the old box trajectory's
   // measurements after a force, obstacle or cloth change.
   if(t.metadata?.kneeAdjustment)delete t.metadata.kneeAdjustment
+  if(t.metadata?.stepAdjustment)delete t.metadata.stepAdjustment
   if(action==='height'){
     const {legs,key}=get(t.metadata.controls,id)
     check(Object.hasOwn(t.metadata,key)&&Number.isFinite(c.value)&&Number.isFinite(value)&&value>0,'请输入有效高度')
