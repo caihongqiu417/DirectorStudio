@@ -17,9 +17,12 @@ import {describePerformance} from '../performance/overlay.mjs'
 
 // Keep the editable project serializable. Recreate the convex collider and
 // inertia in each worker, including after a reload or a backwards seek.
-export function bakeStage(take,R,factories={},report){
-  const base={scene,actors,grasp,rigid:cfg=>build(R,cfg),environment,
+export function stageSystems(R,factories={}){
+  return {scene,actors,grasp,rigid:cfg=>build(R,cfg),environment,
     cloth:cfg=>cloth(cfg,{createContacts,createCoupling}),...factories}
+}
+export function bakeStage(take,R,factories={},report){
+  const base=stageSystems(R,factories)
   const mode=take.native?.active?.landing
   if(!mode)return bake(createTake(forViewport(take),base),report,take)
   const cfg=take.systems.rigid

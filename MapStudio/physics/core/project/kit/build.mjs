@@ -8,7 +8,8 @@ import {execFileSync} from 'node:child_process'
 import assert from 'node:assert/strict'
 import {readPack} from '../pack.mjs'
 const core=resolve(process.argv[2])
-const linked=process.argv.includes('--linked')
+const knees=process.argv.includes('--knees')
+const linked=knees||process.argv.includes('--linked')
 const additions=linked||process.argv.includes('--revisions')
 const extended=additions||process.argv.includes('--performance')
 const measured=extended||process.argv.includes('--surfaces')
@@ -34,7 +35,7 @@ const props=await record(walks+'/result.json')
 const origin=await record(native+'/result.json')
 const history=await record(measured?'project/intervals-DWUOFM/report.json':'project/recovery-rQKbrz/report.json')
 for(const r of [shots,props,origin])assert.deepEqual(r.errors,[])
-await include('studio.html','studio/director'+(linked?'16':additions?'12':version)+'.html')
+await include('studio.html','studio/director'+(knees?'18':linked?'16':additions?'12':version)+'.html')
 for(const {i,copy,undo,reopened} of shots.clips){
   assert.equal(copy,history[i].copy)
   assert(undo&&reopened)
@@ -112,6 +113,33 @@ if(additions){
 if(linked){
   const {linkedClips}=await import('./linked.mjs')
   extra+=await linkedClips({record,include,groups,hash,files})
+}
+if(knees){
+  const evidence='grade/placement/check-18'
+  const report=await record(evidence+'/result.json')
+  const physical=await record('grade/placement/run-wIElR8/report.json')
+  assert(physical.verified&&report.clips.length===3&&report.clips[2].unchanged)
+  assert.deepEqual(report.errors,[])
+  const changes=[]
+  for(const {i,hash:digest,undo,redo,reopened,reblocked} of report.clips.slice(0,2)){
+    assert(undo&&redo&&reopened&&reblocked)
+    const file='knee-'+i+'.take.json'
+    const take=await record(evidence+'/'+file)
+    assert.equal(hash(JSON.stringify(take)),digest)
+    assert.deepEqual(take.systems,JSON.parse(files['takes/leg-'+i+'.take.json']).systems)
+    const {before,after,strength,pathMm}=take.metadata.kneeAdjustment
+    assert.equal(strength,physical.routes[i].strength)
+    assert.equal(after.shin.depth,-physical.routes[i].selected.targetShin.value)
+    await include('takes/'+file,evidence+'/'+file)
+    const pair=key=>before[key].depth.toFixed(2)+' → '+after[key].depth.toFixed(2)+' 毫米'
+    changes.push([i?'换位后再调膝盖':'膝盖避让',
+      '保持髋和脚不动，试算后采用 '+strength*100+'% 调整。小腿穿入 '+pair('shin')+'，脚掌穿入 '+pair('sole')+'。',
+      '按骨点和箱面估算。箱子同一帧的位置最多改变 '+pathMm.toFixed(1)+' 毫米。工作台可用“小腿近景”跳到调整后的峰值。',
+      [[before.shin.tick,'原峰值'],[after.shin.tick,'调整后'],[after.sole.tick,'查脚掌']],
+      evidence,['knee-'+i+'-front','knee-'+i+'-back']])
+  }
+  groups.splice(4,0,...changes)
+  extra+='<div class="row"><strong>调整膝盖后</strong><a href="takes/knee-0.take.json" download>贴坡避让</a><a href="takes/knee-1.take.json" download>换位后避让</a></div><p>重新计算时，请先打开“小腿调整后”中的对应版本。第三条路线没有小腿穿入，工作台会保留原走位。</p>'
 }
 for(const [id,[title,note,limit,marks,dir,movies,labels]] of groups.entries()){
   const clips=[]

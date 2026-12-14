@@ -126,13 +126,23 @@ function reduceFrame({tick,actors,bodies,channels,events},problems,project){
   return {tick,actors:figures,bodies:rendered,fields,cloth,flags,details,meshPoses}
 }
 
-export function bake(timeline,report=()=>{},project){
+export function recorder(project,fps){
   const frames=[],problems=new Set(),start=performance.now()
+  return {
+    append(frame){
+      if(frame.tick!==frames.length)throw Error('请按作品帧号连续采样')
+      frames.push(reduceFrame(frame,problems,project))
+    },
+    result:()=>({frames,fps,ms:performance.now()-start,diagnostics:[...problems]})
+  }
+}
+export function bake(timeline,report=()=>{},project){
+  const capture=recorder(project,timeline.fps)
   try{
     for(let i=0;i<timeline.length;i++){
-      frames.push(reduceFrame(timeline.at(i),problems,project))
+      capture.append(timeline.at(i))
       if(i%32===0)report(i+1)
     }
-    return {frames,fps:timeline.fps,ms:performance.now()-start,diagnostics:[...problems]}
+    return capture.result()
   }finally{timeline.dispose()}
 }

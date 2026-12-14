@@ -48,7 +48,7 @@ function controlFields(){
   const c=active(),panel=el('values')
   panel.replaceChildren()
   if(!c){el('desc').textContent='这个工程没有可调物件。';return}
-  if(['retake','release','calf','landing','performance'].includes(c.action)){
+  if(['retake','release','calf','landing','performance','knee'].includes(c.action)){
     el('desc').textContent=c.note
     if(c.action==='release'){
       const label=document.createElement('label'),input=document.createElement('input')
@@ -83,7 +83,7 @@ function makeControls(reset=false){
   options=controls(editor.project)
   const select=el('choice'),index=select.selectedIndex
   select.replaceChildren(...options.map((c,i)=>new Option(c.label,i)))
-  const landing=options.findIndex(c=>c.action==='landing'||c.action==='performance')
+  const landing=options.findIndex(c=>['landing','performance','knee'].includes(c.action))
   if(landing>=0)select.selectedIndex=landing
   else if(!reset&&options[index])select.selectedIndex=index
   else if(reset&&editor.project.native?.active?.outputId&&options.some(o=>o.fitted))
@@ -102,6 +102,19 @@ function fitPair(left,right){
 function setupView(){
   el('left').textContent=pending?.againstCurrent||'原版'
   const fit=fitPair(comparison(),shown)
+  const trial=(pending?.project??editor.project).metadata?.kneeAdjustment
+  const peak=trial?.after?.shin
+  const joints=peak&&comparison().frames[peak.tick]?.actors.find(a=>a.id===trial.id)?.joints
+  const [knee,ankle]=['Shin','Foot'].map(k=>joints?.[peak?.side+k])
+  const len=knee&&ankle?Math.hypot(...knee.map((n,k)=>n-ankle[k])):0
+  el('legView').hidden=!(len>0)
+  if(!(len>0))el('legView').setAttribute('aria-pressed','false')
+  if(toggle('legView')){
+    // A single camera from the left take stays fixed across both shots.
+    fit.center=knee.map((v,k)=>(v+ankle[k])/2)
+    fit.span=[len,1.45*len,len]
+    fit.close=true
+  }
   // Keep a slight angle on the side so the cloth triangles remain visible.
   draw=raster(fit,width,height,view,.09)
   for(const btn of document.querySelectorAll('[data-view]'))btn.setAttribute('aria-pressed',+btn.dataset.view===view)
@@ -164,6 +177,14 @@ function buildLanes(){
     const {exchange,release}=shown.performance
     messages.push('手臂轨道 · 第 '+exchange+' 帧交接，第 '+release+' 帧开始松指')
   }
+  const trial=(pending?.project??editor.project).metadata?.kneeAdjustment
+  if(trial){
+    const {before,after}=trial
+    const mm=n=>n.toFixed(2)
+    messages.push('骨点估算 · 最大小腿穿入 '+mm(before.shin.depth)+' → '+mm(after.shin.depth)+
+      ' 毫米（第 '+after.shin.tick+' 帧），脚掌 '+mm(before.sole.depth)+' → '+mm(after.sole.depth)+
+      ' 毫米，支撑脚跟漂移 '+mm(before.drift)+' → '+mm(after.drift)+' 毫米')
+  }
   el('summary').textContent=messages.join('　')+(shown.diagnostics.length?'　'+shown.diagnostics.slice(0,3).join('，'):'')
 }
 function paint(){
@@ -209,6 +230,7 @@ function right(cache,title){
 }
 function open(project,cache,index=-1){
   el('closeup').setAttribute('aria-pressed','false')
+  el('legView').setAttribute('aria-pressed','false')
   fitPair(cache,cache)
   stop()
   editor=createSession(project)
@@ -243,7 +265,7 @@ function open(project,cache,index=-1){
 function cancel(message,error=false){
   job?.terminate()
   job=null;busy=false
-  if(pending)editor.discard(pending.id)
+  if(pending?.id!=null)editor.discard(pending.id)
   pending=null
   right(current,'当前镜头')
   refresh()
@@ -257,10 +279,19 @@ function solve(project,opened=false,index=-1,validate,alternate){
   worker.onerror=e=>{if(job===worker)cancel(e.message||'无法启动计算',true)}
   worker.onmessage=({data})=>{
     if(worker!==job)return
-    if(data.progress){status('正在计算 '+data.progress+' / '+project.frames.length+' 帧');return}
+    if(data.progress){
+      const pass=data.phase?['','原走位','完整调整','一半调整'][data.phase]:'正在计算'
+      status(pass+' '+data.progress+' / '+project.frames.length+' 帧');return
+    }
     worker.terminate();job=null;busy=false
     try{
       if(data.error)throw Error(data.error)
+      if(data.unchanged){cancel(data.unchanged);return}
+      if(data.trial){
+        if(!pending?.request||opened)throw Error('本轮试拍已结束')
+        pending={...editor.propose(data.trial.project),againstCurrent:'已确认 · 调整前',
+          title:'调整膝盖 · 重算',note:data.trial.note}
+      }
       const {result}=data
       if(opened){
         try{validate?.(result)}catch(error){
@@ -284,12 +315,17 @@ function solve(project,opened=false,index=-1,validate,alternate){
       if(missing||intervals)el('status').className='warn'
     }catch(e){cancel(e.message,true)}
   }
-  worker.postMessage(project)
+  worker.postMessage({project,request:pending?.request})
 }
 function propose(mode){
   stop()
   if(mode==='edit'){
     const c=active(),values=[...el('values').querySelectorAll('input')].map(i=>i.valueAsNumber)
+    if(c.action==='knee'){
+      pending={request:{id:c.id,boxId:c.boxId},project:editor.project}
+      try{solve(pending.project)}catch(e){cancel(e.message,true)}
+      return
+    }
     const value=c.action==='release'?values[0]:c.action==='height'?values[0]/100:c.action==='impulse'?values:values.slice(0,3).map(v=>v/100)
     if(!native&&!['sole','calf'].includes(c.action)&&(c.action==='height'?value===c.value:values.every(x=>x===0)))throw Error('请先修改数值。')
     const notes=[],yaw=(values[3]??0)*Math.PI/180
@@ -345,7 +381,15 @@ function bind(){
   button('prev',()=>seek(tick-1))
   button('next',()=>seek(tick+1))
   button('closeup',()=>{
+    el('legView').setAttribute('aria-pressed','false')
     el('closeup').setAttribute('aria-pressed',!toggle('closeup'))
+    setupView()
+  })
+  button('legView',()=>{
+    const active=!toggle('legView')
+    el('closeup').setAttribute('aria-pressed','false')
+    el('legView').setAttribute('aria-pressed',active)
+    if(active)seek((pending?.project??editor.project).metadata.kneeAdjustment.after.shin.tick)
     setupView()
   })
   el('scrub').oninput=e=>seek(Number(e.target.value))

@@ -29,7 +29,7 @@ await offline(out,async (page,report)=>{
   await page.locator('#marks button').nth(1).click()
   await ready()
   const count=await page.locator('nav button').count()
-  const linked=count===23,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  const knees=count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
   const target=measured?26:29
   const at=t=>new RegExp('F '+t+' ')
   assert.match(await frame(),at(target))
@@ -77,12 +77,12 @@ await offline(out,async (page,report)=>{
       report.clips.push(clip)
     }
   }
-  assert.equal(report.clips.length,linked?48:revisions?40:extended?31:measured?23:17)
+  assert.equal(report.clips.length,knees?52:linked?48:revisions?40:extended?31:measured?23:17)
   await page.setViewportSize({width:390,height:800})
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   await page.setViewportSize({width:1436,height:945})
   report.files=await page.locator('footer a[href^="takes/"]').evaluateAll(links=>links.map(a=>a.getAttribute('href')))
-  assert.equal(report.files.length,linked?17:revisions?15:extended?12:9)
+  assert.equal(report.files.length,knees?19:linked?17:revisions?15:extended?12:9)
   if(revisions){
     const links=await page.locator('footer a[href^="player/"],footer a[href^="elbows/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
     assert.equal(links.length,linked?5:4)
@@ -130,6 +130,12 @@ await offline(out,async (page,report)=>{
     }else if(file.endsWith('.take.json')){
       assert.match(await page.locator('#summary').innerText(),/演员涉水 124 帧/)
       if(revisions)assert.equal((await page.locator('#choice').innerText()).includes('减少小腿穿插'),file.includes('route-'))
+      if(knees)assert.equal((await page.locator('#choice').innerText()).includes('调整膝盖'),file.includes('leg-'))
+      if(file.includes('knee-')){
+        assert(await page.locator('#legView').isVisible())
+        await page.locator('#legView').click()
+        assert.match(await page.locator('#detail').innerText(),/小腿进入/)
+      }
     }
     if(file.startsWith('player/')){
       assert(await page.locator('#arm').isHidden())

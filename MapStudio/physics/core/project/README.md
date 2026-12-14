@@ -1,6 +1,6 @@
 # 剧情物理试拍与导演作品往返
 
-从[手臂、松指和落地联动](PERFORMANCE.md)打开工作台和原速审片包。早期记录见[落地、交接和贴坡试拍](RETURNS.md)及[双手避让与审片包](DELIVERY.md)。
+从[工作台膝盖试拍](../grade/knee/README.md)打开当前工作台和原速审片包，内含[手臂、松指和落地联动](PERFORMANCE.md)。早期记录见[落地、交接和贴坡试拍](RETURNS.md)及[双手避让与审片包](DELIVERY.md)。
 
 [七镜头版](REHEARSE.md) 增加了持物避让、两手相交提示、坡地换位候选和[两位演员分别推箱](contact/README.md)。下文记录五镜头版和原生工程接线。
 
