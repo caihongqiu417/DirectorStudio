@@ -29,7 +29,8 @@ await offline(out,async (page,report)=>{
   await page.locator('#marks button').nth(1).click()
   await ready()
   const count=await page.locator('nav button').count()
-  const ease=count===35,variants=ease||count===32,steps=variants||count===27,knees=steps||count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  const scene=count===45,ease=scene||count===35,variants=ease||count===32,steps=variants||count===27,knees=steps||count===25,linked=count===23||knees,revisions=count===20||linked,extended=count===15||revisions,measured=count===11||extended
+  if(process.argv.includes('--scene'))assert(scene)
   if(process.argv.includes('--ease'))assert(ease)
   if(process.argv.includes('--angles'))assert(variants)
   if(process.argv.includes('--steps'))assert(steps)
@@ -80,7 +81,7 @@ await offline(out,async (page,report)=>{
       report.clips.push(clip)
     }
   }
-  assert.equal(report.clips.length,ease?72:variants?66:steps?56:knees?52:linked?48:revisions?40:extended?31:measured?23:17)
+  assert.equal(report.clips.length,scene?91:ease?72:variants?66:steps?56:knees?52:linked?48:revisions?40:extended?31:measured?23:17)
   await page.setViewportSize({width:390,height:800})
   assert(await page.evaluate(()=>document.body.scrollWidth<=innerWidth))
   await page.setViewportSize({width:1436,height:945})
@@ -97,6 +98,13 @@ await offline(out,async (page,report)=>{
     report.files.push(...links)
   }
   const bundles=await page.locator('footer a[href^="linked/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
+  if(scene){
+    for(const folder of ['retreat','release','road']){
+      const links=await page.locator('footer a[href^="'+folder+'/"]').evaluateAll(a=>a.map(i=>i.getAttribute('href')))
+      assert.equal(links.length,folder==='road'?4:2)
+      report.files.push(...links)
+    }
+  }
   if(bundles.length||steps||process.argv.includes('--bundled')){
     assert.deepEqual(bundles,['linked/0.directorpack','linked/1.directorpack'])
     report.files.push(...bundles)
@@ -146,7 +154,14 @@ await offline(out,async (page,report)=>{
       assert(await page.locator('#linked').isVisible())
       assert.match(await page.locator('#summary').innerText(),/松手后缓缓放开手指/)
     }
-    if(file.includes('arm-')||file.startsWith('linked/')){
+    if(file.startsWith('retreat/')||file.startsWith('release/')){
+      assert.equal(await page.locator('#linked').isVisible(),file.startsWith('release/'))
+      assert.match(await page.locator('#summary').innerText(),/另一只手腕最大偏移/)
+    }
+    if(file.startsWith('road/')){
+      assert.match(await page.locator('#choice').innerText(),/试摆箱|贴坡/)
+      assert.match(await page.locator('#summary').innerText(),/演员涉水 (66|81) 帧/)
+    }else if(file.includes('arm-')||file.startsWith('linked/')){
       if(file.startsWith('linked/'))assert(await page.locator('#linked').isVisible())
       assert(await page.locator('#arm').isVisible())
       assert.match(await page.locator('#summary').innerText(),/手臂轨道/)

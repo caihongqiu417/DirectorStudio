@@ -37,3 +37,28 @@ node core/project/kit/build.mjs "$p/.." --ease
 - 第 36 帧两件道具的指面单帧最大位移均从 77.08 降至 5.88 毫米。第 38 帧从 10.20 上升到约 17.28 毫米。计入第 41 帧接回原表演，窗口峰值从 77.08 降至约 17.28 毫米。第 36 帧罗盘与杯子的掌垫距离分别为 6.23、8.75 毫米，最小手物表面间隙为 5.79、5.49 毫米。原生角度版的接收腕弯及道具偏移依旧存在。
 - `project/ease/film-zfix77u7` 的 front 和 reverse 各 104 帧。第一段罗盘，第二段杯子。每段上排保留原手势，下排启用缓出，采用真实蒙皮几何重绘。`project/ease/check-25` 的四段正反工作台原速回放可对照全身骨架，逐帧倒查仅五帧不同。取消、确认、撤销、重做、普通包和联动包导出、两种重开、错误轨道保留原镜头均有记录。
 - `project/kit-Hv6Urx/review/index.html` 提供本地审片，`studio.html` 可继续编辑，`ease` 存放两个联动包。源码不含本机作品。
+
+## 接收者退手和递出者松指一起保留
+
+从换持物角度的作品选择“收回接收者的手，减小腕弯”，先对照两人全身，确认后再试“保持退手，松手时缓缓放开手指”。可分两步取消和撤销。退手使用接收者原生的三条姿势键，落空前第 0 至 24 帧和第 35 帧起均保持原样。演员和动作未换，导出包已经变化，所以对新的退手包重采全身和手指，重新绑定独立轨道。
+
+- [退手实测](../retreat/README.md)记录了放弃的候选。两件作品的退手会带动接收方另一只手腕最多 10.09 和 15.00 毫米，脚最多 8.92 和 13.55 毫米，骨盆最多 11.33 和 16.77 毫米。空着的手若还扶着别的物体，请另查接触。
+- `project/ease/run-8t2vrnvw` 启用了[保存保护](../resave/README.md)与 [联动接入](../bundle/README.md)，实测独立播放器。两件退手并松指的联动包均通过改名、撤销、重做、另存、重开和倒序采样，六份错配包均拒绝。`audit-jgsyrg50` 分别核对退手包与追加松指版的 52 帧、51 段四手与道具扫掠和实际指骨，第 36 至 40 帧只改递出者手指。
+- `project/ease/check-26` 记录工作台两阶段确认、放弃、撤销、重做、保存、重开和错配拒绝。导出的原生退手包与联动包分别逐字节匹配播放器实测版本。退手前后的同机位实采看 `project/retreat/film-irzyngzg`。保持退手只改松指看 `project/ease/film-ed178avp`。
+- `project/kit-RK27Lv/review` 的 `retreat` 为可用原生播放器打开的退手包，`release` 为退手加松指的联动包。`road` 是[山道试拍](../../grade/port/README.md)和初稿。工作台打开导出记录时，路线名沿用源镜头，当前动作和物件位置以作品帧和实际场景为准。
+
+```powershell
+node core/project/ease/prepare.mjs "$p/retreat/world-1opy8km6" "$p/ease"
+python -B core/project/ease/play.py prepare-cRu2je world-1opy8km6
+python -B core/project/ease/audit.py run-8t2vrnvw world-1opy8km6
+python -B core/project/ease/film.py audit-jgsyrg50
+node core/project/ease/register.mjs "$p/ease/library-M6WobE" "$p/ease/audit-jgsyrg50"
+$lib = "$p/ease/library-jtSi5M"
+$body = "$p/motionfit/review-QkodDX"
+node core/studio/build.mjs "$lib/0.original.take.json" "$p/../studio/director26.html" "$lib/1.original.take.json" "$p/studio-s0jyf9/2.original.take.json" "$p/intervals-DWUOFM/dock.original.take.json" "$p/../ensemble02/bench.original.take.json" "$body/0.original.take.json" "$body/1.original.take.json"
+node core/studio/check-ensemble.mjs "$p/../studio/director26.html" "$lib" "$p/ease/check-new26" --ease --video
+node core/project/kit/build.mjs "$p/.." --scene
+node core/project/kit/check.mjs "$p/kit-RK27Lv" --scene
+```
+
+本机复跑请选择新的输出目录或文件名。审片包汇总的是上述固定批次，重新拍摄后需在 [scene.mjs](../kit/scene.mjs) 指定对应的实测目录并再过校验。

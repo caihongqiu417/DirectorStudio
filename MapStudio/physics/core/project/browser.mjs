@@ -5,7 +5,7 @@ import {director} from '../../scene/director.mjs'
 import {recoverOffset} from './contact/model.mjs'
 import {selectedLayer,verifiedTrack,verifyArmCache} from './performance/overlay.mjs'
 import {embedTrack,splitTrack} from './bundle/archive.mjs'
-import {verifyCache as verifyAngle} from './angle/preview.mjs'
+import {measured,verifyCache as verifyAngle} from './angle/preview.mjs'
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
 const decode=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
 function encode(bytes){
@@ -22,7 +22,7 @@ export async function savePackage(project,cache){
     throw Error('试拍缓存与作品或运动轨道不符，请重新计算')
   const bytes=await exportCopy(decode(project.native.archive),plan,frames)
   if(plan.angle){
-    const {evidence,...record}=project.native.angle
+    const {evidence,...record}=measured(project.native)
     if(await sha(bytes)!==record.copy||await sha(bytesOf(record))!==evidence)
       throw Error('持物角度或实采记录已改变')
     verifyAngle(project,cache)
@@ -133,9 +133,10 @@ export async function fromPackage(bytes,name,library,{landing=false}={}){
       if(!same(pkg.doc,patchDocument(base.doc,source.native.active,track(source,cache))))
         throw Error('已另行修改的作品需要重新采样，本次没有替换当前镜头。')
     }})
-    if(alt&&n.angle?.copy===pkg.signature){
+    if(alt&&(n.angle?.copy===pkg.signature||n.retreat?.copy===pkg.signature)){
       const held=choose(selected,alt)
-      const source=choose(held,{action:'angle',id:n.id})
+      const angle=choose(held,{action:'angle',id:n.id})
+      const source=n.retreat?.copy===pkg.signature?choose(angle,{action:'retreat',id:n.id}):angle
       const base=create(source)
       return {source,validate(cache){base.validate(cache);verifyAngle(source,cache)}}
     }

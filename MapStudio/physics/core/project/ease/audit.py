@@ -18,7 +18,8 @@ def local(parent,name):
 def uncompress(mesh,i,dest):
     with zstd.open(mesh/(i+'.bin.zst')) as source,dest.open('xb') as dst:
         shutil.copyfileobj(source,dst,1024*1024)
-    assert digest(dest)==read(mesh/'run.json')['sources'][i]['vertices']
+    job=read(mesh/'run.json')
+    assert digest(dest)==(job.get('sources') or job['inputs'])[i]['vertices']
 
 def audit(run,ref,prepared,out,spec,baseline):
     i=spec['i']
@@ -28,7 +29,7 @@ def audit(run,ref,prepared,out,spec,baseline):
     assert spec['linked']==digest(run/(i+'.directorpack'))==digest(run/(i+'-copy.directorpack'))
     clip=read(prepared/(i+'.combined.json'))
     assert clip['copy']==spec['copy'] and clip['actor']==spec['actor'] and clip['side']==spec['side']
-    mesh=local(BASE/'handle',baseline['mesh'])
+    mesh=local(BASE/('retreat' if ref.parent.name=='retreat' else 'handle'),baseline['mesh'])
     assert digest(mesh/(i+'.states.json'))==spec['states']
     assert digest(mesh/(i+'.digits.bin'))==digest(run/(i+'.digits.bin'))
     assert digest(ref/(i+'.actors.json'))==baseline['actors']
@@ -98,7 +99,7 @@ def audit(run,ref,prepared,out,spec,baseline):
     item=dict(i=i,copy=spec['copy'],track=spec['track'],linked=spec['linked'],changed=changes,
         frames=count,intervals=count-1,history=2*len(history),reverse=world['checkedReverse'],fps=clip['fps'],
         propAndOtherHandsExact=True,maxJointErrorDeg=max(r['jointErrorDeg'] for r in rows),
-        exchange=clip['exchange'],firstFree=changes[0],peaksMm=peaks,mesh=mesh.name,hand=hand,
+        exchange=clip['exchange'],firstFree=changes[0],peaksMm=peaks,mesh=mesh.name,hand=hand,series=mesh.parent.name,
         geometry=digest(run/(i+'.bin')),states=digest(run/(i+'.states.json')))
     write(out/(i+'.json'),dict(**item,rows=rows))
     print(i,changes,peaks,flush=True)
@@ -119,4 +120,5 @@ def main(run,ref):
     write(out/'report.json',dict(run=run.name,reference=ref.name,prepared=prepared.name,clips=clips))
 
 if __name__=='__main__':
-    main(local(AREA,sys.argv[1]),local(BASE/'anglecapture',sys.argv[2]))
+    parent='retreat' if sys.argv[2].startswith('world-') else 'anglecapture'
+    main(local(AREA,sys.argv[1]),local(BASE/parent,sys.argv[2]))

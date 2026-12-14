@@ -2,6 +2,15 @@
 // compare only exact, approved captures. Keep the release velocity authored.
 const check=(ok,why)=>{if(!ok)throw Error(why)}
 const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b)
+export const measured=n=>n?.active?.retreat?n.retreat:n?.angle
+
+export function retreatOption(n){
+  const a=n.retreat,p=n.active
+  if(!a?.source||!p?.angle||p.retreat||p.performance||p.landing!=='convex@1'||n.review?.copy!==a.source||
+    a.source!==n.angle?.copy||p.start!==a.held?.length||!same(p.angle,n.angle.edit))return []
+  return [{action:'retreat',id:n.id,label:'收回接收者的手，减小腕弯',
+    note:'保持道具和递出者不变。接收者的重心、脚和另一只手会跟着肩部移动。请先看全身，确认后还能再试松指。'}]
+}
 
 export function option(n){
   const a=n.angle,p=n.active
@@ -23,6 +32,20 @@ export function change(take){
     check(body,'缺少原版松手姿态')
     return {tick,id:body.id,position:body.position,rotation:body.rotation}
   })
+  return replaceHeld(take,a)
+}
+
+export function changeRetreat(take){
+  const n=take.native,a=n.retreat
+  check(retreatOption(n).length&&a.clear&&a.sweep.copy===a.copy&&a.fps===take.fps&&
+    a.metrics.length===take.frames.length&&a.held.every((r,t)=>same(r.position,n.angle.held[t].position)&&
+    same(r.rotation,n.angle.held[t].rotation)),'接收者的实采动作或道具发生了变化')
+  n.active.retreat=true
+  return replaceHeld(take,a)
+}
+
+function replaceHeld(take,a){
+  const n=take.native,p=n.active
   take.frames=structuredClone(take.frames)
   for(const [tick,r] of a.held.entries()){
     const frame=take.frames[tick],b=frame.bodies.find(b=>b.id===n.id)
@@ -37,7 +60,7 @@ export function change(take){
 }
 
 export function review(take,cache){
-  const a=take.native?.angle
+  const a=measured(take.native)
   if(!take.native?.active?.angle)return
   const mm=x=>x.toFixed(2)
   const {exchange,metrics}=a
@@ -48,6 +71,12 @@ export function review(take,cache){
       mm(worst.shift)+' 毫米（第 '+worst.tick+' 帧）。第 '+receiver.tick+' 帧接收腕弯 '+
       mm(receiver.oldReceive)+'° → '+mm(receiver.receive)+'°。'+
       (take.native.active.performance?'松手后缓缓放开手指。':'保留普通版松手。')}
+  if(take.native.active.retreat){
+    const {focus,otherMm,footMm,pelvisMm}=a.effect
+    cache.angle.note='收回接收者的手 · 第 '+focus+' 帧接收腕弯 '+mm(metrics[focus].oldReceive)+'° → '+
+      mm(metrics[focus].receive)+'°。另一只手腕最大偏移 '+mm(otherMm)+' 毫米，脚 '+mm(footMm)+
+      ' 毫米，骨盆 '+mm(pelvisMm)+' 毫米。'+(take.native.active.performance?'松手后缓缓放开手指。':'保持原松指。')
+  }
   for(const {tick,oldGive,give,oldReceive,receive,shift,turn} of metrics.slice(0,a.held.length)){
     cache.frames[tick].details.push('递出腕弯 '+mm(oldGive)+'° → '+mm(give)+'°，接收腕弯 '+
       mm(oldReceive)+'° → '+mm(receive)+'°，道具偏移 '+mm(shift)+' 毫米，转动 '+mm(turn)+'°')
@@ -55,8 +84,9 @@ export function review(take,cache){
 }
 
 export function verifyCache(source,cache){
-  const {angle:a,id,active,review}=source.native
-  const layer=source.native.ease
+  const {id,active,review}=source.native
+  const a=measured(source.native)
+  const layer=active.retreat?source.native.retreatEase:source.native.ease
   check(cache.angle?.copy===a.copy&&same(active.angle,a.edit)&&same(review,a.sweep)&&
     (!active.performance||layer?.track===active.performance&&layer.clip.copy===a.copy)&&
     a.clear&&a.held.length===active.start,'请重新核对持物角度')

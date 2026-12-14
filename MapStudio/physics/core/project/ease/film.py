@@ -8,7 +8,10 @@ def render(out,audit,run,entry):
     record=read(audit/(i+'.json'))
     assert entry['hand']==0 and entry['fps']==24 and all(record[k]==v for k,v in entry.items())
     record.update(i=int(i),labels=['已换持物角度','同角度，缓缓松指'],stills=[entry['firstFree']+2,entry['changed'][-1]])
-    mesh=local(BASE/'handle',entry['mesh'])
+    series=entry.get('series','handle')
+    assert series in ('handle','retreat')
+    if series=='retreat':record['labels']=['已调整退手','同一退手，缓缓松指']
+    mesh=local(BASE/series,entry['mesh'])
     scenes={}
     anchor=out/(i+'.anchor')
     with tempfile.TemporaryDirectory(dir=out) as tmp:

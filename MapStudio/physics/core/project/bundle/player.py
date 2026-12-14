@@ -29,7 +29,7 @@ def local(root,name):
     if p.parent!=root or not p.is_dir():raise ValueError('Private run name required')
     return p
 
-def build(original,approved,*,capture=False):
+def build(original,approved,*,capture=False,guarded=False):
     assert sha(original/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll')==read(original/'binding.json')['assembly']
     job=fresh('host')
     for name in ['sources','player']:shutil.copytree(original/name,job/name)
@@ -39,6 +39,10 @@ def build(original,approved,*,capture=False):
         code=file.read_text('utf8')
         if str(original) in code:file.write_text(code.replace(str(original),str(job)),'utf8')
     linked=install(src,approved)
+    if guarded:
+        sys.path.insert(0,str(HERE.parent/'resave'))
+        from guard import protect
+        protect(src)
     shutil.copyfile(HERE/'History.cs',src/'History.cs')
     # Remove the earlier probe's track reader and writer. Measure after app.Seek.
     watch=src/'Combined.cs'
@@ -90,11 +94,13 @@ def build(original,approved,*,capture=False):
     execute([UNITY/'NetCoreRuntime/dotnet.exe',UNITY/'DotNetSdkRoslyn/csc.dll','-noconfig','@build.rsp'],job,job/'build.log')
     write(job/'adapter.json',dict(original=original.name,files={f.name:sha(f) for f in [HERE/'LinkedArm.cs',HERE/'bridge.py',HERE/'History.cs',HERE/'player.py']},
         assembly=sha(job/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll'),
-        world=sha(src/'World.cs') if capture else None))
+        world=sha(src/'World.cs') if capture else None,
+        guard=sha(HERE.parent/'resave/guard.py') if guarded else None))
     return job
 
 def run(engine,fixtures,plans=None):
     meta=read(engine/'adapter.json')
+    if meta.get('guard'):assert sha(HERE.parent/'resave/guard.py')==meta['guard']
     assert meta['assembly']==sha(engine/'player/DirectorStudio_Data/Managed/Assembly-CSharp.dll')
     assert all(sha(HERE/name)==checksum for name,checksum in meta['files'].items())
     if meta.get('world'):assert meta['world']==sha(HERE.parent/'anglecapture/World.cs')

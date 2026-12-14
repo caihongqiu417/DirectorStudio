@@ -49,7 +49,7 @@ function controlFields(){
   const c=active(),panel=el('values')
   panel.replaceChildren()
   if(!c){el('desc').textContent='这个工程没有可调物件。';return}
-  if(['retake','release','calf','landing','performance','knee','step','stepfit','angle'].includes(c.action)){
+  if(['retake','release','calf','landing','performance','knee','step','stepfit','angle','retreat'].includes(c.action)){
     el('desc').textContent=c.note
     if(c.action==='release'){
       const label=document.createElement('label'),input=document.createElement('input')
@@ -352,6 +352,11 @@ function propose(mode){
     pending.title=c.action==='angle'?'换持物角度 · 实采':c.action==='performance'?'肘部和手指 · 实采':c.action==='place'||c.action==='landing'?c.label:native?'试拍 · F'+pending.project.native.active.start+' 松手':c.action==='impulse'?'施力预览 · F'+tick:c.action==='height'?c.label+' · '+values[0]+' 厘米':
       ['actor','linked','sole','calf'].includes(c.action)?c.label:'修改预览'
     if(c.action==='performance'&&current.angle)pending.title='缓缓松指 · 实采'
+    if(c.action==='performance'&&pending.project.native?.active?.retreat)pending.againstCurrent='已确认 · 退手'
+    if(c.action==='retreat'){
+      pending.againstCurrent='已确认 · 持物角度'
+      pending.title='收回接收者的手 · 实采'
+    }
   }else{
     pending=editor[mode]()
     pending.title=mode==='undo'?'撤销预览':'重做预览'

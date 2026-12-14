@@ -6,11 +6,12 @@ const digits=['Thumb','Index','Middle','Ring','Little']
 
 // Each layer is calibrated to exactly one exported package. A changed grip
 // must never inherit the old arm track, even on the same timeline.
-export const selectedLayer=n=>n?.active?.angle?n.ease:n?.combined
+export const selectedLayer=n=>n?.active?.retreat?n.retreatEase:n?.active?.angle?n.ease:n?.combined
 export function applicable(n){
   const layer=selectedLayer(n)
+  const grip=n?.active?.retreat?n.retreat:n?.angle
   return n?.active?.landing==='convex@1'&&layer?.clip?.copy&&layer.clip.copy===n.review?.copy&&
-    (!n.active.angle||layer.clip.copy===n.angle?.copy&&layer.clip.exchange===n.angle.exchange&&
+    (!n.active.angle||layer.clip.copy===grip?.copy&&layer.clip.exchange===grip.exchange&&
       layer.clip.frames.every(f=>f.armActive===false&&(!f.fingers.active||f.tick>=n.active.start))&&
       layer.rows.every(r=>r.tick>=n.active.start&&layer.clip.frames[r.tick]?.fingers.active))&&
     layer.clip.cueId===n.active.link&&layer.clip.lastHeld===n.active.start-1
